@@ -1,0 +1,3 @@
+Nopeampi aloittaa, helpompi löytää.
+
+Paina sovelluskuvaketta pitkään: Keskity, Lisää tehtävä ja Tänään. Tai lisää Keskity-ruutu pika-asetuksiin. Kotinäytön widgetit vaihtuvat itse Huomisesta Tähän päivään. Tekoälykooste toimii omalla Gemini-avaimellasi suoraan puhelimesta. Vie tietoni tallentaa taas koko tiedoston. Painikkeet antavat kevyen värähdyksen, joten sovellus pyytää nyt värinän käyttöä.

@@ -1,0 +1,3 @@
+Plus rapide à lancer, plus facile à atteindre.
+
+Appui long sur l'icône : Concentration, Ajouter un devoir et Aujourd'hui, ou ajoutez la tuile Concentration aux réglages rapides. Les widgets passent seuls de Demain à Aujourd'hui. Le bilan IA utilise votre propre clé Gemini, depuis votre téléphone. Exporter mes données enregistre de nouveau le fichier complet. Les boutons vibrent légèrement : l'app demande donc l'accès à la vibration.

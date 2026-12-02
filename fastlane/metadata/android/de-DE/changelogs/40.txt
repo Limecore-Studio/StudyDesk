@@ -1,0 +1,3 @@
+Schneller starten, leichter erreichen.
+
+Lange auf das App-Symbol tippen: Fokus, Aufgabe hinzufügen und Heute, oder die Fokus-Kachel zu den Schnelleinstellungen hinzufügen. Widgets wechseln jetzt selbst von Morgen zu Heute. Die KI-Auswertung läuft mit deinem eigenen Gemini-Schlüssel direkt vom Handy. Meine Daten exportieren speichert wieder die ganze Datei. Tasten geben ein leichtes Vibrieren, daher fragt die App jetzt nach Vibration.
