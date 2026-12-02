@@ -9,6 +9,7 @@ import * as outbox from './outbox.js';
 import { clearEntitlement } from './entitlement.js';
 import { clearAvatarCache } from './profile.js';
 import { markLocalDataReplaced } from './deviceOwner.js';
+import { clearAiSettings } from './aiKey.js';
 
 export const ACCOUNT_LOCAL_KEYS = [
   'studydesk-calendar-feeds',
@@ -16,12 +17,20 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-timer',
   // v1.20 (StudyDesk#156): progress counters (lib/counterStore.js).
   'sd-counters',
+  // v1.22 (limecore#113): the once-a-day app_opens guard is this account's;
+  // left behind, the next account's first open that day was never recorded.
+  'studydesk.lastAppOpen',
+  // v1.22 (limecore#99): error-report consent is a person's, not a device's.
+  'sd-error-reports',
 ];
 
 export function wipeAccountLocalData() {
   outbox.clear();
   clearEntitlement();
   clearAvatarCache();
+  // v1.22 (limecore#122): the AI key is this person's, and so is the consent
+  // it carries (RESET_AFTER_SIGNOUT turns the switch off).
+  void clearAiSettings();
   for (const k of ACCOUNT_LOCAL_KEYS) {
     try { localStorage.removeItem(k); } catch { /* private mode */ }
   }

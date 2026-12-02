@@ -55,9 +55,19 @@
     "deleteConfirm": "¿Eliminar todos los datos?",
     "yesDelete": "Sí, eliminar",
     "no": "No",
-    "colorSwatch": "Color {{hex}}",
+    "colorSwatch": "Color: {{name}}",
     "colorCustom": "Elegir cualquier color",
-    "colorNone": "Sin color"
+    "colorNone": "Sin color",
+    "colorName": {
+      "red": "Rojo",
+      "amber": "Ámbar",
+      "green": "Verde",
+      "blue": "Azul",
+      "purple": "Morado",
+      "rust": "Óxido",
+      "teal": "Verde azulado",
+      "plum": "Ciruela"
+    }
   },
   "history": {
     "title": "Historial de periodos · Archivo",
@@ -153,7 +163,12 @@
     "setPwSignOut": "Cerrar sesión en su lugar",
     "errPwShort": "Usa al menos {{n}} caracteres.",
     "errPwMismatch": "Las dos no coinciden.",
-    "errSetPassword": "No se pudo guardar la contraseña nueva. Inténtalo otra vez."
+    "errSetPassword": "No se pudo guardar la contraseña nueva. Inténtalo otra vez.",
+    "nexusErr": {
+      "unavailable": "Nexus Command Center no está instalado o no se pudo contactar.",
+      "noSession": "Inicia sesión primero en Nexus Command Center y vuelve a intentarlo.",
+      "failed": "El inicio de sesión con Nexus falló. Inicia sesión de la forma habitual."
+    }
   },
   "settings": {
     "errorReports": "Enviar informes de errores",
@@ -221,7 +236,7 @@
     "pullLatest": "Sincronizar ahora",
     "retrying": "Reintentando…",
     "retryNow": "Reintentar",
-    "syncNote": "El tiempo real aplica los cambios entrantes en ~1,5 s. Las escrituras salientes pasan por una cola local que reintenta automáticamente al restaurar la red y al reanudar la app.",
+    "syncNote": "Los cambios de tus otros dispositivos aparecen en segundos. Lo que cambies sin conexión se guarda aquí y se envía cuando vuelvas a estar en línea.",
     "gradeScale": "Escala de notas",
     "gradeNote": "IB: media ponderada en la escala 1–7. US: porcentaje por curso → puntos 4.0, luego ponderado por créditos. Almacenado localmente — no se sincroniza.",
     "techDetails": "Detalles técnicos",
@@ -768,7 +783,8 @@
       "typeCustomPh": "Nombra el tipo (p. ej. Presentación)",
       "repeatUntil": "Hasta",
       "examRepeatSummary": "{{count}} exámenes, el último el {{until}}",
-      "asgnRepeatSummary": "{{count}} tareas, la última para el {{until}}"
+      "asgnRepeatSummary": "{{count}} tareas, la última para el {{until}}",
+      "nextWeek": "La próxima semana"
     },
     "act": {
       "addManually": "Añadir manualmente",
@@ -792,7 +808,8 @@
       "loading": "CARGANDO…",
       "updateShort": "Actualización disponible",
       "updateDownloading": "Descargando… {{percent}} %",
-      "updateReady": "Reiniciar para actualizar"
+      "updateReady": "Reiniciar para actualizar",
+      "moreCount": "+{{n}} más"
     },
     "flash": {
       "courseAdded": "Curso añadido",
@@ -842,7 +859,9 @@
     "today": "Hoy",
     "tomorrow": "Mañana",
     "noPlanToday": "Nada planeado para hoy",
-    "openPlan": "Abrir el plan"
+    "openPlan": "Abrir el plan",
+    "noDate": "Sin fecha",
+    "upcomingOnlyDated": "Aquí solo aparecen tareas con fecha. Las que no tienen fecha están en el widget Next up."
   },
   "cal": {
     "title": "Calendario",
@@ -1071,7 +1090,17 @@
   "timer": {
     "focusChipTitle": "Concentrado",
     "focusChipRunning": "Bloque de enfoque en curso",
-    "focusChipPaused": "En pausa"
+    "focusChipPaused": "En pausa",
+    "chipFocusTitle": "Bloque de concentración",
+    "chipStopwatchTitle": "Cronómetro",
+    "chipResume": "Reanudar",
+    "chipPlus5": "+5 min",
+    "chipEnd": "Terminar",
+    "nextBlock": "Siguiente: {{time}} · {{title}}",
+    "startNow": "Empezar ya",
+    "tileLeft": "Quedan {{n}} min",
+    "tileRunning": "En marcha",
+    "tileStart": "Toca para empezar"
   },
   "notif": {
     "planLeadTitle": "Bloque de estudio a las {{time}}",
@@ -1086,7 +1115,11 @@
     "examTodayTitle": "📝 Examen hoy — mucha suerte",
     "dueTomorrowTitle": "📋 Vence mañana",
     "dueTodayTitle": "📋 Vence hoy",
-    "markDone": "Marcar como hecho"
+    "markDone": "Marcar como hecho",
+    "focusEndTitle": "Bloque de concentración terminado",
+    "focusEndBody": "Hora de descansar.",
+    "breakEndTitle": "Se acabó el descanso",
+    "breakEndBody": "¿Listo para el siguiente bloque?"
   },
   "referral": {
     "eyebrow": "UNA PREGUNTA",
@@ -1302,12 +1335,43 @@
       "exam": "Examen"
     },
     "markedDone": "Hecho: {{title}}",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "deleted": "Eliminado: {{title}}"
   },
   "reportPrompt": {
     "title": "¿Enviar informes de errores?",
     "body": "Si algo falla, StudyDesk puede enviarnos los detalles técnicos: la versión de la app, el error y la pantalla en la que ocurrió. Nunca lo que escribes. Puedes cambiarlo en Ajustes.",
     "yes": "Sí, enviar",
     "notNow": "Ahora no"
+  },
+  "computer": {
+    "eyebrow": "En tu ordenador",
+    "title": "Usa StudyDesk en tu ordenador",
+    "body": "Tus cursos, plazos y sesiones se sincronizan con la app web y la app de Windows. Inicia sesión allí con esta misma cuenta.",
+    "web": "Abrir la app web",
+    "windows": "Descargar la app de Windows",
+    "dismiss": "Entendido"
+  },
+  "ai": {
+    "keyLabel": "Clave de API de Gemini",
+    "model": "Modelo",
+    "modelHint": "Predeterminado: {{model}}. Cámbialo si Google retira ese modelo.",
+    "test": "Probar",
+    "testing": "Probando…",
+    "testOk": "La clave funciona.",
+    "needKey": "Añade tu propia clave de Gemini para activar la IA.",
+    "keyHelp": "Consigue una clave gratuita en aistudio.google.com. Se guarda solo en este dispositivo y solo se envía a Google.",
+    "terms": "Las solicitudes van desde este dispositivo directamente a Google, con las condiciones de tu propia cuenta de Google. El nivel gratuito de Google puede usar lo que envías para mejorar sus modelos y no se ofrece en la UE, el Reino Unido ni Suiza.",
+    "err": {
+      "no-key": "Añade tu clave de Gemini en Ajustes para obtener este resumen.",
+      "invalid-key": "Google rechazó la clave. Revísala en Ajustes.",
+      "quota": "Se agotó la cuota de tu clave. Inténtalo más tarde.",
+      "model": "Google no conoce ese modelo. Revisa el nombre del modelo en Ajustes.",
+      "network": "No se pudo conectar con Google. Revisa tu conexión.",
+      "other": "La solicitud de IA falló. Inténtalo más tarde."
+    },
+    "notSet": "Sin configurar",
+    "set": "Configurar",
+    "clear": "Borrar"
   }
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useReducer, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { fmtToday } from "./lib/dates.js";
+import { fmtToday, fmtTime } from "./lib/dates.js";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { supabase, readStoredSession } from "./lib/supabase.js";
@@ -9,25 +9,23 @@ import { otherAccountClearedMessage, requestNoteFlush } from "./lib/noteFlush.js
 import { claimForUser, readOwner, isPageStale, watchPageStale, reloadStalePage, takeStaleReloadNotice, STALE_RELOAD_FALLBACK_MS } from "./lib/deviceOwner.js";
 import { isRecoveryPending, subscribeRecovery } from "./lib/passwordRecovery.js";
 import { isGuestMode, setGuestMode } from "./lib/guestMode.js";
-import { scheduleOriginStamp } from "./lib/originMarker.js";
-import { watchAppOpens } from "./lib/appOpens.js";
 import { refreshEntitlement } from "./lib/entitlement.js";
 import { wipeAccountLocalData } from "./lib/accountWipe.js";
+import { getAiKey } from "./lib/aiKey.js";
 import StorageAlert from "./features/settings/StorageAlert.jsx";
 import TimerPill from "./features/timer/TimerPill.jsx";
 import { useAccountAvatar } from "./lib/useAccountAvatar.js";
-import ReferralPrompt from "./features/referral/ReferralPrompt.jsx";
-import PolicyUpdatedNote from "./features/errors/PolicyUpdatedNote.jsx";
 import { setReportScreen } from "./lib/errorReports.js";
-import { inheritFromNexus } from "./lib/suiteSso.js";
 import { hydrateOnboardedFromCloud, markOnboardedCloud } from "./lib/onboardingCloud.js";
 import * as sync from "./lib/sync.js";
 import * as outbox from "./lib/outbox.js";
-import { reconcileUnsynced } from "./lib/reconcile.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
+import { withoutQueuedDeletes } from "./lib/pushDiff.js";
+import { assignmentAttachmentOps } from "./lib/childDeletes.js";
+import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
 import { pastSessionDraft } from "./lib/pastSession.js";
-import { isOpenPlan, nextPlanStartAt, planSaveSteps, planToOffer } from "./lib/planRun.js";
+import { isOpenPlan, nextPlanStartAt, nextPlanSoon, planSaveSteps, planToOffer } from "./lib/planRun.js";
 import { timerPlanId } from "./lib/timerSnapshot.js";
 import { onUndoOffer, UNDO_MS } from "./lib/doneList.js";
 import "./styles/notebook.css";
@@ -59,11 +57,12 @@ import { AccountAvatar } from "./lib/avatar.jsx";
 import { useShellTier, useSidebarRail } from "./lib/useShell.js";
 import { enterSubmit } from "./lib/imeSubmit.js";
 import { rehydrateState } from "./app/rehydrate.js";
+import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
 import { usePersistState } from "./app/usePersistState.js";
 import { useGradeScaleSync } from "./app/useGradeScaleSync.js";
 import { useReminders } from "./app/useReminders.js";
 import { useWidgets } from "./app/useWidgets.js";
-import { useOutboxTriggers, useReminderActions } from "./app/useAppEvents.js";
+import { useOutboxTriggers, useReminderActions, useFocusEndAlarm, useDeepLinks } from "./app/useAppEvents.js";
 import { useNoteSync } from "./app/useNoteSync.js";
 import { useCloudPushers } from "./app/useCloudPushers.js";
 
@@ -98,6 +97,8 @@ const SaveSessionSheet = lazy(loadSaveSessionSheet);
 // chunk.
 // v1.21.1 (limecore#87): it also mounts the one-time opt-in question.
 const FdroidUpdateNote = lazy(() => import("./features/update/FdroidUpdateNote.jsx"));
+// StudyDesk#260 — "StudyDesk is on your computer too", once per account.
+const ComputerAppsNote = lazy(() => import("./features/update/ComputerAppsNote.jsx"));
 const GradesView = lazy(() => import("./features/grades/GradesView.jsx"));
 const SessionsView = lazy(() => import("./features/sessions/SessionsView.jsx"));
 const NotebookView = lazy(() => import("./features/notebook/NotebookView.jsx"));
@@ -120,6 +121,10 @@ const AddExamModal = lazy(() => import("./features/plan/AddExamModal.jsx"));
 const OnboardingView = lazy(() => import("./features/onboarding/OnboardingView.jsx"));
 // v1.20 (limecore#71): almost every launch never shows it.
 const ReportPromptCard = lazy(() => import("./features/settings/ReportPromptCard.jsx"));
+// v1.22 (limecore#126): the referral question and the policy-update note are
+// one-off cards over a screen that is already up, so they load on demand too.
+const ReferralPrompt = lazy(() => import("./features/referral/ReferralPrompt.jsx"));
+const PolicyUpdatedNote = lazy(() => import("./features/errors/PolicyUpdatedNote.jsx"));
 
 // ── Root App ──────────────────────────────────────────────────────────────────
 export default function App() {
@@ -199,6 +204,15 @@ export default function App() {
   // its useState had run.
   const [onboardChecked, setOnboardChecked] = useState(false);
   usePersistState(state);
+  // v1.22 (limecore#122): AI runs only on the user's own key. An install that
+  // was switched on for the old server path, or whose key is gone, is off.
+  const aiOn = state.aiEnabled;
+  useEffect(() => {
+    if (!aiOn) return;
+    let live = true;
+    void getAiKey().then((k) => { if (live && !k) dispatch({ type: "SET_AI_ENABLED", on: false }); });
+    return () => { live = false; };
+  }, [aiOn]);
 
   useReminders({ onboarded, state, t });
 
@@ -231,6 +245,7 @@ export default function App() {
   const openPlanStart = useCallback((planId) => { if (planId) setPlanOffer(planId); }, []);
 
   useReminderActions(dispatch, openPlanStart);
+  useFocusEndAlarm();
   // Notifications are only scheduled after onboarding completes — never on first open
   const handleOnboardingComplete = useCallback((courseData, opts = {}) => {
     if (courseData) {
@@ -258,6 +273,9 @@ export default function App() {
   // misclick never needs the Done list. See lib/doneList.js.
   const [undoOffer, setUndoOffer] = useState(null);
   useEffect(() => onUndoOffer(setUndoOffer), []);
+  // StudyDesk#267 — "Deleted · Undo" while a one-tap delete waits to be pushed.
+  const [heldDel, setHeldDel] = useState(null);
+  useEffect(() => onHeldDelete(() => setHeldDel(heldDeleteOffer())), []);
   useEffect(() => {
     if (!undoOffer) return undefined;
     const id = setTimeout(() => setUndoOffer(null), UNDO_MS);
@@ -275,6 +293,8 @@ export default function App() {
   useGradeScaleSync(state, dispatch, session?.user?.id, showFlash, t);
 
   const { onDeleteNote } = useNoteSync({ state, session, pulledOnce, remoteStampsRef, dispatch });
+  // StudyDesk#259: the live chip / Now Bar for every running focus timer.
+  useFocusChip(state.focusChip, t);
 
   // v1.13 Item 1a — the escape hatch offered by StorageAlert.
   //
@@ -380,7 +400,9 @@ export default function App() {
         otherAccountNoticeRef.current?.(unsent);
       }
       setSession(s);
-      scheduleOriginStamp(s?.user ?? null);
+      // v1.22 (limecore#126): loaded on demand. The stamp was already deferred
+      // off the auth callback (see originMarker.js), and it is fire-and-forget.
+      if (s?.user) void import("./lib/originMarker.js").then((m) => m.scheduleOriginStamp(s.user), () => {});
       // v1.1 — any successful sign-in clears guestMode so the user resumes
       // normal session-based flow. Without this, a user who signed out
       // (which sets guestMode=true to prevent next-launch auto-inherit
@@ -415,7 +437,13 @@ export default function App() {
     const inherit = async () => {
       if (isGuestMode() || !Capacitor.isNativePlatform()) return null;
       try {
-        const result = await inheritFromNexus({ onlyUserId: readOwner() || undefined });
+        // v1.22 (limecore#126): loaded here, not at startup. A signed-out launch
+        // shows AuthGate next, which imports the same module, so this costs no
+        // extra chunk; a failed load lands in the catch like a failed probe.
+        const { inheritFromNexus } = await import("./lib/suiteSso.js");
+        // limecore#113: a guest choice or a sign-in made while this ran wins.
+        const shouldAbort = async () => isGuestMode() || !!(await supabase.auth.getSession()).data.session;
+        const result = await inheritFromNexus({ onlyUserId: readOwner() || undefined, shouldAbort });
         if (result.ok) return (await supabase.auth.getSession()).data.session;
       } catch (e) {
         console.warn("[studydesk] auto-inherit on init failed:", e);
@@ -480,6 +508,8 @@ export default function App() {
   useEffect(() => {
     // No session: the previous user's effect cleanup has already stopped live
     // sync, and loading the engine just to stop it would be wasted bytes.
+    // StudyDesk#267: whose outbox a held delete may be queued into.
+    setHeldDeleteUser(session?.user?.id ?? null);
     if (!session) {
       pulledOnceRef.current = false;
       setPulledOnce(false);
@@ -497,6 +527,8 @@ export default function App() {
     remoteStampsRef.current = null;
     // StudyDesk#254: queue an automatic save a run that died left held.
     replayHeld(session.user.id, outbox.enqueue);
+    // StudyDesk#267: a one-tap delete a run that died left held.
+    replayHeldDelete(session.user.id, outbox.enqueue);
     let cancelled = false;
     let lastPullAt = NaN;
     // v1.20 (#202) — Focus Sync, loaded with the live-sync engine below.
@@ -509,8 +541,20 @@ export default function App() {
       // v1.20 (#156): progress counters live outside the reducer; their store
       // loads on demand, so this costs nothing until counters are in use.
       if (localStorage.getItem("sd-counters")) void import("./lib/counterStore.js").then((m) => m.refreshCounters());
+      // v1.22 (limecore#126): the reconciler loads on demand. The import starts
+      // with the pull and is awaited before the merge, so everything from the
+      // merge to the reconcile below still runs in one synchronous step, against
+      // the pre-merge state. A failed load (only possible on the web, after a
+      // deploy) skips this one reconcile; the next pull runs it.
+      const reconcileLoad = import("./lib/reconcile.js").catch((e) => {
+        console.warn("[StudyDesk] reconcile failed to load:", e);
+        return null;
+      });
       try {
-        const remote = await sync.pullAllStudyData();
+        // StudyDesk#232: a row deleted here whose delete is still queued must
+        // not come back with the server's live copy.
+        const remote = withoutQueuedDeletes(await sync.pullAllStudyData(), [...outbox.queuedItems(), ...heldDeleteItems()]);
+        const reconcile = await reconcileLoad;
         // StudyDesk#72 — stamps first, merge second. The merge re-runs the
         // push effects, and they must already know which rows are just the
         // server's own copy coming back.
@@ -527,8 +571,8 @@ export default function App() {
         // Runs against the PRE-merge local state on purpose: the merge only
         // adds remote rows, and local-only is precisely what we are looking
         // for. Cheap when there is nothing to do — two set builds and a walk.
-        if (!cancelled) {
-          const queued = reconcileUnsynced(stateRef.current, remote, outbox);
+        if (!cancelled && reconcile) {
+          const queued = reconcile.reconcileUnsynced(stateRef.current, remote, outbox, { userId: session.user?.id });
           if (queued) console.warn(`[StudyDesk] reconcile: re-queued ${queued} unsynced row(s)`);
         }
       } catch (e) {
@@ -572,7 +616,7 @@ export default function App() {
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
       try {
-        const remote = await sync.pullStudyTables(tables);
+        const remote = withoutQueuedDeletes(await sync.pullStudyTables(tables), [...outbox.queuedItems(), ...heldDeleteItems()]);
         if (cancelled) return;
         remoteStampsRef.current = mergeStamps(remoteStampsRef.current, remote);
         dispatch({ type: "MERGE_REMOTE", remote });
@@ -622,11 +666,22 @@ export default function App() {
   const [autoSaved, setAutoSaved] = useState(null); // { key, pending, steps, restore } | null
   const autoSaveSettled = useRef(new WeakSet());
   const lastAutoRound = useRef(null);
+  // StudyDesk#273 — at the end of a timer round, the next block starting within
+  // the hour (not the one just run), as one quiet line on the save sheet or the
+  // auto-save bar: "Next: Physics · 16:00 · Start now".
+  const nextBlockAfter = (payload) => {
+    if (!payload.runId && !payload.completed) return null;
+    const p = nextPlanSoon(state.plannedSessions, Date.now(), { excludeId: payload.planId || null });
+    if (!p) return null;
+    const c = p.subjectId ? state.courses[p.subjectId] : null;
+    return { id: p.id, title: p.title || (c && !c.deletedAt ? c.name : null) || t('notif.planFallback'), time: fmtTime(p.startsAt) };
+  };
   const onTimerComplete = (payload) => {
+    const next = nextBlockAfter(payload);
     // Only a round the timer finished. Stop, Skip and Log a past session still
     // raise the sheet: someone is there and acting, and a cut-short length is
     // worth a look before it counts.
-    if (!state.autoSaveSessions || !payload.completed) { setPendingSession(payload); return; }
+    if (!state.autoSaveSessions || !payload.completed) { setPendingSession(next ? { ...payload, next } : payload); return; }
     // One save per round. A completion can be reported twice (the tick's
     // state updater calls it, and React may run an updater twice), and the
     // second report differs (the first clears the run's start and id), so
@@ -653,8 +708,13 @@ export default function App() {
     // StudyDesk#253 / #254: reconcile skips these ids, and the ops survive the
     // app dying inside the window (lib/autoSaveHold.js).
     hold(restore.sessionId, planId, session?.user?.id, steps.outbox);
-    setAutoSaved({ key: Date.now(), pending: payload, steps, restore });
+    setAutoSaved({ key: Date.now(), pending: payload, steps, restore, next });
   };
+  // StudyDesk#289 — Pause / +5 min / End from the focus chip. End raises the
+  // save sheet with the block it finished, as the Timer screen's Stop does.
+  useFocusActions((session) => onTimerComplete(session), () => startFocusFor({}));
+  // limecore#127 — the focus Quick Settings tile follows the timer.
+  useFocusTile(t);
   // Push when the window closes, or at once if the app is hidden first. Each
   // save is pushed (or undone) exactly once, however often this re-runs.
   useEffect(() => {
@@ -747,7 +807,7 @@ export default function App() {
     }
   }, [state.view]);
 
-  useCloudPushers({ session, state, pulledOnce, pulledOnceRef, remoteStampsRef, showFlash, t });
+  useCloudPushers({ session, state, pulledOnce, remoteStampsRef, showFlash, t });
 
   // ── v1.19 (#185) — scheduled block → timer ────────────────────────────────
   // Blocks already offered (or snoozed) in this run of the app, so coming
@@ -805,6 +865,45 @@ export default function App() {
     setPlanOffer(null);
   }, [offerPlan, state.courses]);
 
+  // StudyDesk#272 — one tap from a Next Up suggestion or an exam card to a
+  // focus block for that course, the task prefilled. No plan, so the block
+  // runs at the user's own length (TimerView uses customFocus when minutes is
+  // null) and saves as an ordinary session.
+  const startFocusFor = useCallback(({ subjectId, label }) => {
+    setTimerStartReq({ nonce: Date.now(), planId: null, subjectId: subjectId || '', minutes: null, label: label || '' });
+    setTimerSub('timer');
+    dispatch({ type: 'SET_VIEW', view: 'timer' });
+  }, []);
+
+  // limecore#127 — deep links (launcher shortcuts, the other suite apps). A
+  // link that arrives before the app can show it (signed out, onboarding,
+  // still loading) waits, so sign-in comes first and the target after.
+  const pendingLink = useRef(null);
+  const [linkTick, setLinkTick] = useState(0);
+  useDeepLinks((route) => { pendingLink.current = route; setLinkTick((n) => n + 1); });
+  const linkReady = session !== undefined && (session !== null || guest) && onboarded;
+  useEffect(() => {
+    if (!linkReady || !pendingLink.current) return undefined;
+    // Applied on the next tick: navigation is state, not part of this render.
+    const id = setTimeout(() => {
+      const r = pendingLink.current;
+      pendingLink.current = null;
+      if (!r) return;
+      if (r.view === "today") dispatch({ type: "SET_VIEW", view: "actions" });
+      else if (r.view === "timer") {
+        if (r.startFocus) startFocusFor({});
+        else { setTimerSub("timer"); dispatch({ type: "SET_VIEW", view: "timer" }); }
+      } else if (r.view === "course" && state.courses[r.courseId] && !state.courses[r.courseId].deletedAt) {
+        dispatch({ type: "SET_VIEW", view: "status", course: r.courseId });
+      } else {
+        dispatch({ type: "SET_VIEW", view: "plan" });
+        if (r.addAssignment) setShowAddAsgn(true);
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkReady, linkTick]);
+
   const snoozePlanOffer = useCallback(() => {
     if (!offerPlan) return;
     const id = offerPlan.id;
@@ -842,7 +941,16 @@ export default function App() {
   // v1.12 Item 0 — retention. Mount-only and deliberately independent of the
   // auth effect: the trigger is the app being foregrounded, not a session
   // arriving. Guests and same-day repeats are filtered inside recordAppOpen.
-  useEffect(() => watchAppOpens(), []);
+  //
+  // v1.22 (limecore#126): the module loads on demand, a moment after mount.
+  // The row is keyed on the local date, so a few milliseconds change nothing.
+  useEffect(() => {
+    let stop = null;
+    let cancelled = false;
+    import("./lib/appOpens.js").then((m) => { if (!cancelled) stop = m.watchAppOpens(); },
+      (e) => console.warn("[studydesk] app-open tracking failed to load:", e));
+    return () => { cancelled = true; stop?.(); };
+  }, []);
 
 
   // v1.12 Item 5 — supporter entitlement. Keyed on the user id rather than the
@@ -1118,12 +1226,23 @@ export default function App() {
           {/* v1.16 (#67) — Android only, once a day, off in Settings. Renders
               nothing unless F-Droid has a newer build than this one. */}
           <Suspense fallback={null}><FdroidUpdateNote signedIn={!!session && !guest} /></Suspense>
+          {state.view==="actions" && session?.user && !guest && Capacitor.isNativePlatform() && (
+            <Suspense fallback={null}><ComputerAppsNote user={session.user} hasData={Object.values(state.courses).some((c) => c && !c.deletedAt)} /></Suspense>
+          )}
           {(urgent.length>0||urgentExams.length>0)&&state.view==="plan"&&(
             <div className="urgent-banner"><span>⚠️</span><div>
               <strong>{t('av.chrome.urgent')}</strong> —{" "}
-              {urgentExams.map((e,i)=><span key={e.id} style={{color:"var(--exam)"}}>{t('av.chrome.examPrefix',{title:e.title})}{i<urgentExams.length-1?", ":""}</span>)}
-              {urgent.length>0&&urgentExams.length>0&&", "}
-              {urgent.map((a,i)=><span key={a.id}>{a.title}{i<urgent.length-1?", ":""}</span>)}
+              {/* StudyDesk#282: the first two, then a count. Listing every
+                  item ran to five lines at 360 px and pushed the list down;
+                  the full list is right below. */}
+              {(() => {
+                const items = [
+                  ...urgentExams.map((e) => <span key={e.id} style={{color:"var(--exam)"}}>{t('av.chrome.examPrefix',{title:e.title})}</span>),
+                  ...urgent.map((a) => <span key={a.id}>{a.title}</span>),
+                ];
+                const shown = items.slice(0, 2);
+                return <>{shown.map((el, i) => <span key={el.key}>{i > 0 ? ", " : ""}{el}</span>)}{items.length > 2 && <span>{" "}{t('av.chrome.moreCount',{n:items.length - 2})}</span>}</>;
+              })()}
             </div></div>
           )}
           {/* v1.15 Item 2 — the phone had no equivalent of the sidebar's course
@@ -1176,7 +1295,7 @@ export default function App() {
                 {planSub==="timetable" &&
                   <TimetableView state={state} dispatch={dispatch} session={session} showFlash={showFlash}/>}
                 {planSub==="list" &&
-                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onEditCourse={(c)=>setEditingCourse(c)} onOpenCalendar={()=>choosePlanSub("calendar")}/>}
+                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onEditCourse={(c)=>setEditingCourse(c)} onOpenCalendar={()=>choosePlanSub("calendar")} onStartFocus={startFocusFor}/>}
                 </Suspense>
               </div>
             </>
@@ -1187,8 +1306,8 @@ export default function App() {
               read `undefined`. StatusView existed but was never mounted. It is
               the course-detail pane of the three-pane layout, so it lands here
               rather than being patched out of the sidebar. */}
-          {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)}/>}
-          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onFirstStep={goFirstStep} onStartPlan={openPlanStart}/>}
+          {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
+          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor}/>}
           {/* v1.9 Item 14a — Grades gains a Trends sub-tab. The analytics read
               grades AND study sessions together, and "how am I doing" is the
               question this screen already answers, so it belongs here rather
@@ -1280,9 +1399,12 @@ export default function App() {
       }}
       onDelete={()=>{
         const id=editingCourse.id;
+        // StudyDesk#244: the course's assignments go, and their attachments with them.
+        const fileOps = assignmentAttachmentOps(state.attachments, state.assignments.filter((a)=>a.courseId===id).map((a)=>a.id));
         dispatch({type:"DELETE_COURSE",id});
         setEditingCourse(null); showFlash(t('av.flash.courseDeleted'));
         if (session) outbox.enqueue("delete_subject", { id });
+        if (session) for (const [kind, payload] of fileOps) outbox.enqueue(kind, payload);
       }}
       onClose={()=>setEditingCourse(null)}/></Suspense>}
     {offerPlan && isOpenPlan(offerPlan) && (
@@ -1299,14 +1421,17 @@ export default function App() {
       <Suspense fallback={null}><SaveSessionSheet
         pending={pendingSession}
         courses={courses}
-        canDebrief={!!session && state.aiEnabled}
+        canDebrief={state.aiEnabled}
         onClose={()=>setPendingSession(null)}
-        onSave={async (save) => {
+        onSave={async (save, startNext) => {
           const steps = sessionSteps(pendingSession, save);
           for (const a of steps.actions) dispatch(a);
+          const next = pendingSession.next;
           setPendingSession(null);
           showFlash(t('av.flash.logged', { n: save.durationMinutes }));
           if (session) for (const [op, payload] of steps.outbox) outbox.enqueue(op, payload);
+          // StudyDesk#273: saved first, then the next block's start sheet.
+          if (startNext && next) openPlanStart(next.id);
         }}
       /></Suspense>
     )}
@@ -1314,17 +1439,28 @@ export default function App() {
         launch; never to a guest or over onboarding. It decides for itself. */}
     {onboarded && session?.user && !guest && <Suspense fallback={null}><ReportPromptCard/></Suspense>}
     {flash&&<div className="flash">{flash}</div>}
-    {undoOffer&&(
+    {heldDel&&(
+      <div className="undo-bar" role="status" key={heldDel.key}>
+        <span className="undo-bar-text">{heldDel.title}</span>
+        <button type="button" onClick={()=>{ const r = undoHeldDelete(); if (r) dispatch(r); }}>{t('done.undo')}</button>
+      </div>
+    )}
+    {undoOffer&&!heldDel&&(
       <div className="undo-bar" role="status" key={undoOffer.key}>
         <span className="undo-bar-text">{t('done.markedDone', { title: undoOffer.title })}</span>
         <button type="button" onClick={()=>{ dispatch(undoOffer.undo); setUndoOffer(null); }}>{t('done.undo')}</button>
       </div>
     )}
-    {autoSaved&&!undoOffer&&(
-      <div className="undo-bar" role="status" key={autoSaved.key}>
+    {autoSaved&&!undoOffer&&!heldDel&&(
+      <div className={"undo-bar"+(autoSaved.next?" undo-bar--next":"")} role="status" key={autoSaved.key}>
         <span className="undo-bar-text">{t('av.flash.logged', { n: autoSaved.pending.durationMinutes })}</span>
         <button type="button" onClick={()=>undoAutoSave(true)}>{t('common.edit')}</button>
         <button type="button" onClick={()=>undoAutoSave(false)}>{t('done.undo')}</button>
+        {/* StudyDesk#273 — the next block, one tap away. The save stands. */}
+        {autoSaved.next&&<div className="undo-bar-next">
+          <span className="undo-bar-text">{t('timer.nextBlock', { title: autoSaved.next.title, time: autoSaved.next.time })}</span>
+          <button type="button" onClick={()=>openPlanStart(autoSaved.next.id)}>{t('timer.startNow')}</button>
+        </div>}
       </div>
     )}
     {accountNotice&&(
@@ -1336,9 +1472,9 @@ export default function App() {
     {/* Item 8 — asks once per account, only inside the account-age window,
         and only once onboarding is out of the way. Guests have no auth
         metadata to write to, so `session?.user` is the whole gate. */}
-    {onboarded && session?.user && <ReferralPrompt user={session.user}/>}
+    {onboarded && session?.user && <Suspense fallback={null}><ReferralPrompt user={session.user}/></Suspense>}
     {/* v1.16 (limecore#16) — once, for people who used StudyDesk under the
         old policy; pinned to the top edge, clear of the referral corner. */}
-    {onboarded && <PolicyUpdatedNote/>}
+    {onboarded && <Suspense fallback={null}><PolicyUpdatedNote/></Suspense>}
   </>);
 }

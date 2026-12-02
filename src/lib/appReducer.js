@@ -133,6 +133,14 @@ export function reducer(state, action) {
     // local state never holds a tombstone and no render site needs a new guard.
     case "ADD_ASSIGNMENT":  { const a={id:action.id||newSyncId(),courseId:action.courseId,title:action.title,type:action.assignType,dueDate:action.dueDate,dueTime:normalizeDueTime(action.dueTime),notes:action.notes||"",done:false,updatedAt:action.updatedAt||stampNow()}; return {...state,assignments:[...state.assignments,a]}; }
     case "TOGGLE_ASSIGNMENT": return {...state,assignments:state.assignments.map(a=>a.id===action.id?{...a,done:!a.done,updatedAt:stampNow()}:a)};
+    // StudyDesk#239: one-way, for a reminder's "Mark done". A reminder can
+    // still be in the tray after the assignment was ticked here or on another
+    // device, and a toggle from it reopened the assignment everywhere.
+    case "SET_ASSIGNMENT_DONE": {
+      const a = state.assignments.find((x) => x.id === action.id);
+      if (!a || a.done) return state;
+      return {...state,assignments:state.assignments.map(x=>x.id===action.id?{...x,done:true,updatedAt:stampNow()}:x)};
+    }
     case "EDIT_ASSIGNMENT":   return {...state,assignments:state.assignments.map(a=>a.id===action.id?{...a,title:action.title,dueDate:action.dueDate,dueTime:normalizeDueTime(action.dueTime),notes:action.notes,updatedAt:stampNow()}:a)};
     case "DELETE_ASSIGNMENT": return {...state,assignments:state.assignments.filter(a=>a.id!==action.id)};
     // v1.13 Tier 3 — upsert by id, for the calendar feed.
@@ -147,6 +155,14 @@ export function reducer(state, action) {
     // `type` field into an action would silently overwrite the action name —
     // so this one takes an explicit `row` instead of being spread, which
     // makes that class of mistake impossible rather than merely documented.
+    // limecore#96 — a calendar-feed row moves to its account-scoped id. The
+    // row keeps everything the user did to it; only its id changes, and the
+    // new stamp makes the pusher upload it (and tombstone the old id).
+    case "REKEY_ASSIGNMENT": {
+      if (!action.from || !action.to || action.from === action.to) return state;
+      if (state.assignments.some(a => a.id === action.to)) return state;
+      return {...state,assignments:state.assignments.map(a=>a.id===action.from?{...a,id:action.to,updatedAt:stampNow()}:a)};
+    }
     case "UPSERT_ASSIGNMENT": {
       const row = action.row || {};
       if (!row.id) return state;
@@ -306,10 +322,13 @@ export function reducer(state, action) {
       // longer resolves, and resolveTermRange would then inherit dates from
       // further up the tree and draw those lessons across the wrong months.
       const doomed = new Set([action.id, ...(action.descendantIds || [])]);
+      // StudyDesk#245: and the attendance marks on those lessons.
+      const gone = new Set((state.timetableEntries || []).filter(e => doomed.has(e.termId)).map(e => e.id));
       return {
         ...state,
         academicTerms: (state.academicTerms || []).filter(x => !doomed.has(x.id)),
         timetableEntries: (state.timetableEntries || []).filter(e => !doomed.has(e.termId)),
+        attendance: (state.attendance || []).filter(a => !gone.has(a.timetableEntryId)),
       };
     }
     case "ADD_TT_ENTRY": {
@@ -356,8 +375,9 @@ export function reducer(state, action) {
           : (e.weekParity ?? null),
         updatedAt: stampNow(),
       })};
+    // StudyDesk#245: a lesson's attendance marks go with it.
     case "DELETE_TT_ENTRY":
-      return { ...state, timetableEntries: (state.timetableEntries || []).filter(e => e.id !== action.id) };
+      return { ...state, timetableEntries: (state.timetableEntries || []).filter(e => e.id !== action.id), attendance: (state.attendance || []).filter(a => a.timetableEntryId !== action.id) };
     // v1.14 Item 6a — dropping every day of a multi-weekday lesson at once.
     // Takes explicit ids rather than a seriesId so the reducer deletes exactly
     // what the caller counted and showed in the confirmation, with no chance of
@@ -365,7 +385,7 @@ export function reducer(state, action) {
     case "DELETE_TT_ENTRIES": {
       const ids = new Set(action.ids || []);
       if (!ids.size) return state;
-      return { ...state, timetableEntries: (state.timetableEntries || []).filter(e => !ids.has(e.id)) };
+      return { ...state, timetableEntries: (state.timetableEntries || []).filter(e => !ids.has(e.id)), attendance: (state.attendance || []).filter(a => !ids.has(a.timetableEntryId)) };
     }
 
     // ── Assignment attachments (v1.10) ──
@@ -449,6 +469,15 @@ export function reducer(state, action) {
     // v1.21 (#205) — Undo / Edit on an automatic save: put the rows it touched
     // back exactly as they were (a null row means "it did not exist": remove
     // it, no tombstone, since nothing was pushed yet).
+    // StudyDesk#267 — Undo on a one-tap delete: the row comes back exactly as
+    // it was (its own stamps), replacing a local tombstone or re-adding a row
+    // that was removed. Its server delete was never queued (heldDelete.js).
+    case "RESTORE_DELETED": {
+      const key=action.list, row=action.row;
+      if (!["assignments","exams","grades","studySessions"].includes(key) || !row?.id) return state;
+      const list=state[key]||[];
+      return {...state,[key]:list.some(x=>x.id===row.id)?list.map(x=>x.id===row.id?row:x):[...list,row]};
+    }
     case "RESTORE_ROWS": {
       const put=(list,id,row)=>!id?list:row?(list||[]).map(x=>x.id===id?row:x):(list||[]).filter(x=>x.id!==id);
       return {...state,studySessions:put(state.studySessions,action.sessionId,action.session),plannedSessions:put(state.plannedSessions,action.planId,action.plan)};

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { analyseStudySession } from '../../lib/aiStudyDebrief.js';
+import { AI_ERRORS } from '../../lib/aiProvider.js';
 import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
@@ -39,22 +40,23 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   const [invalid, setInvalid] = useState(null);
   // v1.3 (BUG-22) — optional focus quality. null = skipped (the default).
   const [focus, setFocus] = useState(null);
-  // v1.4 — optional AI debrief. The user types what they covered; the cloud
-  // Gemini proxy extracts structured fields. All null when skipped.
+  // v1.4 — optional AI debrief. The user types what they covered; Gemini, on
+  // the user's own key (v1.22, limecore#122), extracts structured fields. All
+  // null when skipped. `debriefError` is why it failed, so it can be fixed.
   const [debriefText, setDebriefText] = useState('');
   const [analysing, setAnalysing] = useState(false);
   const [debrief, setDebrief] = useState(null);
-  const [debriefError, setDebriefError] = useState(false);
+  const [debriefError, setDebriefError] = useState(null);
 
   async function runAnalyse() {
     const t = debriefText.trim();
     if (!t || analysing) return;
     setAnalysing(true);
-    setDebriefError(false);
+    setDebriefError(null);
     const result = await analyseStudySession(t);
     setAnalysing(false);
-    if (result) setDebrief(result);
-    else setDebriefError(true);
+    if (result.ok) setDebrief(result.debrief);
+    else setDebriefError(result.error);
   }
 
   // Every rejection here has to SAY something. Both guards below used to be a
@@ -71,7 +73,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   //
   // Same shape as the OTP field in AuthGate: let the press land and name the
   // problem rather than swallowing the tap.
-  function submit() {
+  // `startNext` (StudyDesk#273): save, then open the next block's start sheet.
+  function submit(startNext = false) {
     const d = parseInt(duration, 10);
     if (!Number.isFinite(d) || d < 1 || d > 1440) { setInvalid('duration'); return; }
     let startedAt = pending.startedAt;
@@ -97,7 +100,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
             aiSessionSummary: debrief.sessionSummary || null,
           }
         : {}),
-    });
+    }, startNext);
   }
 
   return (
@@ -155,7 +158,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
 
         <div className="input-group">
           <div className="input-label">{t('ss.fNotes')}</div>
-          <input type="text" placeholder={t('ss.phNotes')} value={notes} onChange={(e) => setNotes(e.target.value)} {...enterSubmit(submit)} autoFocus />
+          <input type="text" placeholder={t('ss.phNotes')} value={notes} onChange={(e) => setNotes(e.target.value)} {...enterSubmit(() => submit())} autoFocus />
         </div>
 
         <div className="input-group">
@@ -232,7 +235,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
                   type="button"
                   className="btn-outline"
                   style={{ alignSelf: 'flex-start', marginTop: 2, fontSize: 12, padding: '4px 10px' }}
-                  onClick={() => { setDebrief(null); setDebriefError(false); }}
+                  onClick={() => { setDebrief(null); setDebriefError(null); }}
                 >
                   {t('ss.redo')}
                 </button>
@@ -257,8 +260,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
                     {analysing ? t('ss.analysing') : t('ss.analyse')}
                   </button>
                   {debriefError && (
-                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-                      {t('ss.analyseFail')}
+                    <span role="status" style={{ fontSize: 11, color: 'var(--muted)' }}>
+                      {AI_ERRORS.includes(debriefError) ? t(`ai.err.${debriefError}`) : t('ss.analyseFail')}
                     </span>
                   )}
                 </div>
@@ -273,8 +276,14 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
           </div>
         )}
 
+        {pending.next && (
+          <div className="ss-next">
+            <span>{t('timer.nextBlock', { title: pending.next.title, time: pending.next.time })}</span>
+            <button type="button" className="btn-outline btn-sm" onClick={() => submit(true)}>{t('timer.startNow')}</button>
+          </div>
+        )}
         <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-          <button className="btn" onClick={submit}>{t('ss.saveBtn')}</button>
+          <button className="btn" onClick={() => submit()}>{t('ss.saveBtn')}</button>
           <button className="btn-outline" onClick={onClose}>{t('ss.discard')}</button>
         </div>
       </div>

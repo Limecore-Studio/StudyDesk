@@ -38,12 +38,15 @@ public class UpcomingWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        WidgetMidnight.schedule(context);
         for (int id : ids) {
             manager.updateAppWidget(id, build(context));
         }
     }
 
     static void refreshAll(Context context) {
+        // v1.22 (StudyDesk#246): and again just after midnight.
+        WidgetMidnight.schedule(context);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, UpcomingWidget.class));
         for (int id : ids) {
@@ -79,6 +82,13 @@ public class UpcomingWidget extends AppWidgetProvider {
             }
         }
         views.setViewVisibility(R.id.upcoming_empty, shown == 0 ? View.VISIBLE : View.GONE);
+        // StudyDesk#258: Upcoming lists dated work only. When undated work is
+        // all there is, say where it is rather than "Nothing due".
+        if (snap.upcomingEmpty.length() > 0) {
+            views.setTextViewText(R.id.upcoming_empty, snap.upcomingEmpty);
+        } else {
+            views.setTextViewText(R.id.upcoming_empty, context.getString(R.string.widget_nothing_due));
+        }
 
         // "plan" surfaces the full list of upcoming work, which is what this
         // widget is a preview of. Same target the notification body-tap uses

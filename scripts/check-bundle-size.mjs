@@ -23,7 +23,11 @@ import { readFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BUDGET_KIB = 668; // v1.21 (StudyDesk#224): plan list, course pane, course modals and save sheet load on demand; measured 667.6 KiB (was 706 at 705.8)
+// v1.22 release: set back to the measured size, as the owner decided
+// (2026-11-19). During the v1.22 build it was 665 KiB, measured + 20 KiB of
+// headroom for fixes; the v1.22 release build measures 659.2 KiB (675,060 B).
+// Rounded up to the next whole KiB.
+const BUDGET_KIB = 660;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');

@@ -15,11 +15,13 @@ import { fmtTime } from '../../lib/dates.js';
 import { startFocus, stopFocus } from '../../lib/focusMode.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.js';
-import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion } from '../../lib/focusTimer.js';
+import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock } from '../../lib/focusTimer.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
-import { preferredDayStart, studyDayKey, todayStudyDayKey, dayKeyToDate } from '../../lib/studyDay.js';
+import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/studyDay.js';
+import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
 import '../../styles/timer.css';
+import { haptic } from '../../lib/haptic.js';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
 
@@ -102,7 +104,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   // handlePhaseEnd). Read once, from the state this mount restored.
   const [endedAway] = useState(() => (finishedWhileAway(_saved, _now) ? _saved.startedAt : null));
   const [session, setSession] = useState(_saved.session||0); // 0-3, cycles every 4
-  const [focusDone, setFocusDone] = useState(_saved.focusDone||0); // total focus sessions today
+  // StudyDesk#246: "today" means today. The count is stored with the study
+  // day it counts, and a different day starts it again from zero.
+  const [focusDone, setFocusDone] = useState(() => (_saved.focusDay === todayStudyDayKey(preferredDayStart()) ? (_saved.focusDone||0) : 0)); // focus sessions today
   const [task, setTask] = useState(_saved.task||"");
   // 2a — the free-form minutes box holds its own text while being typed and
   // commits on blur or Enter. Binding it straight to customFocus would clamp
@@ -204,7 +208,10 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
 
   // Vibration + beep on phase end
   const fireCompletionAlert = useCallback(() => {
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+    // limecore#130: the native haptic. navigator.vibrate did nothing on
+    // Android (the app never held VIBRATE). Only the timer running out gets
+    // here; a block finished while away completes quietly (quiet below).
+    haptic.success();
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const beep = (freq, start, dur) => {
@@ -435,6 +442,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     try {
       localStorage.setItem('sd-timer', JSON.stringify({
         customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode,
+        focusDay: todayStudyDayKey(preferredDayStart()),
         // v1.13 — read by timerSnapshot for the notebook's session scoping.
         courseId: courseId || null,
         startedAt: startedAtRef.current,
@@ -453,7 +461,8 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   }, [customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, courseId, planId, origin]);
 
 
-  const toggle = () => setRunning(r=>!r);
+  // limecore#130: light feedback for starting or pausing the timer.
+  const toggle = () => { haptic.light(); setRunning(r=>!r); };
   const reset = () => {
     setRunning(false);
     harvestFocus();
@@ -503,6 +512,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       return;
     }
     const m = clampFocus(Number(raw));
+    // StudyDesk#246: a paused, part-done block is offered for saving first,
+    // as Stop, Skip and a mode switch do; resetting the clock used to drop it.
+    if (phase === "focus" && m !== customFocus && secsLeft < customFocus*60) harvestFocus();
     setCustomFocus(m);
     setCustomText(String(m));
     if (phase === "focus") setSecsLeft(m*60);
@@ -529,6 +541,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     // A stopwatch has no phases, so the focus-phase check applies only to
     // Pomodoro. In stopwatch mode the counter IS the elapsed time.
     if (!sw && phaseRef.current !== 'focus') return;
+    // StudyDesk#240: a block completed in this same commit (the ended-while-
+    // away effect, then a plan's Start focus) was saved already.
+    if (!blockOnClock(runIdRef.current, phaseStartedAtRef.current)) return;
     const elapsedSecs = sw ? secsLeft : customFocusRef.current*60 - secsLeft;
     // A block abandoned in the first minute is a misclick, not a session.
     // v1.20 (#202): the block is over either way, so its run is too.
@@ -635,8 +650,21 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   const secsRef = useRef(secsLeft);
   useEffect(() => { secsRef.current = secsLeft; }, [secsLeft]);
 
+  // StudyDesk#259: outside Lock In the chip belongs to useFocusChip (App),
+  // which shows it for every running focus timer. Here only Lock In's own
+  // chip is posted, and cleared once when Lock In ends.
+  const lockInChipRef = useRef(false);
   useEffect(() => {
-    if (!lockedIn) { stopFocus(); return; }
+    if (!lockedIn) {
+      if (lockInChipRef.current) {
+        lockInChipRef.current = false;
+        stopFocus();
+        // Hand the chip back: the app-level owner re-reads the timer.
+        window.dispatchEvent(new CustomEvent(TIMER_CHANGE_EVENT));
+      }
+      return;
+    }
+    lockInChipRef.current = true;
     startFocus({
       title: t('timer.focusChipTitle'),
       text: running ? t('timer.focusChipRunning') : t('timer.focusChipPaused'),
@@ -654,7 +682,8 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
 
   // Leaving the screen — or the app going away entirely — must not strand a
   // pinned screen or a chip that outlives the session it describes.
-  useEffect(() => () => { stopFocus(); }, []);
+  // A plain timer's chip outlives this screen on purpose (#259).
+  useEffect(() => () => { if (lockInChipRef.current) stopFocus(); }, []);
 
   // v1.9 Item 14a follow-up — Lock In takes the whole screen, not just the
   // app's own chrome. On desktop the browser's tab strip and address bar are
@@ -759,13 +788,13 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       </div>
     </div>
     {!isStopwatch&&<div className="pomo-segments">
-      {[0,1,2,3].map(i=><div key={i} className={"pomo-seg"+(i<focusDone%4?"done":i===session&&phase==="focus"?"current":"")}/>)}
+      {[0,1,2,3].map(i=><div key={i} className={"pomo-seg"+(i<focusDone%4?" done":i===session&&phase==="focus"?" current":"")}/>)}
     </div>}
     <div className="pomo-controls">
       <button className="pomo-btn-sec" onClick={reset} title={t('av.tm.reset')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3.3-6.7"/><polyline points="3 3 3 8 8 8"/></svg>
       </button>
-      <button className={"pomo-btn-main"+(!running && secsLeft < totalSecs?" paused":"")} onClick={toggle}>
+      <button className={"pomo-btn-main"+(!running && secsLeft < totalSecs?" paused":"")} onClick={toggle} aria-label={running?t('av.tm.pause'):t('av.tm.start')}>
         {running
           ? <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>
           : <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg>
@@ -845,14 +874,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       // LOCAL date arithmetic and then read back with toISOString() — the same
       // UTC slice, so the bar a session landed in could be a week out for a
       // Sunday-evening or Monday-morning block. Both halves are local now.
-      const getWeekKey = (iso) => {
-        const key = studyDayKey(iso, dayStart);
-        if (!key) return null;
-        const d = dayKeyToDate(key);
-        const day = d.getDay(); const diff = d.getDate() - day + (day===0?-6:1);
-        const mon = new Date(d); mon.setDate(diff);
-        return studyDayKey(mon, 0);
-      };
+      // StudyDesk#246: from the user's week start, as the calendar does.
+      const ws = userWeekStart();
+      const getWeekKey = (iso) => studyWeekKey(iso, dayStart, ws);
       const weekMap = {};
       sessions.forEach(s => {
         const wk = getWeekKey(s.startedAt); if(!wk) return;

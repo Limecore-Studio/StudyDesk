@@ -42,7 +42,37 @@
                 <data android:scheme="com.studydesk.app" android:host="login-callback" />
             </intent-filter>
 
+            <!--
+                limecore#127: the router's deep links, com.studydesk.app://open/<route>
+                (today, plan, timer, course/<id>), for the launcher shortcuts below and
+                for the other suite apps. Same lowercase scheme as the login callback;
+                a separate host so neither handler sees the other's links.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.studydesk.app" android:host="open" />
+            </intent-filter>
+
+            <!-- limecore#127: long-press launcher shortcuts (res/xml/shortcuts.xml). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+
         </activity>
+
+        <!-- limecore#127: the focus Quick Settings tile (FocusTileService). No
+             permission of the app's own; BIND_QUICK_SETTINGS_TILE is held by
+             the system, which is the only caller. -->
+        <service
+            android:name=".FocusTileService"
+            android:exported="true"
+            android:label="@string/tile_focus_label"
+            android:icon="@drawable/ic_shortcut_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -80,6 +110,21 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_upcoming_info" />
+        </receiver>
+
+        <!-- v1.22 (StudyDesk#246): redraws the widgets just after midnight, so
+             "Today" / "Tomorrow" and the dots follow the calendar. Only this
+             app's own alarm reaches it. -->
+        <receiver
+            android:name=".WidgetMidnight"
+            android:exported="false">
+            <!-- StudyDesk#317: a clock or time-zone change redraws at once and
+                 moves the midnight alarm to the new zone's midnight. Both are
+                 system broadcasts a manifest receiver may still get on 8+. -->
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
     </application>
 

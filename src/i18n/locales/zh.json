@@ -55,9 +55,19 @@
     "deleteConfirm": "删除所有数据？",
     "yesDelete": "是，删除",
     "no": "否",
-    "colorSwatch": "颜色 {{hex}}",
+    "colorSwatch": "颜色：{{name}}",
     "colorCustom": "选择任意颜色",
-    "colorNone": "无颜色"
+    "colorNone": "无颜色",
+    "colorName": {
+      "red": "红色",
+      "amber": "琥珀色",
+      "green": "绿色",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "rust": "铁锈色",
+      "teal": "青色",
+      "plum": "梅子色"
+    }
   },
   "history": {
     "title": "学段历史 · 归档",
@@ -152,7 +162,12 @@
     "setPwSignOut": "改为退出登录",
     "errPwShort": "至少需要 {{n}} 个字符。",
     "errPwMismatch": "两次输入不一致。",
-    "errSetPassword": "新密码保存失败，请重试。"
+    "errSetPassword": "新密码保存失败，请重试。",
+    "nexusErr": {
+      "unavailable": "未安装 Nexus Command Center，或无法连接。",
+      "noSession": "请先登录 Nexus Command Center，然后重试。",
+      "failed": "Nexus 登录失败。请正常登录。"
+    }
   },
   "settings": {
     "errorReports": "发送错误报告",
@@ -218,7 +233,7 @@
     "pullLatest": "立即拉取最新",
     "retrying": "重试中…",
     "retryNow": "立即重试",
-    "syncNote": "实时同步在约 1.5 秒内应用传入的更改。传出的写入通过本地发件箱进行，在网络恢复和应用恢复时自动重试。",
+    "syncNote": "你在其他设备上的更改会在几秒内出现。离线时的更改会先保存在这里，联网后自动发送。",
     "gradeScale": "成绩制度",
     "gradeNote": "IB：1–7 制上的加权平均。US：每门课百分比 → 4.0 绩点，再按学分加权。本地存储 — 不同步。",
     "techDetails": "技术详情",
@@ -759,7 +774,8 @@
       "typeCustomPh": "填写类型（例如：演示）",
       "repeatUntil": "截止",
       "examRepeatSummary": "共 {{count}} 场考试，最后一场在 {{until}}",
-      "asgnRepeatSummary": "共 {{count}} 项作业，最后一项截止于 {{until}}"
+      "asgnRepeatSummary": "共 {{count}} 项作业，最后一项截止于 {{until}}",
+      "nextWeek": "下周"
     },
     "act": {
       "addManually": "手动添加",
@@ -783,7 +799,8 @@
       "loading": "加载中…",
       "updateShort": "有可用更新",
       "updateDownloading": "正在下载… {{percent}}%",
-      "updateReady": "重启以更新"
+      "updateReady": "重启以更新",
+      "moreCount": "另外 {{n}} 项"
     },
     "flash": {
       "courseAdded": "课程已添加",
@@ -831,7 +848,9 @@
     "today": "今天",
     "tomorrow": "明天",
     "noPlanToday": "今天没有安排",
-    "openPlan": "打开计划"
+    "openPlan": "打开计划",
+    "noDate": "无日期",
+    "upcomingOnlyDated": "这里只显示有日期的任务。没有日期的待办在 Next up 小组件里。"
   },
   "cal": {
     "title": "日历",
@@ -1060,7 +1079,17 @@
   "timer": {
     "focusChipTitle": "专注中",
     "focusChipRunning": "专注时段进行中",
-    "focusChipPaused": "已暂停"
+    "focusChipPaused": "已暂停",
+    "chipFocusTitle": "专注时段",
+    "chipStopwatchTitle": "秒表",
+    "chipResume": "继续",
+    "chipPlus5": "+5 分钟",
+    "chipEnd": "结束",
+    "nextBlock": "下一个：{{time}} · {{title}}",
+    "startNow": "立即开始",
+    "tileLeft": "剩余 {{n}} 分钟",
+    "tileRunning": "进行中",
+    "tileStart": "点按开始"
   },
   "notif": {
     "planLeadTitle": "学习时段将于 {{time}} 开始",
@@ -1073,7 +1102,11 @@
     "examTodayTitle": "📝 今天考试 — 祝你好运",
     "dueTomorrowTitle": "📋 明天截止",
     "dueTodayTitle": "📋 今天截止",
-    "markDone": "标记为完成"
+    "markDone": "标记为完成",
+    "focusEndTitle": "专注时段完成",
+    "focusEndBody": "该休息一下了。",
+    "breakEndTitle": "休息结束",
+    "breakEndBody": "准备好开始下一个专注时段了吗？"
   },
   "referral": {
     "eyebrow": "一个问题",
@@ -1289,12 +1322,43 @@
       "exam": "考试"
     },
     "markedDone": "已完成：{{title}}",
-    "undo": "撤销"
+    "undo": "撤销",
+    "deleted": "已删除：{{title}}"
   },
   "reportPrompt": {
     "title": "发送错误报告吗？",
     "body": "出现问题时，StudyDesk 可以把技术细节发给我们：应用版本、错误本身以及出错时所在的页面。绝不包含你输入的内容。你可以在设置中更改。",
     "yes": "好，发送",
     "notNow": "暂不"
+  },
+  "computer": {
+    "eyebrow": "在电脑上",
+    "title": "在电脑上使用 StudyDesk",
+    "body": "你的课程、截止日期和学习记录会同步到网页版和 Windows 版。用同一个账号登录即可。",
+    "web": "打开网页版",
+    "windows": "下载 Windows 版",
+    "dismiss": "知道了"
+  },
+  "ai": {
+    "keyLabel": "Gemini API 密钥",
+    "model": "模型",
+    "modelHint": "默认：{{model}}。如果 Google 停用该模型，请更改。",
+    "test": "测试",
+    "testing": "正在测试…",
+    "testOk": "密钥可用。",
+    "needKey": "添加你自己的 Gemini 密钥以开启 AI。",
+    "keyHelp": "在 aistudio.google.com 免费获取密钥。密钥只保存在此设备上，只发送给 Google。",
+    "terms": "请求从此设备直接发送给 Google，适用你自己 Google 账户的条款。Google 的免费层可能会用你发送的内容改进其模型，且在欧盟、英国和瑞士不提供。",
+    "err": {
+      "no-key": "在设置中添加 Gemini 密钥即可获取此摘要。",
+      "invalid-key": "Google 拒绝了该密钥。请在设置中检查。",
+      "quota": "你的密钥配额已用完。请稍后再试。",
+      "model": "Google 不认识该模型。请在设置中检查模型名称。",
+      "network": "无法连接到 Google。请检查网络。",
+      "other": "AI 请求失败。请稍后再试。"
+    },
+    "notSet": "未设置",
+    "set": "设置",
+    "clear": "清除"
   }
 }

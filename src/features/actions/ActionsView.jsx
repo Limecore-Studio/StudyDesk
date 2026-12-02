@@ -8,8 +8,8 @@ import { enterSubmit } from "../../lib/imeSubmit.js";
 import FirstSteps from "../onboarding/FirstSteps.jsx";
 import { fmtTime } from "../../lib/dates.js";
 import { openPlansBetween } from "../../lib/planRun.js";
-import DoneList from "./DoneList.jsx";
 import { doneItems, isExpiredDoneAction, offerUndo } from "../../lib/doneList.js";
+import { haptic } from "../../lib/haptic.js";
 
 const BUCKETS = ["today", "this_week", "later"];
 const BUCKET_COLORS = {
@@ -21,8 +21,10 @@ const BUCKET_COLORS = {
 // ── ActionsView — Next Up ─────────────────────────────────────────────────────
 // v1.20 (StudyDesk#156) — progress counters, loaded when the panel renders.
 const CountersPanel = lazy(() => import('../counters/CountersPanel.jsx'));
+// v1.22 (limecore#126): the done sheet opens on a tap, never on first paint.
+const DoneList = lazy(() => import('./DoneList.jsx'));
 
-export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onFirstStep, onStartPlan }) {
+export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onFirstStep, onStartPlan, onStartFocus }) {
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.language || "en").split("-")[0];
   const langRef = useScrollSelectedIntoView();
@@ -30,7 +32,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   const [showDone, setShowDone] = useState(false);
   const doneCount = doneItems(state).length;
   const doneLink = doneCount>0&&<button type="button" className="done-open" onClick={()=>setShowDone(true)}>{t('done.open',{count:doneCount})}</button>;
-  const doneSheet = showDone&&<DoneList state={state} dispatch={dispatch} showFlash={showFlash} onClose={()=>setShowDone(false)}/>;
+  const doneSheet = showDone&&<Suspense fallback={null}><DoneList state={state} dispatch={dispatch} showFlash={showFlash} onClose={()=>setShowDone(false)}/></Suspense>;
   const [newText, setNewText] = useState(""); const [newBucket, setNewBucket] = useState("today"); const [newCourse, setNewCourse] = useState("");
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
   // v1.5 (5D) — active = non-archived. When every course is archived (a new
@@ -184,10 +186,13 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
             if(!toggle) return;
             dispatch(toggle);
             // v1.19 (#87) — a tick can be taken back for a few seconds.
-            if(!a.done) offerUndo(a.text, toggle);
+            // limecore#130: light feedback on checking it off.
+            if(!a.done){ haptic.light(); offerUndo(a.text, toggle); }
           }}/>
           <div className={"action-text"+(a.done?" done":"")}>{a.text}</div>
           {!a.suggested&&<button className="btn-danger-text" onClick={()=>dispatch({type:"DELETE_ACTION",id:a.id})}>×</button>}
+          {/* StudyDesk#272: the planned-block Start, where the app already knows the moment. */}
+          {a.suggested&&!a.done&&a.courseId&&onStartFocus&&<button className="btn btn-sm" style={{flexShrink:0}} onClick={()=>onStartFocus({subjectId:a.courseId,label:a.text})}>{t('pr.start')}</button>}
           {a.suggested&&<span style={{fontFamily:"var(--font-mono)",fontSize:9,color:"#1a5c9e",letterSpacing:"0.06em",flexShrink:0}}>{t('av.act.auto')}</span>}
         </div>)}
       </div>;

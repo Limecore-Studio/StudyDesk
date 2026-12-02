@@ -4,8 +4,10 @@ import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffect
 import { scaleFor, describeScale } from '../../lib/gradeScale.js';
 import { activeReport, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
 import * as outbox from '../../lib/outbox.js';
+import { holdDelete } from '../../lib/heldDelete.js';
 import { stampNow } from '../../lib/serverClock.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
+import { haptic } from '../../lib/haptic.js';
 import WeightBlocks from '../../lib/WeightBlocks.jsx';
 import {
   WEIGHT_MODES, DEFAULT_POINTS_TOTAL, preferredWeightMode, setPreferredWeightMode,
@@ -174,6 +176,8 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     }
     setShowAdd(false);
     setEditing(null);
+    // limecore#130: success feedback for a saved grade.
+    haptic.success();
     showFlash(editing ? t('gv.gradeUpdated') : t('gv.gradeAdded'));
     if (session) {
       outbox.enqueue('upsert_grade', {
@@ -182,10 +186,12 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     }
   }
 
+  // StudyDesk#267: deleted here at once, pushed after the undo window.
   function delGrade(id) {
+    const row = (state.grades || []).find((g) => g.id === id);
     dispatch({ type: 'DELETE_GRADE', id });
-    showFlash(t('gv.gradeDeleted'));
-    if (session) outbox.enqueue('delete_grade', { id });
+    if (!row) return;
+    holdDelete({ title: t('gv.gradeDeleted'), ops: [['delete_grade', { id }]], restore: { type: 'RESTORE_DELETED', list: 'grades', row } });
   }
 
   // v1.2 — semester archive/restore. Dispatch first for instant UI feedback,
@@ -292,8 +298,8 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
                 <span className="gv-row-meta">{g.date || '—'}</span>
                 <span />
                 <span className="gv-row-actions">
-                  <button onClick={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }} title={t('common.edit')}>✎</button>
-                  <button className="danger" onClick={() => delGrade(g.id)} title={t('common.delete')}>×</button>
+                  <button onClick={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }} title={t('common.edit')} aria-label={t('common.edit')}>✎</button>
+                  <button className="danger" onClick={() => delGrade(g.id)} title={t('common.delete')} aria-label={t('common.delete')}>×</button>
                 </span>
               </div>
               );
@@ -323,7 +329,9 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
                 : t('gv.ibAverage')}
             </div>
             <div className="gv-gpa-value" title={overall.projection ? t('gv.reportProjection') : undefined}>
-              {overall.projection ? '≈' : ''}{gpa.toFixed(2)}
+              {/* StudyDesk#276: 0.00 is not an average, and on a lower-is-better
+                  scale it would read as a perfect one. */}
+              {grades.length === 0 ? '—' : <>{overall.projection ? '≈' : ''}{gpa.toFixed(2)}</>}
             </div>
             <div className="gv-gpa-scale" style={{ textTransform: 'uppercase' }}>
               {report ? t('gv.reportScale', { best: report.best, worst: report.worst })
@@ -338,7 +346,8 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
         </div>
 
         <div className="gv-toolbar">
-          <button className="btn" onClick={() => onAddClick()} disabled={allSubjects.length === 0}>{t('gv.addGrade')}</button>
+          {/* StudyDesk#276: the empty state below carries its own Add button. */}
+          {grades.length > 0 && <button className="btn" onClick={() => onAddClick()} disabled={allSubjects.length === 0}>{t('gv.addGrade')}</button>}
           {/* v1.14 Item 8a. Beside Add grade rather than buried in the archive
               section, which is toggle-gated and empty for exactly the person
               who needs this on their first day. */}
@@ -527,7 +536,7 @@ function GradeEditModal({ mode, scale, subjects, archivedSubjects = [], allGrade
           <div className="input-group">
             {/* A custom scale said "Grade (1–7)", the IB label, whatever its range. */}
             <div className="input-label">{mode === 'us' ? t('gv.fGradeUs') : mode === 'custom' ? t('gv.fGradeCustom', { min: scale.min, max: scale.max }) : t('gv.fGradeIb')}</div>
-            <input type="number" step="0.01" min={scale.min} max={scale.max} placeholder={placeholder} value={grade} onChange={(e) => setGrade(e.target.value)} autoFocus />
+            <input type="number" step="0.01" min={scale.min} max={scale.max} placeholder={placeholder} value={grade} onChange={(e) => setGrade(e.target.value)} autoFocus={!scale.steps} />
           </div>
           <div className="input-group">
             <div className="input-label">{t('gv.fWeight')}</div>

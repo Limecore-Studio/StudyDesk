@@ -8,6 +8,8 @@ const calls = vi.hoisted(() => []);
 vi.mock('./outbox.js', () => ({ clear: () => calls.push('outbox') }));
 vi.mock('./entitlement.js', () => ({ clearEntitlement: () => calls.push('entitlement') }));
 vi.mock('./profile.js', () => ({ clearAvatarCache: () => calls.push('avatar') }));
+// v1.22 (limecore#122): the user's own AI key goes with the account.
+vi.mock('./aiKey.js', () => ({ clearAiSettings: async () => { calls.push('ai'); } }));
 
 const store = new Map();
 beforeEach(() => {
@@ -28,7 +30,7 @@ describe('wipeAccountLocalData', () => {
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');
     store.set('studydesk-grade-mode', 'custom');
     wipeAccountLocalData();
-    expect(calls.sort()).toEqual(['avatar', 'entitlement', 'outbox']);
+    expect(calls.sort()).toEqual(['ai', 'avatar', 'entitlement', 'outbox']);
     expect(ACCOUNT_LOCAL_KEYS.filter((k) => store.has(k))).toEqual([]);
     expect(store.get('studydesk-grade-mode')).toBe('custom');
   });
@@ -48,5 +50,23 @@ describe('wipeAccountLocalData', () => {
     expect(order.indexOf('-studydesk-v1')).toBeLessThan(order.length - 1);
     // The tab that wiped is not stale itself.
     expect(isPageStale()).toBe(false);
+  });
+});
+
+// v1.22 (limecore#113, limecore#99, StudyDesk#246)
+describe('per-person settings go with the account', () => {
+  it("clears the app-open guard and the error-report consent", async () => {
+    const { wipeAccountLocalData } = await import('./accountWipe.js');
+    store.set('studydesk.lastAppOpen', '2026-11-27');
+    store.set('sd-error-reports', 'on');
+    wipeAccountLocalData();
+    expect(store.has('studydesk.lastAppOpen')).toBe(false);
+    expect(store.has('sd-error-reports')).toBe(false);
+  });
+  it('abandoning a password reset signs out this device only', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../features/auth/SetPasswordScreen.jsx', import.meta.url), 'utf8');
+    expect(src).toContain("signOut({ scope: 'local' })");
+    expect(src).not.toMatch(/signOut\(\)/);
   });
 });
