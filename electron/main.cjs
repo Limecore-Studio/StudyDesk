@@ -53,7 +53,8 @@ const { setupUpdates } = require('./updater.cjs');
 const { createAuthState } = require('./authState.cjs');
 
 const DIST_DIR = path.join(__dirname, '..', 'dist');
-const ICON_PATH = path.join(__dirname, '..', 'resources', 'icon.ico');
+// Linux's nativeImage cannot read .ico, so the window and tray icon use a PNG there.
+const ICON_PATH = path.join(__dirname, '..', 'resources', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const WIDGET_PRELOAD = path.join(__dirname, 'widget-preload.cjs');
 const AUTH_PRELOAD = path.join(__dirname, 'auth-preload.cjs');
 
