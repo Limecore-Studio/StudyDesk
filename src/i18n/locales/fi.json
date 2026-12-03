@@ -462,7 +462,7 @@
     "reportMethod": "Järjestys",
     "reportConvertFirst": "Muunna jokainen arvosana, sitten keskiarvo",
     "reportAverageFirst": "Pisteiden keskiarvo, sitten muunna",
-    "reportNote": "Kokonaisilla arvosanoilla jokainen kurssi näyttää todistusarvosanansa (esim. 2) ja sen alla pistekeskiarvon, ja kokonaiskeskiarvo lasketaan todistusarvosanoista. Täsmälleen kahden arvosanan välissä oleva kurssi näyttää molemmat (1–2): opettaja päättää."
+    "reportNote": "Kokonaisilla arvosanoilla jokainen kurssi näyttää todistusarvosanansa (esim. 2) ja sen alla keskiarvon, josta se muodostuu (kokonaiset arvosanat tai pisteet järjestyksen mukaan), ja kokonaiskeskiarvo lasketaan todistusarvosanoista. Täsmälleen kahden arvosanan välissä oleva kurssi näyttää molemmat (1–2): opettaja päättää."
   },
   "sdob": {
     "brand": "Lopeta miettiminen. Aloita opiskelu.",
@@ -559,7 +559,12 @@
     "reportScale": "Todistusarvosanat {{best}}–{{worst}} · {{best}} paras",
     "reportProjection": "Jokin kurssi on kahden todistusarvosanan välissä, joten tämä on ennuste",
     "reportBetween": "Täsmälleen kahden arvosanan välissä: opettaja päättää",
-    "fGradeCustom": "Arvosana ({{min}}–{{max}})"
+    "fGradeCustom": "Arvosana ({{min}}–{{max}})",
+    "reportMethod": "Todistusarvosana",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} p",
+    "reportBasisWholeTitle": "Kokonaisten arvosanojen keskiarvo (jokainen arvosana muunnetaan ensin). Pistekeskiarvo: {{points}}",
+    "reportBasisPointsTitle": "Pistekeskiarvo, pyöristetty kokonaiseen pisteeseen ja muunnettu"
   },
   "sv": {
     "today": "Tänään",

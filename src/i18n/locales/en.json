@@ -462,7 +462,7 @@
     "reportMethod": "Order",
     "reportConvertFirst": "Convert each grade, then average",
     "reportAverageFirst": "Average points, then convert",
-    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
+    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the average it was formed from under it (whole grades or points, depending on the order), and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
   },
   "sdob": {
     "brand": "Stop deciding. Start studying.",
@@ -559,7 +559,12 @@
     "reportScale": "Report grades {{best}}–{{worst}} · {{best}} best",
     "reportProjection": "A course is between two report grades, so this is a projection",
     "reportBetween": "Exactly between two grades: the teacher decides",
-    "fGradeCustom": "Grade ({{min}}–{{max}})"
+    "fGradeCustom": "Grade ({{min}}–{{max}})",
+    "reportMethod": "Report grade",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Average of the whole grades (each grade converted first). Point average: {{points}}",
+    "reportBasisPointsTitle": "Point average, rounded to a whole point and converted"
   },
   "sv": {
     "today": "Today",

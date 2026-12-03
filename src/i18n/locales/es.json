@@ -466,7 +466,7 @@
     "reportMethod": "Orden",
     "reportConvertFirst": "Convertir cada nota y luego promediar",
     "reportAverageFirst": "Promediar puntos y luego convertir",
-    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de puntos debajo, y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor."
+    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de la que sale debajo (notas enteras o puntos, según el orden), y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor."
   },
   "sdob": {
     "brand": "Deja de decidir. Empieza a estudiar.",
@@ -565,7 +565,12 @@
     "reportScale": "Notas de boletín {{best}}–{{worst}} · {{best}} la mejor",
     "reportProjection": "Una asignatura está entre dos notas de boletín, así que es una proyección",
     "reportBetween": "Justo entre dos notas: decide el profesor",
-    "fGradeCustom": "Nota ({{min}}–{{max}})"
+    "fGradeCustom": "Nota ({{min}}–{{max}})",
+    "reportMethod": "Nota de boletín",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Media de las notas enteras (cada nota se convierte primero). Media de puntos: {{points}}",
+    "reportBasisPointsTitle": "Media de puntos, redondeada a un punto entero y convertida"
   },
   "sv": {
     "today": "Hoy",

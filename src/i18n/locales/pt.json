@@ -466,7 +466,7 @@
     "reportMethod": "Ordem",
     "reportConvertFirst": "Converter cada nota e depois fazer a média",
     "reportAverageFirst": "Fazer a média dos pontos e depois converter",
-    "reportNote": "Com notas inteiras, cada disciplina mostra a nota do boletim (ex.: 2) com a média de pontos embaixo, e a média geral é feita sobre as notas do boletim. Uma disciplina exatamente entre duas notas mostra as duas (1–2): o professor decide."
+    "reportNote": "Com notas inteiras, cada disciplina mostra a nota do boletim (ex.: 2) com a média de onde ela vem embaixo (notas inteiras ou pontos, conforme a ordem), e a média geral é feita sobre as notas do boletim. Uma disciplina exatamente entre duas notas mostra as duas (1–2): o professor decide."
   },
   "sdob": {
     "brand": "Pare de decidir. Comece a estudar.",
@@ -565,7 +565,12 @@
     "reportScale": "Notas do boletim {{best}}–{{worst}} · {{best}} a melhor",
     "reportProjection": "Uma disciplina está entre duas notas do boletim, então é uma projeção",
     "reportBetween": "Exatamente entre duas notas: o professor decide",
-    "fGradeCustom": "Nota ({{min}}–{{max}})"
+    "fGradeCustom": "Nota ({{min}}–{{max}})",
+    "reportMethod": "Nota do boletim",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Média das notas inteiras (cada nota convertida primeiro). Média de pontos: {{points}}",
+    "reportBasisPointsTitle": "Média de pontos, arredondada para um ponto inteiro e convertida"
   },
   "sv": {
     "today": "Hoje",

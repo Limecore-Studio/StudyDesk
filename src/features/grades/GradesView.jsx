@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
 import { scaleFor, describeScale } from '../../lib/gradeScale.js';
-import { activeReport, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
+import { activeReport, reportBasis, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
 import * as outbox from '../../lib/outbox.js';
 import { holdDelete } from '../../lib/heldDelete.js';
 import { stampNow } from '../../lib/serverClock.js';
@@ -37,6 +37,10 @@ const css = `
 .gv-mode{display:flex;gap:0;border:1px solid var(--border2);border-radius:6px;overflow:hidden;}
 .gv-mode button{background:transparent;border:none;padding:7px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);transition:all 0.1s;}
 .gv-mode button.active{background:var(--text);color:var(--bg);}
+.gv-method{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-12px 0 18px;}
+.gv-method-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.gv-method-switch{flex-wrap:wrap;}
+.gv-method-switch button{flex:1 1 auto;text-transform:none;letter-spacing:0;font-size:11px;padding:6px 12px;}
 .gv-toolbar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
 .gv-subject{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.1s;}
 .gv-subject:hover{border-color:var(--border2);}
@@ -87,6 +91,8 @@ const css = `
 @media(max-width:480px){
   .gv-hero{flex-direction:column;align-items:stretch;}
   .gv-gpa-value{font-size:42px;}
+  .gv-method{flex-direction:column;align-items:stretch;gap:6px;margin-top:0;}
+  .gv-method-switch{flex-direction:column;}
 }
 `;
 
@@ -244,7 +250,10 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     // v1.19 (#178) — the report grade ("2", or "1–2" between two), with the
     // fine average underneath so the precision is not lost.
     const rep = report ? subjectReport(own, report) : null;
-    const fineStep = rep ? stepLabel(Math.round(rep.fine), scale.steps) : null;
+    // StudyDesk#328 — the line under the grade is the number the active
+    // method formed the grade from, never the other method's number.
+    const basis = reportBasis(rep, report);
+    const fineStep = basis?.kind === 'points' ? stepLabel(Math.round(rep.fine), scale.steps) : null;
     const isOpen = expandedId === s.id;
     return (
       <div key={s.id} className="gv-subject">
@@ -261,7 +270,17 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
           {rep ? (
             <div className="gv-subject-grade" title={rep.between ? t('gv.reportBetween') : undefined}>
               {reportText(rep)}
-              <div className="gv-subject-fine">{rep.fine.toFixed(1)}{fineStep ? ` · ${fineStep}` : ''}</div>
+              <div
+                className="gv-subject-fine"
+                title={basis.kind === 'whole'
+                  ? t('gv.reportBasisWholeTitle', { points: rep.fine.toFixed(1) })
+                  : t('gv.reportBasisPointsTitle')}
+              >
+                {basis.kind === 'whole'
+                  ? t('gv.reportBasisWhole', { value: basis.value.toFixed(2) })
+                  : t('gv.reportBasisPoints', { value: basis.value.toFixed(1) })}
+                {fineStep ? ` · ${fineStep}` : ''}
+              </div>
             </div>
           ) : (
             <div className="gv-subject-grade">{eff == null ? '—' : eff.toFixed(2)}</div>
@@ -344,6 +363,30 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
             <button className={mode === 'custom' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'custom' })}>{t('gv.modeCustom')}</button>
           </div>
         </div>
+
+        {/* StudyDesk#328 — which way the report grade is formed decides what
+            every course card shows, so it is visible and switchable here, not
+            only three screens deep in Settings. Same stored field as the
+            Settings control (customScale.report.method), so both stay in step
+            and the choice syncs to NCC with the scale. */}
+        {report && (
+          <div className="gv-method" role="group" aria-label={t('gv.reportMethod')}>
+            <span className="gv-method-label">{t('gv.reportMethod')}</span>
+            <div className="gv-mode gv-method-switch">
+              {['convertThenAverage', 'averageThenConvert'].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={report.method === m ? 'active' : ''}
+                  aria-pressed={report.method === m}
+                  onClick={() => report.method !== m && dispatch({ type: 'SET_CUSTOM_SCALE', scale: { ...scale, report: { ...report, method: m } } })}
+                >
+                  {t(m === 'convertThenAverage' ? 'settings.reportConvertFirst' : 'settings.reportAverageFirst')}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="gv-toolbar">
           {/* StudyDesk#276: the empty state below carries its own Add button. */}
