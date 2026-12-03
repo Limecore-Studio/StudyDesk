@@ -2,6 +2,7 @@
   "name": "studydesk",
   "private": true,
   "version": "1.22.0",
+  "desktopName": "studydesk.desktop",
   "type": "module",
   "license": "MIT",
   "author": "Limecore Studio",
@@ -34,7 +35,8 @@
     "preview": "vite preview",
     "cap:sync": "npm run build && npm run check:dist-fresh && cap sync android",
     "electron:dev": "electron .",
-    "electron:build": "npm run build && npm run check:dist-fresh && node electron/build.cjs --win --publish never && npm run check:desktop-paths"
+    "electron:build": "npm run build && npm run check:dist-fresh && node electron/build.cjs --win --publish never && npm run check:desktop-paths",
+    "electron:build:linux": "npm run build && npm run check:dist-fresh && node electron/build.cjs --linux --publish never"
   },
   "dependencies": {
     "@capacitor/android": "~8.5.3",
@@ -82,11 +84,30 @@
       "dist/**/*",
       "electron/**/*",
       "resources/icon.ico",
+      "resources/icon.png",
       "!**/node_modules/**/{android,ios}/**"
     ],
     "win": {
       "target": "nsis",
       "icon": "resources/icon.ico"
+    },
+    "linux": {
+      "syncDesktopName": true,
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "resources/icon.png",
+      "category": "Education",
+      "synopsis": "Academic tracker: grades, study sessions, timetable",
+      "maintainer": "Limecore Studio",
+      "artifactName": "StudyDesk-Desktop-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "studydesk", "Comment": "Know what to study next",
+          "MimeType": "x-scheme-handler/studydesk;"
+        }
+      }
     },
     "nsis": {
       "oneClick": false,
