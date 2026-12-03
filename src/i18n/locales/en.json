@@ -339,6 +339,10 @@
     "autoSave": "Save sessions automatically",
     "autoSaveOnNote": "A finished focus round is saved straight away. Edit adds notes and a focus rating.",
     "autoSaveOffNote": "A finished focus round asks before it is saved.",
+    "timerTick": "Ticking sound",
+    "timerTickQuiet": "Tick in silent mode",
+    "timerTickOnNote": "A quiet tick during focus blocks, at media volume. It stops on pause, on breaks and outside the app, and follows silent mode.",
+    "timerTickOffNote": "No sound while the timer runs.",
     "planningLbl": "Planning",
     "studyUntil": "Study until",
     "studyUntilOnNote": "Free windows in the calendar run to {{time}}, so the evening shows up as time you can plan into.",
@@ -462,11 +466,7 @@
     "reportMethod": "Order",
     "reportConvertFirst": "Convert each grade, then average",
     "reportAverageFirst": "Average points, then convert",
-    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides.",
-    "timerTick": "Ticking sound",
-    "timerTickQuiet": "Tick in silent mode",
-    "timerTickOnNote": "A quiet tick during focus blocks, at media volume. It stops on pause, on breaks and outside the app, and follows silent mode.",
-    "timerTickOffNote": "No sound while the timer runs."
+    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
   },
   "sdob": {
     "brand": "Stop deciding. Start studying.",
