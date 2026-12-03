@@ -466,7 +466,11 @@
     "reportMethod": "Orden",
     "reportConvertFirst": "Convertir cada nota y luego promediar",
     "reportAverageFirst": "Promediar puntos y luego convertir",
-    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de puntos debajo, y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor."
+    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de puntos debajo, y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor.",
+    "timerTick": "Sonido de tictac",
+    "timerTickQuiet": "Tictac en modo silencio",
+    "timerTickOnNote": "Un tictac suave mientras corre un bloque de concentración, al volumen multimedia. Se detiene al pausar, en los descansos o al salir de la app, y calla con el móvil en silencio o en No molestar, salvo que lo permitas.",
+    "timerTickOffNote": "Sin sonido mientras corre el temporizador."
   },
   "sdob": {
     "brand": "Deja de decidir. Empieza a estudiar.",

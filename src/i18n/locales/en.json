@@ -462,7 +462,11 @@
     "reportMethod": "Order",
     "reportConvertFirst": "Convert each grade, then average",
     "reportAverageFirst": "Average points, then convert",
-    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
+    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides.",
+    "timerTick": "Ticking sound",
+    "timerTickQuiet": "Tick in silent mode",
+    "timerTickOnNote": "A quiet tick during focus blocks, at media volume. It stops on pause, on breaks and outside the app, and follows silent mode.",
+    "timerTickOffNote": "No sound while the timer runs."
   },
   "sdob": {
     "brand": "Stop deciding. Start studying.",

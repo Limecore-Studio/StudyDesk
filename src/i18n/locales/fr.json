@@ -466,7 +466,11 @@
     "reportMethod": "Ordre",
     "reportConvertFirst": "Convertir chaque note, puis faire la moyenne",
     "reportAverageFirst": "Moyenne des points, puis convertir",
-    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne des points en dessous, et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
+    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne des points en dessous, et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide.",
+    "timerTick": "Tic-tac",
+    "timerTickQuiet": "Tic-tac en mode silencieux",
+    "timerTickOnNote": "Un tic-tac discret pendant un bloc de concentration, au volume multimédia. Il s’arrête à la pause, pendant les pauses ou quand vous quittez l’app, et reste muet quand le téléphone est en silencieux ou en Ne pas déranger, sauf si vous l’autorisez.",
+    "timerTickOffNote": "Aucun son pendant le minuteur."
   },
   "sdob": {
     "brand": "Arrête de choisir. Commence à réviser.",

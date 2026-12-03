@@ -22,7 +22,9 @@ import Appearance from './Appearance.jsx';
 import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
 import { useConfirm } from '../../lib/useConfirm.js';
-import { focusCapabilities, ensureNotificationPermission } from '../../lib/focusMode.js';
+import { focusCapabilities, ensureNotificationPermission, phoneIsQuiet } from '../../lib/focusMode.js';
+import { playTick, stopTicks } from '../../lib/tickSound.js';
+import { TICK_KEY, TICK_QUIET_KEY, setTickPref, tickEnabled, tickWhenQuiet } from '../../lib/tickPrefs.js';
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
@@ -498,6 +500,9 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
   // normalising on every change would snap an emptied field back to its default
   // and make the input impossible to edit. The reducer always receives the
   // normalised value, so the rest of the app never sees a partial scale.
+  // v1.23 (#329) — device-level, in localStorage (lib/tickPrefs.js).
+  const [tick, setTick] = useState(tickEnabled);
+  const [tickQuiet, setTickQuiet] = useState(tickWhenQuiet);
   const [scaleDraft, setScaleDraft] = useState(() => ({ ...scaleFor('custom', state.customScale) }));
   const activeScale = normalizeScale(scaleDraft);
   const setScale = useCallback((patch) => {
@@ -1213,6 +1218,63 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           </div>
           <div className="sv2-note">
             {state.autoSaveSessions ? t('settings.autoSaveOnNote') : t('settings.autoSaveOffNote')}
+          </div>
+
+          {/* v1.23 (#329) — an optional, quiet tick while a focus block runs.
+              Off by default, this device only. The second row is Android only:
+              web and desktop have no ringer to respect. */}
+          <div className="sv2-row">
+            <span className="sv2-row-label">{t('settings.timerTick')}</span>
+            <span className="sv2-row-value">
+              <span className="sv2-mode">
+                <button
+                  className={!tick ? 'active' : ''}
+                  onClick={() => { setTickPref(TICK_KEY, false); setTick(false); }}
+                >
+                  {t('settings.aiOff')}
+                </button>
+                <button
+                  className={tick ? 'active' : ''}
+                  onClick={() => {
+                    setTickPref(TICK_KEY, true); setTick(true);
+                    // One sample tick so the user hears what they chose, under
+                    // the same silent-mode rule as the real thing; the audio
+                    // device is released straight after.
+                    void phoneIsQuiet().then((q) => {
+                      if (q && !tickQuiet) return;
+                      playTick();
+                      setTimeout(stopTicks, 300);
+                    });
+                  }}
+                >
+                  {t('settings.aiOn')}
+                </button>
+              </span>
+            </span>
+          </div>
+          {tick && Capacitor.isNativePlatform() && (
+            <div className="sv2-row">
+              <span className="sv2-row-label">{t('settings.timerTickQuiet')}</span>
+              <span className="sv2-row-value">
+                <span className="sv2-mode">
+                  <button
+                    className={!tickQuiet ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_QUIET_KEY, false); setTickQuiet(false); }}
+                  >
+                    {t('settings.aiOff')}
+                  </button>
+                  <button
+                    className={tickQuiet ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_QUIET_KEY, true); setTickQuiet(true); }}
+                  >
+                    {t('settings.aiOn')}
+                  </button>
+                </span>
+              </span>
+            </div>
+          )}
+          <div className="sv2-note">
+            {tick ? t('settings.timerTickOnNote') : t('settings.timerTickOffNote')}
           </div>
 
           {/* Web only. On Android these are OS alarms and there is nothing to

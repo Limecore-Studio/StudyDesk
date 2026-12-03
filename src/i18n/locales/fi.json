@@ -462,7 +462,11 @@
     "reportMethod": "Järjestys",
     "reportConvertFirst": "Muunna jokainen arvosana, sitten keskiarvo",
     "reportAverageFirst": "Pisteiden keskiarvo, sitten muunna",
-    "reportNote": "Kokonaisilla arvosanoilla jokainen kurssi näyttää todistusarvosanansa (esim. 2) ja sen alla pistekeskiarvon, ja kokonaiskeskiarvo lasketaan todistusarvosanoista. Täsmälleen kahden arvosanan välissä oleva kurssi näyttää molemmat (1–2): opettaja päättää."
+    "reportNote": "Kokonaisilla arvosanoilla jokainen kurssi näyttää todistusarvosanansa (esim. 2) ja sen alla pistekeskiarvon, ja kokonaiskeskiarvo lasketaan todistusarvosanoista. Täsmälleen kahden arvosanan välissä oleva kurssi näyttää molemmat (1–2): opettaja päättää.",
+    "timerTick": "Tikitys",
+    "timerTickQuiet": "Tikitä myös äänettömällä",
+    "timerTickOnNote": "Hiljainen kellon tikitys fokusjakson aikana, median äänenvoimakkuudella. Se loppuu, kun pysäytät, pidät tauon tai poistut sovelluksesta, ja pysyy hiljaa, kun puhelin on äänettömällä tai Älä häiritse -tilassa, ellet salli sitä.",
+    "timerTickOffNote": "Ei ääntä ajastimen käydessä."
   },
   "sdob": {
     "brand": "Lopeta miettiminen. Aloita opiskelu.",

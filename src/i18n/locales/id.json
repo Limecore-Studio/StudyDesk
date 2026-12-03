@@ -458,7 +458,11 @@
     "reportMethod": "Urutan",
     "reportConvertFirst": "Ubah tiap nilai, lalu rata-ratakan",
     "reportAverageFirst": "Rata-ratakan poin, lalu ubah",
-    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata poin di bawahnya, dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan."
+    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata poin di bawahnya, dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan.",
+    "timerTick": "Suara detak",
+    "timerTickQuiet": "Berdetak saat mode senyap",
+    "timerTickOnNote": "Detak jam yang pelan selama blok fokus berjalan, pada volume media. Berhenti saat dijeda, saat istirahat, atau saat keluar dari aplikasi, dan tetap senyap saat ponsel dalam mode senyap atau Jangan Ganggu, kecuali kamu izinkan.",
+    "timerTickOffNote": "Tanpa suara saat timer berjalan."
   },
   "sdob": {
     "brand": "Berhenti menimbang. Mulai belajar.",

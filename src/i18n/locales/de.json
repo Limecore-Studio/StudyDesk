@@ -462,7 +462,11 @@
     "reportMethod": "Reihenfolge",
     "reportConvertFirst": "Erst jede Note umrechnen, dann mitteln",
     "reportAverageFirst": "Erst Punkte mitteln, dann umrechnen",
-    "reportNote": "Mit ganzen Noten zeigt jedes Fach seine Zeugnisnote (z. B. 2) mit dem Punkteschnitt darunter, und der Gesamtschnitt wird über die Zeugnisnoten gebildet. Ein Fach genau zwischen zwei Noten zeigt beide (1–2): Das entscheidet die Lehrkraft."
+    "reportNote": "Mit ganzen Noten zeigt jedes Fach seine Zeugnisnote (z. B. 2) mit dem Punkteschnitt darunter, und der Gesamtschnitt wird über die Zeugnisnoten gebildet. Ein Fach genau zwischen zwei Noten zeigt beide (1–2): Das entscheidet die Lehrkraft.",
+    "timerTick": "Ticken",
+    "timerTickQuiet": "Auch im Lautlos-Modus ticken",
+    "timerTickOnNote": "Ein leises Uhrticken, solange ein Fokusblock läuft, in Medienlautstärke. Es stoppt bei Pause, Pause-Block oder wenn du die App verlässt, und bleibt still, solange dein Handy lautlos ist oder „Nicht stören“ an ist, außer du erlaubst es.",
+    "timerTickOffNote": "Kein Ton, während der Timer läuft."
   },
   "sdob": {
     "brand": "Schluss mit Grübeln. Fang an zu lernen.",

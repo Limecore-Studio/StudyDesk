@@ -48,6 +48,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
+import android.media.AudioManager;
 import android.os.Build;
 import android.view.Window;
 
@@ -186,6 +187,31 @@ public class FocusModePlugin extends Plugin {
      *  because the JS side caches that for the lifetime of the process — this
      *  is what the settings screen calls after asking for the permission, and
      *  after the user comes back from the system settings app. */
+    /**
+     * v1.23 (StudyDesk#329) — whether the phone is silenced, for the optional
+     * timer tick. The tick plays on the media stream, which the ringer switch
+     * does not mute, so without asking here a "silent" phone would still tick.
+     *
+     *   silent — ringer on silent or vibrate.
+     *   dnd    — Do Not Disturb filtering anything (priority, alarms or none).
+     *
+     * Neither read needs a permission. getCurrentInterruptionFilter is API 23,
+     * below this app's minSdk 24.
+     */
+    @PluginMethod
+    public void quietMode(PluginCall call) {
+        JSObject out = new JSObject();
+        boolean silent = false;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) silent = am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        boolean dnd = false;
+        NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) dnd = nm.getCurrentInterruptionFilter() > NotificationManager.INTERRUPTION_FILTER_ALL;
+        out.put("silent", silent);
+        out.put("dnd", dnd);
+        call.resolve(out);
+    }
+
     @PluginMethod
     public void notificationsEnabled(PluginCall call) {
         JSObject out = new JSObject();
