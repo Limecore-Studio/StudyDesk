@@ -58,6 +58,7 @@ import { useShellTier, useSidebarRail } from "./lib/useShell.js";
 import { enterSubmit } from "./lib/imeSubmit.js";
 import { rehydrateState } from "./app/rehydrate.js";
 import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
+import { useTimerTick } from "./app/useTimerTick.js";
 import { usePersistState } from "./app/usePersistState.js";
 import { useGradeScaleSync } from "./app/useGradeScaleSync.js";
 import { useReminders } from "./app/useReminders.js";
@@ -295,6 +296,7 @@ export default function App() {
   const { onDeleteNote } = useNoteSync({ state, session, pulledOnce, remoteStampsRef, dispatch });
   // StudyDesk#259: the live chip / Now Bar for every running focus timer.
   useFocusChip(state.focusChip, t);
+  useTimerTick();
 
   // v1.13 Item 1a — the escape hatch offered by StorageAlert.
   //

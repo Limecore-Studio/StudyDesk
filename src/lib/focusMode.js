@@ -39,6 +39,25 @@ export function focusCapabilities() {
 }
 
 /**
+ * v1.23 (#329) — is the phone silenced? True when the ringer is on silent or
+ * vibrate, or Do Not Disturb is filtering anything. The timer tick stays quiet
+ * then unless the user opted in. Asked each time (it changes at any moment),
+ * and cheap: two system-service reads, no permission needed.
+ *
+ * Web and desktop have no ringer: never quiet. A failed native call reads as
+ * quiet, because the wrong answer there is a sound in a silent room.
+ */
+export async function phoneIsQuiet() {
+  if (!isNative()) return false;
+  try {
+    const r = await FocusMode.quietMode();
+    return r?.silent === true || r?.dnd === true;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Begin a focus block.
  *
  * `endsAt` is absolute epoch millis, not a duration: the native side hands it
