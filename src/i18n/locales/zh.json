@@ -460,7 +460,7 @@
     "reportMethod": "顺序",
     "reportConvertFirst": "先换算每个成绩，再求平均",
     "reportAverageFirst": "先平均分数，再换算",
-    "reportNote": "使用整数等级时，每门课程显示其成绩单等级（如 2），下方显示分数平均，总平均按成绩单等级计算。恰好介于两个等级之间的课程会同时显示两者（1–2）：由老师决定。"
+    "reportNote": "使用整数等级时，每门课程显示其成绩单等级（如 2），下方显示其计算所依据的平均（按顺序为整数等级或分数），总平均按成绩单等级计算。恰好介于两个等级之间的课程会同时显示两者（1–2）：由老师决定。"
   },
   "sdob": {
     "brand": "别再纠结，开始学习。",
@@ -557,7 +557,12 @@
     "reportScale": "成绩单等级 {{best}}–{{worst}} · {{best}} 最好",
     "reportProjection": "有课程介于两个成绩单等级之间，因此这是预估",
     "reportBetween": "恰好介于两个等级之间：由老师决定",
-    "fGradeCustom": "成绩（{{min}}–{{max}}）"
+    "fGradeCustom": "成绩（{{min}}–{{max}}）",
+    "reportMethod": "成绩单等级",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} 分",
+    "reportBasisWholeTitle": "整数等级的平均（每个成绩先换算）。分数平均：{{points}}",
+    "reportBasisPointsTitle": "分数平均，先取整到整分再换算"
   },
   "sv": {
     "today": "今天",

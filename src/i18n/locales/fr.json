@@ -466,7 +466,7 @@
     "reportMethod": "Ordre",
     "reportConvertFirst": "Convertir chaque note, puis faire la moyenne",
     "reportAverageFirst": "Moyenne des points, puis convertir",
-    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne des points en dessous, et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
+    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne dont elle découle en dessous (notes entières ou points, selon l’ordre), et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
   },
   "sdob": {
     "brand": "Arrête de choisir. Commence à réviser.",
@@ -565,7 +565,12 @@
     "reportScale": "Notes de bulletin {{best}}–{{worst}} · {{best}} la meilleure",
     "reportProjection": "Une matière est entre deux notes de bulletin : c'est une projection",
     "reportBetween": "Pile entre deux notes : l'enseignant décide",
-    "fGradeCustom": "Note ({{min}}–{{max}})"
+    "fGradeCustom": "Note ({{min}}–{{max}})",
+    "reportMethod": "Note de bulletin",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Moyenne des notes entières (chaque note convertie d’abord). Moyenne des points : {{points}}",
+    "reportBasisPointsTitle": "Moyenne des points, arrondie au point entier puis convertie"
   },
   "sv": {
     "today": "Aujourd’hui",

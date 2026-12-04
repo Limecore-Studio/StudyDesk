@@ -462,7 +462,7 @@
     "reportMethod": "Reihenfolge",
     "reportConvertFirst": "Erst jede Note umrechnen, dann mitteln",
     "reportAverageFirst": "Erst Punkte mitteln, dann umrechnen",
-    "reportNote": "Mit ganzen Noten zeigt jedes Fach seine Zeugnisnote (z. B. 2) mit dem Punkteschnitt darunter, und der Gesamtschnitt wird über die Zeugnisnoten gebildet. Ein Fach genau zwischen zwei Noten zeigt beide (1–2): Das entscheidet die Lehrkraft."
+    "reportNote": "Mit ganzen Noten zeigt jedes Fach seine Zeugnisnote (z. B. 2) mit dem Schnitt, aus dem sie gebildet wird, darunter (ganze Noten oder Punkte, je nach Reihenfolge), und der Gesamtschnitt wird über die Zeugnisnoten gebildet. Ein Fach genau zwischen zwei Noten zeigt beide (1–2): Das entscheidet die Lehrkraft."
   },
   "sdob": {
     "brand": "Schluss mit Grübeln. Fang an zu lernen.",
@@ -559,7 +559,12 @@
     "reportScale": "Zeugnisnoten {{best}}–{{worst}} · {{best}} am besten",
     "reportProjection": "Ein Fach liegt zwischen zwei Zeugnisnoten, daher ist das eine Prognose",
     "reportBetween": "Genau zwischen zwei Noten: Das entscheidet die Lehrkraft",
-    "fGradeCustom": "Note ({{min}}–{{max}})"
+    "fGradeCustom": "Note ({{min}}–{{max}})",
+    "reportMethod": "Zeugnisnote",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} P.",
+    "reportBasisWholeTitle": "Schnitt der ganzen Noten (jede Note zuerst umgerechnet). Punkteschnitt: {{points}}",
+    "reportBasisPointsTitle": "Punkteschnitt, auf einen ganzen Punkt gerundet und umgerechnet"
   },
   "sv": {
     "today": "Heute",

@@ -458,7 +458,7 @@
     "reportMethod": "Urutan",
     "reportConvertFirst": "Ubah tiap nilai, lalu rata-ratakan",
     "reportAverageFirst": "Rata-ratakan poin, lalu ubah",
-    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata poin di bawahnya, dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan."
+    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata asalnya di bawahnya (nilai bulat atau poin, tergantung urutan), dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan."
   },
   "sdob": {
     "brand": "Berhenti menimbang. Mulai belajar.",
@@ -553,7 +553,12 @@
     "reportScale": "Nilai rapor {{best}}–{{worst}} · {{best}} terbaik",
     "reportProjection": "Ada mata pelajaran di antara dua nilai rapor, jadi ini proyeksi",
     "reportBetween": "Tepat di antara dua nilai: guru yang memutuskan",
-    "fGradeCustom": "Nilai ({{min}}–{{max}})"
+    "fGradeCustom": "Nilai ({{min}}–{{max}})",
+    "reportMethod": "Nilai rapor",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} poin",
+    "reportBasisWholeTitle": "Rata-rata nilai bulat (tiap nilai dikonversi dulu). Rata-rata poin: {{points}}",
+    "reportBasisPointsTitle": "Rata-rata poin, dibulatkan ke poin bulat lalu dikonversi"
   },
   "sv": {
     "today": "Hari ini",
