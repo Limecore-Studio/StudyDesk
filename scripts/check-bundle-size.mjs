@@ -27,7 +27,11 @@ import { fileURLToPath } from 'node:url';
 // (2026-11-19). During the v1.22 build it was 665 KiB, measured + 20 KiB of
 // headroom for fixes; the v1.22 release build measures 659.2 KiB (675,060 B).
 // Rounded up to the next whole KiB.
-const BUDGET_KIB = 660;
+// v1.23 build (StudyDesk#333): raised to 662 KiB, as the owner approved on
+// 2026-12-04 ("Approve 662 KiB"). develop measured 659.2 KiB, and #328 + #329
+// together are 660.5 KiB, mostly new English strings (en.json is in startup).
+// The v1.23 release PR sets this back to the measured release size.
+const BUDGET_KIB = 662;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
