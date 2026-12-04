@@ -100,6 +100,8 @@ const SaveSessionSheet = lazy(loadSaveSessionSheet);
 const FdroidUpdateNote = lazy(() => import("./features/update/FdroidUpdateNote.jsx"));
 // StudyDesk#260 — "StudyDesk is on your computer too", once per account.
 const ComputerAppsNote = lazy(() => import("./features/update/ComputerAppsNote.jsx"));
+// limecore#136 (v1.23): the cancel banner for a scheduled account deletion.
+const PendingDeletionBanner = lazy(() => import("./features/account/PendingDeletionBanner.jsx"));
 const GradesView = lazy(() => import("./features/grades/GradesView.jsx"));
 const SessionsView = lazy(() => import("./features/sessions/SessionsView.jsx"));
 const NotebookView = lazy(() => import("./features/notebook/NotebookView.jsx"));
@@ -1227,6 +1229,11 @@ export default function App() {
           <StorageAlert onExport={onExportFromAlert} />
           {/* v1.16 (#67) — Android only, once a day, off in Settings. Renders
               nothing unless F-Droid has a newer build than this one. */}
+          {/* limecore#136 — on every route while a deletion is pending: the
+              one way to stop it is here, not behind a Settings visit. */}
+          {session?.user && !guest && (
+            <Suspense fallback={null}><PendingDeletionBanner userId={session.user.id} showFlash={showFlash} /></Suspense>
+          )}
           <Suspense fallback={null}><FdroidUpdateNote signedIn={!!session && !guest} /></Suspense>
           {state.view==="actions" && session?.user && !guest && Capacitor.isNativePlatform() && (
             <Suspense fallback={null}><ComputerAppsNote user={session.user} hasData={Object.values(state.courses).some((c) => c && !c.deletedAt)} /></Suspense>

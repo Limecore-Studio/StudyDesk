@@ -21,6 +21,7 @@ import SupporterBlock from './SupporterBlock.jsx';
 import Appearance from './Appearance.jsx';
 import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
+import '../../i18n/deletionStrings.js'; // deletion.* (loaded on demand)
 import { useConfirm } from '../../lib/useConfirm.js';
 import { focusCapabilities, ensureNotificationPermission, phoneIsQuiet } from '../../lib/focusMode.js';
 import { playTick, stopTicks } from '../../lib/tickSound.js';
@@ -619,16 +620,20 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
   }, [state, session, showFlash, t]);
 
   // ── GDPR Art. 17 — erasure ─────────────────────────────────────────────────
-  // Two confirmations, because this is irreversible and there is no recovery
-  // window: the account row is gone and every cascade has fired.
+  // limecore#136 (v1.23): an account is erased 7 days after the request (the
+  // server schedules it and emails the address); this device is wiped and
+  // signed out at once. Two confirmations for an account. A guest has no
+  // account and no window, so one plain confirmation of what goes.
   const onDeleteAccount = useCallback(async () => {
     // v1.18.1 (StudyDesk#169): never act on another tab's account (see onSignOut).
     if (isPageStale()) return reloadStalePage();
-    if (!(await confirm(t('settings.deleteAccountConfirm1')))) return;
-    if (!(await confirm(t('settings.deleteAccountConfirm2')))) return;
+    if (session) {
+      if (!(await confirm(t('deletion.confirm1')))) return;
+      if (!(await confirm(t('deletion.confirm2')))) return;
+    } else if (!(await confirm(t('deletion.guestConfirm')))) return;
     setDeleting(true);
     try {
-      const { deleted } = await deleteAccount({
+      const { deleted, eraseAfter } = await deleteAccount({
         clearLocal: async () => {
           wipeAccountLocalData();
           // v1.18.1 (limecore#59 §1): the data is gone, so it has no owner;
@@ -644,15 +649,25 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
         },
       });
-      // limecore#102: say what actually happened.
-      showFlash(t(deleted === 'account' ? 'settings.deleteAccountDone'
-        : deleted === 'local' ? 'settings.deleteGuestDone' : 'settings.deleteNeedsSignIn'));
+      // limecore#102: say what actually happened. A scheduled deletion gets
+      // a dialog, not a two-second flash: the date and the way back matter.
+      if (deleted === 'scheduled') {
+        const date = eraseAfter
+          ? new Date(eraseAfter).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
+          : '';
+        await confirm(t('deletion.scheduled', { date }), {
+          title: t('deletion.scheduledTitle'), confirmLabel: t('deletion.ok'), alert: true,
+        });
+      } else {
+        showFlash(t(deleted === 'account' ? 'deletion.doneNow'
+          : deleted === 'local' ? 'settings.deleteGuestDone' : 'settings.deleteNeedsSignIn'));
+      }
     } catch (e) {
       showFlash(t('settings.deleteAccountFailed', { msg: e.message }));
     } finally {
       setDeleting(false);
     }
-  }, [confirm, dispatch, showFlash, t]);
+  }, [confirm, dispatch, showFlash, t, i18n.language, session]);
 
   // v1.3.1 — guests sign in from here now that the topbar button is gone.
   // Flipping guestMode off routes the app back to AuthGate.
@@ -1568,7 +1583,7 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           </div>
           <div className="sv2-danger">
             <div className="sv2-danger-title">{t('settings.dangerZone')}</div>
-            <div className="sv2-note">{t('settings.deleteAccountNote')}</div>
+            <div className="sv2-note">{session ? t('deletion.note') : t('deletion.guestNote')}</div>
             <button
               className="btn-outline sv2-danger-btn"
               onClick={onDeleteAccount}
