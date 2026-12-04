@@ -93,6 +93,20 @@ describe('deleteAccount (limecore#102)', () => {
     expect(clearLocal).toHaveBeenCalledTimes(1);
   });
 
+  // limecore#136 (v1.23): the server schedules; the device is wiped and
+  // signed out exactly as before, and the date is passed on for the notice.
+  it('a scheduled delete wipes, signs out and reports the erase date', async () => {
+    h.owner = 'user-a';
+    h.getSession.mockResolvedValue({ data: { session: SESSION }, error: null });
+    h.invoke.mockResolvedValueOnce({ data: { scheduled: true, erase_after: '2026-12-11T10:00:00+00:00' }, error: null });
+    const clearLocal = vi.fn();
+    expect(await deleteAccount({ clearLocal })).toEqual({ deleted: 'scheduled', eraseAfter: '2026-12-11T10:00:00+00:00' });
+    expect(h.invoke).toHaveBeenCalledWith('delete-account', { body: { confirm: true } });
+    expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(h.cleared).toHaveBeenCalledTimes(1);
+    expect(clearLocal).toHaveBeenCalledTimes(1);
+  });
+
   it('a failed delete throws and wipes nothing', async () => {
     h.getSession.mockResolvedValue({ data: { session: SESSION }, error: null });
     h.invoke.mockResolvedValueOnce({ data: null, error: { message: 'unauthorized' } });

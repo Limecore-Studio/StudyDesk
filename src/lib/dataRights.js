@@ -318,6 +318,8 @@ export async function downloadExport(state, session) {
  *     ({ deleted: 'none' });
  *   - a real guest: wipe the device ({ deleted: 'local' });
  *   - account deleted: also drop the stored session ({ deleted: 'account' }).
+ *   - limecore#136 (v1.23): the server scheduled it 7 days out; the device is
+ *     wiped and signed out the same way ({ deleted: 'scheduled', eraseAfter }).
  */
 // limecore#124: offline with an expired session, getSession() keeps retrying
 // the refresh and never returns, so the button sat on "Deleting..." for good.
@@ -374,10 +376,18 @@ export async function deleteAccount({ clearLocal }) {
     console.warn('[delete-account] avatar removal failed, continuing:', e?.message || e);
   }
 
-  const { error } = await supabase.functions.invoke('delete-account', {
+  // limecore#136 (v1.23): the server never erases at once. It records the
+  // request, emails the account address and answers
+  // { scheduled: true, erase_after }; the account goes 7 days later unless
+  // it is cancelled (the banner, PendingDeletionBanner). The body is the same
+  // in every app version. A server from before v1.23 still erases at once and
+  // answers { deleted: true }, which is reported as such.
+  const { data, error } = await supabase.functions.invoke('delete-account', {
     body: { confirm: true },
   });
   if (error) throw new Error(error.message || 'Account deletion failed');
+  const scheduled = data?.scheduled === true;
+  const eraseAfter = scheduled && typeof data.erase_after === 'string' ? data.erase_after : null;
 
   try {
     await supabase.auth.signOut({ scope: 'local' });
@@ -388,5 +398,5 @@ export async function deleteAccount({ clearLocal }) {
   // Android it lives in Preferences and would survive the wipe.
   await clearStoredSession();
   await clearLocal();
-  return { deleted: 'account' };
+  return scheduled ? { deleted: 'scheduled', eraseAfter } : { deleted: 'account' };
 }
