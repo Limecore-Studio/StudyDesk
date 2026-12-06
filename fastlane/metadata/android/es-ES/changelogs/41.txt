@@ -1,0 +1,3 @@
+Notas más claras, un temporizador más tranquilo.
+
+Las notas de boletín en la escala alemana ahora muestran un número coherente, y puedes cambiar cómo se calcula la nota desde la pantalla Notas. Activa en Ajustes un tictac suave para los bloques de concentración; calla cuando tu móvil está en silencio. Eliminar la cuenta ahora surte efecto 7 días después de pedirlo: te enviamos un correo y puedes cancelar en la app. Nuevo: una edición de escritorio para Linux (.deb y AppImage).

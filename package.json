@@ -1,7 +1,7 @@
 {
   "name": "studydesk",
   "private": true,
-  "version": "1.22.0",
+  "version": "1.23.0",
   "desktopName": "studydesk.desktop",
   "type": "module",
   "license": "MIT",

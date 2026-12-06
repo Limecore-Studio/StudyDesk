@@ -1,0 +1,3 @@
+Des notes plus claires, un minuteur plus calme.
+
+Les notes de bulletin sur l'échelle allemande affichent un chiffre cohérent, et le mode de calcul se change dans l'écran Notes. Activez dans les Réglages un tic-tac discret pendant la concentration ; il se tait si le téléphone est en silencieux. La suppression du compte prend effet 7 jours après la demande : vous recevez un e-mail et pouvez annuler dans l'app. Nouveau : une version de bureau Linux (.deb et AppImage).
