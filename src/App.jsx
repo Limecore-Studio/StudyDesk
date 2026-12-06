@@ -12,7 +12,6 @@ import { isGuestMode, setGuestMode } from "./lib/guestMode.js";
 import { refreshEntitlement } from "./lib/entitlement.js";
 import { wipeAccountLocalData } from "./lib/accountWipe.js";
 import { getAiKey } from "./lib/aiKey.js";
-import StorageAlert from "./features/settings/StorageAlert.jsx";
 import TimerPill from "./features/timer/TimerPill.jsx";
 import { useAccountAvatar } from "./lib/useAccountAvatar.js";
 import { setReportScreen } from "./lib/errorReports.js";
@@ -82,6 +81,11 @@ import { useCloudPushers } from "./app/useCloudPushers.js";
 // fetched with the save sheet once launch settles (below); the module cache
 // then holds it.
 const loadDataRights = () => import("./lib/dataRights.js");
+// StudyDesk#341: StorageAlert left the startup chunk too (its sizes are now
+// formatted per language, which pushed startup over budget). It is rendered
+// from the first frame, so React requests it right after launch and the module
+// cache holds it before any write can fail; it renders nothing until one does.
+const StorageAlert = lazy(() => import("./features/settings/StorageAlert.jsx"));
 const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
 const AddAsgnModal = lazy(() => import("./features/plan/CourseModals.jsx").then((m) => ({ default: m.AddAsgnModal })));
@@ -1226,7 +1230,7 @@ export default function App() {
               window in which the data still exists in memory is the only
               window in which the user can save it, and they will not
               necessarily be on Settings when it opens. */}
-          <StorageAlert onExport={onExportFromAlert} />
+          <Suspense fallback={null}><StorageAlert onExport={onExportFromAlert} /></Suspense>
           {/* v1.16 (#67) — Android only, once a day, off in Settings. Renders
               nothing unless F-Droid has a newer build than this one. */}
           {/* limecore#136 — on every route while a deletion is pending: the
@@ -1341,7 +1345,7 @@ export default function App() {
           )}
           {state.view==="timer"   &&(
             <>
-              {!notesTucked && <div className="timer-subtabs" role="tablist" aria-label="Timer sections">
+              {!notesTucked && <div className="timer-subtabs" role="tablist" aria-label={t("nav.timer")}>
                 {[["timer","av.tm.timerTab"],["notes","nav.notebook"],["log","av.tm.logTab"],["stats","av.tm.statsTab"]].map(([id,key])=>(
                   <button key={id} type="button" role="tab" aria-selected={timerSub===id}
                     className={"timer-subtab"+(timerSub===id?" active":"")}

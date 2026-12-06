@@ -98,7 +98,7 @@
   flex-wrap: wrap;
 }
 .an-corr:first-of-type { border-top: 0; }
-.an-corr-name { font-size: 13px; flex: 1; min-width: 0; }
+.an-corr-name { font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .an-corr-verdict {
   font-family: var(--font-mono);
   font-size: 9px;

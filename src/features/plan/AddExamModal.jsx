@@ -9,6 +9,7 @@ import { DIFFICULTY_DAYS, DIFFICULTY_COLORS } from '../../lib/examDifficulty.js'
 import { addDays, fmtDateFull } from '../../lib/dates.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { REPEAT_WEEK_CHOICES, MAX_OCCURRENCES, repeatHorizon, occurrenceDates } from '../../lib/planRepeat.js';
+import { fmtDays } from '../../lib/units.js';
 
 export default function AddExamModal({ courses, activeCourse, terms, onAdd, onClose }) {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export default function AddExamModal({ courses, activeCourse, terms, onAdd, onCl
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         {["easy","medium","hard","brutal"].map(d=>(
           <span key={d} className="difficulty-pill" style={{background:difficulty===d?DIFFICULTY_COLORS[d]+"18":"transparent",color:difficulty===d?DIFFICULTY_COLORS[d]:"var(--muted2)",borderColor:difficulty===d?DIFFICULTY_COLORS[d]:"var(--border2)",padding:"6px 14px",fontSize:12}} onClick={()=>setDiff(d)}>
-            {t(`av.difficulty.${d}`)} <span style={{opacity:0.6,fontSize:10}}>({DIFFICULTY_DAYS[d]}d)</span>
+            {t(`av.difficulty.${d}`)} <span style={{opacity:0.6,fontSize:10}}>({fmtDays(DIFFICULTY_DAYS[d])})</span>
           </span>
         ))}
       </div>

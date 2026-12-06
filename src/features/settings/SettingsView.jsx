@@ -1669,6 +1669,7 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
             <summary>{t('settings.techDetails')}</summary>
             <div className="sv2-tech-grid">
               <div className="sv2-tech-item"><span>{t('settings.bundle')}</span><span>com.StudyDesk.app</span></div>
+              {/* i18n-ok: a service name and project id, not language */}
               <div className="sv2-tech-item"><span>{t('settings.backend')}</span><span>Supabase (hkktorzh…)</span></div>
               {userId && <div className="sv2-tech-item"><span>{t('settings.userId')}</span><span title={userId}>{userIdShort}</span></div>}
               <div className="sv2-tech-item"><span>{t('settings.source')}</span><span><a className="sv2-link" href="https://github.com/Limecore-Studio/StudyDesk" target="_blank" rel="noopener noreferrer">github.com/Limecore-Studio/StudyDesk</a></span></div>

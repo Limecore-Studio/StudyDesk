@@ -104,8 +104,12 @@
 
 @media(max-width:768px){
   .home-grid{grid-template-columns:1fr;}
-  .quick-add-box .input-row{flex-direction:row;}
-  .quick-add-box .input-row select{max-width:110px;}
+  /* StudyDesk#341: on a phone the text field takes its own line and the
+     bucket + Add share the next. In one row the bucket got ~34px of text room,
+     which cut Finnish "TÄNÄÄN" and German "HEUTE" to a few letters. */
+  .quick-add-box .input-row{flex-direction:row;flex-wrap:wrap;}
+  .quick-add-box .input-row input[type="text"]{flex:1 1 100% !important;}
+  .quick-add-box .input-row select{max-width:none;flex:1 1 auto !important;}
   .study-plan-bar{flex-direction:column;align-items:flex-start;gap:6px;}
   .topic-item{padding:12px 10px;}
   .cdv-head{padding:14px;}
