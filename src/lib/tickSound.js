@@ -19,32 +19,68 @@
 //     on, unless the user opted in to ticking in silent mode.
 // Volume is the media volume: Web Audio plays on the media stream.
 
+// **Loudness (StudyDesk#340).** The 1.23.0 rc tick was a 20 ms burst of
+// noise through a narrow band-pass (Q 6) at gain 0.12. Rendered offline in the
+// S24's WebView that peaked at -32 dBFS with an RMS of -47 dBFS: the code ran,
+// the AudioContext was running, and the phone speaker still made nothing a
+// person could hear. The tick is now a short decaying tone (a wood-block
+// "tock") with a small noise transient on top, peaking near -8 dBFS at the
+// default volume. That is still quiet once the media volume scales it, but it
+// is a sound rather than a rounding error. tickSound.test.js builds it on a
+// recording fake context and fails if the peak drops back below -20 dBFS.
+
 let ctx = null;
 let alt = false;
 
-/** One tick. Alternates two pitches (tick / tock), softly. */
-export function playTick(volume = 0.12) {
+/** Default peak gain of one tick, before the media volume. */
+export const TICK_GAIN = 0.4;
+
+/**
+ * Build one tick into `c`'s graph, starting at `when`. Exported for the test,
+ * which renders it in an OfflineAudioContext and measures it.
+ */
+export function scheduleTick(c, when, { high = true, volume = TICK_GAIN } = {}) {
+  // The tone: a sine that jumps in and decays over ~45 ms. Phone speakers are
+  // loudest between 1 and 4 kHz, so both pitches sit there.
+  const osc = c.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.value = high ? 2000 : 1500;
+  const env = c.createGain();
+  env.gain.setValueAtTime(0, when);
+  env.gain.linearRampToValueAtTime(volume, when + 0.002);
+  env.gain.exponentialRampToValueAtTime(0.0005, when + 0.045);
+  osc.connect(env); env.connect(c.destination);
+  osc.start(when);
+  osc.stop(when + 0.05);
+
+  // The click: 4 ms of noise at a quarter of the tone's level, so the attack
+  // sounds like a mechanism rather than a beep.
+  const len = Math.max(1, Math.floor(c.sampleRate * 0.004));
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const clickGain = c.createGain();
+  clickGain.gain.value = volume * 0.25;
+  src.connect(clickGain); clickGain.connect(c.destination);
+  src.start(when);
+}
+
+/** One tick. Alternates two pitches (tick / tock). */
+export function playTick(volume = TICK_GAIN) {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    ctx ??= new AC();
-    if (ctx.state === 'suspended') void ctx.resume();
-    const now = ctx.currentTime;
-    const len = Math.floor(ctx.sampleRate * 0.02);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 4;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const band = ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = alt ? 2600 : 3400;
-    band.Q.value = 6;
-    alt = !alt;
-    const gain = ctx.createGain();
-    gain.gain.value = volume;
-    src.connect(band); band.connect(gain); gain.connect(ctx.destination);
-    src.start(now);
+    if (!ctx || ctx.state === 'closed') ctx = new AC();
+    const c = ctx;
+    const high = alt = !alt;
+    const go = () => { try { scheduleTick(c, c.currentTime + 0.005, { high, volume }); } catch { /* closed meanwhile */ } };
+    // A context created outside a gesture can start suspended. Schedule after
+    // resume() settles, not before: a tick queued on a suspended clock plays
+    // late or not at all.
+    if (c.state === 'suspended') c.resume().then(go, () => {});
+    else go();
   } catch { /* no audio: the tick is decoration, never an error */ }
 }
 

@@ -23,6 +23,10 @@ export function startTimerTick() {
   let quiet = true;
   let tickId = null;
   let pollId = null;
+  // Whether the last tick played. The audio device is released only when that
+  // changes to false, not on every silent second: 1.23.0 rc closed and reopened
+  // an AudioContext each second while silenced (StudyDesk#340).
+  let sounding = false;
 
   const ask = () => phoneIsQuiet().then((q) => { quiet = q; });
   const due = () => shouldTick({
@@ -35,8 +39,8 @@ export function startTimerTick() {
   const tick = () => {
     // Re-checked every second, so a pause, the end of a block or the switch
     // to a break is silent from the very next tick.
-    if (due()) playTick();
-    else stopTicks(); // silenced mid-block: release the audio device
+    if (due()) { playTick(); sounding = true; }
+    else if (sounding) { stopTicks(); sounding = false; } // silenced mid-block
   };
 
   const update = () => {
@@ -48,7 +52,7 @@ export function startTimerTick() {
     } else if (!running && tickId !== null) {
       clearInterval(tickId); clearInterval(pollId);
       tickId = null; pollId = null;
-      stopTicks();
+      stopTicks(); sounding = false;
     }
   };
 
