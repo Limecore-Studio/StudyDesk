@@ -1,0 +1,3 @@
+Notas mais claras, um timer mais calmo.
+
+Notas de boletim na escala alemã agora mostram um número coerente, e dá para trocar como a nota é calculada direto na tela Notas. Ative nas Configurações um tique-taque discreto nos blocos de foco; ele fica quieto quando o celular está no silencioso. Excluir a conta agora vale 7 dias depois do pedido: enviamos um e-mail e você pode cancelar no app. Novo: uma edição para desktop Linux (.deb e AppImage).

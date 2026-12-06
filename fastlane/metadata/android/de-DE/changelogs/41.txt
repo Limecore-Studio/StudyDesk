@@ -1,0 +1,3 @@
+Klarere Noten, ein ruhigerer Timer.
+
+Zeugnisnoten auf der deutschen Skala zeigen jetzt eine stimmige Zahl, und wie die Zeugnisnote gebildet wird, stellst du direkt auf dem Noten-Bildschirm um. In den Einstellungen gibt es ein leises Ticken für Fokusblöcke; es bleibt still, wenn dein Handy lautlos ist. Eine Kontolöschung greift jetzt 7 Tage nach dem Antrag: Du bekommst eine E-Mail und kannst in der App abbrechen. Neu: eine Linux-Desktop-Version (.deb und AppImage).

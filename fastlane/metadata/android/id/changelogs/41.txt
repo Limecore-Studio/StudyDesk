@@ -1,0 +1,3 @@
+Nilai lebih jelas, timer lebih tenang.
+
+Nilai rapor skala Jerman kini menampilkan satu angka yang konsisten, dan cara nilai rapor dihitung bisa diganti langsung di layar Nilai. Nyalakan detak jam yang pelan untuk blok fokus di Pengaturan; detak diam saat ponselmu senyap. Penghapusan akun kini berlaku 7 hari setelah diminta: kami kirim email, dan kamu bisa membatalkan di aplikasi. Baru: edisi desktop Linux (.deb dan AppImage).
