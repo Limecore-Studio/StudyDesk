@@ -29,6 +29,8 @@
     "check:line-endings": "node scripts/check-line-endings.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "check:i18n-literals": "node scripts/check-i18n-literals.mjs",
+    "check:export-tables": "node scripts/gen-user-tables.mjs --check && node scripts/check-export-tables.mjs",
+    "gen:user-tables": "node scripts/gen-user-tables.mjs",
     "build": "vite build",
     "test": "vitest run",
     "test:watch": "vitest",
