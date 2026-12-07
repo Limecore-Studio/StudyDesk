@@ -28,10 +28,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { storageFailure, onStorageHealth, approximateUsage } from '../../lib/localStore.js';
+import { fmtBytes } from '../../lib/units.js';
 
 function formatKB(bytes) {
   if (!Number.isFinite(bytes)) return '—';
-  return `${Math.round(bytes / 1024).toLocaleString()} kB`;
+  return fmtBytes(bytes); // StudyDesk#341: "340 kt" in Finnish
 }
 
 export default function StorageAlert({ onExport }) {

@@ -50,6 +50,7 @@ import * as outbox from '../../lib/outbox.js';
 import '../../styles/calendar.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
+import { fmtDuration } from '../../lib/units.js';
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -85,10 +86,7 @@ function relativeDayLabel(iso, t) {
   return t('cal.daysAgo', { n: Math.abs(diff) });
 }
 
-function minutesLabel(mins) {
-  const h = Math.floor(mins / 60), m = mins % 60;
-  return h > 0 ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m`;
-}
+const minutesLabel = fmtDuration;
 
 /** 495 → "08:15". A wall-clock position on the grid, not a duration.
  *  Deliberately not locale-formatted: this labels a row of a 24-hour grid

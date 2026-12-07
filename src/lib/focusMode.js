@@ -84,6 +84,7 @@ export async function startFocus({ title, text, endsAt, chip = true, pin = false
   if (!isNative()) return { chip: false, pinned: false };
   try {
     return await FocusMode.start({
+      // i18n-ok: last-resort fallback; both callers pass a translated title.
       title: title || 'Focus',
       text: text || '',
       // Guard the cast here rather than native-side: a NaN would arrive as a

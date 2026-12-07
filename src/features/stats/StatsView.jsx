@@ -5,6 +5,7 @@ import { scaleFor } from '../../lib/gradeScale.js';
 import { trendScaleInfo } from '../../lib/gradeTrend.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey, shiftDayKey } from '../../lib/studyDay.js';
 import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
+import { fmtHours, fmtNum } from '../../lib/units.js';
 
 // ── BUG-21: Study Statistics Dashboard ───────────────────────────────────────
 //
@@ -43,7 +44,7 @@ const css = `
 .st-split-name{flex:1;min-width:0;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .st-split-bar-track{flex:2;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
 .st-split-bar-fill{height:100%;border-radius:4px;}
-.st-split-val{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;width:52px;text-align:end;}
+.st-split-val{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;min-width:52px;text-align:end;}
 
 /* Streak */
 .st-streak-dots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
@@ -194,7 +195,7 @@ export default function StatsView({ state }) {
     return { avgComprehension, comprehensionCount: comps.length, recurring };
   }, [sessions]);
 
-  const fmtH = (mins) => (mins / 60).toFixed(1);
+  const fmtH = (mins) => fmtNum(mins / 60, 1);
   const deltaPct = weekly.priorAvg > 0
     ? Math.round(((weekly.current - weekly.priorAvg) / weekly.priorAvg) * 100)
     : null;
@@ -228,7 +229,7 @@ export default function StatsView({ state }) {
               const h = Math.round((w.minutes / weekly.max) * 100);
               return (
                 <div className="st-week" key={i}>
-                  <div className="st-week-val">{w.minutes > 0 ? `${fmtH(w.minutes)}h` : ''}</div>
+                  <div className="st-week-val">{w.minutes > 0 ? fmtHours(w.minutes) : ''}</div>
                   <div className={'st-week-bar' + (isCurrent ? ' current' : '')} style={{ height: `${Math.max(3, h)}%` }} />
                   <div className="st-week-label">{isCurrent ? t('st.now') : t('st.weeksAgo', { n: weekly.weeks.length - 1 - i })}</div>
                 </div>
@@ -246,7 +247,7 @@ export default function StatsView({ state }) {
             </div>
             {aiInsights.avgComprehension != null && (
               <div className="st-hero" style={{ marginBottom: 4 }}>
-                <span className="st-hero-val">{aiInsights.avgComprehension.toFixed(1)}</span>
+                <span className="st-hero-val">{fmtNum(aiInsights.avgComprehension, 1)}</span>
                 <span className="st-hero-unit">{t('st.avgComp')}</span>
               </div>
             )}
@@ -295,7 +296,7 @@ export default function StatsView({ state }) {
                   <span className="st-split-bar-track">
                     <span className="st-split-bar-fill" style={{ width: `${pct}%`, background: r.color }} />
                   </span>
-                  <span className="st-split-val">{fmtH(r.minutes)}h · {pct}%</span>
+                  <span className="st-split-val">{fmtHours(r.minutes)} · {pct}%</span>
                 </div>
               );
             })
@@ -371,7 +372,7 @@ function GpaSparkline({ points, min, max, lowerIsBetter = false }) {
           {points[0].month}
         </span>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16 }}>
-          {last.gpa.toFixed(2)}
+          {fmtNum(last.gpa, 2)}
         </span>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted2)' }}>
           {last.month}

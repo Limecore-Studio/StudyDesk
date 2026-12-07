@@ -16,6 +16,7 @@ import {
 import PastCourseModal from './PastCourseModal.jsx';
 import { toLocalISO } from '../../lib/dates.js';
 import DateInput from '../../lib/DateInput.jsx';
+import { fmtNum } from '../../lib/units.js';
 
 // Grade rows go straight to Supabase, where `id` is a strict UUID column.
 // crypto.randomUUID() is browser-native (since Chromium 92 / 2021) — Capacitor's
@@ -273,17 +274,17 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
               <div
                 className="gv-subject-fine"
                 title={basis.kind === 'whole'
-                  ? t('gv.reportBasisWholeTitle', { points: rep.fine.toFixed(1) })
+                  ? t('gv.reportBasisWholeTitle', { points: fmtNum(rep.fine, 1) })
                   : t('gv.reportBasisPointsTitle')}
               >
                 {basis.kind === 'whole'
-                  ? t('gv.reportBasisWhole', { value: basis.value.toFixed(2) })
-                  : t('gv.reportBasisPoints', { value: basis.value.toFixed(1) })}
+                  ? t('gv.reportBasisWhole', { value: fmtNum(basis.value, 2) })
+                  : t('gv.reportBasisPoints', { value: fmtNum(basis.value, 1) })}
                 {fineStep ? ` · ${fineStep}` : ''}
               </div>
             </div>
           ) : (
-            <div className="gv-subject-grade">{eff == null ? '—' : eff.toFixed(2)}</div>
+            <div className="gv-subject-grade">{eff == null ? '—' : fmtNum(eff, 2)}</div>
           )}
         </div>
         {isOpen && (
@@ -350,7 +351,7 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
             <div className="gv-gpa-value" title={overall.projection ? t('gv.reportProjection') : undefined}>
               {/* StudyDesk#276: 0.00 is not an average, and on a lower-is-better
                   scale it would read as a perfect one. */}
-              {grades.length === 0 ? '—' : <>{overall.projection ? '≈' : ''}{gpa.toFixed(2)}</>}
+              {grades.length === 0 ? '—' : <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</>}
             </div>
             <div className="gv-gpa-scale" style={{ textTransform: 'uppercase' }}>
               {report ? t('gv.reportScale', { best: report.best, worst: report.worst })

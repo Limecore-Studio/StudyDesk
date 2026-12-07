@@ -22,6 +22,7 @@ import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/stud
 import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
 import '../../styles/timer.css';
 import { haptic } from '../../lib/haptic.js';
+import { fmtHours, fmtMins } from '../../lib/units.js';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
 
@@ -755,7 +756,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         </button>
       </div>
       <div className="lockin-presets">
-        {[25,45,60,90].map(m=><button key={m} className={"lockin-preset"+(customFocus===m?" active":"")} onClick={()=>changeCustom(m)} disabled={running}>{m}m</button>)}
+        {[25,45,60,90].map(m=><button key={m} className={"lockin-preset"+(customFocus===m?" active":"")} onClick={()=>changeCustom(m)} disabled={running}>{fmtMins(m)}</button>)}
         <FocusMinutesInput
           className="lockin-preset lockin-preset-input" text={customText} setText={setCustomText}
           commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/>
@@ -805,7 +806,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       </button>}
     </div>
     {phase==="focus"&&!isStopwatch&&<div className="pomo-presets">
-      {[15,20,25,30,45,60].map(m=><button key={m} className={"pomo-preset-btn"+(customFocus===m?" active":"")} onClick={()=>changeCustom(m)}>{m}m</button>)}
+      {[15,20,25,30,45,60].map(m=><button key={m} className={"pomo-preset-btn"+(customFocus===m?" active":"")} onClick={()=>changeCustom(m)}>{fmtMins(m)}</button>)}
       <FocusMinutesInput
         className="pomo-preset-input" text={customText} setText={setCustomText}
         commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/>
@@ -888,11 +889,11 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         <div className="section-label" style={{marginTop:24}}>{t('av.tm.weeklyHours')}</div>
         <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>
           {weeks.map(([wk,mins])=>{
-            const hrs = (mins/60).toFixed(1);
+            const hrs = fmtHours(mins);
             const label = wk===thisWeekKey?t('av.tm.thisWeek'):t('av.tm.wk',{n:wk.slice(5)});
             const barH = Math.max(4, Math.round((mins/600)*48));
             return <div key={wk} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,minWidth:44}}>
-              <span style={{fontFamily:"var(--font-mono)",fontSize:9,color:"var(--muted2)"}}>{hrs}h</span>
+              <span style={{fontFamily:"var(--font-mono)",fontSize:9,color:"var(--muted2)"}}>{hrs}</span>
               <div style={{width:28,height:barH,background:wk===thisWeekKey?"var(--text)":"var(--border2)",borderRadius:2,alignSelf:"flex-end"}}/>
               <span style={{fontFamily:"var(--font-mono)",fontSize:8,color:"var(--muted2)",textAlign:"center"}}>{label}</span>
             </div>;
@@ -906,7 +907,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
             return <div key={s.id} className="pomo-log-entry">
               <span className="pomo-log-badge">{ts}</span>
               <span>{c?.name || s.notes || "—"}</span>
-              <span style={{marginLeft:"auto",fontFamily:"var(--font-mono)",fontSize:10,color:"var(--muted2)"}}>{s.durationMinutes}m</span>
+              <span style={{marginLeft:"auto",fontFamily:"var(--font-mono)",fontSize:10,color:"var(--muted2)"}}>{fmtMins(s.durationMinutes)}</span>
             </div>;
           })}
         </>}

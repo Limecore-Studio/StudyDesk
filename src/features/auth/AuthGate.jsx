@@ -13,6 +13,7 @@ import { withCaptcha } from '../../lib/captcha.js';
 import { meetsPasswordRule, PASSWORD_MIN_LENGTH } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import { beginRecovery, endRecovery, looksLikeRecovery } from '../../lib/passwordRecovery.js';
+import { fmtSecs } from '../../lib/units.js';
 
 // v1.8 / ACT-3 — has this device ever completed first run? `studydesk-onboarded`
 // is written at the end of onboarding, which lives *behind* this gate, so an
@@ -584,7 +585,7 @@ export default function AuthGate() {
               <div className="auth-otp-hint">{t('auth.resetHint')}</div>
               <div className="auth-otp-actions">
                 <button type="button" onClick={onResetRequest} disabled={loading || resendIn > 0}>
-                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${resendIn}s` : t('auth.otpResend')}
+                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${fmtSecs(resendIn)}` : t('auth.otpResend')}
                 </button>
                 <button
                   type="button"
@@ -630,7 +631,7 @@ export default function AuthGate() {
               <div className="auth-otp-hint">{t('auth.otpHint')}</div>
               <div className="auth-otp-actions">
                 <button type="button" onClick={onResend} disabled={loading || resendIn > 0}>
-                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${resendIn}s` : t('auth.otpResend')}
+                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${fmtSecs(resendIn)}` : t('auth.otpResend')}
                 </button>
                 <button
                   type="button"

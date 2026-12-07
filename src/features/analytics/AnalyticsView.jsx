@@ -15,6 +15,7 @@ import { gradeSeries, studyHeatmap, studyVsGrades, describeCorrelation } from '.
 import { parseLocalDate, formatLocale } from '../../lib/dates.js';
 import { resolveWeekStart } from '../../lib/calendar.js';
 import '../../styles/analytics.css';
+import { fmtDuration, fmtNum } from '../../lib/units.js';
 
 const H = 200;      // plot height
 const PAD_L = 34;   // room for the y-axis labels
@@ -42,10 +43,7 @@ function useMeasuredWidth() {
   return [ref, w];
 }
 
-function fmtMinutes(m) {
-  const h = Math.floor(m / 60);
-  return h > 0 ? `${h}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`;
-}
+const fmtMinutes = fmtDuration;
 
 // ── Grade trend ────────────────────────────────────────────────────────────
 
@@ -120,7 +118,7 @@ function GradeTrend({ series, locale, t }) {
             {ticks.map((v, i) => (
               <g key={i}>
                 <line x1={PAD_L} x2={w - PAD_R} y1={y(v)} y2={y(v)} className="an-grid" />
-                <text x={PAD_L - 6} y={y(v) + 3} className="an-axis" textAnchor="end">{v.toFixed(1)}</text>
+                <text x={PAD_L - 6} y={y(v) + 3} className="an-axis" textAnchor="end">{fmtNum(v, 1)}</text>
               </g>
             ))}
             {visible.map((s) => {
@@ -133,7 +131,7 @@ function GradeTrend({ series, locale, t }) {
                   {s.points.length > 1 && <path d={d} fill="none" stroke={stroke} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />}
                   {s.points.map((p, i) => (
                     <circle key={i} cx={x(p.date)} cy={y(p.mean)} r="2.6" fill={stroke}>
-                      <title>{`${s.name} · ${parseLocalDate(p.date).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('an.gradeWas', { grade: p.grade })} · ${t('an.meanNow', { mean: p.mean.toFixed(2) })}`}</title>
+                      <title>{`${s.name} · ${parseLocalDate(p.date).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('an.gradeWas', { grade: p.grade })} · ${t('an.meanNow', { mean: fmtNum(p.mean, 2) })}`}</title>
                     </circle>
                   ))}
                 </g>
@@ -224,7 +222,7 @@ function Correlation({ data, t }) {
             <span className="an-corr-n">
               {verdict === 'insufficient'
                 ? t('an.nPoints', { n: s.n })
-                : t('an.rValue', { r: s.r.toFixed(2), n: s.n })}
+                : t('an.rValue', { r: fmtNum(s.r, 2), n: s.n })}
             </span>
           </div>
         );

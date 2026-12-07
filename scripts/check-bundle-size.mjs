@@ -32,7 +32,10 @@ import { fileURLToPath } from 'node:url';
 // v1.23 release: set back to the measured release size, 660.38 KiB
 // (676,232 B), rounded up to the next 0.1 KiB as the lead asked for v1.23
 // (v1.22 rounded to the whole KiB).
-const BUDGET_KIB = 660.4;
+// StudyDesk#341 (i18n pass): StorageAlert went lazy, so startup fell to
+// 659.69 KiB (675,525 B) even with the per-language units; lowered to that,
+// rounded up to the next 0.1 KiB.
+const BUDGET_KIB = 659.7;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');

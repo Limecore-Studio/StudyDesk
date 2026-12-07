@@ -53,6 +53,12 @@ jobs:
       - name: IME guard
         run: node scripts/check-ime.mjs
 
+      # StudyDesk#341 — hardcoded English in a view (JSX text, a placeholder or
+      # aria-label, a flash message, a unit glued to a number such as `${n}h`).
+      # Static, so it covers every view, lazy ones included.
+      - name: Hardcoded strings guard
+        run: npm run check:i18n-literals
+
       # Static, no browser, so it runs early and covers EVERY component —
       # including views the boot gate's tab sweep does not reach. A dependency
       # array evaluated during render that names a value declared further down
