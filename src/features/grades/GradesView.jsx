@@ -14,6 +14,9 @@ import {
   toFactor, fromFactor, shareOfCourse,
 } from '../../lib/gradeWeight.js';
 import PastCourseModal from './PastCourseModal.jsx';
+import ArchiveTermModal from './ArchiveTermModal.jsx';
+import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
+import { archiveTags, archivedGroups } from '../../lib/termArchive.js';
 import { toLocalISO } from '../../lib/dates.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtNum } from '../../lib/units.js';
@@ -139,6 +142,7 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
   const [editing, setEditing] = useState(null); // grade row being edited
   const [showAdd, setShowAdd] = useState(false);
   const [showPastCourse, setShowPastCourse] = useState(false);
+  const [showArchiveTerm, setShowArchiveTerm] = useState(false);
 
   // v1.14 Item 8a — measured against ALL courses, not just the active ones.
   // The archived cards have always rendered their own "Add grade to…" button,
@@ -203,9 +207,10 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
 
   // v1.2 — semester archive/restore. Dispatch first for instant UI feedback,
   // then push to Supabase. Per-row sync failures don't roll back the local
-  // change (LWW will reconcile on next pull). "Unscoped" semester (null)
-  // can't be archived as a group — the user has to either tag those
-  // courses with a semester first or archive them individually.
+  // change (LWW will reconcile on next pull). Untagged courses archive
+  // through a term (archiveTerm, StudyDesk#351), and a restore goes by
+  // archived group (restoreGroup); the `restore_semester` op stays only for
+  // items an older build queued.
   // v1.18.1 (StudyDesk#144): stamps in server time; see serverClock.js.
   function archiveSem(semester) {
     if (!semester) return;
@@ -216,14 +221,51 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     // miss courses added later — the batch is what the user intended now.
     if (session) outbox.enqueue('archive_semester', { courses: state.courses, semester, stamp });
   }
-  function restoreSem(semester) {
-    if (!semester) return;
+
+  // StudyDesk#351 — archive the courses of a term picked from the term tree,
+  // at any level. An empty Period / School year tag takes the term's, so
+  // Period history files the course under it; those courses are pushed whole
+  // first (a content edit), then every course's archive goes up on its own
+  // stamp, like a semester archive.
+  function archiveTerm(option, list) {
+    if (!option || !list.length) return;
     const stamp = stampNow();
-    dispatch({ type: 'RESTORE_SEMESTER', semester, stamp });
-    showFlash(t('gv.restored', { name: semester }));
-    // v1.18.1 (StudyDesk#163) — the stamp goes up as the restore's own edit
-    // time, so an older archive pushed late from another device cannot undo it.
-    if (session) outbox.enqueue('restore_semester', { courses: state.courses, semester, stamp });
+    const tags = {};
+    for (const c of list) {
+      const tag = archiveTags(option, c);
+      if (tag) tags[c.id] = tag;
+    }
+    // The per-course reducer cases: a tag is a content edit (EDIT_COURSE moves
+    // updatedAt), the archive keeps its own stamp (ARCHIVE_COURSE).
+    for (const c of list) {
+      if (tags[c.id]) dispatch({ type: 'EDIT_COURSE', id: c.id, name: c.name, color: c.color, ...tags[c.id] });
+      dispatch({ type: 'ARCHIVE_COURSE', id: c.id, stamp });
+    }
+    setShowArchiveTerm(false);
+    showFlash(t('gv.archived', { name: option.name }));
+    if (!session) return;
+    const snapshot = {};
+    for (const c of list) {
+      const next = tags[c.id] ? { ...c, ...tags[c.id] } : c;
+      snapshot[c.id] = next;
+      if (tags[c.id]) {
+        outbox.enqueue('upsert_subject', {
+          id: c.id, name: c.name, credits: c.credits, color: c.color,
+          semester: next.semester, schoolYear: next.schoolYear,
+        });
+      }
+    }
+    outbox.enqueue('archive_courses', { courses: snapshot, at: stamp, stamp });
+  }
+  // One archived group (a School year + Period pair) back to active.
+  function restoreGroup(group, label) {
+    const stamp = stampNow();
+    for (const c of group.courses) dispatch({ type: 'RESTORE_COURSE', id: c.id, stamp });
+    showFlash(t('gv.restored', { name: label }));
+    if (!session) return;
+    const snapshot = {};
+    for (const c of group.courses) snapshot[c.id] = c;
+    outbox.enqueue('archive_courses', { courses: snapshot, at: null, stamp });
   }
 
   // Group subjects by semester for the archive controls. Subjects with no
@@ -239,7 +281,11 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     return Array.from(groups.entries()); // [[semester, subjects[]], ...]
   }
   const activeGroups = useMemo(() => groupBySemester(activeSubjects), [activeSubjects]);
-  const archivedGroups = useMemo(() => groupBySemester(archivedSubjects), [archivedSubjects]);
+  // StudyDesk#351: by School year AND Period, so two years' "Jakso 1" are
+  // two groups, and a term archived without a period is a group of its own.
+  const archivedList = useMemo(() => archivedGroups(state.courses), [state.courses]);
+  const groupLabel = (g) => [g.semester || (g.schoolYear ? t('archive.wholeYear') : t('gv.noSemester')), g.schoolYear]
+    .filter(Boolean).join(' · ');
 
   // Per-subject card render extracted into a helper so the active list
   // and the archived list can share it (archived gets a wrapper with
@@ -396,6 +442,9 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
               section, which is toggle-gated and empty for exactly the person
               who needs this on their first day. */}
           <button className="btn-outline" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+          {activeSubjects.length > 0 && (
+            <button className="btn-outline" onClick={() => setShowArchiveTerm(true)}>{t('archive.archiveTerm')}</button>
+          )}
           {archivedSubjects.length > 0 && (
             <button className="btn-outline" onClick={() => setShowArchived((v) => !v)}>
               {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
@@ -434,8 +483,11 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
             <div className="gv-sem-head">
               <span className="gv-sem-label">{sem === '__nosem__' ? t('gv.noSemester') : sem}</span>
               <span className="gv-sem-count">{t('gv.courses', { count: list.length })}</span>
-              {sem !== '__nosem__' && (
+              {sem !== '__nosem__' ? (
                 <button className="gv-sem-btn" onClick={() => archiveSem(sem)}>{t('gv.archiveSemester')}</button>
+              ) : (
+                /* StudyDesk#351: untagged courses archive through a term. */
+                <button className="gv-sem-btn" onClick={() => setShowArchiveTerm(true)}>{t('archive.archiveTerm')}</button>
               )}
             </div>
             {list.map((s) => renderSubjectCard(s))}
@@ -445,22 +497,30 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
         {/* Archived courses — toggle-gated. Grouped + grayed-out. Restore
             button per group. Per-course restore deferred (the per-semester
             UX covers the common case; one-off restore is rare). */}
-        {showArchived && archivedGroups.length > 0 && (
+        {showArchived && archivedList.length > 0 && (
           <>
             <div className="gv-arch-banner">{t('gv.archivedBanner')}</div>
-            {archivedGroups.map(([sem, list]) => (
-              <div key={`arch-${sem}`} className="gv-archived">
+            {archivedList.map((g) => (
+              <div key={`arch-${g.key}`} className="gv-archived">
                 <div className="gv-sem-head">
-                  <span className="gv-sem-label">{sem === '__nosem__' ? t('gv.noSemester') : sem}</span>
-                  <span className="gv-sem-count">{t('gv.courses', { count: list.length })}</span>
-                  {sem !== '__nosem__' && (
-                    <button className="gv-sem-btn" onClick={() => restoreSem(sem)}>{t('gv.restore')}</button>
-                  )}
+                  <bdi className="gv-sem-label">{groupLabel(g)}</bdi>
+                  <span className="gv-sem-count">{t('gv.courses', { count: g.courses.length })}</span>
+                  <button className="gv-sem-btn" onClick={() => restoreGroup(g, groupLabel(g))}>{t('gv.restore')}</button>
                 </div>
-                {list.map((s) => renderSubjectCard(s))}
+                {g.courses.map((s) => renderSubjectCard(s))}
               </div>
             ))}
           </>
+        )}
+
+        {showArchiveTerm && (
+          <ArchiveTermModal
+            courses={state.courses}
+            terms={state.academicTerms}
+            entries={state.timetableEntries}
+            onArchive={archiveTerm}
+            onClose={() => setShowArchiveTerm(false)}
+          />
         )}
 
         {showPastCourse && (

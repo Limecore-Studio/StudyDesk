@@ -17,6 +17,9 @@ Object.assign(en.auth, JSON.parse(readFileSync(join(SRC, 'i18n/passwordStrings.j
 en.consent = JSON.parse(readFileSync(join(SRC, 'i18n/consentStrings.json'), 'utf8')).en;
 // limecore#136 — the deletion.* strings load on demand too (i18n/deletionStrings.js).
 en.deletion = JSON.parse(readFileSync(join(SRC, 'i18n/deletionStrings.json'), 'utf8')).en;
+// StudyDesk#351/#352 — and the archive.* strings (i18n/archiveStrings.js).
+const ARCHIVE = JSON.parse(readFileSync(join(SRC, 'i18n/archiveStrings.json'), 'utf8'));
+en.archive = ARCHIVE.en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
@@ -85,7 +88,10 @@ describe('i18n plurals', () => {
     const gaps = [];
     for (const file of readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
       const lng = file.slice(0, -5);
-      const forms = pluralForms(JSON.parse(readFileSync(join(LOCALES, file), 'utf8')));
+      const tree = JSON.parse(readFileSync(join(LOCALES, file), 'utf8'));
+      // The on-demand bundles merge into the same tree at run time.
+      if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
+      const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();
       for (let n = 0; n <= 1000; n++) needed.add(rules.select(n));

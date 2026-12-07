@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import { subjectEffectiveGrade, subjectsWithEffectiveGrades, overallAverage } from '../../lib/gpa.js';
 import { activeReport, reportText, subjectReport } from '../../lib/reportGrade.js';
 
@@ -93,7 +94,7 @@ export default function PeriodHistory({ courses, grades, mode = 'ib', scale = nu
       <style>{css}</style>
       {grouped.map(([yKey, periodList]) => (
         <div className="ph-year" key={yKey}>
-          <div className="ph-year-label">{yKey === NO_YEAR ? t('history.noSchoolYear') : yKey}</div>
+          <div className="ph-year-label">{yKey === NO_YEAR ? t('history.noSchoolYear') : <bdi>{yKey}</bdi>}</div>
           {periodList.map(([pKey, subs]) => {
             const key = `${yKey}::${pKey}`;
             const isOpen = open.has(key);
@@ -111,7 +112,10 @@ export default function PeriodHistory({ courses, grades, mode = 'ib', scale = nu
                 >
                   <div className="ph-period-name">
                     <span className="ph-caret">{isOpen ? '▾' : '▸'}</span>
-                    {pKey === NO_PERIOD ? t('history.noPeriod') : pKey}
+                    {/* StudyDesk#351: a year archived as a whole (its courses
+                        have a school year and no period) is that year, not a
+                        gap; "No period" stays for courses with neither. */}
+                    {pKey === NO_PERIOD ? t(yKey === NO_YEAR ? 'history.noPeriod' : 'archive.wholeYear') : <bdi>{pKey}</bdi>}
                   </div>
                   <div className="ph-period-meta">
                     {t('history.course', { count: subs.length })}
