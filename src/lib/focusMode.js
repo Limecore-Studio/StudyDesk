@@ -45,14 +45,22 @@ export function focusCapabilities() {
  * and cheap: two system-service reads, no permission needed.
  *
  * Web and desktop have no ringer: never quiet. A failed native call reads as
- * quiet, because the wrong answer there is a sound in a silent room.
+ * quiet, because the wrong answer there is a sound in a silent room. The
+ * timer re-asks every ten seconds, so one failure is not a silent block, and
+ * the failure is logged once (StudyDesk#340: "never ticks" could not be told
+ * apart from "the ringer check failed" without a console line).
  */
+let quietWarned = false;
 export async function phoneIsQuiet() {
   if (!isNative()) return false;
   try {
     const r = await FocusMode.quietMode();
     return r?.silent === true || r?.dnd === true;
-  } catch {
+  } catch (e) {
+    if (!quietWarned) {
+      quietWarned = true;
+      console.warn('[StudyDesk] quietMode failed; timer tick treats the phone as silent', e);
+    }
     return true;
   }
 }
