@@ -16,9 +16,10 @@ import { preferredDayStart, todayStudyDayKey } from '../../lib/studyDay.js';
 import { counterValue, counterProgress, liveCounters, stepFor, PERIODS } from '../../lib/counters.js';
 import { getCounters, subscribeCounters, saveCounter, removeCounter, bump, refreshCounters } from '../../lib/counterStore.js';
 import '../../styles/counters.css';
+import { fmtNumTrim } from '../../lib/units.js';
 
 const UNIT_PRESETS = ['pages', 'chapters', 'hours'];
-const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''));
+const fmt = (n) => fmtNumTrim(n, 2);
 
 // Pull once per app run when the panel first shows; hints and full pulls
 // keep it current after that (App.jsx).

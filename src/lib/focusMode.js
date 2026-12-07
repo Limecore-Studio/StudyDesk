@@ -39,6 +39,33 @@ export function focusCapabilities() {
 }
 
 /**
+ * v1.23 (#329) — is the phone silenced? True when the ringer is on silent or
+ * vibrate, or Do Not Disturb is filtering anything. The timer tick stays quiet
+ * then unless the user opted in. Asked each time (it changes at any moment),
+ * and cheap: two system-service reads, no permission needed.
+ *
+ * Web and desktop have no ringer: never quiet. A failed native call reads as
+ * quiet, because the wrong answer there is a sound in a silent room. The
+ * timer re-asks every ten seconds, so one failure is not a silent block, and
+ * the failure is logged once (StudyDesk#340: "never ticks" could not be told
+ * apart from "the ringer check failed" without a console line).
+ */
+let quietWarned = false;
+export async function phoneIsQuiet() {
+  if (!isNative()) return false;
+  try {
+    const r = await FocusMode.quietMode();
+    return r?.silent === true || r?.dnd === true;
+  } catch (e) {
+    if (!quietWarned) {
+      quietWarned = true;
+      console.warn('[StudyDesk] quietMode failed; timer tick treats the phone as silent', e);
+    }
+    return true;
+  }
+}
+
+/**
  * Begin a focus block.
  *
  * `endsAt` is absolute epoch millis, not a duration: the native side hands it
@@ -57,6 +84,7 @@ export async function startFocus({ title, text, endsAt, chip = true, pin = false
   if (!isNative()) return { chip: false, pinned: false };
   try {
     return await FocusMode.start({
+      // i18n-ok: last-resort fallback; both callers pass a translated title.
       title: title || 'Focus',
       text: text || '',
       // Guard the cast here rather than native-side: a NaN would arrive as a

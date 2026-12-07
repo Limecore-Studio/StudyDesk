@@ -46,7 +46,7 @@ export default function ProfileSection({ session, showFlash }) {
       await refresh();
       if (flashKey) showFlash(t(flashKey));
     } catch (e) {
-      showFlash(t('settings.profileSaveFailed', { msg: e?.message || 'error' }));
+      showFlash(t('settings.profileSaveFailed', { msg: e?.message || '—' }));
     } finally {
       setBusy(false);
     }

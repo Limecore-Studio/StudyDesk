@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // gradeScaleCloud imports the client; only its pure toCloud/fromCloud are used here.
 vi.mock('./supabase.js', () => ({ supabase: {} }));
-import { DE15_REPORT, DE15_STEPS, bandOf, normalizeReport, overallReport, reportText, stepLabel, subjectReport } from './reportGrade.js';
+import { DE15_REPORT, DE15_STEPS, bandOf, normalizeReport, overallReport, reportBasis, reportText, stepLabel, subjectReport } from './reportGrade.js';
 import { normalizeScale, SCALE_PRESETS } from './gradeScale.js';
 import { fromCloud, toCloud } from './gradeScaleCloud.js';
 import { overallAverage } from './gpa.js';
@@ -111,5 +111,24 @@ describe('overallAverage: one number for every screen', () => {
     const off = { ...de15, report: { ...de15.report, enabled: false } };
     expect(overallAverage(courses, grades, 'custom', off)).toMatchObject({ value: 13, report: false });
     expect(overallAverage(courses, grades, 'ib', de15)).toMatchObject({ value: 13, report: false });
+  });
+});
+
+describe('reportBasis — the line under the grade follows the method (#328)', () => {
+  // The owner's case: 1+ (15) and 2+ (12).
+  const both = [g(15), g(12)];
+  it('convert-then-average shows the whole-grade mean that gave "1–2", not 13.5 points', () => {
+    const rep = subjectReport(both, DE15_REPORT);
+    expect(reportText(rep)).toBe('1–2');
+    expect(reportBasis(rep, DE15_REPORT)).toEqual({ kind: 'whole', value: 1.5 });
+  });
+  it('average-then-convert shows the 13.5 points that gave a 1', () => {
+    const rep = subjectReport(both, avgThen);
+    expect(reportText(rep)).toBe('1');
+    expect(reportBasis(rep, avgThen)).toEqual({ kind: 'points', value: 13.5 });
+  });
+  it('null without a report', () => {
+    expect(reportBasis(null, DE15_REPORT)).toBeNull();
+    expect(reportBasis(subjectReport(both, DE15_REPORT), null)).toBeNull();
   });
 });

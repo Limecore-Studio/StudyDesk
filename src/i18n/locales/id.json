@@ -258,10 +258,6 @@
     "dangerZone": "Zona berbahaya",
     "deleteAccount": "Hapus akun saya",
     "deletingAccount": "Menghapus…",
-    "deleteAccountNote": "Menghapus permanen akun, mata kuliah, nilai, dan sesi belajarmu. Tidak dapat dibatalkan dan tanpa masa pemulihan.",
-    "deleteAccountConfirm1": "Hapus akun dan semua datamu? Tindakan ini tidak dapat dibatalkan.",
-    "deleteAccountConfirm2": "Kesempatan terakhir — semuanya akan langsung dihapus. Lanjutkan?",
-    "deleteAccountDone": "Akun dan datamu telah dihapus.",
     "deleteGuestDone": "Data perangkat ini telah dihapus. Tidak ada akun yang perlu dihapus.",
     "deleteNeedsSignIn": "Kamu harus online dan masuk untuk menghapus akunmu. Tidak ada yang dihapus.",
     "deleteAccountFailed": "Tidak dapat menghapus akun: {{msg}}",
@@ -336,6 +332,10 @@
     "autoSave": "Simpan sesi otomatis",
     "autoSaveOnNote": "Putaran fokus yang selesai langsung disimpan. Edit untuk menambah catatan dan nilai fokus.",
     "autoSaveOffNote": "Putaran fokus yang selesai bertanya dulu sebelum disimpan.",
+    "timerTick": "Suara detak",
+    "timerTickQuiet": "Berdetak saat mode senyap",
+    "timerTickOnNote": "Detak jam yang pelan selama blok fokus berjalan, pada volume media. Berhenti saat dijeda, saat istirahat, atau saat keluar dari aplikasi, dan tetap senyap saat ponsel dalam mode senyap atau Jangan Ganggu, kecuali kamu izinkan.",
+    "timerTickOffNote": "Tanpa suara saat timer berjalan.",
     "planningLbl": "Perencanaan",
     "studyUntil": "Belajar sampai",
     "studyUntilOnNote": "Jendela kosong di kalender berlanjut sampai {{time}}, jadi malam hari muncul sebagai waktu yang bisa kamu rencanakan.",
@@ -458,7 +458,7 @@
     "reportMethod": "Urutan",
     "reportConvertFirst": "Ubah tiap nilai, lalu rata-ratakan",
     "reportAverageFirst": "Rata-ratakan poin, lalu ubah",
-    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata poin di bawahnya, dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan."
+    "reportNote": "Dengan nilai bulat, tiap mata pelajaran menampilkan nilai rapornya (mis. 2) dengan rata-rata asalnya di bawahnya (nilai bulat atau poin, tergantung urutan), dan rata-rata keseluruhan dihitung dari nilai rapor. Mata pelajaran tepat di antara dua nilai menampilkan keduanya (1–2): guru yang memutuskan."
   },
   "sdob": {
     "brand": "Berhenti menimbang. Mulai belajar.",
@@ -553,7 +553,12 @@
     "reportScale": "Nilai rapor {{best}}–{{worst}} · {{best}} terbaik",
     "reportProjection": "Ada mata pelajaran di antara dua nilai rapor, jadi ini proyeksi",
     "reportBetween": "Tepat di antara dua nilai: guru yang memutuskan",
-    "fGradeCustom": "Nilai ({{min}}–{{max}})"
+    "fGradeCustom": "Nilai ({{min}}–{{max}})",
+    "reportMethod": "Nilai rapor",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} poin",
+    "reportBasisWholeTitle": "Rata-rata nilai bulat (tiap nilai dikonversi dulu). Rata-rata poin: {{points}}",
+    "reportBasisPointsTitle": "Rata-rata poin, dibulatkan ke poin bulat lalu dikonversi"
   },
   "sv": {
     "today": "Hari ini",

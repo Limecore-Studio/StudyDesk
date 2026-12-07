@@ -264,10 +264,6 @@
     "dangerZone": "Zona de riesgo",
     "deleteAccount": "Eliminar mi cuenta",
     "deletingAccount": "Eliminando…",
-    "deleteAccountNote": "Borra permanentemente tu cuenta, cursos, notas y sesiones de estudio. No se puede deshacer ni recuperar.",
-    "deleteAccountConfirm1": "¿Eliminar tu cuenta y todos tus datos? Esto no se puede deshacer.",
-    "deleteAccountConfirm2": "Última oportunidad: todo se borrará de inmediato. ¿Continuar?",
-    "deleteAccountDone": "Tu cuenta y tus datos han sido eliminados.",
     "deleteGuestDone": "Se borraron los datos de este dispositivo. No había ninguna cuenta que eliminar.",
     "deleteNeedsSignIn": "Para eliminar tu cuenta debes estar en línea y con la sesión iniciada. No se eliminó nada.",
     "deleteAccountFailed": "No se pudo eliminar la cuenta: {{msg}}",
@@ -342,6 +338,10 @@
     "autoSave": "Guardar sesiones automáticamente",
     "autoSaveOnNote": "Una ronda de concentración terminada se guarda al momento. Editar añade notas y una valoración.",
     "autoSaveOffNote": "Una ronda de concentración terminada pregunta antes de guardarse.",
+    "timerTick": "Sonido de tictac",
+    "timerTickQuiet": "Tictac en modo silencio",
+    "timerTickOnNote": "Un tictac suave mientras corre un bloque de concentración, al volumen multimedia. Se detiene al pausar, en los descansos o al salir de la app, y calla con el móvil en silencio o en No molestar, salvo que lo permitas.",
+    "timerTickOffNote": "Sin sonido mientras corre el temporizador.",
     "planningLbl": "Planificación",
     "studyUntil": "Estudiar hasta",
     "studyUntilOnNote": "Las ventanas libres del calendario llegan hasta las {{time}}, así la tarde aparece como tiempo que puedes planificar.",
@@ -466,7 +466,7 @@
     "reportMethod": "Orden",
     "reportConvertFirst": "Convertir cada nota y luego promediar",
     "reportAverageFirst": "Promediar puntos y luego convertir",
-    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de puntos debajo, y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor."
+    "reportNote": "Con notas enteras, cada asignatura muestra su nota de boletín (p. ej., 2) con la media de la que sale debajo (notas enteras o puntos, según el orden), y la media general se calcula con las notas de boletín. Una asignatura justo entre dos notas muestra ambas (1–2): decide el profesor."
   },
   "sdob": {
     "brand": "Deja de decidir. Empieza a estudiar.",
@@ -565,7 +565,12 @@
     "reportScale": "Notas de boletín {{best}}–{{worst}} · {{best}} la mejor",
     "reportProjection": "Una asignatura está entre dos notas de boletín, así que es una proyección",
     "reportBetween": "Justo entre dos notas: decide el profesor",
-    "fGradeCustom": "Nota ({{min}}–{{max}})"
+    "fGradeCustom": "Nota ({{min}}–{{max}})",
+    "reportMethod": "Nota de boletín",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Media de las notas enteras (cada nota se convierte primero). Media de puntos: {{points}}",
+    "reportBasisPointsTitle": "Media de puntos, redondeada a un punto entero y convertida"
   },
   "sv": {
     "today": "Hoy",

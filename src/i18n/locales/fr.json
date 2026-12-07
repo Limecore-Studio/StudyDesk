@@ -264,10 +264,6 @@
     "dangerZone": "Zone sensible",
     "deleteAccount": "Supprimer mon compte",
     "deletingAccount": "Suppression…",
-    "deleteAccountNote": "Efface définitivement votre compte, vos cours, vos notes et vos sessions. Irréversible, sans délai de récupération.",
-    "deleteAccountConfirm1": "Supprimer votre compte et toutes vos données ? Action irréversible.",
-    "deleteAccountConfirm2": "Dernière chance — tout sera effacé immédiatement. Continuer ?",
-    "deleteAccountDone": "Votre compte et vos données ont été supprimés.",
     "deleteGuestDone": "Les données de cet appareil ont été effacées. Il n’y avait aucun compte à supprimer.",
     "deleteNeedsSignIn": "Vous devez être en ligne et connecté pour supprimer votre compte. Rien n’a été supprimé.",
     "deleteAccountFailed": "Suppression impossible : {{msg}}",
@@ -342,6 +338,10 @@
     "autoSave": "Enregistrer les sessions automatiquement",
     "autoSaveOnNote": "Une session de concentration terminée est enregistrée tout de suite. Modifier ajoute des notes et une note de concentration.",
     "autoSaveOffNote": "Une session de concentration terminée demande avant d'être enregistrée.",
+    "timerTick": "Tic-tac",
+    "timerTickQuiet": "Tic-tac en mode silencieux",
+    "timerTickOnNote": "Un tic-tac discret pendant un bloc de concentration, au volume multimédia. Il s’arrête à la pause, pendant les pauses ou quand vous quittez l’app, et reste muet quand le téléphone est en silencieux ou en Ne pas déranger, sauf si vous l’autorisez.",
+    "timerTickOffNote": "Aucun son pendant le minuteur.",
     "planningLbl": "Planification",
     "studyUntil": "Étudier jusqu'à",
     "studyUntilOnNote": "Les créneaux libres du calendrier vont jusqu'à {{time}}, la soirée apparaît donc comme du temps à planifier.",
@@ -466,7 +466,7 @@
     "reportMethod": "Ordre",
     "reportConvertFirst": "Convertir chaque note, puis faire la moyenne",
     "reportAverageFirst": "Moyenne des points, puis convertir",
-    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne des points en dessous, et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
+    "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne dont elle découle en dessous (notes entières ou points, selon l’ordre), et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
   },
   "sdob": {
     "brand": "Arrête de choisir. Commence à réviser.",
@@ -565,7 +565,12 @@
     "reportScale": "Notes de bulletin {{best}}–{{worst}} · {{best}} la meilleure",
     "reportProjection": "Une matière est entre deux notes de bulletin : c'est une projection",
     "reportBetween": "Pile entre deux notes : l'enseignant décide",
-    "fGradeCustom": "Note ({{min}}–{{max}})"
+    "fGradeCustom": "Note ({{min}}–{{max}})",
+    "reportMethod": "Note de bulletin",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Moyenne des notes entières (chaque note convertie d’abord). Moyenne des points : {{points}}",
+    "reportBasisPointsTitle": "Moyenne des points, arrondie au point entier puis convertie"
   },
   "sv": {
     "today": "Aujourd’hui",

@@ -73,10 +73,13 @@ export function ConfirmProvider({ children }) {
               {pending.title && <h2 className="cfd-title">{pending.title}</h2>}
               <p className="cfd-msg">{pending.message}</p>
               <div className="cfd-actions">
-                <button className="cfd-btn" onClick={() => settle(false)}>
-                  {pending.cancelLabel ?? t('common.cancel')}
-                </button>
-                <button className="cfd-btn cfd-btn--go" onClick={() => settle(true)} autoFocus>
+                {/* `alert: true` (limecore#136): a notice with OK only. */}
+                {!pending.alert && (
+                  <button className="cfd-btn" onClick={() => settle(false)}>
+                    {pending.cancelLabel ?? t('common.cancel')}
+                  </button>
+                )}
+                <button className={pending.alert ? 'cfd-btn' : 'cfd-btn cfd-btn--go'} onClick={() => settle(true)} autoFocus>
                   {pending.confirmLabel ?? t('common.confirm')}
                 </button>
               </div>

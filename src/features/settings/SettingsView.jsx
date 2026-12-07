@@ -21,8 +21,11 @@ import SupporterBlock from './SupporterBlock.jsx';
 import Appearance from './Appearance.jsx';
 import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
+import '../../i18n/deletionStrings.js'; // deletion.* (loaded on demand)
 import { useConfirm } from '../../lib/useConfirm.js';
-import { focusCapabilities, ensureNotificationPermission } from '../../lib/focusMode.js';
+import { focusCapabilities, ensureNotificationPermission, phoneIsQuiet } from '../../lib/focusMode.js';
+import { playTick, stopTicks } from '../../lib/tickSound.js';
+import { TICK_KEY, TICK_QUIET_KEY, setTickPref, tickEnabled, tickWhenQuiet } from '../../lib/tickPrefs.js';
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
@@ -498,6 +501,9 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
   // normalising on every change would snap an emptied field back to its default
   // and make the input impossible to edit. The reducer always receives the
   // normalised value, so the rest of the app never sees a partial scale.
+  // v1.23 (#329) — device-level, in localStorage (lib/tickPrefs.js).
+  const [tick, setTick] = useState(tickEnabled);
+  const [tickQuiet, setTickQuiet] = useState(tickWhenQuiet);
   const [scaleDraft, setScaleDraft] = useState(() => ({ ...scaleFor('custom', state.customScale) }));
   const activeScale = normalizeScale(scaleDraft);
   const setScale = useCallback((patch) => {
@@ -614,16 +620,20 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
   }, [state, session, showFlash, t]);
 
   // ── GDPR Art. 17 — erasure ─────────────────────────────────────────────────
-  // Two confirmations, because this is irreversible and there is no recovery
-  // window: the account row is gone and every cascade has fired.
+  // limecore#136 (v1.23): an account is erased 7 days after the request (the
+  // server schedules it and emails the address); this device is wiped and
+  // signed out at once. Two confirmations for an account. A guest has no
+  // account and no window, so one plain confirmation of what goes.
   const onDeleteAccount = useCallback(async () => {
     // v1.18.1 (StudyDesk#169): never act on another tab's account (see onSignOut).
     if (isPageStale()) return reloadStalePage();
-    if (!(await confirm(t('settings.deleteAccountConfirm1')))) return;
-    if (!(await confirm(t('settings.deleteAccountConfirm2')))) return;
+    if (session) {
+      if (!(await confirm(t('deletion.confirm1')))) return;
+      if (!(await confirm(t('deletion.confirm2')))) return;
+    } else if (!(await confirm(t('deletion.guestConfirm')))) return;
     setDeleting(true);
     try {
-      const { deleted } = await deleteAccount({
+      const { deleted, eraseAfter } = await deleteAccount({
         clearLocal: async () => {
           wipeAccountLocalData();
           // v1.18.1 (limecore#59 §1): the data is gone, so it has no owner;
@@ -639,15 +649,25 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
         },
       });
-      // limecore#102: say what actually happened.
-      showFlash(t(deleted === 'account' ? 'settings.deleteAccountDone'
-        : deleted === 'local' ? 'settings.deleteGuestDone' : 'settings.deleteNeedsSignIn'));
+      // limecore#102: say what actually happened. A scheduled deletion gets
+      // a dialog, not a two-second flash: the date and the way back matter.
+      if (deleted === 'scheduled') {
+        const date = eraseAfter
+          ? new Date(eraseAfter).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
+          : '';
+        await confirm(t('deletion.scheduled', { date }), {
+          title: t('deletion.scheduledTitle'), confirmLabel: t('deletion.ok'), alert: true,
+        });
+      } else {
+        showFlash(t(deleted === 'account' ? 'deletion.doneNow'
+          : deleted === 'local' ? 'settings.deleteGuestDone' : 'settings.deleteNeedsSignIn'));
+      }
     } catch (e) {
       showFlash(t('settings.deleteAccountFailed', { msg: e.message }));
     } finally {
       setDeleting(false);
     }
-  }, [confirm, dispatch, showFlash, t]);
+  }, [confirm, dispatch, showFlash, t, i18n.language, session]);
 
   // v1.3.1 — guests sign in from here now that the topbar button is gone.
   // Flipping guestMode off routes the app back to AuthGate.
@@ -1215,6 +1235,63 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
             {state.autoSaveSessions ? t('settings.autoSaveOnNote') : t('settings.autoSaveOffNote')}
           </div>
 
+          {/* v1.23 (#329) — an optional, quiet tick while a focus block runs.
+              Off by default, this device only. The second row is Android only:
+              web and desktop have no ringer to respect. */}
+          <div className="sv2-row">
+            <span className="sv2-row-label">{t('settings.timerTick')}</span>
+            <span className="sv2-row-value">
+              <span className="sv2-mode">
+                <button
+                  className={!tick ? 'active' : ''}
+                  onClick={() => { setTickPref(TICK_KEY, false); setTick(false); }}
+                >
+                  {t('settings.aiOff')}
+                </button>
+                <button
+                  className={tick ? 'active' : ''}
+                  onClick={() => {
+                    setTickPref(TICK_KEY, true); setTick(true);
+                    // One sample tick so the user hears what they chose, under
+                    // the same silent-mode rule as the real thing; the audio
+                    // device is released straight after.
+                    void phoneIsQuiet().then((q) => {
+                      if (q && !tickQuiet) return;
+                      playTick();
+                      setTimeout(stopTicks, 300);
+                    });
+                  }}
+                >
+                  {t('settings.aiOn')}
+                </button>
+              </span>
+            </span>
+          </div>
+          {tick && Capacitor.isNativePlatform() && (
+            <div className="sv2-row">
+              <span className="sv2-row-label">{t('settings.timerTickQuiet')}</span>
+              <span className="sv2-row-value">
+                <span className="sv2-mode">
+                  <button
+                    className={!tickQuiet ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_QUIET_KEY, false); setTickQuiet(false); }}
+                  >
+                    {t('settings.aiOff')}
+                  </button>
+                  <button
+                    className={tickQuiet ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_QUIET_KEY, true); setTickQuiet(true); }}
+                  >
+                    {t('settings.aiOn')}
+                  </button>
+                </span>
+              </span>
+            </div>
+          )}
+          <div className="sv2-note">
+            {tick ? t('settings.timerTickOnNote') : t('settings.timerTickOffNote')}
+          </div>
+
           {/* Web only. On Android these are OS alarms and there is nothing to
               grant here beyond the notification permission the app already
               asks for; showing a second, differently-worded control there
@@ -1506,7 +1583,7 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           </div>
           <div className="sv2-danger">
             <div className="sv2-danger-title">{t('settings.dangerZone')}</div>
-            <div className="sv2-note">{t('settings.deleteAccountNote')}</div>
+            <div className="sv2-note">{session ? t('deletion.note') : t('deletion.guestNote')}</div>
             <button
               className="btn-outline sv2-danger-btn"
               onClick={onDeleteAccount}
@@ -1592,6 +1669,7 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
             <summary>{t('settings.techDetails')}</summary>
             <div className="sv2-tech-grid">
               <div className="sv2-tech-item"><span>{t('settings.bundle')}</span><span>com.StudyDesk.app</span></div>
+              {/* i18n-ok: a service name and project id, not language */}
               <div className="sv2-tech-item"><span>{t('settings.backend')}</span><span>Supabase (hkktorzh…)</span></div>
               {userId && <div className="sv2-tech-item"><span>{t('settings.userId')}</span><span title={userId}>{userIdShort}</span></div>}
               <div className="sv2-tech-item"><span>{t('settings.source')}</span><span><a className="sv2-link" href="https://github.com/Limecore-Studio/StudyDesk" target="_blank" rel="noopener noreferrer">github.com/Limecore-Studio/StudyDesk</a></span></div>

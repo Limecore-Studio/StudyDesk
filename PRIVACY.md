@@ -131,9 +131,13 @@ will delete it.
   hidden immediately, and the marker is kept so the deletion reaches your other
   devices. Those markers are removed from the database when you delete your
   account.
-- When you **delete your account**, everything is erased immediately and
-  irreversibly — account, courses, grades, sessions and AI notes. Nothing is
-  retained, and there is no recovery window. Backups roll off within 7 days.
+- When you **delete your account**, the data on that device is removed at once
+  and you are signed out. The account itself is erased **7 days later**, and with
+  it your courses, grades, sessions, AI notes and files. Erasure is irreversible.
+  We email the account's address straight away. Until the erase date, signing in
+  to any Limecore app shows a banner where you can cancel. The wait exists so
+  that someone who gets hold of your session cannot erase your account without
+  you being able to stop it. Backups roll off within 7 days of the erasure.
 
 ---
 

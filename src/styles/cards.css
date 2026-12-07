@@ -104,8 +104,12 @@
 
 @media(max-width:768px){
   .home-grid{grid-template-columns:1fr;}
-  .quick-add-box .input-row{flex-direction:row;}
-  .quick-add-box .input-row select{max-width:110px;}
+  /* StudyDesk#341: on a phone the text field takes its own line and the
+     bucket + Add share the next. In one row the bucket got ~34px of text room,
+     which cut Finnish "TÄNÄÄN" and German "HEUTE" to a few letters. */
+  .quick-add-box .input-row{flex-direction:row;flex-wrap:wrap;}
+  .quick-add-box .input-row input[type="text"]{flex:1 1 100% !important;}
+  .quick-add-box .input-row select{max-width:none;flex:1 1 auto !important;}
   .study-plan-bar{flex-direction:column;align-items:flex-start;gap:6px;}
   .topic-item{padding:12px 10px;}
   .cdv-head{padding:14px;}
@@ -204,6 +208,10 @@
   font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;color:var(--muted);}
 .upd-note-later:hover{color:var(--text);}
 @media (prefers-reduced-motion: reduce){ .upd-note{animation:none;} }
+/* limecore#136 (v1.23) — a pending account deletion: the same note, with the
+   danger colour on the rule and the eyebrow, since it ends in an erase. */
+.upd-note--danger{border-inline-start-color:var(--danger);}
+.upd-note--danger .upd-note-eyebrow{color:var(--danger);}
 /* v1.21.1 (limecore#87) — the opt-in question reuses the note: the same card,
    with one plain sentence on what a yes sends where the versions would be. */
 .consent-note{font-size:12px;line-height:1.45;color:var(--muted);margin:0 0 11px;max-width:52ch;}

@@ -261,10 +261,6 @@
     "dangerZone": "Danger zone",
     "deleteAccount": "Delete my account",
     "deletingAccount": "Deleting…",
-    "deleteAccountNote": "Permanently erases your account, courses, grades and study sessions. This cannot be undone and there is no recovery window.",
-    "deleteAccountConfirm1": "Delete your account and all of your data? This cannot be undone.",
-    "deleteAccountConfirm2": "Last chance — everything will be erased immediately. Continue?",
-    "deleteAccountDone": "Your account and data have been deleted.",
     "deleteGuestDone": "This device's data was erased. There was no account to delete.",
     "deleteNeedsSignIn": "You need to be online and signed in to delete your account. Nothing was deleted.",
     "deleteAccountFailed": "Could not delete account: {{msg}}",
@@ -339,6 +335,10 @@
     "autoSave": "Save sessions automatically",
     "autoSaveOnNote": "A finished focus round is saved straight away. Edit adds notes and a focus rating.",
     "autoSaveOffNote": "A finished focus round asks before it is saved.",
+    "timerTick": "Ticking sound",
+    "timerTickQuiet": "Tick in silent mode",
+    "timerTickOnNote": "A quiet tick during focus blocks, at media volume. It stops on pause, on breaks and outside the app, and follows silent mode.",
+    "timerTickOffNote": "No sound while the timer runs.",
     "planningLbl": "Planning",
     "studyUntil": "Study until",
     "studyUntilOnNote": "Free windows in the calendar run to {{time}}, so the evening shows up as time you can plan into.",
@@ -462,7 +462,7 @@
     "reportMethod": "Order",
     "reportConvertFirst": "Convert each grade, then average",
     "reportAverageFirst": "Average points, then convert",
-    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the point average under it, and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
+    "reportNote": "With whole grades, each course shows its report grade (e.g. 2) with the average it was formed from under it (whole grades or points, depending on the order), and the overall average is taken over the report grades. A course exactly between two grades shows both (1–2): the teacher decides."
   },
   "sdob": {
     "brand": "Stop deciding. Start studying.",
@@ -559,7 +559,12 @@
     "reportScale": "Report grades {{best}}–{{worst}} · {{best}} best",
     "reportProjection": "A course is between two report grades, so this is a projection",
     "reportBetween": "Exactly between two grades: the teacher decides",
-    "fGradeCustom": "Grade ({{min}}–{{max}})"
+    "fGradeCustom": "Grade ({{min}}–{{max}})",
+    "reportMethod": "Report grade",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Average of the whole grades (each grade converted first). Point average: {{points}}",
+    "reportBasisPointsTitle": "Point average, rounded to a whole point and converted"
   },
   "sv": {
     "today": "Today",

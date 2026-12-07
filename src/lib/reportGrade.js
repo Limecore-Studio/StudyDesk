@@ -189,6 +189,28 @@ export function overallReport(subjects) {
   };
 }
 
+/**
+ * StudyDesk#328 — the number shown under a subject's report grade must come
+ * from the SAME method as the grade above it. Before v1.23 the line under it
+ * was always the points mean, so a course with 1+ (15) and 2+ (12) read
+ * "1–2" over "13.5", and 13.5 is a 1 under the other method: two methods on
+ * one card, which looked like a wrong sum.
+ *
+ *   convertThenAverage → { kind: 'whole',  value: 1.5 }   the mean of the
+ *                        whole grades, which is what "1–2" was formed from.
+ *   averageThenConvert → { kind: 'points', value: 13.5 }  the points mean,
+ *                        which is what this method rounds and converts.
+ *
+ * The other number is still available (rep.fine / rep.value) for a tooltip.
+ * Null when there is no report.
+ */
+export function reportBasis(rep, report) {
+  if (!rep || !report) return null;
+  return report.method === 'averageThenConvert'
+    ? { kind: 'points', value: rep.fine }
+    : { kind: 'whole', value: rep.value };
+}
+
 /** "2", or "1–2" for a subject between two grades. */
 export function reportText(r) {
   if (!r) return '—';

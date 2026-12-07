@@ -1,0 +1,3 @@
+Selkeämmät arvosanat, rauhallisempi ajastin.
+
+Saksalaisen asteikon todistusarvosanat näyttävät nyt yhden johdonmukaisen luvun, ja todistusarvosanan laskutavan voi vaihtaa suoraan Arvosanat-näkymässä. Asetuksista voi kytkeä fokusjaksoille hiljaisen tikityksen; se on hiljaa, kun puhelinkin on. Tilin poisto tapahtuu nyt 7 päivää pyynnön jälkeen: saat sähköpostin ja voit perua sovelluksessa. Uutta: Linux-työpöytäversio (.deb ja AppImage).

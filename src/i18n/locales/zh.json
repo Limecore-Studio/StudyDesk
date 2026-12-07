@@ -260,10 +260,6 @@
     "dangerZone": "危险区域",
     "deleteAccount": "删除我的账户",
     "deletingAccount": "正在删除…",
-    "deleteAccountNote": "永久删除你的账户、课程、成绩与学习记录。此操作无法撤销，也没有恢复期。",
-    "deleteAccountConfirm1": "删除你的账户和所有数据？此操作无法撤销。",
-    "deleteAccountConfirm2": "最后确认 —— 所有数据将立即删除。继续吗？",
-    "deleteAccountDone": "你的账户和数据已被删除。",
     "deleteGuestDone": "已清除此设备上的数据。没有需要删除的账户。",
     "deleteNeedsSignIn": "你需要联网并登录才能删除账户。未删除任何内容。",
     "deleteAccountFailed": "无法删除账户：{{msg}}",
@@ -338,6 +334,10 @@
     "autoSave": "自动保存学习记录",
     "autoSaveOnNote": "专注结束后立即保存。点「编辑」可添加笔记和专注评分。",
     "autoSaveOffNote": "专注结束后会先询问再保存。",
+    "timerTick": "滴答声",
+    "timerTickQuiet": "静音模式下也滴答",
+    "timerTickOnNote": "专注计时进行时播放轻柔的时钟滴答声，音量跟随媒体音量。暂停、休息或离开应用时停止；手机处于静音或勿扰模式时保持安静，除非你允许。",
+    "timerTickOffNote": "计时器运行时无声音。",
     "planningLbl": "规划",
     "studyUntil": "学习截止时间",
     "studyUntilOnNote": "日历中的空闲时段会延伸到 {{time}}，这样晚上也会显示为可以安排的时间。",
@@ -460,7 +460,7 @@
     "reportMethod": "顺序",
     "reportConvertFirst": "先换算每个成绩，再求平均",
     "reportAverageFirst": "先平均分数，再换算",
-    "reportNote": "使用整数等级时，每门课程显示其成绩单等级（如 2），下方显示分数平均，总平均按成绩单等级计算。恰好介于两个等级之间的课程会同时显示两者（1–2）：由老师决定。"
+    "reportNote": "使用整数等级时，每门课程显示其成绩单等级（如 2），下方显示其计算所依据的平均（按顺序为整数等级或分数），总平均按成绩单等级计算。恰好介于两个等级之间的课程会同时显示两者（1–2）：由老师决定。"
   },
   "sdob": {
     "brand": "别再纠结，开始学习。",
@@ -557,7 +557,12 @@
     "reportScale": "成绩单等级 {{best}}–{{worst}} · {{best}} 最好",
     "reportProjection": "有课程介于两个成绩单等级之间，因此这是预估",
     "reportBetween": "恰好介于两个等级之间：由老师决定",
-    "fGradeCustom": "成绩（{{min}}–{{max}}）"
+    "fGradeCustom": "成绩（{{min}}–{{max}}）",
+    "reportMethod": "成绩单等级",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} 分",
+    "reportBasisWholeTitle": "整数等级的平均（每个成绩先换算）。分数平均：{{points}}",
+    "reportBasisPointsTitle": "分数平均，先取整到整分再换算"
   },
   "sv": {
     "today": "今天",

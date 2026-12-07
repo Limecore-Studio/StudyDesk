@@ -264,10 +264,6 @@
     "dangerZone": "Zona de risco",
     "deleteAccount": "Apagar minha conta",
     "deletingAccount": "Apagando…",
-    "deleteAccountNote": "Apaga permanentemente sua conta, disciplinas, notas e sessões de estudo. Não pode ser desfeito e não há período de recuperação.",
-    "deleteAccountConfirm1": "Apagar sua conta e todos os seus dados? Isso não pode ser desfeito.",
-    "deleteAccountConfirm2": "Última chance — tudo será apagado imediatamente. Continuar?",
-    "deleteAccountDone": "Sua conta e seus dados foram apagados.",
     "deleteGuestDone": "Os dados deste dispositivo foram apagados. Não havia nenhuma conta para excluir.",
     "deleteNeedsSignIn": "Você precisa estar online e conectado para excluir sua conta. Nada foi excluído.",
     "deleteAccountFailed": "Não foi possível apagar a conta: {{msg}}",
@@ -342,6 +338,10 @@
     "autoSave": "Salvar sessões automaticamente",
     "autoSaveOnNote": "Uma rodada de foco concluída é salva na hora. Editar adiciona notas e uma avaliação.",
     "autoSaveOffNote": "Uma rodada de foco concluída pergunta antes de ser salva.",
+    "timerTick": "Som de tique-taque",
+    "timerTickQuiet": "Tique-taque no modo silencioso",
+    "timerTickOnNote": "Um tique-taque discreto enquanto um bloco de foco corre, no volume de mídia. Para ao pausar, nas pausas ou ao sair do app, e fica em silêncio com o celular no silencioso ou em Não perturbe, a menos que você permita.",
+    "timerTickOffNote": "Sem som enquanto o timer corre.",
     "planningLbl": "Planeamento",
     "studyUntil": "Estudar até",
     "studyUntilOnNote": "As janelas livres do calendário vão até às {{time}}, por isso a noite aparece como tempo que podes planear.",
@@ -466,7 +466,7 @@
     "reportMethod": "Ordem",
     "reportConvertFirst": "Converter cada nota e depois fazer a média",
     "reportAverageFirst": "Fazer a média dos pontos e depois converter",
-    "reportNote": "Com notas inteiras, cada disciplina mostra a nota do boletim (ex.: 2) com a média de pontos embaixo, e a média geral é feita sobre as notas do boletim. Uma disciplina exatamente entre duas notas mostra as duas (1–2): o professor decide."
+    "reportNote": "Com notas inteiras, cada disciplina mostra a nota do boletim (ex.: 2) com a média de onde ela vem embaixo (notas inteiras ou pontos, conforme a ordem), e a média geral é feita sobre as notas do boletim. Uma disciplina exatamente entre duas notas mostra as duas (1–2): o professor decide."
   },
   "sdob": {
     "brand": "Pare de decidir. Comece a estudar.",
@@ -565,7 +565,12 @@
     "reportScale": "Notas do boletim {{best}}–{{worst}} · {{best}} a melhor",
     "reportProjection": "Uma disciplina está entre duas notas do boletim, então é uma projeção",
     "reportBetween": "Exatamente entre duas notas: o professor decide",
-    "fGradeCustom": "Nota ({{min}}–{{max}})"
+    "fGradeCustom": "Nota ({{min}}–{{max}})",
+    "reportMethod": "Nota do boletim",
+    "reportBasisWhole": "Ø {{value}}",
+    "reportBasisPoints": "Ø {{value}} pts",
+    "reportBasisWholeTitle": "Média das notas inteiras (cada nota convertida primeiro). Média de pontos: {{points}}",
+    "reportBasisPointsTitle": "Média de pontos, arredondada para um ponto inteiro e convertida"
   },
   "sv": {
     "today": "Hoje",

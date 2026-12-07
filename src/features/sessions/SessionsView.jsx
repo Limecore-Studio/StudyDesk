@@ -5,6 +5,7 @@ import { holdDelete } from '../../lib/heldDelete.js';
 import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey, dayKeyToDate } from '../../lib/studyDay.js';
+import { fmtHours, fmtMins } from '../../lib/units.js';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -98,10 +99,10 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
       <style>{css}</style>
       <div className="sv-wrap">
         <div className="sv-stats">
-          <div className="sv-stat"><div className="sv-stat-label">{t('sv.today')}</div><div className="sv-stat-value">{(todayTotal / 60).toFixed(1)}h</div></div>
-          <div className="sv-stat"><div className="sv-stat-label">{t('sv.last7')}</div><div className="sv-stat-value">{(weekTotal / 60).toFixed(1)}h</div></div>
+          <div className="sv-stat"><div className="sv-stat-label">{t('sv.today')}</div><div className="sv-stat-value">{fmtHours(todayTotal)}</div></div>
+          <div className="sv-stat"><div className="sv-stat-label">{t('sv.last7')}</div><div className="sv-stat-value">{fmtHours(weekTotal)}</div></div>
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.allSessions')}</div><div className="sv-stat-value">{sessions.length}</div></div>
-          <div className="sv-stat"><div className="sv-stat-label">{t('sv.allHours')}</div><div className="sv-stat-value">{(total / 60).toFixed(1)}h</div></div>
+          <div className="sv-stat"><div className="sv-stat-label">{t('sv.allHours')}</div><div className="sv-stat-value">{fmtHours(total)}</div></div>
         </div>
 
         {/* v1.15 Item 6 — #51 asked for manual entry on the Timer tab after it
@@ -131,7 +132,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           return (
             <div key={dateKey} className="sv-day">
               <div className="sv-date-head">
-                {fmtDateHeader(dateKey, dayStart, t, lang)} · {(dayTotal / 60).toFixed(1)}h
+                {fmtDateHeader(dateKey, dayStart, t, lang)} · {fmtHours(dayTotal)}
               </div>
               {list.map((s) => {
                 const course = s.subjectId ? state.courses[s.subjectId] : null;
@@ -178,7 +179,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
                         </div>
                       )}
                     </div>
-                    <span className="sv-item-dur">{s.durationMinutes}m</span>
+                    <span className="sv-item-dur">{fmtMins(s.durationMinutes)}</span>
                     <span className="sv-item-actions">
                       <button onClick={() => setEditing(s)} title={t('common.edit')} aria-label={t('common.edit')}>✎</button>
                       <button className="danger" onClick={() => delSession(s.id)} title={t('common.delete')} aria-label={t('common.delete')}>×</button>

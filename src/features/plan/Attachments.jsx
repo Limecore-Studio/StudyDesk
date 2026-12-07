@@ -22,12 +22,12 @@ import { Paperclip, Trash2, Download, Loader } from 'lucide-react';
 import * as sync from '../../lib/sync.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/attachments.css';
+import { fmtBytes } from '../../lib/units.js';
 
 function sizeLabel(bytes) {
   if (bytes == null) return '';
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return fmtBytes(bytes);
 }
 
 /** The list itself, shown under an assignment once it is expanded. */

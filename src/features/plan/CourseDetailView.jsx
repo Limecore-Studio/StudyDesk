@@ -6,6 +6,7 @@ import DoneList from "../actions/DoneList.jsx";
 import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
+import { fmtDuration, fmtHours, fmtMins, fmtNum } from "../../lib/units.js";
 
 // ── CourseDetailView — the middle pane of the desktop three-pane layout ──────
 //
@@ -52,8 +53,8 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
   const stats = [
     { label: t('cal.statOpen'), value: open.length },
     { label: t('cal.statExams'), value: openExams.length },
-    { label: t('cal.statStudied'), value: totalMin >= 60 ? `${Math.round(totalMin / 60)}h` : `${totalMin}m` },
-    { label: t('cal.statAverage'), value: mean === null ? '—' : mean.toFixed(2) },
+    { label: t('cal.statStudied'), value: totalMin >= 60 ? fmtHours(totalMin, 0) : fmtMins(totalMin) },
+    { label: t('cal.statAverage'), value: mean === null ? '—' : fmtNum(mean, 2) },
   ];
 
   const body = (
@@ -132,9 +133,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
           <div key={s.id} className="cdv-session">
             <div className="cdv-session-when">{fmtDateFull(toLocalISO(new Date(s.startedAt)))}</div>
             <div className="cdv-session-len">
-              {s.durationMinutes >= 60
-                ? `${Math.floor(s.durationMinutes / 60)}h ${s.durationMinutes % 60 || ''}${s.durationMinutes % 60 ? 'm' : ''}`.trim()
-                : `${s.durationMinutes}m`}
+              {fmtDuration(s.durationMinutes)}
               {s.focusRating != null && <span className="cdv-session-focus"> · {t('cal.focus', { n: s.focusRating })}</span>}
             </div>
           </div>

@@ -48,6 +48,7 @@ const SCALE_LABEL = { 0.9: 'smaller', 1: 'default', 1.1: 'larger', 1.25: 'larges
 function TextOption({ id, label, active, onSelect, sampleStyle }) {
   return (
     <button type="button" className={`theme-option${active ? ' active' : ''}`} onClick={() => onSelect(id)} aria-pressed={active}>
+      {/* i18n-ok: a type specimen, the same glyphs in every language */}
       <span className="theme-swatch theme-sample" aria-hidden="true"><span style={sampleStyle}>Aa</span></span>
       <span className="theme-option-name">{label}</span>
     </button>
