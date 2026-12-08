@@ -139,6 +139,16 @@ export async function restoreSemester(courses, semester, stamp) {
   return { restored: targets.length - failed, failed };
 }
 
+/**
+ * StudyDesk#351 — archive (`archivedAt` an ISO stamp) or restore (null) these
+ * courses, each by its own one-column write (setArchivedAt below). `courses`
+ * is the snapshot taken when the user pressed the button, so a course created
+ * offline can still be inserted whole. Any failure rejects, so the outbox
+ * retries the batch; each write is idempotent.
+ */
+export const setCoursesArchived = (courses, archivedAt, stamp) =>
+  Promise.all(Object.values(courses || {}).map((c) => setArchivedAt(c, archivedAt, stamp)));
+
 // v1.18.1 (StudyDesk#145): an archive or restore changes ONE column. It used
 // to upsert the whole course from the snapshot taken when the user pressed
 // the button, stamped at push time: archived offline at 10:00, renamed on

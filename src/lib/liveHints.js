@@ -46,6 +46,7 @@ export const KIND_TABLES = {
   delete_subject: 'subjects',
   archive_semester: 'subjects',
   restore_semester: 'subjects',
+  archive_courses: 'subjects',
   upsert_grade: 'grades',
   delete_grade: 'grades',
   log_session: 'study_sessions',

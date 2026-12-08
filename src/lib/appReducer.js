@@ -68,10 +68,10 @@ export function reducer(state, action) {
     case "ADD_COURSE":    { const id=action.id||newSyncId(); return {...state,courses:{...state.courses,[id]:{id,name:action.name,color:action.color,notes:[],credits:action.credits??1,semester:action.semester??null,schoolYear:action.schoolYear??null,archivedAt:action.archivedAt??null,updatedAt:action.updatedAt||stampNow(),deletedAt:null}}}; }
     case "EDIT_COURSE":  return {...state,courses:{...state.courses,[action.id]:{...state.courses[action.id],name:action.name,color:action.color,credits:action.credits!==undefined?action.credits:state.courses[action.id]?.credits,semester:action.semester!==undefined?action.semester:state.courses[action.id]?.semester,schoolYear:action.schoolYear!==undefined?action.schoolYear:state.courses[action.id]?.schoolYear,updatedAt:stampNow()}}};
     // v1.2 — semester archiving. ARCHIVE_SEMESTER stamps archivedAt on
-    // every active course matching the semester string; RESTORE_SEMESTER
-    // clears it. Per-course variants for the case where the user wants
-    // to hide just one course without archiving its whole semester
-    // (e.g. dropped a class mid-term).
+    // every active course matching the semester string. StudyDesk#351: a
+    // restore goes by archived group (School year + Period) through
+    // RESTORE_COURSE, so RESTORE_SEMESTER is gone. The per-course variants
+    // also serve the term picker, and a course dropped mid-term.
     // v1.18.1 (StudyDesk#163) — the archive has its own stamp,
     // `archivedEditedAt`, and no longer moves `updatedAt`: that stamp is the
     // course's CONTENT version. Bumping it made a pull ignore a rename made
@@ -84,16 +84,6 @@ export function reducer(state, action) {
       for (const c of Object.values(state.courses || {})) {
         if (!c.deletedAt && !c.archivedAt && c.semester === action.semester) {
           next[c.id] = { ...c, archivedAt: stamp, archivedEditedAt: stamp };
-        }
-      }
-      return { ...state, courses: next };
-    }
-    case "RESTORE_SEMESTER": {
-      const stamp = action.stamp || stampNow();
-      const next = { ...state.courses };
-      for (const c of Object.values(state.courses || {})) {
-        if (!c.deletedAt && c.archivedAt && c.semester === action.semester) {
-          next[c.id] = { ...c, archivedAt: null, archivedEditedAt: stamp };
         }
       }
       return { ...state, courses: next };

@@ -823,6 +823,10 @@ const KIND_DISPATCH = {
   archive_semester: (p) => sync.archiveSemester(p.courses, p.semester, p.stamp),
   // v1.18.1 (StudyDesk#163): a restore carries its edit stamp too.
   restore_semester: (p) => sync.restoreSemester(p.courses, p.semester, p.stamp),
+  // StudyDesk#351: archive (`at` = the stamp) or restore (`at` = null) a
+  // chosen set of courses (a term, or one archived group). `courses` holds
+  // only those courses, snapshotted at enqueue time.
+  archive_courses: (p) => sync.setCoursesArchived(p.courses, p.at, p.stamp),
   // v1.10 — planned study blocks, the academic-term tree and the weekly
   // timetable. Same snapshot-not-patch contract as the assignments above.
   upsert_planned: (p) => sync.upsertPlannedSession(p),
