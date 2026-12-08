@@ -15,6 +15,7 @@ import {
 } from '../../lib/gradeWeight.js';
 import PastCourseModal from './PastCourseModal.jsx';
 import ArchiveTermModal from './ArchiveTermModal.jsx';
+import PeriodHistory from './PeriodHistory.jsx';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import { archiveTags, archivedGroups } from '../../lib/termArchive.js';
 import { toLocalISO } from '../../lib/dates.js';
@@ -143,6 +144,8 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
   const [showAdd, setShowAdd] = useState(false);
   const [showPastCourse, setShowPastCourse] = useState(false);
   const [showArchiveTerm, setShowArchiveTerm] = useState(false);
+  // StudyDesk#352: past terms' GPAs and their official figures.
+  const [showHistory, setShowHistory] = useState(false);
 
   // v1.14 Item 8a — measured against ALL courses, not just the active ones.
   // The archived cards have always rendered their own "Add grade to…" button,
@@ -446,6 +449,9 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
             <button className="btn-outline" onClick={() => setShowArchiveTerm(true)}>{t('archive.archiveTerm')}</button>
           )}
           {archivedSubjects.length > 0 && (
+            <button className="btn-outline" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>
+          )}
+          {archivedSubjects.length > 0 && (
             <button className="btn-outline" onClick={() => setShowArchived((v) => !v)}>
               {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
             </button>
@@ -521,6 +527,22 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
             onArchive={archiveTerm}
             onClose={() => setShowArchiveTerm(false)}
           />
+        )}
+
+        {showHistory && (
+          <div
+            className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('archive.gpaHistory')}
+            onClick={() => setShowHistory(false)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setShowHistory(false); }}
+          >
+            <div className="modal" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-title">{t('archive.gpaHistory')}</div>
+              <PeriodHistory courses={state.courses} grades={grades} mode={mode} scale={scale} />
+              <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+                <button className="btn-outline" autoFocus onClick={() => setShowHistory(false)}>{t('common.close')}</button>
+              </div>
+            </div>
+          </div>
         )}
 
         {showPastCourse && (
