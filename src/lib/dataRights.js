@@ -56,6 +56,9 @@ export const SERVER_TABLES = [
   { table: 'audit_log', owner: 'none' },
   { table: 'feedback', columns: FEEDBACK_EXPORT_COLUMNS, owner: 'none' },
   { table: 'client_errors' },
+  // limecore#133: a scheduled account erasure (v1.23, limecore#136). One row
+  // per user, keyed by user_id, so it is read in ranges like focus_timers.
+  { table: 'pending_deletions', orderBy: ['user_id'] },
   // StudyDesk
   { table: 'subjects' },
   { table: 'grades' },
