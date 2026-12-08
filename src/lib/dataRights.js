@@ -76,6 +76,8 @@ export const SERVER_TABLES = [
   { table: 'readings' },
   { table: 'progress_counters' },
   { table: 'progress_counter_days' },
+  // v1.24 (StudyDesk#365): holidays and breaks.
+  { table: 'study_breaks' },
   { table: 'commitments' },
   { table: 'focus_timers', orderBy: ['user_id'] },
   // Nexus Command Center
