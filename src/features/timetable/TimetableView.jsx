@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2, CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
+import BreaksPanel from './BreaksPanel.jsx';
 import { shortenLabels } from '../../lib/courseLabels.js';
 import {
   TERM_LEVELS, childLevel, childrenOf, termIndex, resolveTermRange,
@@ -671,6 +672,8 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
               />
             ))}
           </ul>
+          {/* StudyDesk#365: holidays and breaks sit under the terms. */}
+          <BreaksPanel terms={terms} />
         </aside>
 
         <section className="tt-main">
