@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { overallAverage } from '../../lib/gpa.js';
 import { scaleFor } from '../../lib/gradeScale.js';
@@ -6,6 +6,9 @@ import { trendScaleInfo } from '../../lib/gradeTrend.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey, shiftDayKey } from '../../lib/studyDay.js';
 import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
 import { fmtHours, fmtNum } from '../../lib/units.js';
+import { breakAwareStreak, breakDays } from '../../lib/breaks.js';
+import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
+import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 
 // ── BUG-21: Study Statistics Dashboard ───────────────────────────────────────
 //
@@ -50,6 +53,8 @@ const css = `
 .st-streak-dots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
 .st-streak-dot{width:13px;height:13px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);}
 .st-streak-dot.on{background:var(--text);border-color:var(--text);}
+/* StudyDesk#365: a break day, stepped over rather than missed. */
+.st-streak-dot.rest{background:transparent;border-style:dotted;border-color:var(--muted2);}
 
 /* GPA trend */
 .st-gpa-line{margin-top:8px;}
@@ -69,6 +74,8 @@ export default function StatsView({ state }) {
   // make the streak a function of something React cannot see change.
   const dayStart = useMemo(() => preferredDayStart(), []);
 
+  const breakList = useSyncExternalStore(subscribeBreaks, getBreaks);
+  useEffect(() => { refreshBreaks().catch(() => {}); }, []);
   const sessions = useMemo(
     () => (state.studySessions || []).filter((s) => !s.deletedAt && s.startedAt),
     [state.studySessions],
@@ -129,21 +136,12 @@ export default function StatsView({ state }) {
   //
   // Walking by key rather than by Date is what makes the streak survive a DST
   // transition; `shiftDayKey` explains why.
+  // StudyDesk#365: a break day with no study neither counts nor ends the
+  // streak (lib/breaks.js); a day studied during a break still counts.
   const streak = useMemo(() => {
     const days = new Set(sessions.map((s) => studyDayKey(s.startedAt, dayStart)).filter(Boolean));
-    let count = 0;
-    const today = todayStudyDayKey(dayStart);
-    // Allow the streak to "still be alive" if nothing logged today yet but
-    // yesterday has a session.
-    let cursor = days.has(today) ? today : shiftDayKey(today, 1);
-    const last14 = [];
-    for (let i = 13; i >= 0; i--) last14.push(days.has(shiftDayKey(today, i)));
-    while (days.has(cursor)) {
-      count += 1;
-      cursor = shiftDayKey(cursor, 1);
-    }
-    return { count, last14 };
-  }, [sessions, dayStart]);
+    return breakAwareStreak(days, todayStudyDayKey(dayStart), shiftDayKey, breakDays(breakList));
+  }, [sessions, dayStart, breakList]);
 
   // ── GPA trend: cumulative GPA per month over the trailing window ───────────
   const gpaTrend = useMemo(() => {
@@ -314,10 +312,11 @@ export default function StatsView({ state }) {
             <span className="st-hero-unit">{streak.count === 1 ? t('st.dayInRow') : t('st.daysInRow')}</span>
           </div>
           <div className="st-streak-dots" aria-hidden="true">
-            {streak.last14.map((on, i) => (
-              <span key={i} className={'st-streak-dot' + (on ? ' on' : '')} />
+            {streak.last14.map((d, i) => (
+              <span key={i} className={'st-streak-dot' + (d.on ? ' on' : d.rest ? ' rest' : '')} />
             ))}
           </div>
+          {streak.last14.some((d) => d.rest) && <div className="st-card-note" style={{ marginTop: 8 }}>{t('breaks.streakNote')}</div>}
         </div>
 
         {/* GPA trend */}

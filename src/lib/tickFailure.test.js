@@ -14,11 +14,11 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' },
-  registerPlugin: () => ({ quietMode: h.quietMode }),
+  registerPlugin: () => ({ quietMode: h.quietMode, tickService: async () => ({ started: false }) }),
 }));
 vi.mock('./tickSound.js', () => ({ playTick: h.playTick, stopTicks: h.stopTicks }));
 vi.mock('./timerSnapshot.js', () => ({ readTimerSnapshot: () => h.snap, subscribeTimer: () => () => {} }));
-vi.mock('./tickPrefs.js', () => ({ tickWhenQuiet: () => h.whenQuiet }));
+vi.mock('./tickPrefs.js', () => ({ tickWhenQuiet: () => h.whenQuiet, tickInBackground: () => false }));
 
 const { phoneIsQuiet } = await import('./focusMode.js');
 const { startTimerTick } = await import('./timerTick.js');

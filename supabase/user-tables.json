@@ -195,6 +195,11 @@
       "createdIn": "StudyDesk:20260730_assignments_exams_actions.sql"
     },
     {
+      "table": "study_breaks",
+      "owner": "user_id",
+      "createdIn": "StudyDesk:20261208_study_breaks.sql"
+    },
+    {
       "table": "study_sessions",
       "owner": "user_id",
       "createdIn": "limecore:20260514082931_v2b_study_sessions_and_readings.sql"

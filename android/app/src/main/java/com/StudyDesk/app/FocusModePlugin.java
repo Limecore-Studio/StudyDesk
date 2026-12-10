@@ -31,6 +31,10 @@ package com.StudyDesk.app;
 // while the phone is in a pocket. That avoids FOREGROUND_SERVICE, a wake lock,
 // and a battery-exemption prompt — three permissions an F-Droid reviewer would
 // reasonably ask about, for a feature that is a label and a timer.
+// The chip still is not one. The one foreground service in the app is
+// TimerTickService (StudyDesk#332): opt-in, it runs only while "Keep ticking
+// in the background" is on and a focus block runs, and it needs no WAKE_LOCK
+// or battery exemption.
 //
 // ── v1.17 (#68): real fullscreen, the third half ──────────────────────────
 // User feedback asked for "a fullscreen Pomodoro timer". Lock In asks the web
@@ -327,6 +331,61 @@ public class FocusModePlugin extends Plugin {
         if (immersiveWanted) applySystemBars(true);
     }
 
+    // ── StudyDesk#332: keep ticking in the background ─────────────────────
+    //
+    // The web tick follows document visibility, which follows the activity's
+    // start/stop, so the native tick takes over on the same edges. See
+    // TimerTickService for the rest.
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        TimerTickService.setAppVisible(false);
+    }
+
+    @Override
+    protected void handleOnStart() {
+        super.handleOnStart();
+        TimerTickService.setAppVisible(true);
+    }
+
+    /**
+     * Start (on: true) or stop the background tick service.
+     *
+     * Start only while the app is on screen: Android 12+ refuses to start a
+     * foreground service from the background, and that refusal is reported as
+     * {started: false} rather than thrown into the timer.
+     *
+     * Options: endsAt (epoch ms; 0 for a stopwatch), whenQuiet (tick on
+     * silent / DND), title and text for the service's notification.
+     */
+    @PluginMethod
+    public void tickService(PluginCall call) {
+        Context ctx = getContext();
+        JSObject out = new JSObject();
+        Intent intent = new Intent(ctx, TimerTickService.class);
+        if (!Boolean.TRUE.equals(call.getBoolean("on", false))) {
+            ctx.stopService(intent);
+            out.put("started", false);
+            call.resolve(out);
+            return;
+        }
+        intent.setAction(TimerTickService.ACTION_START)
+                .putExtra(TimerTickService.EXTRA_ENDS_AT, call.getLong("endsAt", 0L))
+                .putExtra(TimerTickService.EXTRA_WHEN_QUIET, Boolean.TRUE.equals(call.getBoolean("whenQuiet", false)))
+                .putExtra(TimerTickService.EXTRA_TITLE, call.getString("title", "StudyDesk"))
+                .putExtra(TimerTickService.EXTRA_TEXT, call.getString("text", ""));
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(ctx, intent);
+            out.put("started", true);
+        } catch (Throwable t) {
+            // ForegroundServiceStartNotAllowedException (API 31+) when the app
+            // was not in the foreground after all, or a SecurityException.
+            out.put("started", false);
+            out.put("error", String.valueOf(t.getMessage()));
+        }
+        call.resolve(out);
+    }
+
     /**
      * Hide or show the status and navigation bars together.
      *
@@ -454,6 +513,11 @@ public class FocusModePlugin extends Plugin {
     /** The monochrome status icon added in v1.1. Resolved by name so this file
      *  does not depend on the generated R class being regenerated in step. */
     private int getSmallIcon(Context ctx) {
+        return smallIcon(ctx);
+    }
+
+    /** Shared with TimerTickService's notification. */
+    static int smallIcon(Context ctx) {
         int id = ctx.getResources().getIdentifier(
                 "ic_stat_studydesk", "drawable", ctx.getPackageName());
         return id != 0 ? id : android.R.drawable.ic_lock_idle_lock;

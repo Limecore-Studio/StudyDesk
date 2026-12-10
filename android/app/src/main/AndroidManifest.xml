@@ -74,6 +74,15 @@
             </intent-filter>
         </service>
 
+        <!-- StudyDesk#332 (v1.24): "Keep ticking in the background", off by
+             default. Plays the timer tick while the app is in the background;
+             runs only during a focus block with that setting on. Not
+             exported: only FocusModePlugin starts or stops it. -->
+        <service
+            android:name=".TimerTickService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -142,6 +151,12 @@
     <!-- Required for exact-time alarms (study reminders, deadline warnings) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- StudyDesk#332 (v1.24) — TimerTickService, the optional background
+         tick. Both are normal (install-time) permissions: no prompt. The
+         second is required on Android 14+ for a mediaPlayback-type service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- v1.1.1 — Android 11+ package visibility for cross-app SSO. NCC's
          SessionContentProvider validates the caller package internally via

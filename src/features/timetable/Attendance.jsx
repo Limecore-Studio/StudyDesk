@@ -17,7 +17,7 @@
 // in neither — it did not happen, and counting it as an absence would punish
 // a student for their timetable. See src/lib/attendance.js.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatLocale, toLocalISO, addDays, parseLocalDate } from '../../lib/dates.js';
 import { resolveWeekStart, weekdayLabels, startOfWeek } from '../../lib/calendar.js';
@@ -28,6 +28,9 @@ import {
 } from '../../lib/attendance.js';
 import PunchRow from '../../lib/PunchRow.jsx';
 import * as outbox from '../../lib/outbox.js';
+import { breakOn, rowsOutsideBreaks } from '../../lib/breaks.js';
+import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
+import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 
 // One glyph per state. Text rather than icons: these sit inside a dense week
 // grid at 11px, where a lucide icon at that size is a smudge, and the four
@@ -68,10 +71,19 @@ export default function Attendance({ state, dispatch, session, term }) {
   // marks go with it; ones left by a delete made before that rule (or still
   // waiting for the other device's tombstones) no longer count or show under
   // "No course".
+  // StudyDesk#365: lessons on a break day are not expected. A mark made on
+  // one (before the break was added) counts in neither part of the
+  // percentage, like a cancelled lesson; the week shows the break instead.
+  const breaks = useSyncExternalStore(subscribeBreaks, getBreaks);
+  useEffect(() => { refreshBreaks().catch(() => {}); }, []);
+
   const rows = useMemo(() => {
     const live = new Set((state.timetableEntries || []).filter((e) => !e.deletedAt).map((e) => e.id));
-    return (state.attendance || []).filter((r) => !r.deletedAt && live.has(r.timetableEntryId));
-  }, [state.attendance, state.timetableEntries]);
+    return rowsOutsideBreaks(
+      (state.attendance || []).filter((r) => !r.deletedAt && live.has(r.timetableEntryId)),
+      breaks,
+    );
+  }, [state.attendance, state.timetableEntries, breaks]);
   const index = useMemo(() => indexAttendance(rows), [rows]);
   const byId = useMemo(() => termIndex(state.academicTerms || []), [state.academicTerms]);
 
@@ -85,8 +97,11 @@ export default function Attendance({ state, dispatch, session, term }) {
   // a fortnightly lesson simply does not appear on its off week — there is
   // nothing to mark, which is correct and needs no code here.
   const week = useMemo(
-    () => days.map((iso) => ({ iso, lessons: lessonsOn(state, iso, weekStart) })),
-    [days, state, weekStart],
+    () => days.map((iso) => {
+      const brk = breakOn(breaks, iso);
+      return { iso, brk, lessons: brk ? [] : lessonsOn(state, iso, weekStart) };
+    }),
+    [days, state, weekStart, breaks],
   );
 
   const covers = useCallback(
@@ -227,13 +242,14 @@ export default function Attendance({ state, dispatch, session, term }) {
 
       {/* ── The week ── */}
       <div className="at-week">
-        {week.map(({ iso, lessons }, i) => (
-          <div key={iso} className={`at-day${iso === today ? ' is-today' : ''}`}>
+        {week.map(({ iso, lessons, brk }, i) => (
+          <div key={iso} className={`at-day${iso === today ? ' is-today' : ''}${brk ? ' is-break' : ''}`}>
             <div className="at-day-head">
               <span className="at-day-dow">{labels[i]}</span>
               <span className="at-day-num">{parseLocalDate(iso).getDate()}</span>
             </div>
-            {lessons.length === 0 && <div className="at-day-empty">{t('att.noLessons')}</div>}
+            {brk && <div className="at-day-empty at-day-break">{t('breaks.onBreak', { name: brk.name })}</div>}
+            {!brk && lessons.length === 0 && <div className="at-day-empty">{t('att.noLessons')}</div>}
             {lessons.map((l) => {
               const status = statusFor(index, l.id, iso);
               return (
