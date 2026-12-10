@@ -100,6 +100,10 @@ create extension if not exists pg_cron;
 -- nothing. The worker erases up to 25 per call; any rest goes the next day.
 -- pg_net is asynchronous: the result is in net._http_response (kept ~6 h),
 -- and the function's own logs say what was erased.
+-- StudyDesk#338: pg_net keeps each queued request, x-erasure-secret header
+-- included, in its request queue until it is sent (seconds). Only privileged
+-- database roles can read net.*; never grant anything on the net schema to
+-- anon or authenticated, or that header becomes readable.
 -- Unschedule first, so re-running this file does not add a second job.
 do $$
 begin
