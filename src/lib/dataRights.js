@@ -80,6 +80,8 @@ export const SERVER_TABLES = [
   { table: 'study_breaks' },
   { table: 'commitments' },
   { table: 'focus_timers', orderBy: ['user_id'] },
+  // v1.24 (StudyDesk#352): official (report-card) GPA figures.
+  { table: 'gpa_official' },
   // Nexus Command Center
   { table: 'transactions' },
   { table: 'budget_categories' },
@@ -216,6 +218,9 @@ async function buildExport(state, session) {
   // limecore#88: the device's own copy of every list, synced or not yet.
   let counters = null;
   try { counters = JSON.parse(localStorage.getItem('sd-counters') || 'null'); } catch { counters = null; }
+  // v1.24 (StudyDesk#352): the official GPA figures this device holds.
+  let gpaOfficial = null;
+  try { gpaOfficial = JSON.parse(localStorage.getItem('sd-gpa-official') || 'null')?.entries ?? null; } catch { gpaOfficial = null; }
   return {
     schemaVersion: EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
@@ -251,6 +256,7 @@ async function buildExport(state, session) {
     plannedSessions: state.plannedSessions || [],
     commitments: state.commitments || [],
     counters,
+    gpaOfficial,
     ...(server ? { server } : {}),
     ...(files ? { files } : {}),
     settings: {

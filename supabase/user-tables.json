@@ -78,6 +78,11 @@
       "createdIn": "limecore:20260518080745_goals_table.sql"
     },
     {
+      "table": "gpa_official",
+      "owner": "user_id",
+      "createdIn": "StudyDesk:20261207_gpa_official.sql"
+    },
+    {
       "table": "grades",
       "owner": "user_id",
       "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"

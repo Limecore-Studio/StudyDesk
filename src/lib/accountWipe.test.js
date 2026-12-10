@@ -27,6 +27,8 @@ describe('wipeAccountLocalData', () => {
   it('clears the outbox, entitlement and avatar, and the calendar feeds and timer, and keeps device settings', async () => {
     const { wipeAccountLocalData, ACCOUNT_LOCAL_KEYS } = await import('./accountWipe.js');
     expect(ACCOUNT_LOCAL_KEYS).toEqual(expect.arrayContaining(['studydesk-calendar-feeds', 'studydesk-calendar-feed-items', 'sd-timer']));
+    // v1.24 (StudyDesk#352): the official GPA figures are the account's.
+    expect(ACCOUNT_LOCAL_KEYS).toContain('sd-gpa-official');
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');
     store.set('studydesk-grade-mode', 'custom');
     wipeAccountLocalData();
