@@ -28,7 +28,8 @@ import '../../i18n/deletionStrings.js'; // deletion.* (loaded on demand)
 import { useConfirm } from '../../lib/useConfirm.js';
 import { focusCapabilities, ensureNotificationPermission, phoneIsQuiet } from '../../lib/focusMode.js';
 import { playTick, stopTicks } from '../../lib/tickSound.js';
-import { TICK_KEY, TICK_QUIET_KEY, setTickPref, tickEnabled, tickWhenQuiet } from '../../lib/tickPrefs.js';
+import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWhenQuiet, tickInBackground } from '../../lib/tickPrefs.js';
+import '../../i18n/tickBgStrings.js'; // tickBg.* (StudyDesk#332, loaded on demand)
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
@@ -511,6 +512,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   // v1.23 (#329) — device-level, in localStorage (lib/tickPrefs.js).
   const [tick, setTick] = useState(tickEnabled);
   const [tickQuiet, setTickQuiet] = useState(tickWhenQuiet);
+  // StudyDesk#332 — Android: keep ticking in the background (a foreground service).
+  const [tickBg, setTickBg] = useState(tickInBackground);
   const [scaleDraft, setScaleDraft] = useState(() => ({ ...scaleFor('custom', state.customScale) }));
   const activeScale = normalizeScale(scaleDraft);
   const setScale = useCallback((patch) => {
@@ -1316,9 +1319,33 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               </span>
             </div>
           )}
+          {tick && Capacitor.isNativePlatform() && (
+            <div className="sv2-row">
+              <span className="sv2-row-label">{t('tickBg.label')}</span>
+              <span className="sv2-row-value">
+                <span className="sv2-mode">
+                  <button
+                    className={!tickBg ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_BG_KEY, false); setTickBg(false); }}
+                  >
+                    {t('settings.aiOff')}
+                  </button>
+                  <button
+                    className={tickBg ? 'active' : ''}
+                    onClick={() => { setTickPref(TICK_BG_KEY, true); setTickBg(true); }}
+                  >
+                    {t('settings.aiOn')}
+                  </button>
+                </span>
+              </span>
+            </div>
+          )}
           <div className="sv2-note">
             {tick ? t('settings.timerTickOnNote') : t('settings.timerTickOffNote')}
           </div>
+          {tick && tickBg && Capacitor.isNativePlatform() && (
+            <div className="sv2-note">{t('tickBg.note')}</div>
+          )}
 
           {/* Web only. On Android these are OS alarms and there is nothing to
               grant here beyond the notification permission the app already
