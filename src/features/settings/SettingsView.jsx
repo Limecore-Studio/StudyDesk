@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
 import { webNotifyPermission, requestWebNotifyPermission, webNotifySupported } from '../../lib/webNotify.js';
 import { Capacitor } from '@capacitor/core';
 import { setErrorReportsEnabled, useErrorReportsEnabled } from '../../lib/errorReports.js';
@@ -10,6 +10,9 @@ import { supabase, clearStoredSession } from '../../lib/supabase.js';
 import { clearOwner, isPageStale, reloadStalePage } from '../../lib/deviceOwner.js';
 import { setGuestMode } from '../../lib/guestMode.js';
 import PeriodHistory from '../grades/PeriodHistory.jsx';
+import '../../i18n/helpStrings.js'; // help.* (StudyDesk#330)
+
+const HelpPage = lazy(() => import('../help/HelpPage.jsx'));
 import * as sync from '../../lib/sync.js';
 import * as outbox from '../../lib/outbox.js';
 import { reconcileUnsynced } from '../../lib/reconcile.js';
@@ -387,7 +390,11 @@ function AppOpensRow() {
   );
 }
 
-export default function SettingsView({ state, dispatch, showFlash, session }) {
+export default function SettingsView({ state, dispatch, showFlash, session, onGo }) {
+  // StudyDesk#330 — "What can StudyDesk do?" and the tour replay.
+  const [showHelp, setShowHelp] = useState(false);
+  const go = onGo || (() => {});
+  const onTour = () => { void import('../help/startTour.js').then((m) => m.startTour(go)); };
   // v1.10 (Item 12) — ask the device what it can do before offering anything.
   // A settings switch that silently does nothing is worse than an absent one,
   // because the user cannot tell it apart from a bug. Null until the answer
@@ -772,6 +779,25 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
           </div>
         </div>
 
+        {/* ── Help (StudyDesk#330, v1.24) ──
+            Under Language, above Feedback: the person looking for it is new,
+            and a new person does not scroll to the bottom of Settings. The
+            page lists what the app does and goes to each part; the tour is
+            the same guide walked through the real tabs. */}
+        <div className="sv2-section">
+          <div className="sv2-section-title">{t('help.section')}</div>
+          <div className="sv2-note">{t('help.sectionNote')}</div>
+          <div className="sv2-action">
+            <button className="btn-outline" onClick={() => setShowHelp(true)}>{t('help.whatCan')}</button>
+            <button className="btn-outline" onClick={onTour}>{t('help.tour')}</button>
+          </div>
+        </div>
+        {showHelp && (
+          <Suspense fallback={null}>
+            <HelpPage go={go} onTour={onTour} onClose={() => setShowHelp(false)} />
+          </Suspense>
+        )}
+
         {/* ── Feedback (v1.10) ──
             Deliberately in the app rather than a survey link: a link leaves
             the app, cannot work offline, and arrives without the app version
@@ -1090,7 +1116,9 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
              Below the sync block and collapsed by default. Integration policy
              test 3: invisible when unused — no tab, no nav entry, no empty
              state anywhere else in the app. ── */}
-        <CalendarFeeds state={state} dispatch={dispatch} session={session} showFlash={showFlash} />
+        <div id="sv2-feeds" style={{ scrollMarginTop: 72 }}>
+          <CalendarFeeds state={state} dispatch={dispatch} session={session} showFlash={showFlash} />
+        </div>
 
         {/* ── Reminders ──
              Onboarding's "Maybe later" now genuinely declines, which makes
@@ -1598,7 +1626,7 @@ export default function SettingsView({ state, dispatch, showFlash, session }) {
             People asked for "a way to sync on PC", which exists: the web app
             and the Windows app sign in to the same account. The link to where
             you already are is left out. */}
-        <div className="sv2-section">
+        <div className="sv2-section" id="sv2-computer" style={{ scrollMarginTop: 72 }}>
           <div className="sv2-section-title">{t('computer.title')}</div>
           <div className="sv2-note">{t('computer.body')}</div>
           <div className="sv2-action">
