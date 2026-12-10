@@ -13,6 +13,7 @@
 // user is looking at in the main window.
 
 import { lessonsOn, dayAndMinuteOf } from '../lib/timetable.js';
+import { breakOn } from '../lib/breaks.js';
 import { parseLocalDate, formatLocale } from '../lib/dates.js';
 import { resolveWeekStart } from '../lib/calendar.js';
 import { dueSortKey } from '../lib/dueAt.js';
@@ -76,7 +77,9 @@ export function nextDue(state, todayIso) {
 export function todayPlan(state, todayIso) {
   // v1.18.1 (StudyDesk#150): the user's week start, as the Calendar and
   // Attendance use, so the widget agrees with them about A/B weeks.
-  const lessons = lessonsOn(state, todayIso, resolveWeekStart(formatLocale())).map((l) => ({
+  // StudyDesk#365: a holiday has no lessons (`studyBreaks`, from useGlance).
+  const onBreak = breakOn(state.studyBreaks, todayIso);
+  const lessons = (onBreak ? [] : lessonsOn(state, todayIso, resolveWeekStart(formatLocale()))).map((l) => ({
     kind: 'lesson',
     id: l.id,
     startMin: l.startMin,

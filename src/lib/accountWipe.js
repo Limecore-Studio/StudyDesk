@@ -22,6 +22,8 @@ export const ACCOUNT_LOCAL_KEYS = [
   'studydesk.lastAppOpen',
   // v1.22 (limecore#99): error-report consent is a person's, not a device's.
   'sd-error-reports',
+  // v1.24 (StudyDesk#365): holidays and breaks (lib/breakStore.js).
+  'sd-breaks',
 ];
 
 export function wipeAccountLocalData() {
