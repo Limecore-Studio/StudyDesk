@@ -222,8 +222,10 @@ public class TimerTickService extends Service {
 
     private Notification buildNotification(String title, String text) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null
-                && nm.getNotificationChannel(CHANNEL_ID) == null) {
+        // Created on every start, like FocusModePlugin's chip: Android keeps the
+        // user's settings and only takes the new name, so a language change
+        // renames the channel.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, title != null ? title : "Timer tick", NotificationManager.IMPORTANCE_LOW);
             ch.setSound(null, null);
