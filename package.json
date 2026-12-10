@@ -107,8 +107,7 @@
       "artifactName": "StudyDesk-Desktop-${version}-${arch}.${ext}",
       "desktop": {
         "entry": {
-          "StartupWMClass": "studydesk", "Comment": "Know what to study next",
-          "MimeType": "x-scheme-handler/studydesk;"
+          "StartupWMClass": "studydesk", "Comment": "Know what to study next"
         }
       }
     },

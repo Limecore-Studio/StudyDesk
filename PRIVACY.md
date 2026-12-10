@@ -1,6 +1,6 @@
 # StudyDesk — Privacy Policy
 
-**Last updated: 29 July 2026**
+**Last updated: 10 December 2026**
 
 StudyDesk is made by **Limecore Studio**. This policy explains what the app
 stores, where it goes, and what you can do about it.
@@ -149,7 +149,9 @@ restrict or object to how it is used, and receive it in a portable format.
 Two of those are buttons in the app, so you do not have to ask us or wait:
 
 - **Settings → Export my data** — downloads everything as a JSON file.
-- **Settings → Delete my account** — erases the account and all its data.
+- **Settings → Delete my account** — schedules the erasure of the account and
+  all its data. It happens 7 days later, and you can cancel it until then (see
+  "How long it is kept" above).
 
 For anything else, contact us at the address above. We will respond within one
 calendar month.
