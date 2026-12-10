@@ -45,7 +45,6 @@
     "@capacitor/android": "~8.5.3",
     "@capacitor/app": "^8.0.1",
     "@capacitor/browser": "^8.0.3",
-    "@capacitor/cli": "~8.5.3",
     "@capacitor/core": "~8.5.3",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/local-notifications": "^8.0.2",
@@ -61,11 +60,12 @@
     "react-i18next": "^17.0.16"
   },
   "devDependencies": {
+    "@capacitor/cli": "~8.5.3",
     "@eslint/js": "^9.39.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.4",
-    "electron": "^43.8.13",
+    "electron": "^45.7.0",
     "electron-builder": "^26.15.3",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",
