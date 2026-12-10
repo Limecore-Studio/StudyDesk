@@ -66,6 +66,22 @@ export async function phoneIsQuiet() {
 }
 
 /**
+ * StudyDesk#332 — start or stop the native background tick
+ * (TimerTickService). `opts` is { on, endsAt, whenQuiet, title, text }.
+ * Android only; resolves { started: false } anywhere else or on failure, so
+ * the timer never sees an error from it.
+ */
+export async function tickService(opts) {
+  if (!isNative()) return { started: false };
+  try {
+    return await FocusMode.tickService(opts);
+  } catch (e) {
+    console.warn('[StudyDesk] tickService failed', e);
+    return { started: false };
+  }
+}
+
+/**
  * Begin a focus block.
  *
  * `endsAt` is absolute epoch millis, not a duration: the native side hands it
