@@ -26,6 +26,7 @@ import { supabase } from '../lib/supabase.js';
 import { selectAll } from '../lib/selectAll.js';
 import { applyRemotePull } from '../lib/merge.js';
 import { toLocalISO } from '../lib/dates.js';
+import { fromRow as breakFromRow } from '../lib/breaks.js';
 
 const POLL_MS = 60_000;
 
@@ -75,7 +76,15 @@ async function fetchGlance(now) {
     if (res.error) throw res.error;
   }
 
-  return applyRemotePull({}, {
+  // StudyDesk#365: no lessons on a holiday. Only breaks covering today, and
+  // optional: a failure (or the table not existing yet) shows lessons as
+  // before rather than taking the widget down.
+  const today = toLocalISO(now);
+  const breaks = await selectAll(supabase, 'study_breaks', {
+    filter: (q) => q.lte('start_date', today).gte('end_date', today).is('deleted_at', null),
+  }).catch(() => ({ data: [] }));
+
+  const state = applyRemotePull({}, {
     ...EMPTY_REMOTE,
     subjects: subjects.data || [],
     assignments: assignments.data || [],
@@ -83,6 +92,7 @@ async function fetchGlance(now) {
     academicTerms: terms.data || [],
     timetableEntries: timetable.data || [],
   });
+  return { ...state, studyBreaks: breaks.error ? [] : (breaks.data || []).map(breakFromRow) };
 }
 
 /**

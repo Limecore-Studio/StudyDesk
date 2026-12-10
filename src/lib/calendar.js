@@ -384,8 +384,11 @@ export function layoutBands(bands, rowDays) {
     });
   }
 
-  // `to` is the day before the exam, so it orders by exam date.
-  clipped.sort((a, b) => (a.band.to < b.band.to ? -1 : a.band.to > b.band.to ? 1 : 0)
+  // A break (StudyDesk#365) takes the top lane: it is the fact the rest of
+  // the row sits inside. Then `to`, the day before the exam, so exam order.
+  const brk = (x) => (x.band.kind === 'break' ? 0 : 1);
+  clipped.sort((a, b) => (brk(a) - brk(b))
+    || (a.band.to < b.band.to ? -1 : a.band.to > b.band.to ? 1 : 0)
     || (a.startCol - b.startCol) || (b.span - a.span));
 
   const used = []; // used[lane][col] — taken cells, per lane
@@ -409,7 +412,7 @@ export function layoutBands(bands, rowDays) {
  *  answerable from the day you tapped. */
 export function revisionWindowsOn(bands, iso) {
   return bands
-    .filter((b) => b.from <= iso && iso <= b.to)
+    .filter((b) => b.kind !== 'break' && b.from <= iso && iso <= b.to)
     .map((b) => ({ ...b, examDate: b.examDate || addDays(b.to, 1) }))
     .sort((a, b) => (a.examDate < b.examDate ? -1 : a.examDate > b.examDate ? 1 : 0));
 }

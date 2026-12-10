@@ -88,8 +88,10 @@ const loadDataRights = () => import("./lib/dataRights.js");
 const StorageAlert = lazy(() => import("./features/settings/StorageAlert.jsx"));
 const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
-const AddAsgnModal = lazy(() => import("./features/plan/CourseModals.jsx").then((m) => ({ default: m.AddAsgnModal })));
-const EditCourseModal = lazy(() => import("./features/plan/CourseModals.jsx").then((m) => ({ default: m.EditCourseModal })));
+// One import call for both (a second costs the startup bundle ~90 bytes).
+const courseModals = () => import("./features/plan/CourseModals.jsx");
+const AddAsgnModal = lazy(() => courseModals().then((m) => ({ default: m.AddAsgnModal })));
+const EditCourseModal = lazy(() => courseModals().then((m) => ({ default: m.EditCourseModal })));
 const CoursePicker = lazy(() => import("./lib/CoursePicker.jsx"));
 // The save sheet is what keeps a finished focus round, so it is fetched when the
 // app goes idle after launch rather than at the moment a round ends: a failed
