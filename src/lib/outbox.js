@@ -796,6 +796,11 @@ export function subscribe(listener) {
 // re-installs that wipe localStorage lose any pending items, which is the
 // only path to true data loss in this design.
 
+// A handler whose push code loads on demand: one import call per module
+// instead of one per kind keeps the startup bundle small (check:bundle-size).
+const lazyOp = (load, fn) => (p) => load().then((m) => m[fn](p));
+const counterSync = () => import('./counterSync.js');
+
 const KIND_DISPATCH = {
   // v1.10 - feedback. Idempotent on retry via the client-supplied id; see
   // sync.submitFeedback for why it is an INSERT rather than an UPSERT.
@@ -868,7 +873,9 @@ const KIND_DISPATCH = {
   record_app_open: (p) => readConsent().opens === true && sync.recordAppOpen(p),
   // v1.20 (StudyDesk#156) — progress counters. Their push code loads on
   // demand, so it stays out of the startup bundle.
-  upsert_counter: (p) => import('./counterSync.js').then((m) => m.upsertCounter(p)),
-  delete_counter: (p) => import('./counterSync.js').then((m) => m.deleteCounter(p)),
-  upsert_counter_day: (p) => import('./counterSync.js').then((m) => m.upsertCounterDay(p)),
+  upsert_counter: lazyOp(counterSync, 'upsertCounter'),
+  delete_counter: lazyOp(counterSync, 'deleteCounter'),
+  upsert_counter_day: lazyOp(counterSync, 'upsertCounterDay'),
+  // v1.24 (StudyDesk#352): official GPA figures, push code loaded on demand.
+  upsert_gpa_official: lazyOp(() => import('./gpaOfficialSync.js'), 'upsertOfficial'),
 };
