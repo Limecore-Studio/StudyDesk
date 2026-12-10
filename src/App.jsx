@@ -53,7 +53,7 @@ import { COURSE_COLORS } from "./lib/courseColors.js";
 import { NotebookPen, CalendarDays, Award, Timer, PanelLeftClose, PanelLeftOpen, BookOpen } from "lucide-react";
 import { checkForDesktopUpdate, runDesktopUpdateAction, useDesktopUpdate } from "./lib/desktopUpdate.js";
 import { AccountAvatar } from "./lib/avatar.jsx";
-import { useShellTier, useSidebarRail } from "./lib/useShell.js";
+import { useShellTier, useSidebarRail, readTier } from "./lib/useShell.js";
 import { enterSubmit } from "./lib/imeSubmit.js";
 import { rehydrateState } from "./app/rehydrate.js";
 import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
@@ -127,6 +127,8 @@ const SettingsView = lazy(() => import("./features/settings/SettingsView.jsx"));
 // v1.19 (#158) — on demand: its repeat brings planRepeat.js and timetable.js.
 const AddExamModal = lazy(() => import("./features/plan/AddExamModal.jsx"));
 // v1.17 (limecore#12): only a first run ever shows onboarding.
+// Progress counters refresh on demand (two call sites, one import).
+const refreshCounters = () => import("./lib/counterStore.js").then((m) => m.refreshCounters());
 const OnboardingView = lazy(() => import("./features/onboarding/OnboardingView.jsx"));
 // v1.20 (limecore#71): almost every launch never shows it.
 const ReportPromptCard = lazy(() => import("./features/settings/ReportPromptCard.jsx"));
@@ -550,7 +552,7 @@ export default function App() {
       void focus?.refreshFocusSync();
       // v1.20 (#156): progress counters live outside the reducer; their store
       // loads on demand, so this costs nothing until counters are in use.
-      if (localStorage.getItem("sd-counters")) void import("./lib/counterStore.js").then((m) => m.refreshCounters());
+      if (localStorage.getItem("sd-counters")) void refreshCounters();
       // v1.22 (limecore#126): the reconciler loads on demand. The import starts
       // with the pull and is awaited before the merge, so everything from the
       // merge to the reconcile below still runs in one synchronous step, against
@@ -621,7 +623,7 @@ export default function App() {
       if (named.includes("focus_timers")) void focus?.refreshFocusSync();
       // v1.20 (#156): the counters' own store, likewise.
       if (named.includes("progress_counters") || named.includes("progress_counter_days")) {
-        void import("./lib/counterStore.js").then((m) => m.refreshCounters());
+        void refreshCounters();
       }
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
@@ -1038,10 +1040,16 @@ export default function App() {
   // on whichever Plan sub-tab they last used — usually the list, which is not
   // the thing the card just offered to show them. Routing knowledge stays in
   // the one file that already has it.
-  const goFirstStep = useCallback((step) => {
-    if (step === "timetable") { dispatch({type:"SET_VIEW",view:"plan"}); choosePlanSub("timetable"); return; }
-    if (step === "session") { dispatch({type:"SET_VIEW",view:"timer"}); return; }
-    if (step === "grade") dispatch({type:"SET_VIEW",view:"grades"});
+  // StudyDesk#330: the tour and Settings → Help go through here too, so a
+  // place is also a Plan sub-tab (list, calendar), the notebook, or a view.
+  const goFirstStep = useCallback((p) => {
+    // The notebook is its own view beside a sidebar and a Timer sub-tab on a
+    // phone. The tier is read now, not captured: the tour keeps this function
+    // while the window is resized or the tablet rotated.
+    if (p === "notes" && readTier() !== "phone") p = "notebook";
+    else if (p === "session" || p === "timer" || p === "notes") { setTimerSub(p === "notes" ? p : "timer"); p = "timer"; }
+    if (p === "timetable" || p === "calendar" || p === "list") { choosePlanSub(p); p = "plan"; }
+    dispatch({type:"SET_VIEW",view: p === "grade" ? "grades" : p});
   }, [dispatch, choosePlanSub]);
 
   // v1.9 (Item 6) — icons are back, but not the ones that were dropped.
@@ -1106,7 +1114,7 @@ export default function App() {
   return (<>
     
     {!onboarded && onboardChecked && (
-      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete}/></Suspense>
+      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep}/></Suspense>
     )}
     {onboarded && (
       <div className={"app"+(rail?" is-rail":"")} data-tier={shellTier}>
@@ -1375,7 +1383,7 @@ export default function App() {
               onOpenTimer={()=>{ setTimerSub("timer"); dispatch({type:"SET_VIEW",view:"timer"}); }}
             />
           )}
-          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session}/>}
+          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
           </Suspense>
           </div>
         </div>
