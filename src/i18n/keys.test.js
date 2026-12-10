@@ -15,6 +15,9 @@ const en = JSON.parse(readFileSync(join(SRC, 'i18n/locales/en.json'), 'utf8'));
 Object.assign(en.auth, JSON.parse(readFileSync(join(SRC, 'i18n/passwordStrings.json'), 'utf8')).en);
 // limecore#87 — the consent.* strings load on demand too (i18n/consentStrings.js).
 en.consent = JSON.parse(readFileSync(join(SRC, 'i18n/consentStrings.json'), 'utf8')).en;
+// StudyDesk#365 — and the breaks.* strings (i18n/breakStrings.js).
+const BREAKS = JSON.parse(readFileSync(join(SRC, 'i18n/breakStrings.json'), 'utf8'));
+en.breaks = BREAKS.en;
 // limecore#136 — the deletion.* strings load on demand too (i18n/deletionStrings.js).
 en.deletion = JSON.parse(readFileSync(join(SRC, 'i18n/deletionStrings.json'), 'utf8')).en;
 // StudyDesk#351/#352 — and the archive.* strings (i18n/archiveStrings.js).
@@ -92,6 +95,7 @@ describe('i18n plurals', () => {
     for (const file of readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
       const lng = file.slice(0, -5);
       const tree = JSON.parse(readFileSync(join(LOCALES, file), 'utf8'));
+      if (BREAKS[lng]) tree.breaks = BREAKS[lng];
       // The on-demand bundles merge into the same tree at run time.
       if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
       if (HELP[lng]) tree.help = HELP[lng];

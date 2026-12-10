@@ -65,6 +65,12 @@ describe('per-person settings go with the account', () => {
     expect(store.has('studydesk.lastAppOpen')).toBe(false);
     expect(store.has('sd-error-reports')).toBe(false);
   });
+  it('clears the breaks and holidays (StudyDesk#365)', async () => {
+    const { wipeAccountLocalData } = await import('./accountWipe.js');
+    store.set('sd-breaks', '{"entries":[]}');
+    wipeAccountLocalData();
+    expect(store.has('sd-breaks')).toBe(false);
+  });
   it('abandoning a password reset signs out this device only', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('../features/auth/SetPasswordScreen.jsx', import.meta.url), 'utf8');

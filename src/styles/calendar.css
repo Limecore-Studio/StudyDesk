@@ -786,3 +786,27 @@
   .cal-gap:hover .cal-gap-len { color: var(--text); }
   .cal-gap:hover .cal-gap-add { background: var(--accent2, var(--border2)); color: var(--on-solid); }
 }
+
+/* StudyDesk#365 — a holiday or break. Flat paper with a dotted rule rather
+   than the revision hatch: the hatch means "something to do here", a break
+   means the opposite, so it is the quietest band on the row and the only one
+   without a course stripe. Theme colours only, so every theme draws it. */
+.cal-band.is-break {
+  background-image: none;
+  background-color: var(--surface2, var(--surface));
+  border: 1px dotted var(--border2, var(--border));
+  color: var(--muted);
+  padding-inline-start: 7px;
+}
+.cal-band.is-break::before { display: none; }
+.cal-agenda-break {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border: 1px dotted var(--border2, var(--border));
+  border-radius: 4px;
+  background: var(--surface2, var(--surface));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}

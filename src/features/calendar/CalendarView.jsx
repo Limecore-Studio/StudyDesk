@@ -28,7 +28,7 @@
 // Dragging a PLANNED block reschedules the plan; dragging a SESSION still
 // corrects when it happened. Dragging on empty grid creates a plan.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Download, Printer, Trash2 } from 'lucide-react';
 import {
@@ -51,6 +51,9 @@ import '../../styles/calendar.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtDuration } from '../../lib/units.js';
+import { liveBreaks, breakOn } from '../../lib/breaks.js';
+import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
+import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -177,6 +180,7 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
                   <div
                     key={seg.band.id}
                     className={'cal-band'
+                      + (seg.band.kind === 'break' ? ' is-break' : '')
                       + (seg.continuesLeft ? ' cont-start' : '')
                       + (seg.continuesRight ? ' cont-end' : '')}
                     style={{
@@ -191,10 +195,10 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
                       '--band-mark': c || 'var(--muted)',
                       '--band-ink': 'var(--text)',
                     }}
-                    title={t('cal.revisionFor', { title: seg.band.title })}
+                    title={seg.band.kind === 'break' ? t('breaks.onBreak', { name: seg.band.title }) : t('cal.revisionFor', { title: seg.band.title })}
                     onClick={() => onSelect(row[seg.startCol].iso)}
                   >
-                    <span className="cal-band-label"><span className="cal-band-pre">{t('cal.revise')} · </span>{seg.band.title}</span>
+                    <span className="cal-band-label"><span className="cal-band-pre">{seg.band.kind === 'break' ? t('breaks.band') : t('cal.revise')} · </span><bdi>{seg.band.title}</bdi></span>
                   </div>
                 );
               })}
@@ -711,6 +715,8 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
   // On a phone the month's bands are too thin to say which exam they are for,
   // so the day you tap has to.
   const windows = revisionWindowsOn(bands, iso);
+  // StudyDesk#365: a break is a band too; the day says which one it is in.
+  const onBreak = bands.find((b) => b.kind === 'break' && b.from <= iso && iso <= b.to);
   const examItem = (w) => (byDay.get(w.examDate) || []).find((i) => i.kind === 'exam' && i.id === w.id);
   const timed = items.filter((i) => i.kind === 'session');
   const planned = items.filter((i) => i.kind === 'planned').sort((a, b) => a.startMin - b.startMin);
@@ -768,7 +774,9 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
         <button type="button" className="cal-agenda-close" onClick={onClose} aria-label={t('common.close')}>×</button>
       </div>
 
-      {items.length === 0 && lessons.length === 0 && commitments.length === 0 && windows.length === 0 && (
+      {onBreak && <div className="cal-agenda-break">{t('breaks.onBreak', { name: onBreak.title })}</div>}
+
+      {!onBreak && items.length === 0 && lessons.length === 0 && commitments.length === 0 && windows.length === 0 && (
         <div className="cal-agenda-empty">{t('cal.dayEmpty')}</div>
       )}
 
@@ -1327,7 +1335,16 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
   // they almost always want first is the one they are standing in.
   const [selected, setSelected] = useState(todayIso);
 
-  const { byDay, bands } = useMemo(() => buildEvents(state), [state]);
+  const { byDay, bands: examBands } = useMemo(() => buildEvents(state), [state]);
+  // StudyDesk#365 — holidays and breaks: a band each, ahead of the revision
+  // windows, and no lessons on their days.
+  const breakList = useSyncExternalStore(subscribeBreaks, getBreaks);
+  useEffect(() => { refreshBreaks().catch(() => {}); }, []);
+  const breaks = useMemo(() => liveBreaks(breakList), [breakList]);
+  const bands = useMemo(() => [
+    ...breaks.map((b) => ({ id: `break:${b.id}`, kind: 'break', title: b.name, from: b.startDate, to: b.endDate })),
+    ...examBands,
+  ], [breaks, examBands]);
 
   // Course name -> the shortest label that still tells the courses apart. Only
   // the ribbon uses it: the day agenda and every editor show full names, where
@@ -1412,11 +1429,11 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
       // passes it. Without it A/B parity snapped to Monday, so on a term
       // starting on a Sunday, or a Sunday-to-Thursday week, the Calendar and
       // Attendance showed opposite weeks.
-      const list = lessonsOn(state, iso, weekStart);
+      const list = breakOn(breaks, iso) ? [] : lessonsOn(state, iso, weekStart);
       if (list.length) map.set(iso, list);
     }
     return map;
-  }, [state, days, selected, weekStart]);
+  }, [state, days, selected, weekStart, breaks]);
 
   // Commitments are expanded per date for the same reason lessons are — a
   // weekly rule is not a stored event — but over a WIDER set of dates: unlike
