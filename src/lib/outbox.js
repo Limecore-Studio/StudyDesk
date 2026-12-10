@@ -854,7 +854,7 @@ const KIND_DISPATCH = {
   delete_commitment: (p) => sync.deleteCommitment(p.id),
   // v1.24 (StudyDesk#365): holidays and breaks. One kind for add, edit and
   // delete (a tombstone is a snapshot too); push code loaded on demand.
-  upsert_break: (p) => import('./breakSync.js').then((m) => m.upsertBreak(p)),
+  upsert_break: lazyOp(() => import('./breakSync.js'), 'upsertBreak'),
   // v1.13 Tier 2 — lesson attendance (#31).
   upsert_attendance: (p) => sync.upsertAttendance(p),
   delete_attendance: (p) => sync.deleteAttendance(p),
