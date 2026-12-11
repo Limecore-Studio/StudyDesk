@@ -1,0 +1,40 @@
+import { describe, it, expect } from 'vitest';
+import { trapStep, trapTab } from './focusTrap.js';
+
+describe('focus trap (B4)', () => {
+  it('wraps Tab from the last element to the first, and Shift+Tab back', () => {
+    expect(trapStep(2, 1, false)).toBe(0); // Confirm -> Tab -> Cancel
+    expect(trapStep(2, 0, true)).toBe(1); // Cancel -> Shift+Tab -> Confirm
+  });
+
+  it('leaves moves inside the layer to the browser', () => {
+    expect(trapStep(3, 0, false)).toBeNull();
+    expect(trapStep(3, 2, true)).toBeNull();
+  });
+
+  it('pulls focus back in when it is outside the layer', () => {
+    expect(trapStep(2, -1, false)).toBe(0);
+    expect(trapStep(2, -1, true)).toBe(1);
+    expect(trapStep(0, -1, false)).toBeNull();
+  });
+
+  it('a single button keeps focus on Tab and Shift+Tab (alert: OK only)', () => {
+    expect(trapStep(1, 0, false)).toBe(0);
+    expect(trapStep(1, 0, true)).toBe(0);
+  });
+
+  it('moves focus and cancels the default at the edge', () => {
+    const focused = [];
+    const btn = (name) => ({ name, offsetParent: {}, focus: () => focused.push(name) });
+    const a = btn('cancel'), b = btn('confirm');
+    globalThis.document = { activeElement: b };
+    let prevented = false;
+    trapTab({ key: 'Tab', shiftKey: false, preventDefault: () => { prevented = true; } }, { querySelectorAll: () => [a, b] });
+    expect(prevented).toBe(true);
+    expect(focused).toEqual(['cancel']);
+    prevented = false;
+    trapTab({ key: 'Enter', preventDefault: () => { prevented = true; } }, { querySelectorAll: () => [a, b] });
+    expect(prevented).toBe(false);
+    delete globalThis.document;
+  });
+});
