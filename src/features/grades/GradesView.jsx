@@ -30,7 +30,6 @@ import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
 import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
 import { gpaHistory } from '../../lib/gpaOfficial.js';
 import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm } from '../../lib/gradesSummary.js';
-import { openSettingsPage } from '../../lib/settingsLink.js';
 import { toLocalISO, fmtDate } from '../../lib/dates.js';
 import { fmtNum } from '../../lib/units.js';
 import { useShellTier } from '../../lib/useShell.js';
@@ -45,6 +44,15 @@ function uid() { return crypto.randomUUID(); }
 const norm = (s) => String(s ?? '').trim().toLocaleLowerCase();
 // The older strings carry a leading "+ "; kit buttons draw the plus as an icon.
 const plain = (s) => String(s).replace(/^\+\s*/, '');
+// Names and scale labels mix scripts; isolate each so "·" stays between them in RTL.
+const iso = (s) => `\u2068${s}\u2069`;
+// StudyDesk#377: the summary line opens Settings at its Grades part. The page
+// travels in sessionStorage (SettingsView reads and clears 'sd-settings-page')
+// rather than a shared module, which would add a chunk to the startup preload map.
+function openSettingsPage(dispatch, page) {
+  try { sessionStorage.setItem('sd-settings-page', page); } catch { /* private mode */ }
+  dispatch({ type: 'SET_VIEW', view: 'settings' });
+}
 
 /** The ⋯ button and its menu. */
 function MoreMenu({ items, label }) {
@@ -376,7 +384,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo }
   const scaleShort = mode === 'us' ? t('gv2.scaleUs') : mode === 'custom'
     ? t('gv2.scaleCustom', { min: scale.min, max: scale.max }) : t('gv2.scaleIb');
   const rule = report ? t(report.method === 'averageThenConvert' ? 'gv2.ruleAverage' : 'gv2.ruleConvert') : t('gv2.ruleWeighted');
-  const summary = [term?.name || t('gv2.noTerm'), scaleShort, rule].join(' · ');
+  const summary = [term?.name || t('gv2.noTerm'), scaleShort, rule].map(iso).join(' · ');
 
   const list = (
     <div className="gv2">
@@ -391,10 +399,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo }
             <div className="gv2-delta">
               <Spark points={spark} />
               <span>
-                {delta.better === null ? t('gv2.same', { term: delta.term }) : (
+                {delta.better === null ? t('gv2.same', { term: iso(delta.term) }) : (
                   <>
                     <span aria-hidden="true">{delta.better ? '↑ ' : '↓ '}</span>
-                    {t(delta.better ? 'gv2.better' : 'gv2.worse', { delta: fmtNum(delta.delta, 2), term: delta.term })}
+                    {t(delta.better ? 'gv2.better' : 'gv2.worse', { delta: iso(fmtNum(delta.delta, 2)), term: iso(delta.term) })}
                   </>
                 )}
               </span>

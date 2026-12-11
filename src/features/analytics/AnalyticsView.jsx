@@ -13,12 +13,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gradeSeries, overallSeries, studyHeatmap, studyVsGrades, describeCorrelation } from '../../lib/analytics.js';
 import { scaleFor } from '../../lib/gradeScale.js';
-import { currentTerm } from '../../lib/gradesSummary.js';
-import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
+import { termsOn } from '../../lib/timetable.js';
+import '../../i18n/trendsStrings.js'; // an2.* (loaded on demand)
 import { parseLocalDate, formatLocale, toLocalISO } from '../../lib/dates.js';
 import { resolveWeekStart } from '../../lib/calendar.js';
 import '../../styles/analytics.css';
-import '../../lib/kit/kit.css';
 import { fmtDuration, fmtNum } from '../../lib/units.js';
 
 const H = 200;      // plot height
@@ -98,7 +97,7 @@ function GradeTrend({ series, overall, termName, direction, locale, t }) {
     <section className="an-card">
       <div className="an-head">
         <h3 className="an-title">{t('an.gradeTrend')}</h3>
-        <div className="an-sub">{comparing ? t('an.gradeTrendSub') : t('gv2.overall')}</div>
+        <div className="an-sub">{comparing ? t('an.gradeTrendSub') : t('an2.overall')}</div>
       </div>
 
       <div className="an-plot" ref={ref}>
@@ -150,7 +149,7 @@ function GradeTrend({ series, overall, termName, direction, locale, t }) {
             <text x={w - PAD_R} y={H - 6} className="an-axis" textAnchor="end">{parseLocalDate(bounds.last).toLocaleDateString(locale, { month: 'short', year: '2-digit' })}</text>
           </svg>
         )}
-        {!bounds && <div className="an-empty">{t('gv2.trendStart')}</div>}
+        {!bounds && <div className="an-empty">{t('an2.trendStart')}</div>}
       </div>
 
       {series.length > 0 && (
@@ -158,11 +157,11 @@ function GradeTrend({ series, overall, termName, direction, locale, t }) {
           {comparing || picking ? (
             <>
               <div className="an-compare-head">
-                <span className="an-compare-label">{t('gv2.compare')}</span>
-                <span className="an-compare-hint">{t('gv2.upTo3')}</span>
-                <button type="button" className="kit-btn kit-btn--text" onClick={() => { setCompare([]); setPicking(false); }}>{t('gv2.overallOnly')}</button>
+                <span className="an-compare-label">{t('an2.compare')}</span>
+                <span className="an-compare-hint">{t('an2.upTo3')}</span>
+                <button type="button" className="an-btn an-btn--text" onClick={() => { setCompare([]); setPicking(false); }}>{t('an2.overallOnly')}</button>
               </div>
-              <div className="an-legend" role="group" aria-label={t('gv2.compare')}>
+              <div className="an-legend" role="group" aria-label={t('an2.compare')}>
                 {series.map((s) => {
                   const on = compare.includes(s.courseId);
                   return (
@@ -178,8 +177,8 @@ function GradeTrend({ series, overall, termName, direction, locale, t }) {
             </>
           ) : (
             <div className="an-compare-head">
-              <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setPicking(true)}>{t('gv2.compare')}</button>
-              <span className="an-compare-hint">{t('gv2.upTo3')}</span>
+              <button type="button" className="an-btn" onClick={() => setPicking(true)}>{t('an2.compare')}</button>
+              <span className="an-compare-hint">{t('an2.upTo3')}</span>
             </div>
           )}
         </div>
@@ -243,7 +242,7 @@ function Correlation({ data, t }) {
   // StudyDesk#377: one muted line until a course has enough pairs; then the
   // card returns with only the courses that qualify.
   const ready = data.perSubject.filter((s) => describeCorrelation(s.r, s.n) !== 'insufficient');
-  if (!ready.length) return <p className="an-later">{t('gv2.corrLater')}</p>;
+  if (!ready.length) return <p className="an-later">{t('an2.corrLater')}</p>;
   return (
     <section className="an-card">
       <div className="an-head">
@@ -288,7 +287,7 @@ export default function AnalyticsView({ state }) {
   const overall = useMemo(() => overallSeries(state), [state]);
   const mode = state.gradeMode || 'ib';
   const direction = mode === 'custom' ? (scaleFor(mode, state.customScale).direction || 'up') : 'up';
-  const termName = currentTerm(state.academicTerms, toLocalISO(new Date()))?.name || '';
+  const termName = termsOn((state.academicTerms || []).filter((x) => !x.deletedAt), toLocalISO(new Date()))[0]?.name || '';
 
   return (
     <div className="an">

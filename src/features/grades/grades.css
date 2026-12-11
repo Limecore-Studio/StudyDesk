@@ -76,3 +76,7 @@
   .gv2-avg-val{font-size:56px;}
 }
 .gv2-w .wb-pct{font-family:var(--font-sans);font-size:13px;}
+.gv2-w .wb{flex-wrap:wrap;row-gap:2px;min-width:0;}
+.gv2-w .wb-pct{white-space:normal;}
+/* Design spec: caps and letter-spacing are dropped for Arabic, Hindi and Chinese labels. */
+:is(:lang(ar),:lang(hi),:lang(zh)) :is(.gv2-avg-label,.gv2-term-label,.gv2-term-count,.gv2-detail-eyebrow,.gv2-ghead-label){letter-spacing:0;text-transform:none;}

@@ -32,6 +32,7 @@ en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8'
 en.kit = JSON.parse(readFileSync(join(SRC, 'i18n/kitStrings.json'), 'utf8')).en;
 // StudyDesk#377 — and the gv2.* strings (i18n/gradesStrings.js).
 en.gv2 = JSON.parse(readFileSync(join(SRC, 'i18n/gradesStrings.json'), 'utf8')).en;
+en.an2 = JSON.parse(readFileSync(join(SRC, 'i18n/trendsStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {

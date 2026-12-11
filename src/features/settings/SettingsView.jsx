@@ -31,7 +31,6 @@ import { playTick, stopTicks } from '../../lib/tickSound.js';
 import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWhenQuiet, tickInBackground } from '../../lib/tickPrefs.js';
 import '../../i18n/tickBgStrings.js'; // tickBg.* (StudyDesk#332, loaded on demand)
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
-import { takeSettingsPage } from '../../lib/settingsLink.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { preferredDayStart, setPreferredDayStart, DAY_START_CHOICES } from '../../lib/studyDay.js';
@@ -398,7 +397,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   const go = onGo || (() => {});
   // StudyDesk#377: the Grades summary line opens Settings at its Grades part.
   useEffect(() => {
-    const page = takeSettingsPage();
+    let page = null;
+    try { page = sessionStorage.getItem('sd-settings-page'); sessionStorage.removeItem('sd-settings-page'); } catch { /* private mode */ }
     if (page) document.getElementById('sv-' + page)?.scrollIntoView({ block: 'start' });
   }, []);
   const onTour = () => { void import('../help/startTour.js').then((m) => m.startTour(go)); };
