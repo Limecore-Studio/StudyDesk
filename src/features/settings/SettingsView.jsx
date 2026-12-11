@@ -31,6 +31,7 @@ import { playTick, stopTicks } from '../../lib/tickSound.js';
 import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWhenQuiet, tickInBackground } from '../../lib/tickPrefs.js';
 import '../../i18n/tickBgStrings.js'; // tickBg.* (StudyDesk#332, loaded on demand)
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
+import { takeSettingsPage } from '../../lib/settingsLink.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { preferredDayStart, setPreferredDayStart, DAY_START_CHOICES } from '../../lib/studyDay.js';
@@ -395,6 +396,11 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   // StudyDesk#330 — "What can StudyDesk do?" and the tour replay.
   const [showHelp, setShowHelp] = useState(false);
   const go = onGo || (() => {});
+  // StudyDesk#377: the Grades summary line opens Settings at its Grades part.
+  useEffect(() => {
+    const page = takeSettingsPage();
+    if (page) document.getElementById('sv-' + page)?.scrollIntoView({ block: 'start' });
+  }, []);
   const onTour = () => { void import('../help/startTour.js').then((m) => m.startTour(go)); };
   // v1.10 (Item 12) — ask the device what it can do before offering anything.
   // A settings switch that silently does nothing is worse than an absent one,
@@ -1457,7 +1463,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         )}
 
         {/* ── Grades ── */}
-        <div className="sv2-section">
+        <div className="sv2-section" id="sv-grades">
           <div className="sv2-section-title">{t('settings.gradesLbl')}</div>
           <div className="sv2-row">
             <span className="sv2-row-label">{t('settings.gradeScale')}</span>

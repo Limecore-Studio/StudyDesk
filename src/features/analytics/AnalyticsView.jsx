@@ -11,10 +11,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gradeSeries, studyHeatmap, studyVsGrades, describeCorrelation } from '../../lib/analytics.js';
-import { parseLocalDate, formatLocale } from '../../lib/dates.js';
+import { gradeSeries, overallSeries, studyHeatmap, studyVsGrades, describeCorrelation } from '../../lib/analytics.js';
+import { scaleFor } from '../../lib/gradeScale.js';
+import { currentTerm } from '../../lib/gradesSummary.js';
+import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
+import { parseLocalDate, formatLocale, toLocalISO } from '../../lib/dates.js';
 import { resolveWeekStart } from '../../lib/calendar.js';
 import '../../styles/analytics.css';
+import '../../lib/kit/kit.css';
 import { fmtDuration, fmtNum } from '../../lib/units.js';
 
 const H = 200;      // plot height
@@ -47,37 +51,35 @@ const fmtMinutes = fmtDuration;
 
 // ── Grade trend ────────────────────────────────────────────────────────────
 
-function GradeTrend({ series, locale, t }) {
-  const [ref, w] = useMeasuredWidth();
-  const [hidden, setHidden] = useState(() => new Set());
+const MARKS = ['circle', 'square', 'triangle'];
+function Marker({ shape, x, y, fill, children }) {
+  if (shape === 'square') return <rect x={x - 3} y={y - 3} width="6" height="6" fill={fill}>{children}</rect>;
+  if (shape === 'triangle') return <path d={`M${x},${y - 3.6}L${x + 3.6},${y + 3}L${x - 3.6},${y + 3}Z`} fill={fill}>{children}</path>;
+  return <circle cx={x} cy={y} r="3" fill={fill}>{children}</circle>;
+}
 
-  // Derived INSIDE the memo, from `series` and `hidden`. Memoising on a
-  // `visible.flatMap(...)` result instead would have been decorative: that
-  // array is newly built on every render, so its identity always changes and
-  // the memo never holds.
-  const { visible, all, bounds } = useMemo(() => {
-    const vis = series.filter((s) => !hidden.has(s.courseId));
-    const pts = vis.flatMap((s) => s.points);
-    if (!pts.length) return { visible: vis, all: pts, bounds: null };
+/** StudyDesk#377 — Trends shows one line, the overall average, until the user
+ *  asks to compare; then up to 3 courses, each with its colour, its own
+ *  marker shape and an end label, so colour is never the only key. The y
+ *  axis is oriented so better is up on every scale. */
+function GradeTrend({ series, overall, termName, direction, locale, t }) {
+  const [ref, w] = useMeasuredWidth();
+  const [compare, setCompare] = useState([]);
+  const [picking, setPicking] = useState(false);
+  const shown = series.filter((s) => compare.includes(s.courseId));
+
+  const bounds = useMemo(() => {
+    const pts = [...overall.flatMap((r) => r.points), ...shown.flatMap((s) => s.points)];
+    if (!pts.length) return null;
     const times = pts.map((p) => parseLocalDate(p.date).getTime());
     const vals = pts.map((p) => p.mean);
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    // A flat line needs a band to sit in, or the scale collapses to zero
-    // height and every point lands on the top edge of the plot.
     if (hi - lo < 0.5) { const mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
     const pad = (hi - lo) * 0.12;
-    return {
-      visible: vis,
-      all: pts,
-      bounds: { t0: Math.min(...times), t1: Math.max(...times), lo: lo - pad, hi: hi + pad },
-    };
-  }, [series, hidden]);
+    return { t0: Math.min(...times), t1: Math.max(...times), lo: lo - pad, hi: hi + pad, first: pts.reduce((a, b) => (a.date < b.date ? a : b)).date, last: pts.reduce((a, b) => (a.date > b.date ? a : b)).date };
+  }, [overall, shown]);
 
-  const toggle = (id) => setHidden((prev) => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const toggle = (id) => setCompare((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev));
 
   const plotW = Math.max(0, w - PAD_L - PAD_R);
   const plotH = H - PAD_T - PAD_B;
@@ -85,31 +87,18 @@ function GradeTrend({ series, locale, t }) {
     if (!bounds || bounds.t1 === bounds.t0) return PAD_L + plotW / 2;
     return PAD_L + ((parseLocalDate(date).getTime() - bounds.t0) / (bounds.t1 - bounds.t0)) * plotW;
   };
-  const y = (v) => PAD_T + (1 - (v - bounds.lo) / (bounds.hi - bounds.lo)) * plotH;
-
+  const up = (v) => (v - bounds.lo) / (bounds.hi - bounds.lo); // 0..1, 1 = high value
+  const y = (v) => PAD_T + (1 - (direction === 'down' ? 1 - up(v) : up(v))) * plotH;
   const ticks = bounds ? [bounds.lo, (bounds.lo + bounds.hi) / 2, bounds.hi] : [];
+  const fmtDay = (d) => parseLocalDate(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const path = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.date).toFixed(1)},${y(p.mean).toFixed(1)}`).join(' ');
+  const comparing = shown.length > 0;
 
   return (
     <section className="an-card">
       <div className="an-head">
         <h3 className="an-title">{t('an.gradeTrend')}</h3>
-        <div className="an-sub">{t('an.gradeTrendSub')}</div>
-      </div>
-
-      <div className="an-legend">
-        {series.map((s) => (
-          <button
-            key={s.courseId}
-            type="button"
-            className={`an-key${hidden.has(s.courseId) ? ' off' : ''}`}
-            onClick={() => toggle(s.courseId)}
-            aria-pressed={!hidden.has(s.courseId)}
-          >
-            <span className="an-key-pip" style={{ background: s.color || 'var(--muted2)' }} />
-            {s.name}
-            <span className="an-key-n">{t('an.nGrades', { n: s.n })}</span>
-          </button>
-        ))}
+        <div className="an-sub">{comparing ? t('an.gradeTrendSub') : t('gv2.overall')}</div>
       </div>
 
       <div className="an-plot" ref={ref}>
@@ -121,37 +110,83 @@ function GradeTrend({ series, locale, t }) {
                 <text x={PAD_L - 6} y={y(v) + 3} className="an-axis" textAnchor="end">{fmtNum(v, 1)}</text>
               </g>
             ))}
-            {visible.map((s) => {
-              const d = s.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.date).toFixed(1)},${y(p.mean).toFixed(1)}`).join(' ');
+            {/* One subpath per term, a dashed boundary where the next begins. */}
+            {overall.map((run, i) => (
+              <g key={run.key}>
+                {i > 0 && (
+                  <>
+                    <line x1={x(run.points[0].date)} x2={x(run.points[0].date)} y1={PAD_T} y2={H - PAD_B} className="an-term-rule" />
+                    <text x={x(run.points[0].date) + 4} y={PAD_T + 8} className="an-axis">{run.label || termName}</text>
+                  </>
+                )}
+                {run.points.length > 1 && (
+                  <path d={path(run.points)} fill="none" stroke={comparing ? 'var(--muted)' : 'var(--text)'}
+                    strokeWidth={comparing ? 1.5 : 2} strokeDasharray={comparing ? '4 3' : undefined} strokeLinejoin="round" strokeLinecap="round" />
+                )}
+                {!comparing && run.points.map((p, j) => (
+                  <circle key={j} cx={x(p.date)} cy={y(p.mean)} r="2.6" fill="var(--text)">
+                    <title>{`${fmtDay(p.date)} · ${fmtNum(p.mean, 2)}`}</title>
+                  </circle>
+                ))}
+              </g>
+            ))}
+            {shown.map((s) => {
               const stroke = s.color || 'var(--muted)';
+              const shape = MARKS[compare.indexOf(s.courseId)] || 'circle';
+              const last = s.points[s.points.length - 1];
               return (
                 <g key={s.courseId}>
-                  {/* A single grade is a dot, not a line — a one-point path
-                      draws nothing at all, which reads as missing data. */}
-                  {s.points.length > 1 && <path d={d} fill="none" stroke={stroke} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />}
+                  {s.points.length > 1 && <path d={path(s.points)} fill="none" stroke={stroke} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
                   {s.points.map((p, i) => (
-                    <circle key={i} cx={x(p.date)} cy={y(p.mean)} r="2.6" fill={stroke}>
-                      <title>{`${s.name} · ${parseLocalDate(p.date).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('an.gradeWas', { grade: p.grade })} · ${t('an.meanNow', { mean: fmtNum(p.mean, 2) })}`}</title>
-                    </circle>
+                    <Marker key={i} shape={shape} x={x(p.date)} y={y(p.mean)} fill={stroke}>
+                      <title>{`${s.name} · ${fmtDay(p.date)} · ${t('an.gradeWas', { grade: p.grade })}`}</title>
+                    </Marker>
                   ))}
+                  <text x={x(last.date) - 6} y={y(last.mean) - 8} className="an-end-label" textAnchor="end">{s.name}</text>
                 </g>
               );
             })}
-            {bounds && (
-              <>
-                <text x={PAD_L} y={H - 6} className="an-axis">{parseLocalDate(all.reduce((a, b) => (a.date < b.date ? a : b)).date).toLocaleDateString(locale, { month: 'short', year: '2-digit' })}</text>
-                <text x={w - PAD_R} y={H - 6} className="an-axis" textAnchor="end">{parseLocalDate(all.reduce((a, b) => (a.date > b.date ? a : b)).date).toLocaleDateString(locale, { month: 'short', year: '2-digit' })}</text>
-              </>
-            )}
+            <text x={PAD_L} y={H - 6} className="an-axis">{parseLocalDate(bounds.first).toLocaleDateString(locale, { month: 'short', year: '2-digit' })}</text>
+            <text x={w - PAD_R} y={H - 6} className="an-axis" textAnchor="end">{parseLocalDate(bounds.last).toLocaleDateString(locale, { month: 'short', year: '2-digit' })}</text>
           </svg>
         )}
-        {(!bounds || !visible.length) && <div className="an-empty">{t('an.noGrades')}</div>}
+        {!bounds && <div className="an-empty">{t('gv2.trendStart')}</div>}
       </div>
+
+      {series.length > 0 && (
+        <div className="an-compare">
+          {comparing || picking ? (
+            <>
+              <div className="an-compare-head">
+                <span className="an-compare-label">{t('gv2.compare')}</span>
+                <span className="an-compare-hint">{t('gv2.upTo3')}</span>
+                <button type="button" className="kit-btn kit-btn--text" onClick={() => { setCompare([]); setPicking(false); }}>{t('gv2.overallOnly')}</button>
+              </div>
+              <div className="an-legend" role="group" aria-label={t('gv2.compare')}>
+                {series.map((s) => {
+                  const on = compare.includes(s.courseId);
+                  return (
+                    <button key={s.courseId} type="button" className={`an-key${on ? '' : ' off'}`} aria-pressed={on}
+                      disabled={!on && compare.length >= 3} onClick={() => toggle(s.courseId)}>
+                      <span className="an-key-pip" style={{ background: s.color || 'var(--muted2)' }} />
+                      {s.name}
+                      <span className="an-key-n">{t('an.nGrades', { n: s.n })}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="an-compare-head">
+              <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setPicking(true)}>{t('gv2.compare')}</button>
+              <span className="an-compare-hint">{t('gv2.upTo3')}</span>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
-
-// ── Heatmap ────────────────────────────────────────────────────────────────
 
 function Heatmap({ data, locale, t }) {
   // Column-major weeks so the grid reads like a contribution graph: each
@@ -205,14 +240,17 @@ function Heatmap({ data, locale, t }) {
 // ── Correlation ────────────────────────────────────────────────────────────
 
 function Correlation({ data, t }) {
+  // StudyDesk#377: one muted line until a course has enough pairs; then the
+  // card returns with only the courses that qualify.
+  const ready = data.perSubject.filter((s) => describeCorrelation(s.r, s.n) !== 'insufficient');
+  if (!ready.length) return <p className="an-later">{t('gv2.corrLater')}</p>;
   return (
     <section className="an-card">
       <div className="an-head">
         <h3 className="an-title">{t('an.correlation')}</h3>
         <div className="an-sub">{t('an.correlationSub', { days: data.windowDays })}</div>
       </div>
-      {data.perSubject.length === 0 && <div className="an-empty">{t('an.noPairs')}</div>}
-      {data.perSubject.map((s) => {
+      {ready.map((s) => {
         const verdict = describeCorrelation(s.r, s.n);
         return (
           <div className="an-corr" key={s.subjectId}>
@@ -247,10 +285,14 @@ export default function AnalyticsView({ state }) {
   const series = useMemo(() => gradeSeries(state), [state]);
   const heat = useMemo(() => studyHeatmap(state, 182, undefined, weekStart), [state, weekStart]);
   const corr = useMemo(() => studyVsGrades(state), [state]);
+  const overall = useMemo(() => overallSeries(state), [state]);
+  const mode = state.gradeMode || 'ib';
+  const direction = mode === 'custom' ? (scaleFor(mode, state.customScale).direction || 'up') : 'up';
+  const termName = currentTerm(state.academicTerms, toLocalISO(new Date()))?.name || '';
 
   return (
     <div className="an">
-      <GradeTrend series={series} locale={locale} t={t} />
+      <GradeTrend series={series} overall={overall} termName={termName} direction={direction} locale={locale} t={t} />
       <Heatmap data={heat} locale={locale} t={t} />
       <Correlation data={corr} t={t} />
     </div>
