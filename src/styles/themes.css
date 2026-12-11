@@ -25,6 +25,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 [data-theme="stacks"] {
+  --focus: #221f19; --danger-fill: #8e3b2e; --sel-bg: #e8dcbc; --press: rgba(34,31,25,0.07); --field-border: #77736a;
   --bg: #dccfb2;          /* drawer — olive-biased, deliberately not cream */
   --surface: #f6f1e4;     /* card stock */
   --surface2: #efe7d2;    /* spine gutter, pressed rows, month band */
@@ -239,6 +240,7 @@
   --chip-edge: rgba(239, 235, 223, 0.14);
   --on-solid: #1d2622;
   --focus-ring: #6e7c74;
+  --focus: #efebdf; --danger-fill: #a64646; --sel-bg: #2a3832; --press: rgba(239,235,223,0.08); --field-border: #6d716a;
   --selection: #3c4f45;
 
   /* Buttons in this theme are outlined, not filled (see the :where(button)

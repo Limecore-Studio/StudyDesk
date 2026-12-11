@@ -99,6 +99,7 @@
   --accent-on: #16140f;
   --on-solid: #16140f;
   --focus-ring: #7a7268;
+  --focus: #ede7da; --danger-fill: #b8382a; --sel-bg: #2a251f; --press: rgba(237,231,218,0.08); --field-border: #70665c;
 
   /* Pomodoro phases. `--phase-focus` is the token whose literal shipped the
      Slate timer invisible (see base.css); on a dark ground it MUST be the ink
@@ -217,6 +218,7 @@
   --accent-on: #000000;
   --on-solid: #000000;
   --focus-ring: #6e675e;
+  --focus: #ede7da; --danger-fill: #b8382a; --sel-bg: #1c1915; --press: rgba(237,231,218,0.08); --field-border: #625f58;
 
   --phase-focus: #ede7da;
   --phase-short: #6fc396;

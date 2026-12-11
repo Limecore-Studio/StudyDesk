@@ -32,6 +32,8 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
   --on-solid:#fff;          /* text on a saturated chip (exam pills, ribbons) */
 
   --focus-ring:#aaa;        /* input border while focused */
+  /* v1.24 polish kit (design pass 2, B0): --focus is its own token and never --danger; --danger-fill is a destructive button's ground (white text, ≥4.5:1); --field-border is the 3:1 edge of a control (WCAG 1.4.11), card hairlines stay --border. */
+  --focus:#3d2e1e;--danger-fill:#c0392b;--sel-bg:#ebe5dc;--press:rgba(26,24,20,0.06);--surface-2:var(--surface2);--field-border:#968f83;
 
   /* Three status hues the app uses outside the danger/warning pair. */
   --success:#2e7d52;
@@ -168,7 +170,7 @@ body{font-variant-numeric:lining-nums;}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:var(--grain-opacity);mix-blend-mode:var(--grain-blend);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:var(--grain-size) var(--grain-size);}
 ::selection{background:var(--selection);}
 ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
-*:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:2px;}
+*:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px;}
 
 /* ── Desktop layout ── */
 .app{display:flex;height:calc(100vh / var(--ui-zoom, 1));overflow:hidden;}
