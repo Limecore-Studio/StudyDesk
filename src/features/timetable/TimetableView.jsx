@@ -25,7 +25,7 @@ import {
   planSeriesWrite, entriesInSeries,
 } from '../../lib/timetable.js';
 import { resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
-import { formatLocale, parseLocalDate } from '../../lib/dates.js';
+import { formatLocale, parseLocalDate, fmtDateRange } from '../../lib/dates.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/timetable.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
@@ -685,7 +685,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                   <div className="tt-main-title">{selected.name}</div>
                   <div className="tt-main-sub">
                     {t(`tt.level.${selected.level}`)}
-                    {range.from && <span> · {range.from} → {range.to || t('tt.openEnded')}</span>}
+                    {range.from && <span> · {range.to ? fmtDateRange(range.from, range.to) : `${fmtDateRange(range.from)} → ${t('tt.openEnded')}`}</span>}
                   </div>
                 </div>
                 <button

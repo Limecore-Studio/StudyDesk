@@ -26,6 +26,23 @@ import { fmtHours, fmtMins } from '../../lib/units.js';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
 
+// StudyDesk#383 — the clock in fixed-width cells. Playfair Display's figures
+// are proportional (a 1 is far narrower than a 0) and Google's subset has no
+// `tnum` feature, so a running countdown shifted sideways every second. Each
+// digit gets a 0.62 em cell (the widest, 0) and the colon 0.3 em (design pass 2,
+// E1, tuned to the font); the cells
+// are hidden from screen readers, which read the time once as plain text.
+function Clock({ text }) {
+  return (
+    <>
+      <span className="pomo-cells" aria-hidden="true">
+        {[...text].map((ch, i) => <span key={i} className={ch === ":" ? "pomo-c" : "pomo-d"}>{ch}</span>)}
+      </span>
+      <span className="pomo-sr">{text}</span>
+    </>
+  );
+}
+
 // ── Pomodoro Timer ────────────────────────────────────────────────────────────
 // Module scope so the hooks below can close over them without the exhaustive-deps
 // rule flagging them — they are literal constants, but declared inside the
@@ -736,7 +753,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
             transform="rotate(-90 110 110)"/>
         </svg>
         <div className="pomo-ring-label">
-          <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:"#faf8f4"}}>{fmtMMSS(secsLeft)}</div>
+          <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:"#faf8f4"}}><Clock text={fmtMMSS(secsLeft)} /></div>
           <div className="pomo-phase" style={{color:"rgba(250,248,244,0.5)"}}>{t('av.tm.focusDone',{n:focusDone})}</div>
         </div>
       </div>
@@ -784,7 +801,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           transform="rotate(-90 110 110)"/>
       </svg>
       <div className="pomo-ring-label">
-        <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:phaseColor}}>{fmtMMSS(secsLeft)}</div>
+        <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:phaseColor}}><Clock text={fmtMMSS(secsLeft)} /></div>
         <div className="pomo-phase">{isStopwatch?t('av.tm.modeStopwatch'):phase==="focus"?t('av.tm.focus'):phase==="short"?t('av.tm.shortBreak'):t('av.tm.longBreak')}</div>
       </div>
     </div>

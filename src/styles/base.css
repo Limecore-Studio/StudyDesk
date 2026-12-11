@@ -162,6 +162,8 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
   --shell-gutter:32px;
 }
 html,body,#root{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);overscroll-behavior:none;}
+/* StudyDesk#383 — Playfair Display's default figures are old-style (a 5 or 9 dips below the line), which looks wrong in a GPA, a stat tile or a grade. Lining figures everywhere; DM Sans and DM Mono are lining already. tabular-nums does nothing in Playfair or DM Sans (no tnum in Google's subsets), so columns of figures use DM Mono. */
+body{font-variant-numeric:lining-nums;}
 /* Paper grain texture overlay */
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:var(--grain-opacity);mix-blend-mode:var(--grain-blend);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:var(--grain-size) var(--grain-size);}
 ::selection{background:var(--selection);}

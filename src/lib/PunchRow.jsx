@@ -15,6 +15,7 @@
 import { useTranslation } from 'react-i18next';
 import { punchRow } from './blocks.js';
 import { ATTENDANCE } from './attendance.js';
+import { fmtDateFull } from './dates.js';
 
 const CLASS = {
   [ATTENDANCE.PRESENT]: 'is-present',
@@ -45,7 +46,7 @@ export default function PunchRow({ rows, summary }) {
           <span
             key={`${p.date}-${i}`}
             className={`pr-punch ${CLASS[p.status] || 'is-unknown'}`}
-            title={`${p.date} · ${t(`att.status.${p.status}`, { defaultValue: p.status })}`}
+            title={`${fmtDateFull(p.date)} · ${t(`att.status.${p.status}`, { defaultValue: p.status })}`}
           />
         ))}
       </div>
