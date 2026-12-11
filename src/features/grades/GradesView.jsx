@@ -18,7 +18,7 @@ import ArchiveTermModal from './ArchiveTermModal.jsx';
 import PeriodHistory from './PeriodHistory.jsx';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import { archiveTags, archivedGroups } from '../../lib/termArchive.js';
-import { toLocalISO } from '../../lib/dates.js';
+import { toLocalISO, fmtDate } from '../../lib/dates.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtNum } from '../../lib/units.js';
 
@@ -364,7 +364,7 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
                     </span>
                   )}
                 </span>
-                <span className="gv-row-meta">{g.date || '—'}</span>
+                <span className="gv-row-meta">{g.date ? fmtDate(g.date) : '—'}</span>
                 <span />
                 <span className="gv-row-actions">
                   <button onClick={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }} title={t('common.edit')} aria-label={t('common.edit')}>✎</button>

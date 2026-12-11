@@ -27,7 +27,7 @@ const css = `
 .tour-tick{flex:1;height:3px;border-radius:2px;background:var(--border);transition:background 200ms;}
 .tour-tick.on{background:var(--text);}
 .tour-head{display:flex;align-items:flex-start;gap:14px;padding:14px 16px 0;}
-.tour-num{font-family:var(--font-display);font-size:40px;line-height:0.9;font-weight:600;color:var(--muted2);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;min-width:1.2em;}
+.tour-num{font-family:var(--font-display);font-size:40px;line-height:0.9;font-weight:600;color:var(--muted2);font-variant-numeric:lining-nums;letter-spacing:-0.02em;min-width:1.2em;}
 .tour-titles{flex:1;min-width:0;}
 .tour-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted2);}
 .tour-title{font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.2;margin-top:4px;}

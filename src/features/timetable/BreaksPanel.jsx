@@ -4,7 +4,7 @@ import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { liveBreaks, breakProblem, breakLength } from '../../lib/breaks.js';
 import { getBreaks, subscribeBreaks, saveBreak, deleteBreak, refreshBreaks } from '../../lib/breakStore.js';
 import { flattenTerms } from '../../lib/timetable.js';
-import { formatLocale, parseLocalDate } from '../../lib/dates.js';
+import { formatLocale, fmtDateRange } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
@@ -16,12 +16,7 @@ import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 // the terms above it, so the two read as one list of "when school is on and
 // when it is off".
 
-function formatRange(from, to, locale) {
-  const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-  const a = parseLocalDate(from);
-  const b = parseLocalDate(to);
-  try { return fmt.formatRange(a, b); } catch { return `${fmt.format(a)} – ${fmt.format(b)}`; }
-}
+const formatRange = fmtDateRange; // StudyDesk#376: moved to lib/dates.js
 
 const ERR = { name: 'breaks.errName', dates: 'breaks.errDates', order: 'breaks.errOrder', long: 'breaks.errLong' };
 
@@ -122,7 +117,7 @@ export default function BreaksPanel({ terms }) {
                 <button type="button" className="tt-term-main" onClick={() => setDraft(b)}>
                   <span className="tt-term-level">{t('breaks.days', { count: breakLength(b) })}</span>
                   <span className="tt-term-name"><bdi>{b.name}</bdi></span>
-                  <span className="tt-term-dates" title={`${b.startDate} → ${b.endDate}`}>
+                  <span className="tt-term-dates">
                     {formatRange(b.startDate, b.endDate, locale)}
                     {termName(b.termId) && <> · <bdi>{termName(b.termId)}</bdi></>}
                   </span>

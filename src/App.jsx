@@ -58,6 +58,7 @@ import { enterSubmit } from "./lib/imeSubmit.js";
 import { rehydrateState } from "./app/rehydrate.js";
 import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
 import { useTimerTick } from "./app/useTimerTick.js";
+import { backStep } from "./lib/backNav.js";
 import { usePersistState } from "./app/usePersistState.js";
 import { useGradeScaleSync } from "./app/useGradeScaleSync.js";
 import { useReminders } from "./app/useReminders.js";
@@ -979,13 +980,15 @@ export default function App() {
 
   // #26 — Android back button: dismiss modals first, then navigate home, then exit
   useEffect(() => {
+    // StudyDesk#380: the steps are lib/backNav.js; a course page goes back to Plan.
     const handler = CapApp.addListener("backButton", () => {
-      if (showAddCourse||showAddAsgn||showAddExam||editingCourse) {
+      const step = backStep(state.view, Boolean(showAddCourse||showAddAsgn||showAddExam||editingCourse));
+      if (step === "close") {
         setShowAddCourse(false); setShowAddAsgn(false); setShowAddExam(false); setEditingCourse(null);
-      } else if (state.view !== "actions") {
-        dispatch({type:"SET_VIEW", view:"actions"});
-      } else {
+      } else if (step === "exit") {
         CapApp.exitApp();
+      } else {
+        dispatch(step);
       }
     });
     return () => { handler.then(h=>h.remove()); };
