@@ -11,7 +11,7 @@
 //    term… sit in the term header's ⋯, the one archive entry point;
 //  - grade rows open edit on tap, delete by swipe or ⋯, and ask first.
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
 import { scaleFor } from '../../lib/gradeScale.js';
@@ -83,7 +83,7 @@ function Spark({ points }) {
   );
 }
 
-export default function GradesView({ state, dispatch, showFlash, session, onGo }) {
+export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const wide = tier !== 'phone';
@@ -142,7 +142,13 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo }
     }
     setEditing(null);
     setShowAdd({ subjectId: subjectId || subjects[0]?.id || allSubjects[0].id });
-  }
+  }  // The header's Add grade (tablet/desktop) bumps addTick.
+  const addTickSeen = useRef(addTick);
+  useEffect(() => {
+    if (addTick && addTick !== addTickSeen.current) { addTickSeen.current = addTick; onAddClick(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addTick]);
+
 
   // v1.14 Item 8a — a course that is archived from the moment it exists, so a
   // finished term can be entered without appearing in the live GPA first. The
@@ -414,7 +420,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo }
             onClick={() => openSettingsPage(dispatch, 'grades')}>
             <span>{summary}</span><Icon name="chevRight" size={18} className="kit-flip" />
           </button>
-          {allSubjects.length > 0 && hasGrades && (
+          {/* Tablet/desktop: the page header carries Add grade (App.jsx). */}
+          {allSubjects.length > 0 && hasGrades && tier === 'phone' && (
             <button type="button" className="kit-btn kit-btn--primary" onClick={() => onAddClick()}>
               <Icon name="plus" size={16} />{plain(t('gv.addGrade'))}
             </button>

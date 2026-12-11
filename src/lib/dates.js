@@ -133,6 +133,11 @@ export function fmtToday(date = new Date()) {
   return date.toLocaleDateString(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+// "Thu, 10 Dec" — the page header (v1.24 polish, B1).
+export function fmtTodayShort(date = new Date()) {
+  return date.toLocaleDateString(formatLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
 /** Local YYYY-MM-DD for a Date, without the UTC shift `toISOString` would
  *  apply. Moved here from App.jsx (SD-6) alongside addDays, which calls it. */
 export function toLocalISO(d) {
