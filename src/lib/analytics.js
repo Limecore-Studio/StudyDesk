@@ -185,3 +185,54 @@ export function describeCorrelation(r, n) {
   if (a < 0.6) return r > 0 ? 'weakPositive' : 'weakNegative';
   return r > 0 ? 'strongPositive' : 'strongNegative';
 }
+
+/**
+ * StudyDesk#377 (v1.24 polish) — the overall line Trends shows by default.
+ * One run per term (the current courses, then each archived term), oldest
+ * first. Within a term, each point is the credit-weighted mean of every
+ * course's running average on that date, so the line moves the way the
+ * average on the Grades page moves as grades come in.
+ * `[{ key, label, current, points: [{ date, mean }] }]`; `label` is '' for
+ * the current term (the caller names it).
+ */
+export function overallSeries(state) {
+  const courses = state.courses || {};
+  const terms = new Map();
+  for (const g of state.grades || []) {
+    const c = courses[g.subjectId];
+    if (!c || c.deletedAt || g.deletedAt || !g.date || !Number.isFinite(Number(g.grade))) continue;
+    const key = c.archivedAt ? `${c.schoolYear || ''}|${c.semester || ''}` : 'current';
+    if (!terms.has(key)) {
+      terms.set(key, {
+        key,
+        current: !c.archivedAt,
+        label: c.archivedAt ? [c.semester, c.schoolYear].filter(Boolean).join(' ') : '',
+        grades: [],
+      });
+    }
+    terms.get(key).grades.push(g);
+  }
+  const out = [];
+  for (const term of terms.values()) {
+    const sorted = term.grades.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const seen = new Map(); // courseId -> grades so far
+    const points = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const g = sorted[i];
+      if (!seen.has(g.subjectId)) seen.set(g.subjectId, []);
+      seen.get(g.subjectId).push(g);
+      if (sorted[i + 1]?.date === g.date) continue; // one point per day
+      let sum = 0, w = 0;
+      for (const [id, list] of seen) {
+        const m = weightedMean(list);
+        if (m == null) continue;
+        const cw = Number(courses[id]?.credits) > 0 ? Number(courses[id].credits) : 1;
+        sum += m * cw;
+        w += cw;
+      }
+      if (w > 0) points.push({ date: g.date, mean: sum / w });
+    }
+    if (points.length) out.push({ key: term.key, label: term.label, current: term.current, points });
+  }
+  return out.sort((a, b) => (a.current !== b.current ? (a.current ? 1 : -1) : a.points[0].date.localeCompare(b.points[0].date)));
+}

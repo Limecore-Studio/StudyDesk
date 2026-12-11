@@ -395,6 +395,12 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   // StudyDesk#330 — "What can StudyDesk do?" and the tour replay.
   const [showHelp, setShowHelp] = useState(false);
   const go = onGo || (() => {});
+  // StudyDesk#377: the Grades summary line opens Settings at its Grades part.
+  useEffect(() => {
+    let page = null;
+    try { page = sessionStorage.getItem('sd-settings-page'); sessionStorage.removeItem('sd-settings-page'); } catch { /* private mode */ }
+    if (page) document.getElementById('sv-' + page)?.scrollIntoView({ block: 'start' });
+  }, []);
   const onTour = () => { void import('../help/startTour.js').then((m) => m.startTour(go)); };
   // v1.10 (Item 12) — ask the device what it can do before offering anything.
   // A settings switch that silently does nothing is worse than an absent one,
@@ -1457,7 +1463,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         )}
 
         {/* ── Grades ── */}
-        <div className="sv2-section">
+        <div className="sv2-section" id="sv-grades">
           <div className="sv2-section-title">{t('settings.gradesLbl')}</div>
           <div className="sv2-row">
             <span className="sv2-row-label">{t('settings.gradeScale')}</span>

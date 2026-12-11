@@ -1,124 +1,103 @@
-import { useMemo, useState } from 'react';
+// StudyDesk#377 (v1.24 polish) — Grades on the shared kit (design pass 2,
+// "Grades & Trends", and the large-screen list-detail):
+//  - the average leads (Playfair 64), with a sparkline and "0.12 better than
+//    <term>" against the newest archived term, hidden when there is none;
+//  - the scale and the report rule collapse into one line, "term · scale ·
+//    rule", that opens Settings → Grades (the controls left this page);
+//  - courses are one-line rows (dot · name · Ø points · grade). On a phone a
+//    row opens in place; on tablet and desktop the course opens in the
+//    detail pane, the first course selected on arrival;
+//  - "Add grade" is the page's only primary; Add past course and Archive
+//    term… sit in the term header's ⋯, the one archive entry point;
+//  - grade rows open edit on tap, delete by swipe or ⋯, and ask first.
+
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
-import { scaleFor, describeScale } from '../../lib/gradeScale.js';
+import { scaleFor } from '../../lib/gradeScale.js';
 import { activeReport, reportBasis, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
 import * as outbox from '../../lib/outbox.js';
 import { holdDelete } from '../../lib/heldDelete.js';
 import { stampNow } from '../../lib/serverClock.js';
-import { enterSubmit } from '../../lib/imeSubmit.js';
 import { haptic } from '../../lib/haptic.js';
 import WeightBlocks from '../../lib/WeightBlocks.jsx';
-import {
-  WEIGHT_MODES, DEFAULT_POINTS_TOTAL, preferredWeightMode, setPreferredWeightMode,
-  toFactor, fromFactor, shareOfCourse,
-} from '../../lib/gradeWeight.js';
 import PastCourseModal from './PastCourseModal.jsx';
 import ArchiveTermModal from './ArchiveTermModal.jsx';
 import PeriodHistory from './PeriodHistory.jsx';
+import GradeForm from './GradeForm.jsx';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
-import { archiveTags, archivedGroups } from '../../lib/termArchive.js';
+import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
+import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
+import { gpaHistory } from '../../lib/gpaOfficial.js';
+import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm } from '../../lib/gradesSummary.js';
 import { toLocalISO, fmtDate } from '../../lib/dates.js';
-import DateInput from '../../lib/DateInput.jsx';
 import { fmtNum } from '../../lib/units.js';
+import { useShellTier } from '../../lib/useShell.js';
+import { useConfirm } from '../../lib/useConfirm.js';
+import { ListDetail } from '../../lib/kit/Layout.jsx';
+import { ListRow, Menu } from '../../lib/kit/Menu.jsx';
+import { Sheet } from '../../lib/kit/Overlay.jsx';
+import { Icon } from '../../lib/kit/icons.jsx';
+import './grades.css';
 
-// Grade rows go straight to Supabase, where `id` is a strict UUID column.
-// crypto.randomUUID() is browser-native (since Chromium 92 / 2021) — Capacitor's
-// WebView is well above that. Don't use a short nanoid here, Postgres rejects
-// non-UUID strings with "invalid input syntax for type uuid".
 function uid() { return crypto.randomUUID(); }
-
-const css = `
-.gv-wrap{padding:16px 24px 80px;max-width:980px;margin:0 auto;}
-.gv-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;}
-.gv-gpa{display:flex;flex-direction:column;}
-.gv-gpa-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:var(--muted2);text-transform:uppercase;}
-.gv-gpa-value{font-family:var(--font-display);font-size:54px;font-weight:600;line-height:1;letter-spacing:-0.02em;}
-.gv-gpa-scale{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;}
-.gv-subject-fine{font-family:var(--font-mono);font-size:10px;font-weight:400;color:var(--muted);text-align:end;margin-top:2px;}
-.gv-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:-4px 0 14px;}
-.gv-step{background:transparent;border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:12px;height:32px;border-radius:4px;cursor:pointer;}
-.gv-step.active{background:var(--accent);color:var(--accent-on);border-color:var(--accent);}
-.gv-mode{display:flex;gap:0;border:1px solid var(--border2);border-radius:6px;overflow:hidden;}
-.gv-mode button{background:transparent;border:none;padding:7px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);transition:all 0.1s;}
-.gv-mode button.active{background:var(--text);color:var(--bg);}
-.gv-method{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-12px 0 18px;}
-.gv-method-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
-.gv-method-switch{flex-wrap:wrap;}
-.gv-method-switch button{flex:1 1 auto;text-transform:none;letter-spacing:0;font-size:11px;padding:6px 12px;}
-.gv-toolbar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
-.gv-subject{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.1s;}
-.gv-subject:hover{border-color:var(--border2);}
-.gv-subject-head{display:flex;align-items:center;gap:10px;}
-.gv-subject-pip{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-.gv-subject-name{flex:1;font-weight:500;font-size:14px;}
-.gv-subject-grade{font-family:var(--font-display);font-size:22px;font-weight:600;}
-.gv-subject-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.04em;}
-.gv-rows{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px;}
-.gv-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:6px 0;font-size:13px;}
-.gv-row-grade{font-family:var(--font-display);font-weight:600;font-size:16px;}
-.gv-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);}
-/* v1.14 — the weight rail. The course's whole weight budget is the track and
-   each grade is a segment of it, so "how much does this one count" is a
-   picture rather than a number to be trusted. The active segment is solid;
-   the others are the context that makes it mean something.
-   Every segment has a floor width (see MIN_SEGMENT), which is why the
-   percentage stays beside it: a floored segment is no longer to scale. */
-.wb{display:flex;align-items:center;gap:8px;}
-.wb-rail{display:flex;flex:1 1 auto;min-width:60px;max-width:180px;height:8px;border:1px solid var(--border2);border-radius:3px;overflow:hidden;background:var(--surface2);}
-.wb-compact .wb-rail{height:6px;max-width:96px;}
-.wb-seg{height:100%;background:var(--border2);border-inline-end:1px solid var(--surface);}
-.wb-seg:last-child{border-inline-end:none;}
-.wb-seg.is-active{background:var(--text);}
-.wb-pct{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;}
-.gv-row-actions{display:flex;gap:4px;}
-.gv-row-actions button{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px 6px;font-size:14px;}
-.gv-row-actions button:hover{color:var(--text);}
-.gv-row-actions button.danger:hover{color:#c0392b;}
-.gv-empty{padding:48px 20px;text-align:center;border:1px dashed var(--border2);border-radius:10px;background:var(--surface);color:var(--muted);}
-.gv-empty-icon{font-size:32px;margin-bottom:10px;color:var(--muted2);}
-/* v1.2 — semester grouping + archive controls */
-.gv-sem-head{display:flex;align-items:center;gap:10px;margin:18px 0 8px;padding:0 2px;}
-.gv-sem-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);}
-.gv-sem-count{font-family:var(--font-mono);font-size:10px;color:var(--muted2);}
-.gv-sem-btn{margin-inline-start:auto;background:none;border:1px solid var(--border2);color:var(--muted);font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;padding:5px 10px;border-radius:4px;cursor:pointer;transition:all 0.1s;}
-.gv-sem-btn:hover{color:var(--text);border-color:var(--text);}
-.gv-archived{opacity:0.55;}
-.gv-archived .gv-subject{background:var(--surface2);}
-/* v1.14 Item 8b — the weight entry-mode switch, and the live readout under
-   it. Reuses .gv-mode's segmented-control look so the modal does not invent a
-   third control style for a field the hero already has one for. */
-.gv-wmode{display:inline-flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden;}
-.gv-wmode button{background:transparent;border:none;padding:5px 10px;font-family:var(--font-mono);font-size:9px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;color:var(--muted);}
-.gv-wmode button.active{background:var(--text);color:var(--bg);}
-.gv-wshare{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:0.04em;}
-.gv-arch-banner{margin:24px 0 10px;padding:10px 14px;background:var(--surface2);border-inline-start:3px solid var(--border2);font-family:var(--font-mono);font-size:11px;color:var(--muted);}
-@media(max-width:480px){
-  .gv-hero{flex-direction:column;align-items:stretch;}
-  .gv-gpa-value{font-size:42px;}
-  .gv-method{flex-direction:column;align-items:stretch;gap:6px;margin-top:0;}
-  .gv-method-switch{flex-direction:column;}
+const norm = (s) => String(s ?? '').trim().toLocaleLowerCase();
+// The older strings carry a leading "+ "; kit buttons draw the plus as an icon.
+const plain = (s) => String(s).replace(/^\+\s*/, '');
+// Names and scale labels mix scripts; isolate each so "·" stays between them in RTL.
+const iso = (s) => `\u2068${s}\u2069`;
+// StudyDesk#377: the summary line opens Settings at its Grades part. The page
+// travels in sessionStorage (SettingsView reads and clears 'sd-settings-page')
+// rather than a shared module, which would add a chunk to the startup preload map.
+function openSettingsPage(dispatch, page) {
+  try { sessionStorage.setItem('sd-settings-page', page); } catch { /* private mode */ }
+  dispatch({ type: 'SET_VIEW', view: 'settings' });
 }
-`;
 
-export default function GradesView({ state, dispatch, showFlash, session }) {
+/** The ⋯ button and its menu. */
+function MoreMenu({ items, label }) {
   const { t } = useTranslation();
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <>
+      <button ref={ref} type="button" className="kit-ic-btn" aria-haspopup="menu" aria-expanded={open}
+        aria-label={label || t('kit.more')} title={label || t('kit.more')} onClick={() => setOpen((o) => !o)}>
+        <Icon name="more" />
+      </button>
+      {open && <Menu anchorRef={ref} items={items} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function Spark({ points }) {
+  if (!points) return null;
+  const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+  const [lx, ly] = points[points.length - 1];
+  return (
+    <svg width="72" height="28" viewBox="0 0 72 28" aria-hidden="true">
+      <path d={d} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lx} cy={ly} r="2.5" fill="var(--text)" />
+    </svg>
+  );
+}
+
+export default function GradesView({ state, dispatch, showFlash, session, onGo }) {
+  const { t } = useTranslation();
+  const tier = useShellTier();
+  const wide = tier !== 'phone';
+  const confirm = useConfirm();
   const mode = state.gradeMode || 'ib';
   const scale = scaleFor(mode, state.customScale);
-  // v1.2 — archive-aware. `activeSubjects` drives the GPA and the primary
-  // list; `archivedSubjects` rendered separately when the toggle is on.
   const allSubjects = Object.values(state.courses || {}).filter((s) => !s.deletedAt);
   const activeSubjects = allSubjects.filter((s) => !s.archivedAt);
   const archivedSubjects = allSubjects.filter((s) => !!s.archivedAt);
-  const subjects = activeSubjects; // legacy name preserved for the Add-Grade modal
+  const subjects = activeSubjects; // the Add-grade form's active list
   const grades = (state.grades || []).filter((g) => !g.deletedAt);
 
   const [showArchived, setShowArchived] = useState(false);
 
-  // GPA computed from active courses only — archived semesters should not
-  // pull on the live average. The aggregates helper takes the full courses
-  // map but we filter the input so archived rows are excluded from the
-  // computation rather than being conditionally summed downstream.
   const activeCoursesMap = useMemo(() => {
     const map = {};
     for (const s of activeSubjects) map[s.id] = s;
@@ -128,29 +107,34 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
     () => subjectsWithEffectiveGrades(activeCoursesMap, state.grades || []),
     [activeCoursesMap, state.grades],
   );
-  // v1.19 (#178) — on a scale whose report-card rule is on, the average is
-  // over whole report grades (lib/reportGrade.js); otherwise the GPA as before.
   const report = mode === 'custom' ? activeReport(scale) : null;
   const overall = useMemo(
     () => (report ? overallAverage(activeCoursesMap, state.grades || [], mode, scale) : { value: calculateGPA(subjectAggregates, mode), projection: false }),
-    // `scale` is rebuilt every render; the stored scale is what it is built from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeCoursesMap, state.grades, mode, state.customScale, subjectAggregates],
   );
   const gpa = overall.value;
 
+  // Against the newest archived term, by GPA history's own averages.
+  const archivedAvgs = useMemo(
+    () => archivedTermAverages(gpaHistory(state.courses, grades, mode, scale)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.courses, state.grades, mode, state.customScale],
+  );
+  const direction = mode === 'custom' ? (scale.direction || 'up') : 'up';
+  const hasGrades = grades.some((g) => activeCoursesMap[g.subjectId]);
+  const delta = hasGrades ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
+  const spark = delta ? sparkPoints([...archivedAvgs.map((a) => a.value), gpa], direction) : null;
+  const term = currentTerm(state.academicTerms, toLocalISO(new Date()));
+
   const [expandedId, setExpandedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
   const [editing, setEditing] = useState(null); // grade row being edited
   const [showAdd, setShowAdd] = useState(false);
   const [showPastCourse, setShowPastCourse] = useState(false);
   const [showArchiveTerm, setShowArchiveTerm] = useState(false);
-  // StudyDesk#352: past terms' GPAs and their official figures.
   const [showHistory, setShowHistory] = useState(false);
 
-  // v1.14 Item 8a — measured against ALL courses, not just the active ones.
-  // The archived cards have always rendered their own "Add grade to…" button,
-  // so a user with an archived-only account could reach this with nothing in
-  // `subjects` and be told to add a course they already have.
   function onAddClick(subjectId) {
     if (allSubjects.length === 0) {
       showFlash(t('gv.addCourseFirst'));
@@ -281,473 +265,273 @@ export default function GradesView({ state, dispatch, showFlash, session }) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(s);
     }
-    return Array.from(groups.entries()); // [[semester, subjects[]], ...]
+    return Array.from(groups.entries());
   }
   const activeGroups = useMemo(() => groupBySemester(activeSubjects), [activeSubjects]);
-  // StudyDesk#351: by School year AND Period, so two years' "Jakso 1" are
-  // two groups, and a term archived without a period is a group of its own.
   const archivedList = useMemo(() => archivedGroups(state.courses), [state.courses]);
   const groupLabel = (g) => [g.semester || (g.schoolYear ? t('archive.wholeYear') : t('gv.noSemester')), g.schoolYear]
     .filter(Boolean).join(' · ');
+  const showCredits = creditsDiffer(activeSubjects);
 
-  // Per-subject card render extracted into a helper so the active list
-  // and the archived list can share it (archived gets a wrapper with
-  // .gv-archived for the grayed-out styling). Keep grades sorted newest
-  // first.
-  function renderSubjectCard(s) {
+  // Wide screens: the first course is selected on arrival, and a selection
+  // that disappears (archived, deleted) falls back to the first.
+  const firstId = activeGroups[0]?.[1]?.[0]?.id || null;
+  const selected = wide ? (allSubjects.find((c) => c.id === selectedId) || allSubjects.find((c) => c.id === firstId) || null) : null;
+
+  // StudyDesk#351: a group whose name matches a timetable term archives
+  // through Archive term… (which also catches its untagged courses); a
+  // tag-only group archives by its tag, after asking.
+  const options = useMemo(() => archiveOptions(state.academicTerms, state.courses), [state.academicTerms, state.courses]);
+  async function archiveGroup(sem) {
+    if (sem === '__nosem__' || options.some((o) => norm(o.name) === norm(sem))) { setShowArchiveTerm(true); return; }
+    const ok = await confirm(t('gv2.archiveTagBody', { name: sem }), {
+      title: t('archive.archiveTerm'), confirmLabel: t('archive.archiveTerm'), danger: false,
+    });
+    if (ok) archiveSem(sem);
+  }
+
+  async function askDelete(g, course) {
+    const ok = await confirm(t('gv2.deleteGradeBody', { course: course?.name || '' }), {
+      title: t('gv2.deleteGradeTitle'), confirmLabel: t('gv2.deleteGrade'),
+    });
+    if (ok) delGrade(g.id);
+  }
+
+  function courseFigures(s) {
     const own = grades.filter((g) => g.subjectId === s.id);
     const eff = subjectEffectiveGrade(own);
-    // v1.19 (#178) — the report grade ("2", or "1–2" between two), with the
-    // fine average underneath so the precision is not lost.
     const rep = report ? subjectReport(own, report) : null;
-    // StudyDesk#328 — the line under the grade is the number the active
-    // method formed the grade from, never the other method's number.
-    const basis = reportBasis(rep, report);
-    const fineStep = basis?.kind === 'points' ? stepLabel(Math.round(rep.fine), scale.steps) : null;
-    const isOpen = expandedId === s.id;
+    const basis = rep ? reportBasis(rep, report) : null;
+    return {
+      own,
+      grade: rep ? reportText(rep) : (eff == null ? '–' : fmtNum(eff, 2)),
+      // Ø: the course mean in scale points, shown when the grade is a report
+      // grade (on IB/US the grade already is the mean).
+      mean: basis ? fmtNum(basis.value, basis.kind === 'whole' ? 2 : 1) : null,
+    };
+  }
+
+  function gradeRows(s, own) {
+    const sorted = [...own].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!sorted.length) return <div className="gv2-none">{t('gv.noGradesCourse')}</div>;
     return (
-      <div key={s.id} className="gv-subject">
-        <div className="gv-subject-head" onClick={() => setExpandedId(isOpen ? null : s.id)}>
-          <span className="gv-subject-pip" style={{ background: s.color || '#7a7570' }} />
-          <div style={{ flex: 1 }}>
-            <div className="gv-subject-name">{s.name}</div>
-            <div className="gv-subject-meta">
-              {t('gv.cr', { count: s.credits != null ? s.credits : 1 })}
-              {s.semester ? ` · ${s.semester}` : ''}
-              {` · ${t('gv.grades', { count: own.length })}`}
-            </div>
-          </div>
-          {rep ? (
-            <div className="gv-subject-grade" title={rep.between ? t('gv.reportBetween') : undefined}>
-              {reportText(rep)}
-              <div
-                className="gv-subject-fine"
-                title={basis.kind === 'whole'
-                  ? t('gv.reportBasisWholeTitle', { points: fmtNum(rep.fine, 1) })
-                  : t('gv.reportBasisPointsTitle')}
-              >
-                {basis.kind === 'whole'
-                  ? t('gv.reportBasisWhole', { value: fmtNum(basis.value, 2) })
-                  : t('gv.reportBasisPoints', { value: fmtNum(basis.value, 1) })}
-                {fineStep ? ` · ${fineStep}` : ''}
-              </div>
-            </div>
-          ) : (
-            <div className="gv-subject-grade">{eff == null ? '—' : fmtNum(eff, 2)}</div>
-          )}
+      <div className="gv2-grows">
+        {sorted.map((g) => {
+          const label = stepLabel(g.grade, scale.steps);
+          const date = g.date ? fmtDate(g.date) : '–';
+          return (
+            <ListRow key={g.id} label={t('gv2.gradeLabel', { grade: label ?? g.grade, date })}
+              onEdit={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }}
+              onDelete={() => askDelete(g, s)}
+              editLabel={t('common.edit')} deleteLabel={t('common.delete')}>
+              <span className="gv2-g">{label ?? fmtNum(g.grade, 2)}{label && <small>{fmtNum(g.grade, 2)}</small>}</span>
+              <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>
+                <WeightBlocks items={own} activeId={g.id} compact />
+              </span>
+              <span className="gv2-date">{date}</span>
+            </ListRow>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function courseDetail(s) {
+    const f = courseFigures(s);
+    const termName = s.semester || (s.archivedAt ? groupLabel(s) : null);
+    return (
+      <div className="gv2-detail">
+        <div className="gv2-detail-eyebrow">{[t('gv.fCourse'), termName].filter(Boolean).join(' · ')}</div>
+        <h2 className="gv2-detail-name">{s.name}</h2>
+        <div className="gv2-detail-fig">
+          <span className="gv2-detail-grade">{f.grade}</span>
+          {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
         </div>
-        {isOpen && (
-          <div className="gv-rows">
-            {own.length === 0 && (
-              <div style={{ fontSize: 12, color: 'var(--muted)', padding: '4px 0' }}>{t('gv.noGradesCourse')}</div>
-            )}
-            {own.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((g) => {
-              // v1.14 Item 8b — the share is the honest answer to what a
-              // weight means, and it reads the same whether this course's
-              // weights were typed as 35/30/35 or 0.35/0.30/0.35. v1.14's
-              // visual-language item then draws the same fact: the rail is
-              // the course's whole weight budget with this grade's slice
-              // solid, so the share has something to be a share OF.
-              const share = shareOfCourse(g.weight, own.map((x) => x.weight));
-              return (
-              <div key={g.id} className="gv-row">
-                <span>
-                  <span className="gv-row-grade">{stepLabel(g.grade, scale.steps) ?? g.grade}</span>{' '}
-                  {stepLabel(g.grade, scale.steps) && <span className="gv-row-meta">({g.grade})</span>}{' '}
-                  {share === null ? (
-                    <span className="gv-row-meta" title={t('gv.weightTitle', { w: g.weight })}>
-                      {`× w=${g.weight}`}
-                    </span>
-                  ) : (
-                    <span title={t('gv.weightTitle', { w: g.weight })}>
-                      <WeightBlocks items={own} activeId={g.id} compact />
-                    </span>
-                  )}
-                </span>
-                <span className="gv-row-meta">{g.date ? fmtDate(g.date) : '—'}</span>
-                <span />
-                <span className="gv-row-actions">
-                  <button onClick={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }} title={t('common.edit')} aria-label={t('common.edit')}>✎</button>
-                  <button className="danger" onClick={() => delGrade(g.id)} title={t('common.delete')} aria-label={t('common.delete')}>×</button>
-                </span>
-              </div>
-              );
-            })}
-            <div style={{ marginTop: 8 }}>
-              <button className="btn-outline" onClick={(e) => { e.stopPropagation(); onAddClick(s.id); }}>{t('gv.addGradeTo', { name: s.name })}</button>
-            </div>
+        <div className="gv2-ghead">
+          <span className="gv2-ghead-label">{t('gv.grades', { count: f.own.length })}</span>
+          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+        </div>
+        {gradeRows(s, f.own)}
+      </div>
+    );
+  }
+
+  function courseRow(s) {
+    const f = courseFigures(s);
+    const isOpen = wide ? selected?.id === s.id : expandedId === s.id;
+    return (
+      <div key={s.id} className="gv2-course">
+        <button type="button" className="gv2-crow" style={{ '--gv2-dot': s.color || 'var(--muted2)' }}
+          aria-current={wide ? (isOpen ? 'true' : undefined) : undefined}
+          aria-expanded={wide ? undefined : isOpen}
+          onClick={() => (wide ? setSelectedId(s.id) : setExpandedId(isOpen ? null : s.id))}>
+          <span className="gv2-dot" style={{ background: s.color || 'var(--muted2)' }} />
+          <span className="gv2-cname">{s.name}</span>
+          {showCredits && <span className="gv2-cr">{t('gv.cr', { count: s.credits != null ? s.credits : 1 })}</span>}
+          {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
+          <span className="gv2-cgrade">{f.grade}</span>
+        </button>
+        {!wide && isOpen && (
+          <div className="gv2-open">
+            {gradeRows(s, f.own)}
+            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
           </div>
         )}
       </div>
     );
   }
 
-  return (
-    <>
-      <style>{css}</style>
-      <div className="gv-wrap">
-        <div className="gv-hero">
-          <div className="gv-gpa">
-            {/* Three modes, and this had two branches — so 'custom' fell into
-                the IB arm and a Finnish 4-10 average was captioned "IB
-                Average". (The number was wrong too until v1.18.1, #147: it
-                went through the US percent ladder.) */}
-            <div className="gv-gpa-label">
-              {mode === 'us' ? t('gv.gpa')
-                : mode === 'custom' ? (scale.name || t('gv.customAverage'))
-                : t('gv.ibAverage')}
-            </div>
-            <div className="gv-gpa-value" title={overall.projection ? t('gv.reportProjection') : undefined}>
-              {/* StudyDesk#276: 0.00 is not an average, and on a lower-is-better
-                  scale it would read as a perfect one. */}
-              {grades.length === 0 ? '—' : <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</>}
-            </div>
-            <div className="gv-gpa-scale" style={{ textTransform: 'uppercase' }}>
-              {report ? t('gv.reportScale', { best: report.best, worst: report.worst })
-                : mode === 'custom' ? describeScale(scale, t) : mode === 'us' ? t('gv.usScale') : t('gv.ibScale')}
-            </div>
+  const scaleShort = mode === 'us' ? t('gv2.scaleUs') : mode === 'custom'
+    ? t('gv2.scaleCustom', { min: scale.min, max: scale.max }) : t('gv2.scaleIb');
+  const rule = report ? t(report.method === 'averageThenConvert' ? 'gv2.ruleAverage' : 'gv2.ruleConvert') : t('gv2.ruleWeighted');
+  const summary = [term?.name || t('gv2.noTerm'), scaleShort, rule].map(iso).join(' · ');
+
+  const list = (
+    <div className="gv2">
+      <section className="gv2-avg" aria-label={t('gv2.average')}>
+        <div className="gv2-avg-label">{t('gv2.average')}</div>
+        <div className="gv2-avg-row">
+          <div className={'gv2-avg-val' + (hasGrades ? '' : ' is-empty')} title={overall.projection ? t('gv.reportProjection') : undefined}>
+            {/* StudyDesk#276: 0.00 is not an average. */}
+            {hasGrades ? <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</> : '–'}
           </div>
-          <div className="gv-mode">
-            <button className={mode === 'ib' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'ib' })}>IB</button>
-            <button className={mode === 'us' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'us' })}>US</button>
-            <button className={mode === 'custom' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'custom' })}>{t('gv.modeCustom')}</button>
-          </div>
+          {delta && (
+            <div className="gv2-delta">
+              <Spark points={spark} />
+              <span>
+                {delta.better === null ? t('gv2.same', { term: iso(delta.term) }) : (
+                  <>
+                    <span aria-hidden="true">{delta.better ? '↑ ' : '↓ '}</span>
+                    {t(delta.better ? 'gv2.better' : 'gv2.worse', { delta: iso(fmtNum(delta.delta, 2)), term: iso(delta.term) })}
+                  </>
+                )}
+              </span>
+            </div>
+          )}
         </div>
-
-        {/* StudyDesk#328 — which way the report grade is formed decides what
-            every course card shows, so it is visible and switchable here, not
-            only three screens deep in Settings. Same stored field as the
-            Settings control (customScale.report.method), so both stay in step
-            and the choice syncs to NCC with the scale. */}
-        {report && (
-          <div className="gv-method" role="group" aria-label={t('gv.reportMethod')}>
-            <span className="gv-method-label">{t('gv.reportMethod')}</span>
-            <div className="gv-mode gv-method-switch">
-              {['convertThenAverage', 'averageThenConvert'].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={report.method === m ? 'active' : ''}
-                  aria-pressed={report.method === m}
-                  onClick={() => report.method !== m && dispatch({ type: 'SET_CUSTOM_SCALE', scale: { ...scale, report: { ...report, method: m } } })}
-                >
-                  {t(m === 'convertThenAverage' ? 'settings.reportConvertFirst' : 'settings.reportAverageFirst')}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="gv-toolbar">
-          {/* StudyDesk#276: the empty state below carries its own Add button. */}
-          {grades.length > 0 && <button className="btn" onClick={() => onAddClick()} disabled={allSubjects.length === 0}>{t('gv.addGrade')}</button>}
-          {/* v1.14 Item 8a. Beside Add grade rather than buried in the archive
-              section, which is toggle-gated and empty for exactly the person
-              who needs this on their first day. */}
-          <button className="btn-outline" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
-          {activeSubjects.length > 0 && (
-            <button className="btn-outline" onClick={() => setShowArchiveTerm(true)}>{t('archive.archiveTerm')}</button>
-          )}
-          {archivedSubjects.length > 0 && (
-            <button className="btn-outline" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>
-          )}
-          {archivedSubjects.length > 0 && (
-            <button className="btn-outline" onClick={() => setShowArchived((v) => !v)}>
-              {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
+        <div className="gv2-summary-row">
+          <button type="button" className="gv2-summary" aria-label={t('gv2.summaryAria', { summary })}
+            onClick={() => openSettingsPage(dispatch, 'grades')}>
+            <span>{summary}</span><Icon name="chevRight" size={18} className="kit-flip" />
+          </button>
+          {allSubjects.length > 0 && hasGrades && (
+            <button type="button" className="kit-btn kit-btn--primary" onClick={() => onAddClick()}>
+              <Icon name="plus" size={16} />{plain(t('gv.addGrade'))}
             </button>
           )}
         </div>
+      </section>
 
-        {subjects.length === 0 && (
-          <div className="gv-empty">
-            <div className="gv-empty-icon">⌗</div>
-            <div style={{ fontWeight: 600, marginBottom: 6, color: 'var(--text)' }}>{t('gv.noCoursesTitle')}</div>
-            <div style={{ fontSize: 13, marginBottom: 14 }}>{t('gv.noCoursesBody')}</div>
-            {/* Someone whose courses are all in the past sees this screen with
-                nothing on it and no way forward, which is the reported
-                friction in its purest form. */}
-            <button className="btn-outline" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+      {!term && onGo && (
+        <div className="gv2-card">
+          <div className="gv2-card-title">{t('gv2.setupTitle')}</div>
+          <div className="gv2-card-body">{t('gv2.setupBody')}</div>
+          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
+        </div>
+      )}
+
+      {subjects.length === 0 && (
+        <div className="gv2-card">
+          <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
+          <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
+          {/* Someone whose courses are all in the past still has a way forward. */}
+          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+        </div>
+      )}
+      {subjects.length > 0 && !hasGrades && (
+        <div className="gv2-card">
+          <div className="gv2-card-title">{t('gv.noGradesTitle')}</div>
+          <div className="gv2-card-body">{t('gv.noGradesBody')}</div>
+          <button type="button" className="kit-btn kit-btn--primary" onClick={() => onAddClick()}>
+            <Icon name="plus" size={16} />{plain(t('gv.addFirstGrade'))}
+          </button>
+        </div>
+      )}
+
+      {activeGroups.map(([sem, rows]) => (
+        <div key={sem}>
+          <div className="gv2-term">
+            <bdi className="gv2-term-label">{sem === '__nosem__' ? (term ? t('gv.noSemester') : t('gv2.noTerm')) : sem}</bdi>
+            <span className="gv2-term-count">{t('gv.courses', { count: rows.length })}</span>
+            <MoreMenu items={[
+              { label: t('gv.addPastCourse'), onSelect: () => setShowPastCourse(true) },
+              { label: t('archive.archiveTerm'), onSelect: () => archiveGroup(sem) },
+            ]} />
           </div>
-        )}
+          <div className="gv2-list">{rows.map(courseRow)}</div>
+        </div>
+      ))}
 
-        {subjects.length > 0 && grades.length === 0 && (
-          <div className="gv-empty">
-            <div className="gv-empty-icon">⌬</div>
-            <div style={{ fontWeight: 600, marginBottom: 6, color: 'var(--text)' }}>{t('gv.noGradesTitle')}</div>
-            <div style={{ fontSize: 13, marginBottom: 14 }}>{t('gv.noGradesBody')}</div>
-            <button className="btn" onClick={() => onAddClick()}>{t('gv.addFirstGrade')}</button>
+      {(archivedSubjects.length > 0) && (
+        <div className="gv2-foot">
+          <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>
+          <button type="button" className="kit-btn kit-btn--text" aria-expanded={showArchived} onClick={() => setShowArchived((x) => !x)}>
+            {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
+          </button>
+        </div>
+      )}
+
+      {showArchived && archivedList.map((g) => (
+        <div key={`arch-${g.key}`} className="gv2-archived">
+          <div className="gv2-term">
+            <bdi className="gv2-term-label">{groupLabel(g)}</bdi>
+            <span className="gv2-term-count">{t('gv.courses', { count: g.courses.length })}</span>
+            <MoreMenu items={[{ label: t('gv.restore'), onSelect: () => restoreGroup(g, groupLabel(g)) }]} />
           </div>
-        )}
-
-        {/* Active courses grouped by semester. Each named-semester group
-            gets an "Archive semester" button in its header. Subjects with
-            no semester get a sentinel header without an archive button —
-            the user has to either tag them with a semester first or
-            archive them individually (deferred — modal action).  */}
-        {activeGroups.map(([sem, list]) => (
-          <div key={sem}>
-            <div className="gv-sem-head">
-              <span className="gv-sem-label">{sem === '__nosem__' ? t('gv.noSemester') : sem}</span>
-              <span className="gv-sem-count">{t('gv.courses', { count: list.length })}</span>
-              {sem !== '__nosem__' ? (
-                <button className="gv-sem-btn" onClick={() => archiveSem(sem)}>{t('gv.archiveSemester')}</button>
-              ) : (
-                /* StudyDesk#351: untagged courses archive through a term. */
-                <button className="gv-sem-btn" onClick={() => setShowArchiveTerm(true)}>{t('archive.archiveTerm')}</button>
-              )}
-            </div>
-            {list.map((s) => renderSubjectCard(s))}
-          </div>
-        ))}
-
-        {/* Archived courses — toggle-gated. Grouped + grayed-out. Restore
-            button per group. Per-course restore deferred (the per-semester
-            UX covers the common case; one-off restore is rare). */}
-        {showArchived && archivedList.length > 0 && (
-          <>
-            <div className="gv-arch-banner">{t('gv.archivedBanner')}</div>
-            {archivedList.map((g) => (
-              <div key={`arch-${g.key}`} className="gv-archived">
-                <div className="gv-sem-head">
-                  <bdi className="gv-sem-label">{groupLabel(g)}</bdi>
-                  <span className="gv-sem-count">{t('gv.courses', { count: g.courses.length })}</span>
-                  <button className="gv-sem-btn" onClick={() => restoreGroup(g, groupLabel(g))}>{t('gv.restore')}</button>
-                </div>
-                {g.courses.map((s) => renderSubjectCard(s))}
-              </div>
-            ))}
-          </>
-        )}
-
-        {showArchiveTerm && (
-          <ArchiveTermModal
-            courses={state.courses}
-            terms={state.academicTerms}
-            entries={state.timetableEntries}
-            onArchive={archiveTerm}
-            onClose={() => setShowArchiveTerm(false)}
-          />
-        )}
-
-        {showHistory && (
-          <div
-            className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('archive.gpaHistory')}
-            onClick={() => setShowHistory(false)}
-            onKeyDown={(e) => { if (e.key === 'Escape') setShowHistory(false); }}
-          >
-            <div className="modal" onClick={(e) => e.stopPropagation()}>
-              <div className="modal-title">{t('archive.gpaHistory')}</div>
-              <PeriodHistory courses={state.courses} grades={grades} mode={mode} scale={scale} />
-              <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-                <button className="btn-outline" autoFocus onClick={() => setShowHistory(false)}>{t('common.close')}</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showPastCourse && (
-          <PastCourseModal
-            courses={state.courses}
-            onCreate={createPastCourse}
-            onClose={() => setShowPastCourse(false)}
-          />
-        )}
-
-        {showAdd && (
-          <GradeEditModal
-            mode={mode}
-            scale={scale}
-            /* v1.14 Item 8a — ALL courses, split into two groups in the
-               select. The archived cards have always offered "Add grade
-               to…", but the modal only knew about active ones: the id was
-               set correctly and the dropdown showed a different course's
-               name, so a grade could be filed against a course the user
-               was not looking at. */
-            subjects={activeSubjects}
-            archivedSubjects={archivedSubjects}
-            allGrades={grades}
-            initial={editing ? {
-              // `id` so the share readout replaces this row's own weight
-              // rather than counting it twice while it is being edited.
-              id: editing.id,
-              subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, date: editing.date,
-            } : { subjectId: showAdd.subjectId }}
-            isEdit={!!editing}
-            onSave={saveGrade}
-            onDelete={editing ? () => { delGrade(editing.id); setShowAdd(false); setEditing(null); } : null}
-            onClose={() => { setShowAdd(false); setEditing(null); }}
-          />
-        )}
-      </div>
-    </>
+          <div className="gv2-list">{g.courses.map(courseRow)}</div>
+        </div>
+      ))}
+    </div>
   );
-}
-
-function GradeEditModal({ mode, scale, subjects, archivedSubjects = [], allGrades = [], initial, isEdit, onSave, onDelete, onClose }) {
-  const { t } = useTranslation();
-  const everyCourse = [...subjects, ...archivedSubjects];
-  const [subjectId, setSubjectId] = useState(initial.subjectId || everyCourse[0]?.id || '');
-  const [grade, setGrade] = useState(initial.grade != null ? String(initial.grade) : '');
-  // v1.18.1 (StudyDesk#151): today's LOCAL date, not the UTC one.
-  const [date, setDate] = useState(initial.date || toLocalISO(new Date()));
-
-  // v1.14 Item 8b. The mode is remembered per device, so a user who thinks in
-  // percentages says so once. The stored factor is unchanged by any of it.
-  const [wMode, setWMode] = useState(preferredWeightMode);
-  const [pointsTotal, setPointsTotal] = useState(String(DEFAULT_POINTS_TOTAL));
-  const [weight, setWeight] = useState(() => {
-    const start = initial.weight != null ? initial.weight : 1;
-    const shown = fromFactor(preferredWeightMode(), start, DEFAULT_POINTS_TOTAL);
-    return shown === null ? '1' : String(shown);
-  });
-
-  // Switching mode re-expresses the SAME weight rather than reinterpreting the
-  // typed number. Flipping "0.35 factor" to percent has to read 35%, not 0.35%
-  // — otherwise the control silently rewrites what the user already entered.
-  function switchMode(next) {
-    const factor = toFactor(wMode, weight, pointsTotal);
-    setWMode(next);
-    setPreferredWeightMode(next);
-    if (factor === null) return;
-    const shown = fromFactor(next, factor, pointsTotal);
-    if (shown !== null) setWeight(String(shown));
-  }
-
-  const factor = toFactor(wMode, weight, pointsTotal);
-  // What this weight will actually be worth once saved, against the course's
-  // other grades — the readout that makes the field unambiguous whatever
-  // units it was typed in. The row being edited is replaced, not added to.
-  const siblings = allGrades
-    .filter((g) => g.subjectId === subjectId && g.id !== initial.id)
-    .map((g) => g.weight);
-  const share = factor === null ? null : shareOfCourse(factor, [...siblings, factor]);
-
-  const placeholder = mode === 'custom'
-    ? `${scale.min}\u2013${scale.max}`
-    : mode === 'us' ? t('gv.phUs') : t('gv.phIb');
-
-  function submit() {
-    const gNum = parseFloat(grade);
-    if (!subjectId) return;
-    if (isNaN(gNum)) return;
-    onSave({
-      subjectId,
-      grade: gNum,
-      // An unusable weight falls back to 1, as it always has: a grade with a
-      // nonsense weight is still a grade, and refusing to save it would lose
-      // the number the user came here to record.
-      weight: factor === null ? 1 : factor,
-      date: date || null,
-    });
-  }
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">{isEdit ? t('gv.mEdit') : t('gv.mAdd')}</div>
-        <div className="input-group">
-          <div className="input-label">{t('gv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            {archivedSubjects.length > 0 && (
-              <optgroup label={t('gv.archivedGroup')}>
-                {archivedSubjects.map((s) => (
-                  <option key={s.id} value={s.id}>{s.semester ? `${s.name} · ${s.semester}` : s.name}</option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </div>
-        <div className="modal-grid">
-          <div className="input-group">
-            {/* A custom scale said "Grade (1–7)", the IB label, whatever its range. */}
-            <div className="input-label">{mode === 'us' ? t('gv.fGradeUs') : mode === 'custom' ? t('gv.fGradeCustom', { min: scale.min, max: scale.max }) : t('gv.fGradeIb')}</div>
-            <input type="number" step="0.01" min={scale.min} max={scale.max} placeholder={placeholder} value={grade} onChange={(e) => setGrade(e.target.value)} autoFocus={!scale.steps} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('gv.fWeight')}</div>
-            <input type="number" step="0.05" min="0" placeholder={t(`gv.phWeight_${wMode}`)} value={weight} onChange={(e) => setWeight(e.target.value)} />
-          </div>
-        </div>
+    <>
+      {wide && allSubjects.length > 0
+        ? <div className="gv2-ld"><ListDetail tier={tier} listWidth={tier === 'desktop' ? 380 : 340} list={list}
+            detail={selected ? courseDetail(selected) : null}
+            empty={<p className="gv2-none">{t('gv2.pickCourseDetail')}</p>} /></div>
+        : list}
 
-        {/* v1.19 (#178) — a scale with named steps is entered by its names:
-            tapping "2+" stores 12. The number field stays, for a value the
-            steps do not name. */}
-        {scale.steps && (
-          <div className="gv-steps" role="group" aria-label={t('gv.fGradeCustom', { min: scale.min, max: scale.max })}>
-            {scale.steps.map((s) => (
-              <button
-                key={s.label}
-                type="button"
-                className={'gv-step' + (grade !== '' && Number(grade) === s.value ? ' active' : '')}
-                aria-pressed={grade !== '' && Number(grade) === s.value}
-                onClick={() => setGrade(String(s.value))}
-              >{s.label}</button>
-            ))}
-          </div>
-        )}
+      {showArchiveTerm && (
+        <ArchiveTermModal
+          courses={state.courses}
+          terms={state.academicTerms}
+          entries={state.timetableEntries}
+          onArchive={archiveTerm}
+          onClose={() => setShowArchiveTerm(false)}
+        />
+      )}
 
-        {/* v1.14 Item 8b — "I don't know if I should put 0.35 for something
-            worth 35%". The switch says which of the three you are typing, and
-            the line under it says what the answer will actually be worth,
-            which is the question behind the question. */}
-        <div className="input-group">
-          <div className="gv-wmode" role="radiogroup" aria-label={t('gv.fWeight')}>
-            {WEIGHT_MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={wMode === m}
-                className={wMode === m ? 'active' : ''}
-                onClick={() => switchMode(m)}
-              >
-                {t(`gv.wMode_${m}`)}
-              </button>
-            ))}
-          </div>
-          {wMode === 'points' && (
-            <div className="input-group" style={{ marginTop: 8 }}>
-              <div className="input-label">{t('gv.wPointsTotal')}</div>
-              <input
-                type="number" step="1" min="1" value={pointsTotal}
-                onChange={(e) => setPointsTotal(e.target.value)}
-              />
-            </div>
-          )}
-          {/* The same rail as the row list, live. The point of drawing it
-              HERE is that the weight being typed is the one segment that
-              moves, so the field stops being a number with no scale and
-              becomes a slice getting bigger or smaller against the course's
-              other grades. `editing` is the id so the segment is this row's
-              own, not a phantom added beside it. */}
-          {factor !== null && (
-            <div style={{ marginTop: 8 }}>
-              <WeightBlocks
-                items={[
-                  ...allGrades.filter((g) => g.subjectId === subjectId && g.id !== initial.id),
-                  { id: '__editing__', weight: factor },
-                ]}
-                activeId="__editing__"
-              />
-            </div>
-          )}
-          <div className="gv-wshare">
-            {share === null ? t('gv.wShareUnknown') : t('gv.wShare', { pct: Math.round(share * 100) })}
-          </div>
-        </div>
-        <div className="input-group">
-          <div className="input-label">{t('gv.fDate')}</div>
-          <DateInput type="date" value={date || ''} onChange={(e) => setDate(e.target.value)} {...enterSubmit(submit)} />
-        </div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 6, alignItems: 'center' }}>
-          <button className="btn" onClick={submit}>{isEdit ? t('common.save') : t('gv.bAdd')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-          {isEdit && onDelete && (
-            <button className="btn-outline" style={{ marginLeft: 'auto', color: '#c0392b', borderColor: '#c0392b' }} onClick={onDelete}>{t('common.delete')}</button>
-          )}
-        </div>
-      </div>
-    </div>
+      {showHistory && (
+        <Sheet title={t('archive.gpaHistory')} onClose={() => setShowHistory(false)}
+          actions={<button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(false)}>{t('common.close')}</button>}>
+          <PeriodHistory courses={state.courses} grades={grades} mode={mode} scale={scale} />
+        </Sheet>
+      )}
+
+      {showPastCourse && (
+        <PastCourseModal courses={state.courses} onCreate={createPastCourse} onClose={() => setShowPastCourse(false)} />
+      )}
+
+      {showAdd && (
+        <GradeForm
+          mode={mode}
+          scale={scale}
+          // v1.14 Item 8a — all courses, archived ones marked, so a grade
+          // added from an archived course files against that course.
+          subjects={activeSubjects}
+          archivedSubjects={archivedSubjects}
+          allGrades={grades}
+          initial={editing ? {
+            id: editing.id,
+            subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, date: editing.date,
+          } : { subjectId: showAdd.subjectId }}
+          isEdit={!!editing}
+          onSave={saveGrade}
+          onDelete={editing ? () => { delGrade(editing.id); setShowAdd(false); setEditing(null); } : null}
+          onClose={() => { setShowAdd(false); setEditing(null); }}
+        />
+      )}
+    </>
   );
 }

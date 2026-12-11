@@ -1351,7 +1351,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
                 </Suspense>
               </div>
             </>

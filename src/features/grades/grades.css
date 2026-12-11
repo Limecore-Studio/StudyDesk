@@ -1,0 +1,82 @@
+/* StudyDesk#377 (v1.24 polish) — Grades on the shared kit. Loaded with the
+   Grades chunk, not at startup. Tokens only; every theme swaps them. */
+.gv2{padding:16px 16px 96px;max-width:640px;margin:0 auto;}
+.gv2-ld .gv2{max-width:none;padding:16px 16px 48px;}
+
+/* Average block */
+.gv2-avg{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}
+.gv2-avg-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.gv2-avg-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+.gv2-avg-val{font-family:var(--font-display);font-size:64px;line-height:1;font-weight:500;font-variant-numeric:lining-nums;direction:ltr;unicode-bidi:isolate;}
+.gv2-avg-val.is-empty{color:var(--muted);}
+.gv2-delta{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding-bottom:8px;}
+.gv2-delta svg{flex:none;}
+.gv2-delta-n{font-family:var(--font-mono);font-size:13px;color:var(--text);}
+.gv2-summary-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.gv2-summary{flex:1 1 220px;min-height:48px;display:flex;align-items:center;gap:6px;padding:0 4px;margin-inline-start:-4px;border:none;background:none;color:var(--muted);font:inherit;font-size:14px;text-align:start;cursor:pointer;border-radius:8px;}
+.gv2-summary:hover{background:var(--press);color:var(--text);}
+.gv2-summary .kit-flip{flex:none;}
+
+/* Set-up-term and first-grade cards */
+.gv2-card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.gv2-card-title{font-family:var(--font-display);font-size:20px;line-height:1.25;}
+.gv2-card-body{font-size:14px;line-height:1.45;color:var(--muted);margin-bottom:6px;}
+
+/* Term header */
+.gv2-term{display:flex;align-items:center;gap:10px;margin:8px 0 6px;min-height:48px;}
+.gv2-term-label{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);}
+.gv2-term-count{font-family:var(--font-mono);font-size:12px;color:var(--muted);}
+.gv2-term .kit-ic-btn{margin-inline-start:auto;}
+
+/* Course rows: one line, 1 px --border between rows */
+.gv2-list{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.gv2-course{background:var(--surface);}
+.gv2-crow{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:6px 16px;border:none;background:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;position:relative;}
+.gv2-crow:hover{background:var(--press);}
+.gv2-crow[aria-current="true"],.gv2-crow[aria-expanded="true"]{background:var(--sel-bg);font-weight:500;}
+.gv2-crow[aria-current="true"]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--gv2-dot,var(--text));}
+.gv2-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--border2);}
+.gv2-cname{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere;}
+.gv2-cr{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+.gv2-mean{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;direction:ltr;unicode-bidi:isolate;}
+.gv2-cgrade{font-family:var(--font-display);font-size:20px;min-width:28px;text-align:end;font-variant-numeric:lining-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate;}
+.gv2-archived .gv2-crow{color:var(--muted);}
+
+/* Open course (inline on a phone, the detail pane on wide screens) */
+.gv2-open{background:var(--surface2);padding:4px 8px 12px 38px;}
+[dir="rtl"] .gv2-open{padding:4px 38px 12px 8px;}
+.gv2-detail-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.gv2-detail-name{font-family:var(--font-display);font-size:28px;line-height:1.2;margin:4px 0 8px;overflow-wrap:anywhere;}
+.gv2-detail-fig{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.gv2-detail-grade{font-family:var(--font-display);font-size:48px;line-height:1;font-variant-numeric:lining-nums;}
+.gv2-ghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0;}
+.gv2-ghead-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex:1;}
+.gv2-grows{display:flex;flex-direction:column;}
+.gv2-grows .kit-row-main{min-height:56px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;}
+.gv2-g{font-family:var(--font-display);font-size:20px;font-variant-numeric:lining-nums;direction:ltr;unicode-bidi:isolate;}
+.gv2-g small{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-inline-start:4px;}
+.gv2-w{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--muted);}
+.gv2-w .wb-rail{width:72px;max-width:72px;height:4px;flex:none;border:none;border-radius:2px;}
+.gv2-date{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+.gv2-none{font-size:14px;color:var(--muted);padding:8px 12px;}
+.gv2-hint{font-size:13px;color:var(--muted);margin-top:12px;}
+.gv2-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.gv2-form-rail{margin:-4px 0 12px;}
+
+/* Weight rail (shared with the form) */
+.wb{display:flex;align-items:center;gap:8px;}
+.wb-rail{display:flex;flex:1 1 auto;min-width:60px;max-width:180px;height:8px;border:1px solid var(--border2);border-radius:3px;overflow:hidden;background:var(--surface2);}
+.wb-compact .wb-rail{height:6px;max-width:96px;}
+.wb-seg{height:100%;background:var(--border2);border-inline-end:1px solid var(--surface);}
+.wb-seg:last-child{border-inline-end:none;}
+.wb-seg.is-active{background:var(--text);}
+.wb-pct{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;}
+
+@media (max-width:768px){
+  .gv2-avg-val{font-size:56px;}
+}
+.gv2-w .wb-pct{font-family:var(--font-sans);font-size:13px;}
+.gv2-w .wb{flex-wrap:wrap;row-gap:2px;min-width:0;}
+.gv2-w .wb-pct{white-space:normal;}
+/* Design spec: caps and letter-spacing are dropped for Arabic, Hindi and Chinese labels. */
+:is(:lang(ar),:lang(hi),:lang(zh)) :is(.gv2-avg-label,.gv2-term-label,.gv2-term-count,.gv2-detail-eyebrow,.gv2-ghead-label){letter-spacing:0;text-transform:none;}
