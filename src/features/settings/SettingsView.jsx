@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
 import { webNotifyPermission, requestWebNotifyPermission, webNotifySupported } from '../../lib/webNotify.js';
 import { Capacitor } from '@capacitor/core';
 import { setErrorReportsEnabled, useErrorReportsEnabled } from '../../lib/errorReports.js';
@@ -47,14 +47,14 @@ import { setConsent } from '../../lib/consentWrite.js';
 import '../../i18n/consentStrings.js'; // consent.* (loaded on demand)
 import { feedbackStatus, SHOW_FEEDBACK_STATUS } from '../../lib/feedbackStatus.js';
 import DateInput from '../../lib/DateInput.jsx';
-import { Switch } from '../../lib/kit/Fields.jsx';
+import { Switch, Segmented } from '../../lib/kit/Fields.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { useShellTier } from '../../lib/useShell.js';
 import { setBackHook } from '../../lib/backNav.js';
 import '../../i18n/settingsPageStrings.js'; // sv3.* (loaded on demand)
 import '../../i18n/kitStrings.js'; // kit.back
-import { TimeField } from '../../lib/kit/Pickers.jsx';
+import { TimeField, PickerField } from '../../lib/kit/Pickers.jsx';
 
 // Product names, the same in every language.
 const APP_NAMES = { ncc: 'NCC', limelog: 'LimeLog', studydesk: 'StudyDesk' };
@@ -108,6 +108,11 @@ const css = `
 .sv3-page-head{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:16px;}
 .sv3-page-title{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:500;margin:0;}
 .sv3-signout{display:flex;}
+.sv3-note{display:flex;align-items:center;gap:4px;}
+.sv3-note-text{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;}
+.sv3-note-info{flex:none;width:48px;height:48px;margin-block:-14px;margin-inline-end:-12px;border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;border-radius:50%;}
+.sv3-note-info:hover{background:var(--press);}
+.sv3-note-full{margin:0 0 16px;font-size:16px;line-height:1.5;white-space:pre-line;}
 .sv3-row--card{width:100%;border:1px solid var(--border);border-radius:12px;margin:4px 0 8px;}
 @media (min-width:769px) and (max-width:1200px){.sv3--wide{--sv3-list:340px;}}
 
@@ -388,7 +393,7 @@ function FdroidUpdateRow() {
   return (
     <>
       <Switch label={t('settings.fdroidCheck')} checked={!!(enabled)} onChange={(v) => (v ? setUpdateCheckEnabled(true) : setUpdateCheckEnabled(false))} />
-      <div className="sv2-note">{t('settings.fdroidCheckNote')}</div>
+      <InfoNote>{t('settings.fdroidCheckNote')}</InfoNote>
     </>
   );
 }
@@ -405,6 +410,34 @@ function AppOpensRow() {
       <Switch label={t('consent.opensSetting')} checked={!!(on)} onChange={(v) => (v ? choose(true) : choose(false))} />
       <div className="sv2-note">{t('consent.opensSettingNote')}</div>
     </>
+  );
+}
+
+// StudyDesk#378 — a note shows one line; when it runs longer, ⓘ opens the
+// whole text in a sheet. The full text stays in the DOM, so a screen reader
+// reads all of it. Consent and deletion texts are not folded.
+function InfoNote({ children }) {
+  const { t } = useTranslation();
+  const ref = useRef(null);
+  const [long, setLong] = useState(false);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => setLong(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  });
+  return (
+    <div className="sv2-note sv3-note">
+      <span ref={ref} className="sv3-note-text">{children}</span>
+      {long && (
+        <button type="button" className="sv3-note-info" onClick={() => setOpen(true)} aria-label={t('sv3.moreInfo')} title={t('sv3.moreInfo')}>ⓘ</button>
+      )}
+      {open && <Sheet title={t('sv3.moreInfo')} onClose={() => setOpen(false)}><p className="sv3-note-full">{children}</p></Sheet>}
+    </div>
   );
 }
 
@@ -859,9 +892,9 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           {/* v1.17 (limecore#10): email/password accounts only. */}
           {session && <ChangeEmail session={session} showFlash={showFlash} />}
           {!session && (
-            <div className="sv2-note">
+            <InfoNote>
               {t('settings.guestNote')}
-            </div>
+            </InfoNote>
           )}
         </div>
 
@@ -911,7 +944,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('help') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('help.section')}</div>
-          <div className="sv2-note">{t('help.sectionNote')}</div>
+          <InfoNote>{t('help.sectionNote')}</InfoNote>
           <div className="sv2-action">
             <button className="btn-outline" onClick={() => setShowHelp(true)}>{t('help.whatCan')}</button>
             <button className="btn-outline" onClick={onTour}>{t('help.tour')}</button>
@@ -1040,29 +1073,21 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('study') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.weekStartLbl')}</div>
-          <div className="sv2-row">
-            <span className="sv2-row-label">{t('settings.weekStart')}</span>
-            <span className="sv2-row-value">
-              <select
-                value={weekStartPref === null ? 'auto' : String(weekStartPref)}
-                onChange={(e) => {
-                  const v = e.target.value === 'auto' ? null : Number(e.target.value);
-                  setPreferredWeekStart(v);
-                  setWeekStartPref(v);
-                  // The grids read `resolveWeekStart` at render, so nothing
-                  // needs to be pushed — but they will not re-render on their
-                  // own, because a localStorage write is invisible to React.
-                  showFlash(t('settings.weekStartSaved'));
-                }}
-              >
-                <option value="auto">{t('settings.weekStartAuto', { day: autoDayName })}</option>
-                {[1, 6, 0].map((d) => (
-                  <option key={d} value={d}>{dayNames[d]}</option>
-                ))}
-              </select>
-            </span>
-          </div>
-          <div className="sv2-note">{t('settings.weekStartNote')}</div>
+          <PickerField
+            label={t('settings.weekStart')}
+            value={weekStartPref === null ? 'auto' : String(weekStartPref)}
+            options={[{ value: 'auto', label: t('settings.weekStartAuto', { day: autoDayName }) },
+              ...[1, 6, 0].map((d) => ({ value: String(d), label: dayNames[d] }))]}
+            onChange={(raw) => {
+              const v = raw === 'auto' ? null : Number(raw);
+              setPreferredWeekStart(v);
+              setWeekStartPref(v);
+              // The grids read `resolveWeekStart` at render, so nothing needs
+              // to be pushed; a localStorage write is invisible to React.
+              showFlash(t('settings.weekStartSaved'));
+            }}
+          />
+          <InfoNote>{t('settings.weekStartNote')}</InfoNote>
         </div>
 
         {/* ── Day boundary (v1.13, #54) ──
@@ -1076,27 +1101,21 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
              ── */}
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.dayStartLbl')}</div>
-          <div className="sv2-row">
-            <span className="sv2-row-label">{t('settings.dayStart')}</span>
-            <span className="sv2-row-value">
-              <select
-                value={String(dayStartPref)}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setPreferredDayStart(v);
-                  setDayStartPref(v);
-                  showFlash(t('settings.dayStartSaved'));
-                }}
-              >
-                {DAY_START_CHOICES.map((h) => (
-                  <option key={h} value={h}>
-                    {h === 0 ? t('settings.dayStartMidnight') : `${String(h).padStart(2, '0')}:00`}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </div>
-          <div className="sv2-note">{t('settings.dayStartNote')}</div>
+          <PickerField
+            label={t('settings.dayStart')}
+            value={String(dayStartPref)}
+            options={DAY_START_CHOICES.map((h) => ({
+              value: String(h),
+              label: h === 0 ? t('settings.dayStartMidnight') : `${String(h).padStart(2, '0')}:00`,
+            }))}
+            onChange={(raw) => {
+              const v = Number(raw);
+              setPreferredDayStart(v);
+              setDayStartPref(v);
+              showFlash(t('settings.dayStartSaved'));
+            }}
+          />
+          <InfoNote>{t('settings.dayStartNote')}</InfoNote>
         </div>
 
         {/* ── Due window (v1.14 Item 4, #51) ──
@@ -1109,32 +1128,23 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
              behaviour back picks "everything". ── */}
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.dueWindowLbl')}</div>
-          <div className="sv2-row">
-            <span className="sv2-row-label">{t('settings.dueWindow')}</span>
-            <span className="sv2-row-value">
-              <select
-                value={String(dueWindowPref)}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  const v = (raw === 'smart' || raw === 'all') ? raw : Number(raw);
-                  setPreferredDueWindow(v);
-                  setDueWindowPref(v);
-                  showFlash(t('settings.dueWindowSaved'));
-                }}
-              >
-                {DUE_WINDOW_CHOICES.map((w) => (
-                  <option key={w} value={String(w)}>
-                    {w === 'smart'
-                      ? t('settings.dueWindowSmart')
-                      : w === 'all'
-                        ? t('settings.dueWindowAll')
-                        : t('settings.dueWindowDays', { count: w })}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </div>
-          <div className="sv2-note">{t('settings.dueWindowNote')}</div>
+          <PickerField
+            label={t('settings.dueWindow')}
+            value={String(dueWindowPref)}
+            options={DUE_WINDOW_CHOICES.map((w) => ({
+              value: String(w),
+              label: w === 'smart' ? t('settings.dueWindowSmart')
+                : w === 'all' ? t('settings.dueWindowAll')
+                  : t('settings.dueWindowDays', { count: w }),
+            }))}
+            onChange={(raw) => {
+              const v = (raw === 'smart' || raw === 'all') ? raw : Number(raw);
+              setPreferredDueWindow(v);
+              setDueWindowPref(v);
+              showFlash(t('settings.dueWindowSaved'));
+            }}
+          />
+          <InfoNote>{t('settings.dueWindowNote')}</InfoNote>
         </div>
         </>)}
 
@@ -1248,9 +1258,9 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               )}
             </div>
           )}
-          <div className="sv2-note">
+          <InfoNote>
             {t('settings.syncNote')}
-          </div>
+          </InfoNote>
         </div>
         </>)}
 
@@ -1272,9 +1282,9 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.remindersLbl')}</div>
           <Switch label={t('settings.reminders')} checked={!!(state.notifEnabled)} onChange={(v) => (v ? dispatch({ type: 'SET_NOTIF_ENABLED', on: true }) : dispatch({ type: 'SET_NOTIF_ENABLED', on: false }))} />
-          <div className="sv2-note">
+          <InfoNote>
             {state.notifEnabled ? t('settings.remindersOnNote') : t('settings.remindersOffNote')}
-          </div>
+          </InfoNote>
         </div>
         </>)}
 
@@ -1296,43 +1306,36 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
                 if (v !== null) dispatch({ type: 'SET_STUDY_UNTIL', minutes: v });
               }} />
           )}
-          <div className="sv2-note">
+          <InfoNote>
             {state.studyUntil === null
               ? t('settings.studyUntilOffNote')
               : t('settings.studyUntilOnNote', { time: minutesToTimeInput(state.studyUntil) })}
-          </div>
+          </InfoNote>
 
-          <div className="sv2-row">
-            <span className="sv2-row-label">{t('settings.planRemindLead')}</span>
-            <span className="sv2-row-value">
-              <span className="sv2-mode compact">
-                {[null, 10, 30, 60].map((m) => (
-                  <button
-                    key={m === null ? 'off' : m}
-                    className={state.planRemindLead === m ? 'active' : ''}
-                    onClick={() => dispatch({ type: 'SET_PLAN_REMIND', lead: m })}
-                  >
-                    {m === null ? t('settings.aiOff') : t('settings.minsShort', { n: m })}
-                  </button>
-                ))}
-              </span>
-            </span>
-          </div>
+          <PickerField
+            label={t('settings.planRemindLead')}
+            value={state.planRemindLead === null ? 'off' : String(state.planRemindLead)}
+            options={[null, 10, 30, 60].map((m) => ({
+              value: m === null ? 'off' : String(m),
+              label: m === null ? t('settings.aiOff') : t('settings.minsShort', { n: m }),
+            }))}
+            onChange={(raw) => dispatch({ type: 'SET_PLAN_REMIND', lead: raw === 'off' ? null : Number(raw) })}
+          />
 
           <Switch label={t('settings.planRemindStart')} checked={!!(state.planRemindStart)} onChange={(v) => (v ? dispatch({ type: 'SET_PLAN_REMIND', atStart: true }) : dispatch({ type: 'SET_PLAN_REMIND', atStart: false }))} />
-          <div className="sv2-note">
+          <InfoNote>
             {state.notifEnabled
               ? t('settings.planRemindNote')
-              : t('settings.planRemindBlocked')}
-          </div>
+              : t('sv3.remindBlocked')}
+          </InfoNote>
 
           {/* v1.21 (#205) — off by default: the sheet stays the default way a
               round is kept. Every platform, on this device only (like Lock In's
               rows, it is kept in localStorage, not synced). */}
           <Switch label={t('settings.autoSave')} checked={!!(state.autoSaveSessions)} onChange={(v) => (v ? dispatch({ type: 'SET_AUTO_SAVE_SESSIONS', on: true }) : dispatch({ type: 'SET_AUTO_SAVE_SESSIONS', on: false }))} />
-          <div className="sv2-note">
+          <InfoNote>
             {state.autoSaveSessions ? t('settings.autoSaveOnNote') : t('settings.autoSaveOffNote')}
-          </div>
+          </InfoNote>
 
           {/* v1.23 (#329) — an optional, quiet tick while a focus block runs.
               Off by default, this device only. The second row is Android only:
@@ -1355,11 +1358,11 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           {tick && Capacitor.isNativePlatform() && (
             <Switch label={t('tickBg.label')} checked={!!(tickBg)} onChange={(v) => { if (v) { setTickPref(TICK_BG_KEY, true); setTickBg(true); } else { setTickPref(TICK_BG_KEY, false); setTickBg(false); } }} />
           )}
-          <div className="sv2-note">
+          <InfoNote>
             {tick ? t('settings.timerTickOnNote') : t('settings.timerTickOffNote')}
-          </div>
+          </InfoNote>
           {tick && tickBg && Capacitor.isNativePlatform() && (
-            <div className="sv2-note">{t('tickBg.note')}</div>
+            <InfoNote>{t('tickBg.note')}</InfoNote>
           )}
 
           {/* Web only. On Android these are OS alarms and there is nothing to
@@ -1387,11 +1390,11 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
                   )}
                 </span>
               </div>
-              <div className="sv2-note">
+              <InfoNote>
                 {webPerm === 'denied'
                   ? t('settings.webNotifyDeniedNote')
                   : t('settings.webNotifyNote')}
-              </div>
+              </InfoNote>
             </>
           )}
         </div>
@@ -1422,16 +1425,16 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           )}
 
           <Switch label={t('settings.focusChip')} checked={!!(state.focusChip)} onChange={(v) => (v ? dispatch({ type: 'SET_FOCUS_CHIP', on: true }) : dispatch({ type: 'SET_FOCUS_CHIP', on: false }))} />
-          <div className="sv2-note">
+          <InfoNote>
             {state.focusChip
               ? (focusCaps.promotedOngoing ? t('settings.focusChipOnNote') : t('settings.focusChipOnNoteLegacy'))
               : t('settings.focusChipOffNote')}
-          </div>
+          </InfoNote>
 
           <Switch label={t('settings.focusPin')} checked={!!(state.focusPin)} onChange={(v) => (v ? dispatch({ type: 'SET_FOCUS_PIN', on: true }) : dispatch({ type: 'SET_FOCUS_PIN', on: false }))} />
-          <div className="sv2-note">
+          <InfoNote>
             {state.focusPin ? t('settings.focusPinOnNote') : t('settings.focusPinOffNote')}
-          </div>
+          </InfoNote>
         </div>
         )}
         </>)}
@@ -1440,16 +1443,16 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('grades') && (<>
         <div className="sv2-section" id="sv-grades">
           <div className="sv2-section-title">{t('settings.gradesLbl')}</div>
-          <div className="sv2-row">
-            <span className="sv2-row-label">{t('settings.gradeScale')}</span>
-            <span className="sv2-row-value">
-              <span className="sv2-mode">
-                <button className={mode === 'ib' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'ib' })}>IB</button>
-                <button className={mode === 'us' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'us' })}>US</button>
-                <button className={mode === 'custom' ? 'active' : ''} onClick={() => dispatch({ type: 'SET_GRADE_MODE', mode: 'custom' })}>{t('gv.modeCustom')}</button>
-              </span>
-            </span>
-          </div>
+          <PickerField
+            label={t('settings.gradeScale')}
+            value={mode}
+            options={[
+              { value: 'ib', label: t('sv3.scaleIb') },
+              { value: 'us', label: t('sv3.scaleUs') },
+              { value: 'custom', label: t('gv.modeCustom') },
+            ]}
+            onChange={(m) => dispatch({ type: 'SET_GRADE_MODE', mode: m })}
+          />
           {/* SD-F4 — the editor only appears once Custom is the active mode, so
               the section stays a single row for the IB and US majority. */}
           {mode === 'custom' && (
@@ -1519,23 +1522,15 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               onChange={(e) => setScale({ name: e.target.value })}
             />
           </label>
-        <div className="sv2-scale-dir">
-                <span className="sv2-row-label">{t('settings.scaleDirection')}</span>
-                <span className="sv2-mode">
-                  <button
-                    className={scaleDraft.direction === 'up' ? 'active' : ''}
-                    onClick={() => setScale({ direction: 'up' })}
-                  >
-                    {t('settings.scaleHighBest')}
-                  </button>
-                  <button
-                    className={scaleDraft.direction === 'down' ? 'active' : ''}
-                    onClick={() => setScale({ direction: 'down' })}
-                  >
-                    {t('settings.scaleLowBest')}
-                  </button>
-                </span>
-              </div>
+              <Segmented
+                label={t('settings.scaleDirection')}
+                value={scaleDraft.direction}
+                options={[
+                  { value: 'up', label: t('settings.scaleHighBest') },
+                  { value: 'down', label: t('settings.scaleLowBest') },
+                ]}
+                onChange={(d) => setScale({ direction: d })}
+              />
               <div className="sv2-note">{describeScale(activeScale, t)}</div>
               {/* v1.19 (#178) — only for a scale that knows its report-card
                   bands (the DIA / German chip). Whether the school converts
@@ -1571,14 +1566,14 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
                       </span>
                     </div>
                   )}
-                  <div className="sv2-note">{t('settings.reportNote')}</div>
+                  <InfoNote>{t('settings.reportNote')}</InfoNote>
                 </>
               )}
             </div>
           )}
-          <div className="sv2-note">
+          <InfoNote>
             {mode === 'custom' ? t('settings.gradeNoteCustom') : t('settings.gradeNote')}
-          </div>
+          </InfoNote>
           {/* v1.14 Item 2 — the other half of the /20 request. The person who
               asked had not tried Custom and had no reason to think it was for
               them; a scale they recognise, named in the note they are already
@@ -1590,7 +1585,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         <div className="sv2-section">
           <div className="sv2-section-title">{t('history.title')}</div>
           <PeriodHistory courses={state.courses} grades={grades} mode={mode} scale={activeScale} />
-          <div className="sv2-note">{t('history.note')}</div>
+          <InfoNote>{t('history.note')}</InfoNote>
         </div>
         </>)}
 
@@ -1600,7 +1595,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('privacy') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.yourData')}</div>
-          <div className="sv2-note">{t('settings.yourDataNote')}</div>
+          <InfoNote>{t('settings.yourDataNote')}</InfoNote>
           {/* v1.22 (limecore#122): on the user's own Gemini key. */}
           <AiKeySection enabled={state.aiEnabled} dispatch={dispatch} />
           {/* v1.16 (limecore#16) — off by default, accounts only; the note is
@@ -1640,7 +1635,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('about') && (<>
         <div className="sv2-section" id="sv2-computer" style={{ scrollMarginTop: 72 }}>
           <div className="sv2-section-title">{t('computer.title')}</div>
-          <div className="sv2-note">{t('computer.body')}</div>
+          <InfoNote>{t('computer.body')}</InfoNote>
           <div className="sv2-action">
             {(IS_DESKTOP || Capacitor.isNativePlatform()) && (
               <a className="btn-outline" href={WEB_APP_URL} target="_blank" rel="noopener noreferrer">
@@ -1667,7 +1662,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('help') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.support')}</div>
-          <div className="sv2-note">{t('settings.supportDevSub')}</div>
+          <InfoNote>{t('settings.supportDevSub')}</InfoNote>
           <div className="sv2-action">
             <a
               className="btn-outline"
@@ -1684,7 +1679,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               onto a Discord role. Same shape as the link above — an ordinary
               outbound link, no SDK, no embed, nothing fetched from discord.com
               unless the user taps it. */}
-          <div className="sv2-note">{t('settings.discordSub')}</div>
+          <InfoNote>{t('settings.discordSub')}</InfoNote>
           <div className="sv2-action">
             <a
               className="btn-outline"

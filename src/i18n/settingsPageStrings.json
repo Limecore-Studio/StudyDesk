@@ -19,7 +19,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Custom {{min}}–{{max}}",
   "pickPage": "Pick a setting to change it.",
-  "signInCard": "Sign in to sync"
+  "signInCard": "Sign in to sync",
+  "moreInfo": "More information",
+  "remindBlocked": "Turn on study reminders in Notifications for these to be delivered."
  },
  "fi": {
   "title": "Asetukset",
@@ -41,7 +43,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Oma {{min}}–{{max}}",
   "pickPage": "Valitse muutettava asetus.",
-  "signInCard": "Kirjaudu synkronoidaksesi"
+  "signInCard": "Kirjaudu synkronoidaksesi",
+  "moreInfo": "Lisätietoja",
+  "remindBlocked": "Ota opiskelumuistutukset käyttöön Ilmoitukset-sivulla, jotta nämä lähetetään."
  },
  "de": {
   "title": "Einstellungen",
@@ -63,7 +67,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Eigene {{min}}–{{max}}",
   "pickPage": "Wähle eine Einstellung aus.",
-  "signInCard": "Anmelden zum Synchronisieren"
+  "signInCard": "Anmelden zum Synchronisieren",
+  "moreInfo": "Weitere Informationen",
+  "remindBlocked": "Schalte die Lernerinnerungen unter Benachrichtigungen ein, damit diese zugestellt werden."
  },
  "es": {
   "title": "Ajustes",
@@ -85,7 +91,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Personalizada {{min}}–{{max}}",
   "pickPage": "Elige un ajuste para cambiarlo.",
-  "signInCard": "Inicia sesión para sincronizar"
+  "signInCard": "Inicia sesión para sincronizar",
+  "moreInfo": "Más información",
+  "remindBlocked": "Activa los recordatorios de estudio en Notificaciones para que se envíen."
  },
  "fr": {
   "title": "Réglages",
@@ -107,7 +115,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Personnalisée {{min}}–{{max}}",
   "pickPage": "Choisissez un réglage à modifier.",
-  "signInCard": "Se connecter pour synchroniser"
+  "signInCard": "Se connecter pour synchroniser",
+  "moreInfo": "Plus d'informations",
+  "remindBlocked": "Activez les rappels d’étude dans Notifications pour que ceux-ci soient envoyés."
  },
  "pt": {
   "title": "Configurações",
@@ -129,7 +139,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Personalizada {{min}}–{{max}}",
   "pickPage": "Escolha uma configuração para alterar.",
-  "signInCard": "Entre para sincronizar"
+  "signInCard": "Entre para sincronizar",
+  "moreInfo": "Mais informações",
+  "remindBlocked": "Ative os lembretes de estudo em Notificações para que estes sejam enviados."
  },
  "id": {
   "title": "Pengaturan",
@@ -151,7 +163,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "Kustom {{min}}–{{max}}",
   "pickPage": "Pilih pengaturan untuk diubah.",
-  "signInCard": "Masuk untuk sinkronisasi"
+  "signInCard": "Masuk untuk sinkronisasi",
+  "moreInfo": "Informasi lebih lanjut",
+  "remindBlocked": "Aktifkan pengingat belajar di Notifikasi agar pengingat ini terkirim."
  },
  "hi": {
   "title": "सेटिंग",
@@ -173,7 +187,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "कस्टम {{min}}–{{max}}",
   "pickPage": "बदलने के लिए कोई सेटिंग चुनें।",
-  "signInCard": "सिंक के लिए साइन इन करें"
+  "signInCard": "सिंक के लिए साइन इन करें",
+  "moreInfo": "अधिक जानकारी",
+  "remindBlocked": "इन्हें भेजे जाने के लिए सूचनाएँ में अध्ययन रिमाइंडर चालू करें।"
  },
  "zh": {
   "title": "设置",
@@ -195,7 +211,9 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "自定义 {{min}}–{{max}}",
   "pickPage": "选择要更改的设置。",
-  "signInCard": "登录以同步"
+  "signInCard": "登录以同步",
+  "moreInfo": "更多信息",
+  "remindBlocked": "在“通知”中开启学习提醒，这些提醒才会送达。"
  },
  "ar": {
   "title": "الإعدادات",
@@ -217,6 +235,8 @@
   "scaleUs": "US 0–100",
   "scaleCustom": "مخصص {{min}}–{{max}}",
   "pickPage": "اختر إعدادًا لتغييره.",
-  "signInCard": "سجّل الدخول للمزامنة"
+  "signInCard": "سجّل الدخول للمزامنة",
+  "moreInfo": "مزيد من المعلومات",
+  "remindBlocked": "فعّل تذكيرات الدراسة في الإشعارات حتى تصل هذه التذكيرات."
  }
 }
