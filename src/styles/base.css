@@ -214,10 +214,23 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
    keep the original 18px. */
 .topbar{display:flex;align-items:center;padding:max(18px,var(--safe-area-inset-top, env(safe-area-inset-top))) 0 18px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;}
 .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:var(--content-max);margin:0 auto;padding:0 var(--shell-gutter);}
-.topbar-title{font-family:var(--font-display);font-size:22px;font-weight:500;}
+/* v1.24 polish (B1): one bar, title in the display face in every tier. A long
+   or translated title wraps to a second line rather than being cut off. */
+.topbar-inner{min-height:44px;}
+.topbar-title{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:400;flex:1;overflow-wrap:break-word;text-wrap:pretty;font-variant-numeric:lining-nums;}
+/* When space runs out (a translation, large text) the date wraps before the
+   title does, and the title only breaks between words. */
+.topbar-inner>div{min-width:0;}
 .topbar-avatar{width:36px;height:36px;min-width:36px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-display);font-size:14px;font-weight:600;letter-spacing:0.02em;cursor:pointer;display:flex;align-items:center;justify-content:center;text-transform:uppercase;transition:all 0.12s var(--ease-paper,ease);-webkit-tap-highlight-color:transparent;}
 .topbar-avatar:hover{border-color:var(--text);}
-.topbar-avatar.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+/* Settings open: a 2 px ring marks "you are here"; the avatar keeps its colour. */
+.topbar-avatar.active{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text);border-color:var(--text);}
+.topbar-back{flex:none;width:48px;height:48px;margin-inline:-12px -4px;display:grid;place-items:center;border:none;background:none;color:var(--text);border-radius:50%;cursor:pointer;}
+.topbar-back:hover{background:var(--surface-2,var(--surface));}
+[dir="rtl"] .topbar-back svg{transform:scaleX(-1);}
+.topbar-primary{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;border:none;border-radius:8px;background:var(--text);color:var(--bg);font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+.topbar-primary:hover{opacity:.9;}
+.topbar-back:focus-visible,.topbar-primary:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:2px;}
 /* v1.12 Item 9 - the shared AccountAvatar renders into both the 36px topbar
    button and the 64px Settings preview, so its two inner elements are styled
    once, here, rather than per-surface. A square photo is kept inside the
@@ -234,7 +247,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
    falls back differently. The component measures the font that actually
    rendered and corrects for it. */
 .avatar-glyph{line-height:1;display:block;}
-.topbar-date{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.topbar-date{font-family:var(--font-mono);font-size:13px;line-height:1.3;color:var(--muted);min-width:0;text-align:end;}
 .content{padding:var(--shell-gutter);flex:1;max-width:var(--content-max);width:100%;margin:0 auto;}
 /* Opt-out for surfaces that genuinely want the full shell width rather than a
    reading measure — the calendar grid and the multi-pane course layout in
@@ -256,12 +269,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
      16px sides, 12px bottom. The phone tier is deliberately unchanged. */
   .topbar{padding:max(14px,var(--safe-area-inset-top, env(safe-area-inset-top))) 0 12px;position:sticky;top:0;z-index:10;}
   .topbar-inner{max-width:100%;padding:0 16px;}
-  .topbar-title{font-size:18px;}
+  .topbar-title{font-size:24px;}
   /* StudyDesk#274: title, timer pill, date and avatar do not fit one line at
      360 px, so while a timer runs the date steps aside (it is back when the
      timer stops) and the title stays on one line. */
   .topbar:has(.timer-pill) .topbar-date{display:none;}
-  .topbar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .topbar-inner{gap:8px;}
   .content{padding:16px 14px;max-width:100%;}
   /* Fixed bottom tab bar — always at the bottom, never overlaps status bar */
   .mobile-tabbar{
@@ -322,9 +335,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
    Only the genuinely wide tiers change the measure. The upper stop exists so
    a 2560px monitor doesn't produce 200-character lines — the shell keeps
    growing, the reading column does not. */
+@media(min-width:769px){
+  .topbar{padding-block:max(12px,var(--safe-area-inset-top, env(safe-area-inset-top))) 12px;}
+  .topbar-inner{min-height:48px;}
+}
 @media(min-width:1201px){
   :root{--content-max:1180px;--shell-gutter:40px;}
-  .topbar-title{font-size:26px;}
+  .topbar-title{font-size:28px;}
 }
 @media(min-width:1600px){
   :root{--content-max:1360px;--shell-gutter:48px;}

@@ -35,7 +35,11 @@ import { fileURLToPath } from 'node:url';
 // StudyDesk#341 (i18n pass): StorageAlert went lazy, so startup fell to
 // 659.69 KiB (675,525 B) even with the per-language units; lowered to that,
 // rounded up to the next 0.1 KiB.
-const BUDGET_KIB = 659.7;
+// v1.24 polish (#381, shared page header B1): owner-approved 2026-12-11,
+// limecore registry. The header may raise the budget by up to 2 KB (2,048 B),
+// together with the B4 confirm dialog. Measured 676,477 B with the header,
+// plus the 8 B of headroom before it: 676,485 B = 660.63 KiB (+952 B).
+const BUDGET_KIB = 660.63;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
