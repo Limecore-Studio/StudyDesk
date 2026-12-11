@@ -20,33 +20,27 @@
 // pass a plain string, so unlike the TypeScript ports this takes one rather
 // than an options object.
 //
-// CSS lives in a template string beside the component, matching SettingsView
-// and the rest of this codebase.
+// v1.24 polish (design pass 2, B4): its CSS is in styles/forms.css, out of the
+// startup JS. Focus starts on Cancel, Esc cancels, focus returns to whatever
+// opened the dialog, and the buttons stack when they don't fit side by side.
 //
 // The context and hook live in ./useConfirm.js so this module exports only a
 // component — see the note there.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmContext } from './useConfirm.js';
 
-const css = `
-.cfd-backdrop{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(24,20,16,0.55);backdrop-filter:blur(3px);}
-@media (min-width:640px){.cfd-backdrop{align-items:center;}}
-.cfd-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);}
-.cfd-title{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--text);margin:0 0 8px;}
-.cfd-msg{font-size:14px;line-height:1.55;color:var(--text);margin:0 0 18px;white-space:pre-line;}
-.cfd-actions{display:flex;gap:8px;justify-content:flex-end;}
-.cfd-btn{font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:9px 16px;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--border2);color:var(--muted);}
-.cfd-btn--go{background:var(--danger);border-color:var(--danger);color:var(--danger-on,#fff);}
-`;
 
 export function ConfirmProvider({ children }) {
   const { t } = useTranslation();
   const [pending, setPending] = useState(null);
   const resolver = useRef(null);
 
+  const titleId = useId();
+  const opener = useRef(null);
   const confirm = useCallback((message, opts = {}) => {
+    opener.current = document.activeElement;
     setPending({ message, ...opts });
     return new Promise((resolve) => {
       resolver.current = resolve;
@@ -57,7 +51,17 @@ export function ConfirmProvider({ children }) {
     if (resolver.current) resolver.current(value);
     resolver.current = null;
     setPending(null);
+    const back = opener.current;
+    opener.current = null;
+    if (back?.isConnected) setTimeout(() => back.focus?.({ preventScroll: true }), 0);
   }, []);
+
+  useEffect(() => {
+    if (!pending) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); } };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [pending, settle]);
 
   const value = useMemo(() => confirm, [confirm]);
 
@@ -65,27 +69,26 @@ export function ConfirmProvider({ children }) {
     <ConfirmContext.Provider value={value}>
       {children}
       {pending && (
-        <>
-          <style>{css}</style>
-          {/* Dismissing by backdrop is a cancel, matching the native dialog. */}
-          <div className="cfd-backdrop" role="dialog" aria-modal="true" onClick={() => settle(false)}>
-            <div className="cfd-card" onClick={(e) => e.stopPropagation()}>
-              {pending.title && <h2 className="cfd-title">{pending.title}</h2>}
-              <p className="cfd-msg">{pending.message}</p>
-              <div className="cfd-actions">
-                {/* `alert: true` (limecore#136): a notice with OK only. */}
-                {!pending.alert && (
-                  <button className="cfd-btn" onClick={() => settle(false)}>
-                    {pending.cancelLabel ?? t('common.cancel')}
-                  </button>
-                )}
-                <button className={pending.alert ? 'cfd-btn' : 'cfd-btn cfd-btn--go'} onClick={() => settle(true)} autoFocus>
-                  {pending.confirmLabel ?? t('common.confirm')}
+        /* Dismissing by backdrop is a cancel, matching the native dialog. */
+        <div className="cfd-backdrop" onClick={() => settle(false)}>
+          <div className="cfd-card" role={pending.alert ? 'alertdialog' : 'dialog'} aria-modal="true"
+            aria-labelledby={pending.title ? titleId : undefined} aria-label={pending.title ? undefined : pending.message}
+            onClick={(e) => e.stopPropagation()}>
+            {pending.title && <h2 className="cfd-title" id={titleId}>{pending.title}</h2>}
+            {pending.message && <p className="cfd-msg">{pending.message}</p>}
+            <div className="cfd-actions">
+              {/* `alert: true` (limecore#136): a notice with OK only. */}
+              {!pending.alert && (
+                <button className="cfd-btn" onClick={() => settle(false)} autoFocus>
+                  {pending.cancelLabel ?? t('common.cancel')}
                 </button>
-              </div>
+              )}
+              <button className={pending.alert || pending.danger === false ? 'cfd-btn' : 'cfd-btn cfd-btn--go'} onClick={() => settle(true)} autoFocus={pending.alert}>
+                {pending.confirmLabel ?? t('common.confirm')}
+              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </ConfirmContext.Provider>
   );

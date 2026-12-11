@@ -28,6 +28,8 @@ const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8')
 en.help = HELP.en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
+// v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
+en.kit = JSON.parse(readFileSync(join(SRC, 'i18n/kitStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
