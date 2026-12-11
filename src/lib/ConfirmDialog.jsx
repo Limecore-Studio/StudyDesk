@@ -30,6 +30,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmContext } from './useConfirm.js';
+import { trapTab } from './focusTrap.js';
 
 
 export function ConfirmProvider({ children }) {
@@ -39,6 +40,7 @@ export function ConfirmProvider({ children }) {
 
   const titleId = useId();
   const opener = useRef(null);
+  const cardRef = useRef(null);
   const confirm = useCallback((message, opts = {}) => {
     opener.current = document.activeElement;
     setPending({ message, ...opts });
@@ -58,7 +60,11 @@ export function ConfirmProvider({ children }) {
 
   useEffect(() => {
     if (!pending) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); } };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
+      // B4: Tab and Shift+Tab stay inside the dialog, also over a sheet.
+      if (e.key === 'Tab') { e.stopPropagation(); trapTab(e, cardRef.current); }
+    };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [pending, settle]);
@@ -71,7 +77,7 @@ export function ConfirmProvider({ children }) {
       {pending && (
         /* Dismissing by backdrop is a cancel, matching the native dialog. */
         <div className="cfd-backdrop" onClick={() => settle(false)}>
-          <div className="cfd-card" role={pending.alert ? 'alertdialog' : 'dialog'} aria-modal="true"
+          <div ref={cardRef} className="cfd-card" role={pending.alert ? 'alertdialog' : 'dialog'} aria-modal="true"
             aria-labelledby={pending.title ? titleId : undefined} aria-label={pending.title ? undefined : pending.message}
             onClick={(e) => e.stopPropagation()}>
             {pending.title && <h2 className="cfd-title" id={titleId}>{pending.title}</h2>}

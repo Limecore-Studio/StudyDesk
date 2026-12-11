@@ -19,10 +19,11 @@ import { Icon } from './icons.jsx';
 import { useShellTier } from '../useShell.js';
 import { useConfirm } from '../useConfirm.js';
 import { resolveVariant } from './logic.js';
+import { FOCUSABLE, trapTab } from '../focusTrap.js';
 import '../../i18n/kitStrings.js';
 import './kit.css';
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
 
 let open = 0; // sheets open at once; the tab bar hides while any is
 function markOverlay(delta) {
@@ -52,12 +53,7 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
 
   const onKeyDown = useCallback((e) => {
     if (e.key === 'Escape') { e.stopPropagation(); closeRef.current?.(); return; }
-    if (e.key !== 'Tab') return;
-    const f = [...ref.current.querySelectorAll(FOCUSABLE)].filter((n) => n.offsetParent !== null);
-    if (!f.length) return;
-    const a = f[0], z = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
-    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    trapTab(e, ref.current);
   }, []);
 
   if (!isOpen) return null;
