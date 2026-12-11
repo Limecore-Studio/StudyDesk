@@ -10,3 +10,9 @@ export function backStep(view, dialogOpen) {
   if (view === "status") return COURSE_BACK;
   return view === "actions" ? "exit" : { type: "SET_VIEW", view: "actions" };
 }
+
+// StudyDesk#378: a screen with its own back step (a Settings subpage on a
+// phone) registers it while it is open; it returns true when it handled Back.
+let hook = null;
+export function setBackHook(fn) { hook = fn; }
+export function runBackHook() { return hook ? hook() === true : false; }

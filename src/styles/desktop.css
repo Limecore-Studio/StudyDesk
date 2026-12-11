@@ -49,124 +49,9 @@
 }
 
 /* ── Settings ──────────────────────────────────────────────────────────── */
-/* CSS columns rather than grid: the panels are independent, self-contained
-   and wildly different heights, which is exactly the case multi-column
-   handles better than a row-aligned grid (no ragged bottoms to chase). */
-.app[data-tier="desktop"] .sv2-wrap {
-  max-width: none;
-  padding-inline: 0;
-  columns: 2;
-  column-gap: 18px;
-}
-.app[data-tier="desktop"] .sv2-section {
-  break-inside: avoid;
-  /* `columns` needs this: a margin-top on the first block in a column is
-     dropped in some engines and kept in others, which staggers the tops. */
-  margin-top: 0;
-  margin-bottom: 18px;
-  display: inline-block;
-  width: 100%;
-}
+/* StudyDesk#378 (v1.24 polish): the two/three-column masonry is gone; wide
+   screens show the page list beside the open page (SettingsView, .sv3--wide). */
 
-/* ── Grades ────────────────────────────────────────────────────────────── */
-.app[data-tier="desktop"] .gv-wrap {
-  max-width: none;
-}
-/* The hero (GPA / average) stays full width — it is the headline number, and
-   a headline in a side column stops being one. Everything after it tiles. */
-.app[data-tier="desktop"] .gv-wrap > .gv-hero {
-  grid-column: 1 / -1;
-}
-
-/* ── Study stats (Timer > Stats) ───────────────────────────────────────── */
-/* Was capped at 820px. The cards are independent readings of different
-   heights, so the same multi-column treatment as Settings applies. The hero
-   card leads and stays full width — it is the headline figure. */
-.app[data-tier="desktop"] .st-wrap {
-  max-width: none;
-  padding-inline: 0;
-}
-.app[data-tier="desktop"] .st-wrap {
-  columns: 2;
-  column-gap: 18px;
-}
-.app[data-tier="desktop"] .st-card {
-  break-inside: avoid;
-  display: inline-block;
-  width: 100%;
-  margin-top: 0;
-  margin-bottom: 18px;
-}
-
-/* ── Session log (Timer > Log) ─────────────────────────────────────────── */
-/* Was capped at 780px and had been missed entirely on the first pass. The
-   stat row spans; the day groups tile, since a day's sessions are a
-   self-contained block and the list is the thing that gets long. */
-.app[data-tier="desktop"] .sv-wrap {
-  max-width: none;
-  padding-inline: 0;
-  columns: 2;
-  column-gap: 18px;
-}
-/* EVERYTHING that is not a day group breaks out of the column flow.
- *
- * Written as a negation rather than a list on purpose. Owner's screenshot
- * showed the empty-state box rendered as two half-boxes, each missing the
- * border on the side where it split — that is CSS multi-column FRAGMENTING a
- * bordered element across the column break, and it happens to any child I
- * failed to anticipate. Listing the children I happened to know about is the
- * same guess that left `.pomo-ring` matching nothing; this covers the ones I
- * have not seen too.
- */
-.app[data-tier="desktop"] .sv-wrap > :not(.sv-day) {
-  column-span: all;
-  break-inside: avoid;
-}
-/* One day of sessions is a self-contained block and must not be split across
-   a column boundary — a date heading at the bottom of the left column with
-   its sessions at the top of the right one is unreadable. */
-.app[data-tier="desktop"] .sv-day {
-  break-inside: avoid;
-  display: inline-block;
-  width: 100%;
-  margin-bottom: 14px;
-}
-
-/* ── Next Up / Plan list ───────────────────────────────────────────────── */
-/* Both are a stack of `.section-label` + list pairs. Tiling the whole stack
-   would break the label→list pairing, so instead the LISTS tile internally:
-   assignment and exam rows are fixed-height items that read fine two or three
-   abreast, and that is where the vertical length actually comes from. */
-.app[data-tier="desktop"] .sd-page-actions,
-.app[data-tier="desktop"] .sd-page-plan {
-  max-width: none;
-}
-.app[data-tier="desktop"] .sd-list-tile {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 8px;
-  align-items: start;
-}
-/* Next Up's three buckets — Today / This week / Later — read as columns.
-   `auto-fit` with a floor rather than a fixed `3`: below ~1100px of content
-   two columns is the better fit, and a hard three would squeeze each to
-   ~300px on the narrow end of the desktop tier. */
-.app[data-tier="desktop"] .sd-bucket-tile {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-/* Anything that is a control for the whole screen, rather than one bucket,
-   spans instead of taking a column. */
-.app[data-tier="desktop"] .sd-bucket-tile > .quick-add-box,
-.app[data-tier="desktop"] .sd-bucket-tile > .nextup-unlock,
-.app[data-tier="desktop"] .sd-bucket-tile > .divider,
-.app[data-tier="desktop"] .sd-bucket-tile > .empty {
-  grid-column: 1 / -1;
-}
-/* A section label introduces the list under it, so it spans rather than
-   sitting in the first column with rows beside it. */
 .app[data-tier="desktop"] .sd-list-tile > .section-label,
 .app[data-tier="desktop"] .sd-list-tile > .divider,
 .app[data-tier="desktop"] .sd-list-tile > .empty,
@@ -174,7 +59,6 @@
   grid-column: 1 / -1;
 }
 @media (min-width: 1600px) {
-  .app[data-tier="desktop"] .sv2-wrap { columns: 3; }
   .app[data-tier="desktop"] .sd-list-tile { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 }
 

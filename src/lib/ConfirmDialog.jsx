@@ -30,7 +30,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmContext } from './useConfirm.js';
-import { trapTab } from './focusTrap.js';
+import { trapStep } from './trapStep.js';
 
 
 export function ConfirmProvider({ children }) {
@@ -63,7 +63,12 @@ export function ConfirmProvider({ children }) {
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
       // B4: Tab and Shift+Tab stay inside the dialog, also over a sheet.
-      if (e.key === 'Tab') { e.stopPropagation(); trapTab(e, cardRef.current); }
+      if (e.key === 'Tab') {
+        e.stopPropagation();
+        const b = [...(cardRef.current?.querySelectorAll('button') || [])];
+        const n = trapStep(b.length, b.indexOf(document.activeElement), e.shiftKey);
+        if (n !== null) { e.preventDefault(); b[n].focus(); }
+      }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);

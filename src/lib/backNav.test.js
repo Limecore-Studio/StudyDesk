@@ -17,3 +17,15 @@ describe('Android Back (backStep)', () => {
     expect(backStep('actions', false)).toBe('exit');
   });
 });
+
+describe('back hook (#378)', () => {
+  it('lets a registered screen handle Back, once cleared it does not', async () => {
+    const { setBackHook, runBackHook } = await import('./backNav.js');
+    let n = 0;
+    setBackHook(() => { n++; return true; });
+    expect(runBackHook()).toBe(true);
+    setBackHook(null);
+    expect(runBackHook()).toBe(false);
+    expect(n).toBe(1);
+  });
+});
