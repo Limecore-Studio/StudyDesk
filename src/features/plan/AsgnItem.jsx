@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Paperclip } from "lucide-react";
 import { fmtDate } from "../../lib/dates.js";
 import { daysUntil, urgencyColor, urgencyLabel } from "../../lib/deadlines.js";
 import AttachmentList from "./Attachments.jsx";
 import { useAttachmentDrop } from "./useAttachmentDrop.js";
-import DateInput from "../../lib/DateInput.jsx";
+// Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
+const AssignmentForm = lazy(() => import("./PlanForms.jsx").then((m) => ({ default: m.AssignmentForm })));
 import { offerUndo } from "../../lib/doneList.js";
 import { holdDelete } from "../../lib/heldDelete.js";
 import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
@@ -20,22 +21,11 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
   const [showAt,setShowAt]=useState(false);
   const drop=useAttachmentDrop({assignmentId:asgn.id,dispatch,session,showFlash});
   const mine=attachments.filter(a=>a.assignmentId===asgn.id&&!a.deletedAt);
-  const [editTitle,setEditTitle]=useState(asgn.title);
-  const [editDate,setEditDate]=useState(asgn.dueDate||"");
-  const [editTime,setEditTime]=useState(asgn.dueTime||"");
-  const [editNotes,setEditNotes]=useState(asgn.notes||"");
-  // Clearing the date clears the time with it: a time with no day is not a
-  // deadline, and leaving it behind would resurrect it if a date came back.
-  const save=()=>{ dispatch({type:"EDIT_ASSIGNMENT",id:asgn.id,title:editTitle.trim()||asgn.title,dueDate:editDate,dueTime:editDate?editTime:"",notes:editNotes}); setEditing(false); };
-  if(editing) return <div className="asgn-item" style={{flexDirection:"column",gap:12}}>
-    <input type="text" value={editTitle} onChange={e=>setEditTitle(e.target.value)} style={{fontWeight:500}} autoFocus/>
-    <div style={{display:"flex",gap:8}}>
-      <DateInput type="date" value={editDate} onChange={e=>setEditDate(e.target.value)} style={{flex:"1 1 auto"}}/>
-      <DateInput type="time" value={editTime} disabled={!editDate} onChange={e=>setEditTime(e.target.value)} style={{flex:"0 1 auto"}} aria-label={t('av.md.dueTimeOpt')}/>
-    </div>
-    <textarea value={editNotes} onChange={e=>setEditNotes(e.target.value)} placeholder={t('sv.fNotes')+"…"} style={{minHeight:48,fontSize:12}}/>
-    <div style={{display:"flex",gap:8,marginTop:4}}><button className="btn btn-sm" onClick={save}>{t('common.save')}</button><button className="btn-outline btn-sm" onClick={()=>setEditing(false)}>{t('common.cancel')}</button></div>
-  </div>;
+  // StudyDesk#381: editing opens the shared assignment form (title, due date
+  // and time, notes: what EDIT_ASSIGNMENT has always changed). Clearing the
+  // date clears the time with it; the form does that.
+  const save=({title,dueDate,dueTime,notes})=>{ dispatch({type:"EDIT_ASSIGNMENT",id:asgn.id,title:title||asgn.title,dueDate,dueTime,notes}); setEditing(false); };
+  const editForm=editing&&<Suspense fallback={null}><AssignmentForm initial={asgn} courses={[]} onSave={save} onClose={()=>setEditing(false)}/></Suspense>;
   return <div
     className={"asgn-item"+(asgn.done?" done":"")+(drop.isOver?" drop-over":"")+(showAt?" has-panel":"")}
     {...drop.dropProps}
@@ -70,5 +60,6 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
       uploadFiles={drop.uploadFiles}
       busy={drop.busy}
     />}
+    {editForm}
   </div>;
 }

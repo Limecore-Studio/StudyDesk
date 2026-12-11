@@ -41,14 +41,24 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
   const closeRef = useRef(onClose);
   useLayoutEffect(() => { closeRef.current = onClose; }, [onClose]);
 
+  // Focus goes back to the opener a tick after closing, and a re-run of this
+  // effect (React's development double-run, or a remount) cancels that. Done
+  // at once, it blurred the first field on the way, which marked it as
+  // visited and showed its error before anything was typed.
+  const giveBack = useRef(null);
   useEffect(() => {
     if (!isOpen) return undefined;
-    const back = document.activeElement;
+    const pending = giveBack.current;
+    clearTimeout(pending?.timer);
+    const back = pending?.back || document.activeElement;
     markOverlay(1);
     const el = ref.current;
     const first = el?.querySelector('.kit-sheet-body')?.querySelector(FOCUSABLE) || el?.querySelector('[aria-pressed=true]') || el?.querySelector(FOCUSABLE) || el;
     first?.focus({ preventScroll: true });
-    return () => { markOverlay(-1); if (back?.isConnected) back.focus?.({ preventScroll: true }); };
+    return () => {
+      markOverlay(-1);
+      giveBack.current = { back, timer: setTimeout(() => { giveBack.current = null; if (back?.isConnected) back.focus?.({ preventScroll: true }); }, 0) };
+    };
   }, [isOpen]);
 
   const onKeyDown = useCallback((e) => {

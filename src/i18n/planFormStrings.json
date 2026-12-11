@@ -1,0 +1,122 @@
+{
+ "en": {
+  "titleNeeded": "Add a title.",
+  "courseNeeded": "Pick a course.",
+  "typeNeeded": "Name the type.",
+  "dateNeeded": "Pick the exam date.",
+  "everyN": "Every N weeks",
+  "weeksApart": "Weeks apart",
+  "editAssignment": "Edit assignment",
+  "editExam": "Edit exam",
+  "studyStartOn": "Start studying on {{date}}",
+  "clearDate": "Remove date"
+ },
+ "fi": {
+  "titleNeeded": "Lisää otsikko.",
+  "courseNeeded": "Valitse kurssi.",
+  "typeNeeded": "Nimeä tyyppi.",
+  "dateNeeded": "Valitse kokeen päivä.",
+  "everyN": "Joka N. viikko",
+  "weeksApart": "Viikkojen väli",
+  "editAssignment": "Muokkaa tehtävää",
+  "editExam": "Muokkaa koetta",
+  "studyStartOn": "Aloita opiskelu {{date}}",
+  "clearDate": "Poista päivä"
+ },
+ "fr": {
+  "titleNeeded": "Ajoutez un titre.",
+  "courseNeeded": "Choisissez un cours.",
+  "typeNeeded": "Nommez le type.",
+  "dateNeeded": "Choisissez la date de l'examen.",
+  "everyN": "Toutes les N semaines",
+  "weeksApart": "Semaines d'intervalle",
+  "editAssignment": "Modifier le devoir",
+  "editExam": "Modifier l'examen",
+  "studyStartOn": "Commencer à réviser le {{date}}",
+  "clearDate": "Retirer la date"
+ },
+ "de": {
+  "titleNeeded": "Gib einen Titel ein.",
+  "courseNeeded": "Wähle einen Kurs.",
+  "typeNeeded": "Benenne die Art.",
+  "dateNeeded": "Wähle das Prüfungsdatum.",
+  "everyN": "Alle N Wochen",
+  "weeksApart": "Wochen Abstand",
+  "editAssignment": "Aufgabe bearbeiten",
+  "editExam": "Prüfung bearbeiten",
+  "studyStartOn": "Lernbeginn am {{date}}",
+  "clearDate": "Datum entfernen"
+ },
+ "es": {
+  "titleNeeded": "Añade un título.",
+  "courseNeeded": "Elige un curso.",
+  "typeNeeded": "Nombra el tipo.",
+  "dateNeeded": "Elige la fecha del examen.",
+  "everyN": "Cada N semanas",
+  "weeksApart": "Semanas de intervalo",
+  "editAssignment": "Editar tarea",
+  "editExam": "Editar examen",
+  "studyStartOn": "Empieza a estudiar el {{date}}",
+  "clearDate": "Quitar fecha"
+ },
+ "zh": {
+  "titleNeeded": "请输入标题。",
+  "courseNeeded": "请选择课程。",
+  "typeNeeded": "请填写类型名称。",
+  "dateNeeded": "请选择考试日期。",
+  "everyN": "每 N 周",
+  "weeksApart": "间隔周数",
+  "editAssignment": "编辑作业",
+  "editExam": "编辑考试",
+  "studyStartOn": "从 {{date}} 开始复习",
+  "clearDate": "移除日期"
+ },
+ "hi": {
+  "titleNeeded": "शीर्षक जोड़ें।",
+  "courseNeeded": "कोर्स चुनें।",
+  "typeNeeded": "प्रकार का नाम लिखें।",
+  "dateNeeded": "परीक्षा की तारीख चुनें।",
+  "everyN": "हर N सप्ताह",
+  "weeksApart": "सप्ताहों का अंतर",
+  "editAssignment": "असाइनमेंट संपादित करें",
+  "editExam": "परीक्षा संपादित करें",
+  "studyStartOn": "{{date}} से पढ़ाई शुरू करें",
+  "clearDate": "तारीख हटाएँ"
+ },
+ "pt": {
+  "titleNeeded": "Adicione um título.",
+  "courseNeeded": "Escolha uma disciplina.",
+  "typeNeeded": "Dê um nome ao tipo.",
+  "dateNeeded": "Escolha a data da prova.",
+  "everyN": "A cada N semanas",
+  "weeksApart": "Semanas de intervalo",
+  "editAssignment": "Editar tarefa",
+  "editExam": "Editar prova",
+  "studyStartOn": "Comece a estudar em {{date}}",
+  "clearDate": "Remover data"
+ },
+ "id": {
+  "titleNeeded": "Tambahkan judul.",
+  "courseNeeded": "Pilih mata pelajaran.",
+  "typeNeeded": "Beri nama jenisnya.",
+  "dateNeeded": "Pilih tanggal ujian.",
+  "everyN": "Setiap N minggu",
+  "weeksApart": "Jarak (minggu)",
+  "editAssignment": "Edit tugas",
+  "editExam": "Edit ujian",
+  "studyStartOn": "Mulai belajar pada {{date}}",
+  "clearDate": "Hapus tanggal"
+ },
+ "ar": {
+  "titleNeeded": "أضف عنوانًا.",
+  "courseNeeded": "اختر مقررًا.",
+  "typeNeeded": "اكتب اسم النوع.",
+  "dateNeeded": "اختر تاريخ الامتحان.",
+  "everyN": "كل N أسابيع",
+  "weeksApart": "الفاصل بالأسابيع",
+  "editAssignment": "تعديل الواجب",
+  "editExam": "تعديل الامتحان",
+  "studyStartOn": "ابدأ المذاكرة في {{date}}",
+  "clearDate": "إزالة التاريخ"
+ }
+}
