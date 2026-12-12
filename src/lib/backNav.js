@@ -10,3 +10,20 @@ export function backStep(view, dialogOpen) {
   if (view === "status") return COURSE_BACK;
   return view === "actions" ? "exit" : { type: "SET_VIEW", view: "actions" };
 }
+
+// Layers above the page close first, one per Back, the same as Esc (#378, and
+// the #387 review): the confirm dialog (cancel), a kit sheet or form (a form's
+// own close, so a changed form asks "Discard changes?"), a Settings subpage.
+// Each pushes itself when it opens, so the newest is on top; only with none
+// open does backStep move the page.
+const layers = [];
+export function pushBackLayer(fn) {
+  layers.push(fn);
+  return () => layers.includes(fn) && layers.splice(layers.lastIndexOf(fn), 1);
+}
+/** Back on the topmost layer; false when there is none (App then runs backStep). */
+export function runBackLayers() {
+  const top = layers.at(-1);
+  top?.();
+  return !!top;
+}
