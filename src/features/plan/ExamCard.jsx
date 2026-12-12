@@ -2,7 +2,7 @@ import { useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Pencil } from "lucide-react";
 import { fmtDate, fmtDateFull } from "../../lib/dates.js";
-import { DIFFICULTY_COLORS } from "../../lib/examDifficulty.js";
+import { DIFFICULTY_COLORS, LEVEL_NAME, examLevel } from "../../lib/examDifficulty.js";
 import { daysUntil, studyStartDate, urgencyColor, examUrgencyLabel } from "../../lib/deadlines.js";
 import { enterSubmit } from "../../lib/imeSubmit.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
@@ -27,7 +27,8 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);
-  const diff=exam.difficulty||"medium"; const topics=exam.topics||[];
+  // #389: a 1–5 level lights the pill of its nearest name.
+  const diff=LEVEL_NAME[examLevel(exam)]; const topics=exam.topics||[];
   const doneCnt=topics.filter(t=>t.done).length;
   const pct=topics.length>0?Math.round((doneCnt/topics.length)*100):0;
   const progressColor=pct===100?"var(--success)":pct>50?"var(--warning)":"var(--danger)";
@@ -45,7 +46,7 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
         <div className="exam-card-meta">
           {course&&<span className="asgn-course" style={{background:course.color+"18",color:course.color}}>{course.name}</span>}
           <span className="tag tag-exam">{t('av.ec.examTag')}</span>
-          {exam.dueDate&&<span style={{fontFamily:"var(--font-mono)",fontSize:11,fontWeight:500,color:exam.done?"var(--muted2)":urgencyColor(days)}}>{fmtDate(exam.dueDate,t)} · {examUrgencyLabel(days,t)}</span>}
+          {exam.dueDate&&<span style={{fontFamily:"var(--font-mono)",fontSize:11,fontWeight:500,color:exam.done?"var(--muted2)":urgencyColor(days)}}>{fmtDate(exam.dueDate,t)}{exam.examTime&&` ${exam.examTime}`} · {examUrgencyLabel(days,t)}</span>}
         </div>
         {topics.length>0&&<div className="exam-header-progress"><div className="exam-header-progress-track"><div className="exam-header-progress-fill" style={{width:pct+"%",background:progressColor}}/></div><span className="exam-header-progress-txt">{t('av.ec.topicsCount',{done:doneCnt,total:topics.length})}{pct===100?" ✓":""}</span></div>}
       </div>

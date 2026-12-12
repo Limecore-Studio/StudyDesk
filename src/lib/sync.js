@@ -13,6 +13,7 @@ import { selectAll } from './selectAll.js';
 import { pushStamp, recordPull } from './editStamp.js';
 import { stampNow } from './serverClock.js';
 import { dueTimeToSql } from './dueAt.js';
+import { LEVEL_NAME, NAME_LEVEL } from './examDifficulty.js';
 import { toLocalISO } from './dates.js';
 import { isPageStale } from './deviceOwner.js';
 import { TABLE_KEYS } from './liveHints.js';
@@ -403,24 +404,31 @@ export async function deleteAssignment(id) {
   if (error) throw error;
 }
 
-export async function upsertExam({ id, courseId, title, dueDate, difficulty, notes, done, topics, updatedAt }) {
+export async function upsertExam({ id, courseId, title, dueDate, difficulty, level, examTime, studyStart, notes, done, topics, updatedAt }) {
   if (!courseId) throw new Error('courseId is required (exam must reference a course)');
   const userId = await currentUserId();
-  const { error } = await supabase.from('exams').upsert({
+  // #389: the 1–5 level, with the name kept in step for older builds and NCC
+  // (the server trigger does the same for writes from those builds).
+  const lv = level || NAME_LEVEL[difficulty] || null;
+  await upsertTolerant('exams', {
     id,
     user_id: userId,
     subject_id: courseId,
     title,
     due_date: dueDate || null,
-    difficulty: difficulty ?? null,
+    difficulty: lv ? LEVEL_NAME[lv] : difficulty ?? null,
+    // From 20261212_exam_time_difficulty_start.sql. Until it is applied the
+    // tolerant upsert drops these three and keeps the row.
+    difficulty_level: lv,
+    exam_time: dueTimeToSql(examTime),
+    study_start: studyStart || null,
     notes: notes || null,
     done: Boolean(done),
     // Topics ride along inside the exam row. Guard the shape: a corrupt local
     // value would otherwise fail the jsonb column and block the whole push.
     topics: Array.isArray(topics) ? topics : [],
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['difficulty_level', 'exam_time', 'study_start']);
   return id;
 }
 

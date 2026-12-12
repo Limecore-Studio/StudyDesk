@@ -53,7 +53,8 @@ export function diffPushes(prev, next, state, stamps) {
     const e = examsById.get(id);
     if (!e?.courseId) continue;
     if (isInSync('exams', e, stamps)) continue;
-    out.push({ kind: 'upsert_exam', payload: { id, courseId: e.courseId, title: e.title, dueDate: e.dueDate, difficulty: e.difficulty, notes: e.notes, done: e.done, topics: e.topics, updatedAt: e.updatedAt } });
+    // The exam itself: upsertExam (sync.js) picks the columns it sends (#389).
+    out.push({ kind: 'upsert_exam', payload: e });
   }
   for (const id of prev.exams.keys()) {
     if (!next.exams.has(id) && !isRemoteTombstone('exams', id, stamps)) out.push({ kind: 'delete_exam', payload: { id } });
