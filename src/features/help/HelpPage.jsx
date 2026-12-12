@@ -41,7 +41,7 @@ const css = `
 .hp-open:focus-visible,.hp :focus-visible{outline:2px solid var(--text);outline-offset:2px;}
 `;
 
-export default function HelpPage({ go, onTour, onClose }) {
+export default function HelpPage({ go, onTour, onAnchor, onClose }) {
   const { t } = useTranslation();
   const closeRef = useRef(null);
   useEffect(() => {
@@ -54,7 +54,8 @@ export default function HelpPage({ go, onTour, onClose }) {
   const open = (e) => {
     onClose();
     if (e.place) { go(e.place); return; }
-    // A section further down Settings: after the dialog has gone.
+    // A section further down Settings: Settings opens its page (#378).
+    if (onAnchor) { onAnchor(e.anchor); return; }
     requestAnimationFrame(() => document.getElementById(e.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const seen = readTourStatus() === 'done';
