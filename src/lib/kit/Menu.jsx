@@ -13,7 +13,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.jsx';
-import { filterOptions, moveIndex } from './logic.js';
+import { filterOptions, moveIndex, pickItem } from './logic.js';
+import { pushBackLayer } from '../backNav.js';
 import { rowKeyHandler, useSwipeDelete } from './hooks.js';
 import { compositionTracking, isComposing } from '../imeSubmit.js';
 import '../../i18n/kitStrings.js';
@@ -66,6 +67,9 @@ export function Menu({ anchorRef, items, onClose, width, search, searchLabel, ro
     if (placed) (search ? inputRef.current : ref.current)?.focus({ preventScroll: true });
   }, [placed, search]);
 
+  // Android Back closes the menu, as Esc does.
+  useEffect(() => pushBackLayer(() => close()), [close]);
+
   useEffect(() => {
     const away = (e) => {
       if (!ref.current?.contains(e.target) && !anchorRef.current?.contains(e.target)) close(false);
@@ -78,7 +82,7 @@ export function Menu({ anchorRef, items, onClose, width, search, searchLabel, ro
     ref.current?.querySelector('[data-active=true]')?.scrollIntoView?.({ block: 'nearest' });
   }, [active, pos]);
 
-  const pick = (item) => { if (item && !item.disabled) { item.onSelect(); close(); } };
+  const pick = (item) => pickItem(item, close);
   const onKey = (e) => {
     // The search field may be mid-composition (Chinese, Hindi…): its Enter and arrows belong to the IME.
     if (isComposing(e, e.currentTarget)) return;

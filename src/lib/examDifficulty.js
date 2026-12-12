@@ -1,7 +1,7 @@
 // Exam difficulty — how many days before the exam the study plan starts, and
 // the colour each level is shown in.
 //
-// Pulled out of App.jsx (SD-6) because both the AddExamModal (now in
+// Pulled out of App.jsx (SD-6) because both the exam form (now PlanForms.jsx in
 // features/plan) and ExamCard (still in App.jsx) need them, and a component
 // file cannot export constants under react-refresh/only-export-components.
 

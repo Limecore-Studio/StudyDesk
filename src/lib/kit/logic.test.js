@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { needsSearch, filterOptions, moveIndex, quickDates, fieldDate, isDirty, stepValue, firstError } from './logic.js';
+import { needsSearch, filterOptions, moveIndex, quickDates, fieldDate, isDirty, stepValue, firstError, pickItem } from './logic.js';
 
 const opts = (n) => Array.from({ length: n }, (_, i) => ({ value: i, label: `Course ${i}` }));
 
@@ -56,5 +56,20 @@ describe('kit logic', () => {
   it('finds the first field with an error in form order', () => {
     expect(firstError({ title: '', date: 'Pick a date', course: 'Pick a course' }, ['title', 'course', 'date'])).toBe('course');
     expect(firstError({})).toBe(null);
+  });
+});
+
+describe('pickItem (menu)', () => {
+  it('closes the menu and refocuses the anchor before running the action', () => {
+    const log = [];
+    const close = () => log.push('close');
+    expect(pickItem({ onSelect: () => log.push('action') }, close)).toBe(true);
+    expect(log).toEqual(['close', 'action']);
+  });
+  it('does nothing for a disabled or missing item', () => {
+    const log = [];
+    expect(pickItem({ disabled: true, onSelect: () => log.push('action') }, () => log.push('close'))).toBe(false);
+    expect(pickItem(undefined, () => log.push('close'))).toBe(false);
+    expect(log).toEqual([]);
   });
 });
