@@ -1,7 +1,12 @@
 -- StudyDesk v1.24 (#389, owner decision 2026-12-11): exams get a time, a 1–5
 -- difficulty and an editable "Start studying" date (design pass 2, frame F4).
 --
--- ── NOT APPLIED. Owner approval first, then the lead applies it. ──────────
+-- ── APPLIED 2026-12-12, with the owner's approval ────────────────────────
+-- Live as `exam_time_difficulty_start`, exactly as drafted (applied by the
+-- lead). Backfill checked after: easy 196 → 1, medium 530 → 3, hard 212 → 4,
+-- brutal 155 → 5; the 34 rows with no difficulty untouched; updated_at kept
+-- (no row stamped that day). Security advisors: nothing new.
+-- The app keeps its PGRST204-tolerant upsert for these columns anyway.
 --
 -- ── Additive only, per `P1` ──────────────────────────────────────────────
 --

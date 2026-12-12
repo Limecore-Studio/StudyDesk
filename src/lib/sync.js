@@ -417,8 +417,8 @@ export async function upsertExam({ id, courseId, title, dueDate, difficulty, lev
     title,
     due_date: dueDate || null,
     difficulty: lv ? LEVEL_NAME[lv] : difficulty ?? null,
-    // From 20261212_exam_time_difficulty_start.sql. Until it is applied the
-    // tolerant upsert drops these three and keeps the row.
+    // From 20261212_exam_time_difficulty_start.sql (applied 2026-12-12). The
+    // tolerant upsert stays: a database without them drops these, not the row.
     difficulty_level: lv,
     exam_time: dueTimeToSql(examTime),
     study_start: studyStart || null,
