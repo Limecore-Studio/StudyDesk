@@ -58,7 +58,7 @@ import { enterSubmit } from "./lib/imeSubmit.js";
 import { rehydrateState } from "./app/rehydrate.js";
 import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
 import { useTimerTick } from "./app/useTimerTick.js";
-import { backStep, runBackHook } from "./lib/backNav.js";
+import { backStep, runBackLayers } from "./lib/backNav.js";
 import { usePersistState } from "./app/usePersistState.js";
 import { useGradeScaleSync } from "./app/useGradeScaleSync.js";
 import { useReminders } from "./app/useReminders.js";
@@ -982,7 +982,7 @@ export default function App() {
   useEffect(() => {
     // StudyDesk#380: the steps are lib/backNav.js; a course page goes back to Plan.
     const handler = CapApp.addListener("backButton", () => {
-      if (runBackHook()) return;
+      if (runBackLayers()) return; // a confirm, sheet, form or Settings page closes first (#387)
       const step = backStep(state.view, Boolean(showAddCourse||showAddAsgn||showAddExam||editingCourse));
       if (step === "close") {
         setShowAddCourse(false); setShowAddAsgn(false); setShowAddExam(false); setEditingCourse(null);

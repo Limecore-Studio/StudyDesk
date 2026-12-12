@@ -20,6 +20,7 @@ import { useShellTier } from '../useShell.js';
 import { useConfirm } from '../useConfirm.js';
 import { resolveVariant } from './logic.js';
 import { FOCUSABLE, trapTab } from '../focusTrap.js';
+import { pushBackLayer } from '../backNav.js';
 import '../../i18n/kitStrings.js';
 import './kit.css';
 
@@ -45,10 +46,11 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
     if (!isOpen) return undefined;
     const back = document.activeElement;
     markOverlay(1);
+    const popLayer = pushBackLayer(() => closeRef.current?.());
     const el = ref.current;
     const first = el?.querySelector('.kit-sheet-body')?.querySelector(FOCUSABLE) || el?.querySelector('[aria-pressed=true]') || el?.querySelector(FOCUSABLE) || el;
     first?.focus({ preventScroll: true });
-    return () => { markOverlay(-1); if (back?.isConnected) back.focus?.({ preventScroll: true }); };
+    return () => { popLayer(); markOverlay(-1); if (back?.isConnected) back.focus?.({ preventScroll: true }); };
   }, [isOpen]);
 
   const onKeyDown = useCallback((e) => {

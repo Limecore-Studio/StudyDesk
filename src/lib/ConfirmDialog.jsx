@@ -31,6 +31,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { ConfirmContext } from './useConfirm.js';
 import { trapStep } from './trapStep.js';
+import { pushBackLayer } from './backNav.js';
 
 
 export function ConfirmProvider({ children }) {
@@ -71,7 +72,8 @@ export function ConfirmProvider({ children }) {
       }
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    const popLayer = pushBackLayer(() => settle(false)); // Android Back cancels, as Esc does
+    return () => { window.removeEventListener('keydown', onKey, true); popLayer(); };
   }, [pending, settle]);
 
   const value = useMemo(() => confirm, [confirm]);

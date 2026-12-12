@@ -51,7 +51,7 @@ import { Switch, Segmented } from '../../lib/kit/Fields.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { useShellTier } from '../../lib/useShell.js';
-import { setBackHook } from '../../lib/backNav.js';
+import { pushBackLayer } from '../../lib/backNav.js';
 import '../../i18n/settingsPageStrings.js'; // sv3.* (loaded on demand)
 import '../../i18n/kitStrings.js'; // kit.back
 import { TimeField, PickerField } from '../../lib/kit/Pickers.jsx';
@@ -460,8 +460,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   const show = (p) => page === p;
   useEffect(() => {
     if (wide || !pageSel) return undefined;
-    setBackHook(() => { setPage(null); return true; });
-    return () => setBackHook(null);
+    return pushBackLayer(() => setPage(null));
   }, [wide, pageSel]);
   // A new page starts at its top.
   useEffect(() => { document.querySelector('.sv3-page')?.scrollIntoView?.({ block: 'start' }); }, [pageSel]);
