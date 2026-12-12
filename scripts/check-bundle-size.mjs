@@ -35,7 +35,15 @@ import { fileURLToPath } from 'node:url';
 // StudyDesk#341 (i18n pass): StorageAlert went lazy, so startup fell to
 // 659.69 KiB (675,525 B) even with the per-language units; lowered to that,
 // rounded up to the next 0.1 KiB.
-const BUDGET_KIB = 659.7;
+// v1.24 polish (#378 review): owner-approved 2026-12-12 (Android Back layer
+// stack), limecore registry. Startup before 675,463 B, after 675,566 B
+// (+103 B); budget = measured + the 69 B headroom = 675,635 B = 659.80 KiB.
+// A raise of its own, not part of the 2 KB header/dialog allowance.
+// v1.24 polish (#381, PR #390): owner-approved 2026-12-12 (kit menu fix and
+// the assignment/exam forms on the kit), limecore registry. Startup before
+// 675,566 B, after 675,586 B (+20 B); budget = measured + 69 B = 675,655 B,
+// written as 659.82 KiB (675,655.7 B).
+const BUDGET_KIB = 659.82;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
