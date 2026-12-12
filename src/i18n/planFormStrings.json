@@ -8,8 +8,13 @@
   "weeksApart": "Weeks apart",
   "editAssignment": "Edit assignment",
   "editExam": "Edit exam",
-  "studyStartOn": "Start studying on {{date}}",
-  "clearDate": "Remove date"
+  "clearDate": "Remove date",
+  "difficulty15": "Difficulty (1–5)",
+  "leadTime": "Studying starts {{days}} before the exam",
+  "startStudying": "Start studying",
+  "startFromLevel": "Set by the difficulty. Pick a day to change it.",
+  "useLevelDate": "Use the difficulty's date",
+  "startAfterExam": "Pick a day on or before the exam."
  },
  "fi": {
   "titleNeeded": "Lisää otsikko.",
@@ -20,8 +25,13 @@
   "weeksApart": "Viikkojen väli",
   "editAssignment": "Muokkaa tehtävää",
   "editExam": "Muokkaa koetta",
-  "studyStartOn": "Aloita opiskelu {{date}}",
-  "clearDate": "Poista päivä"
+  "clearDate": "Poista päivä",
+  "difficulty15": "Vaikeus (1–5)",
+  "leadTime": "Opiskelu alkaa {{days}} ennen koetta",
+  "startStudying": "Aloita opiskelu",
+  "startFromLevel": "Vaikeuden mukaan. Valitse päivä muuttaaksesi.",
+  "useLevelDate": "Käytä vaikeuden mukaista päivää",
+  "startAfterExam": "Valitse koepäivä tai sitä aiempi päivä."
  },
  "fr": {
   "titleNeeded": "Ajoutez un titre.",
@@ -32,8 +42,13 @@
   "weeksApart": "Semaines d'intervalle",
   "editAssignment": "Modifier le devoir",
   "editExam": "Modifier l'examen",
-  "studyStartOn": "Commencer à réviser le {{date}}",
-  "clearDate": "Retirer la date"
+  "clearDate": "Retirer la date",
+  "difficulty15": "Difficulté (1–5)",
+  "leadTime": "Les révisions commencent {{days}} avant l'examen",
+  "startStudying": "Commencer à réviser",
+  "startFromLevel": "Fixé par la difficulté. Choisissez un jour pour le changer.",
+  "useLevelDate": "Utiliser la date de la difficulté",
+  "startAfterExam": "Choisissez un jour avant ou le jour de l'examen."
  },
  "de": {
   "titleNeeded": "Gib einen Titel ein.",
@@ -44,8 +59,13 @@
   "weeksApart": "Wochen Abstand",
   "editAssignment": "Aufgabe bearbeiten",
   "editExam": "Prüfung bearbeiten",
-  "studyStartOn": "Lernbeginn am {{date}}",
-  "clearDate": "Datum entfernen"
+  "clearDate": "Datum entfernen",
+  "difficulty15": "Schwierigkeit (1–5)",
+  "leadTime": "Das Lernen beginnt {{days}} vor der Prüfung",
+  "startStudying": "Lernbeginn",
+  "startFromLevel": "Nach der Schwierigkeit. Wähle einen Tag, um ihn zu ändern.",
+  "useLevelDate": "Datum der Schwierigkeit verwenden",
+  "startAfterExam": "Wähle einen Tag bis zum Prüfungstag."
  },
  "es": {
   "titleNeeded": "Añade un título.",
@@ -56,8 +76,13 @@
   "weeksApart": "Semanas de intervalo",
   "editAssignment": "Editar tarea",
   "editExam": "Editar examen",
-  "studyStartOn": "Empieza a estudiar el {{date}}",
-  "clearDate": "Quitar fecha"
+  "clearDate": "Quitar fecha",
+  "difficulty15": "Dificultad (1–5)",
+  "leadTime": "El estudio empieza {{days}} antes del examen",
+  "startStudying": "Empezar a estudiar",
+  "startFromLevel": "Según la dificultad. Elige un día para cambiarlo.",
+  "useLevelDate": "Usar la fecha de la dificultad",
+  "startAfterExam": "Elige un día hasta el del examen."
  },
  "zh": {
   "titleNeeded": "请输入标题。",
@@ -68,8 +93,13 @@
   "weeksApart": "间隔周数",
   "editAssignment": "编辑作业",
   "editExam": "编辑考试",
-  "studyStartOn": "从 {{date}} 开始复习",
-  "clearDate": "移除日期"
+  "clearDate": "移除日期",
+  "difficulty15": "难度（1–5）",
+  "leadTime": "考前 {{days}} 开始复习",
+  "startStudying": "开始复习",
+  "startFromLevel": "按难度设定。选择日期可更改。",
+  "useLevelDate": "使用难度对应的日期",
+  "startAfterExam": "请选择考试当天或之前的日期。"
  },
  "hi": {
   "titleNeeded": "शीर्षक जोड़ें।",
@@ -80,8 +110,13 @@
   "weeksApart": "सप्ताहों का अंतर",
   "editAssignment": "असाइनमेंट संपादित करें",
   "editExam": "परीक्षा संपादित करें",
-  "studyStartOn": "{{date}} से पढ़ाई शुरू करें",
-  "clearDate": "तारीख हटाएँ"
+  "clearDate": "तारीख हटाएँ",
+  "difficulty15": "कठिनाई (1–5)",
+  "leadTime": "पढ़ाई परीक्षा से {{days}} पहले शुरू होती है",
+  "startStudying": "पढ़ाई शुरू करें",
+  "startFromLevel": "कठिनाई के अनुसार। बदलने के लिए दिन चुनें।",
+  "useLevelDate": "कठिनाई वाली तारीख़ इस्तेमाल करें",
+  "startAfterExam": "परीक्षा के दिन या उससे पहले का दिन चुनें।"
  },
  "pt": {
   "titleNeeded": "Adicione um título.",
@@ -92,8 +127,13 @@
   "weeksApart": "Semanas de intervalo",
   "editAssignment": "Editar tarefa",
   "editExam": "Editar prova",
-  "studyStartOn": "Comece a estudar em {{date}}",
-  "clearDate": "Remover data"
+  "clearDate": "Remover data",
+  "difficulty15": "Dificuldade (1–5)",
+  "leadTime": "O estudo começa {{days}} antes da prova",
+  "startStudying": "Começar a estudar",
+  "startFromLevel": "Definido pela dificuldade. Escolha um dia para mudar.",
+  "useLevelDate": "Usar a data da dificuldade",
+  "startAfterExam": "Escolha um dia até o da prova."
  },
  "id": {
   "titleNeeded": "Tambahkan judul.",
@@ -104,8 +144,13 @@
   "weeksApart": "Jarak (minggu)",
   "editAssignment": "Edit tugas",
   "editExam": "Edit ujian",
-  "studyStartOn": "Mulai belajar pada {{date}}",
-  "clearDate": "Hapus tanggal"
+  "clearDate": "Hapus tanggal",
+  "difficulty15": "Tingkat kesulitan (1–5)",
+  "leadTime": "Belajar dimulai {{days}} sebelum ujian",
+  "startStudying": "Mulai belajar",
+  "startFromLevel": "Mengikuti tingkat kesulitan. Pilih hari untuk mengubahnya.",
+  "useLevelDate": "Pakai tanggal dari tingkat kesulitan",
+  "startAfterExam": "Pilih hari sebelum atau pada hari ujian."
  },
  "ar": {
   "titleNeeded": "أضف عنوانًا.",
@@ -116,7 +161,12 @@
   "weeksApart": "الفاصل بالأسابيع",
   "editAssignment": "تعديل الواجب",
   "editExam": "تعديل الامتحان",
-  "studyStartOn": "ابدأ المذاكرة في {{date}}",
-  "clearDate": "إزالة التاريخ"
+  "clearDate": "إزالة التاريخ",
+  "difficulty15": "الصعوبة (1–5)",
+  "leadTime": "تبدأ المذاكرة قبل الاختبار بـ {{days}}",
+  "startStudying": "بدء المذاكرة",
+  "startFromLevel": "حسب الصعوبة. اختر يومًا لتغييره.",
+  "useLevelDate": "استخدام تاريخ الصعوبة",
+  "startAfterExam": "اختر يومًا في يوم الاختبار أو قبله."
  }
 }
