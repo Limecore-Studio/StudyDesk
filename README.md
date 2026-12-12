@@ -128,6 +128,29 @@ version and changelog.
 channel. The app is built to be F-Droid hostable by design; see the section
 below.
 
+## Official distribution and third-party builds
+
+StudyDesk is developed and maintained by Limecore Studio.
+
+The official releases are distributed through the following channels:
+
+- **Android:** [F-Droid](https://f-droid.org/packages/com.StudyDesk.app/)
+- **Android and desktop:** [GitHub Releases](https://github.com/Limecore-Studio/StudyDesk/releases)
+
+StudyDesk is open source under the MIT License. Redistribution, modification and independent builds are permitted under its terms.
+
+However, permission to redistribute the software does not establish an official relationship with Limecore Studio.
+
+Any version distributed outside the official channels listed above is an independent third-party redistribution unless explicitly announced or linked by the project.
+
+Third-party redistributions are not operated, verified, maintained or endorsed by Limecore Studio. They may differ from official releases, contain modifications, use different signing keys or be outdated.
+
+Limecore Studio has no control over third-party distribution websites, their advertising, redirects, download processes, update mechanisms or privacy practices.
+
+Third parties must not misrepresent independent builds as official releases or imply affiliation, sponsorship or endorsement by Limecore Studio.
+
+For authenticity and security, users should obtain official releases through the links provided above.
+
 ---
 
 ## Privacy & Google sign-in (transparency)
