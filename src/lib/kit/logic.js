@@ -85,3 +85,16 @@ export function resolveVariant(variant, tier) {
   if (variant && variant !== 'auto') return tier === 'phone' && (variant === 'dialog' || variant === 'side') ? 'sheet' : variant;
   return tier === 'phone' ? 'sheet' : 'dialog';
 }
+
+/**
+ * Picking a menu item: close the menu and give focus back to its anchor
+ * first, then run the action. The other way round, an action that opens the
+ * confirm dialog saved the menu item as its opener, the item then unmounted,
+ * and focus was lost when the confirm closed (found in NCC's browser check).
+ */
+export function pickItem(item, close) {
+  if (!item || item.disabled) return false;
+  close();
+  item.onSelect();
+  return true;
+}
