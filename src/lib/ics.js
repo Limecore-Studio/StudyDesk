@@ -105,13 +105,20 @@ export function buildIcs(state, opts = {}) {
   };
 
   let count = 0;
-  const addEvent = ({ kind, id, title, iso, courseName, description, categories }) => {
+  const addEvent = ({ kind, id, title, iso, time, courseName, description, categories }) => {
     if (!iso) return;
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${uid(kind, id)}`);
     lines.push(`DTSTAMP:${dtstamp}`);
-    lines.push(`DTSTART;VALUE=DATE:${dateValue(iso)}`);
-    lines.push(`DTEND;VALUE=DATE:${nextDateValue(iso)}`);
+    if (time) {
+      // #392: an exam with a time (#389) is a timed event at that wall-clock
+      // time, FLOATING like the commitments below (no Z, no TZID). With no
+      // known length it has no DTEND: RFC 5545 reads that as a moment.
+      lines.push(`DTSTART:${dateValue(iso)}T${time.replace(':', '').slice(0, 4)}00`);
+    } else {
+      lines.push(`DTSTART;VALUE=DATE:${dateValue(iso)}`);
+      lines.push(`DTEND;VALUE=DATE:${nextDateValue(iso)}`);
+    }
     lines.push(`SUMMARY:${esc(courseName ? `${title} — ${courseName}` : title)}`);
     if (description) lines.push(`DESCRIPTION:${esc(description)}`);
     if (categories) lines.push(`CATEGORIES:${esc(categories)}`);
@@ -129,6 +136,7 @@ export function buildIcs(state, opts = {}) {
       id: e.id,
       title: e.title,
       iso: e.dueDate,
+      time: /^\d\d:\d\d/.test(e.examTime || '') ? e.examTime : '',
       courseName: nameOf(e.courseId),
       description: e.notes || '',
       categories: 'StudyDesk,Exam',
