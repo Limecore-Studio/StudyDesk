@@ -343,8 +343,7 @@ html[data-theme="slate"] :where(.course-card, .exam-card) {
    The free theme's 13px row titles would land under it, so the display face
    is nudged up wherever it carries an item title. */
 [data-theme="slate"] .course-card-name,
-[data-theme="slate"] .exam-card-title,
-[data-theme="slate"] .cdv-name { font-size: 16px; line-height: 1.25; }
+[data-theme="slate"] .exam-card-title { font-size: 16px; line-height: 1.25; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    SHARED — theme picker rows in Settings
@@ -482,7 +481,7 @@ html[data-theme="stacks"] *::after { border-radius: 0; }
 /* Anything that names a thing is set in the slab; anything a clerk would have
    typed stays in the typewriter, which is where `--font-sans` already points. */
 html[data-theme="stacks"] :where(
-  .asgn-title, .exam-card-title, .course-card-name, .cdv-name,
+  .asgn-title, .exam-card-title, .course-card-name,
   .topbar-title, .sidebar-wordmark, h1, h2, h3
 ) {
   font-family: var(--font-display);
