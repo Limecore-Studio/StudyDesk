@@ -638,6 +638,8 @@
   .cal-chip.is-session { background: var(--border2); }
   .cal-chip-label, .cal-pip, .cal-more { display: none; }
   /* #381 (C3): the dots' legend, and break days shaded like the break band. */
+  .cal .cal-dow-full { display: none; }
+  .cal .cal-dow-narrow { display: inline; }
   .cal .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 4px 2px; font-size: 11px; color: var(--muted); }
   .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .cal-lg { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
@@ -803,6 +805,7 @@
 }
 .cal-band.is-break::before { display: none; }
 .cal-legend { display: none; }
+.cal-dow-narrow { display: none; }
 .cal-cell.on-break { background: var(--surface2, var(--surface)); }
 .cal-cell.on-break .cal-daynum { color: var(--muted2); }
 .cal-agenda-break {
