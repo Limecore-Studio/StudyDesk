@@ -27,6 +27,9 @@
 .pomo-presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
 .pomo-preset-btn{font-family:var(--font-mono);font-size:10px;padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.1s;letter-spacing:0.05em;}
 .pomo-preset-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+/* #381 (E1): chips are touch targets; Custom sits with them. */
+.pomo-preset-btn,.pomo-preset-input{min-height:36px;}
+.pomo-preset-btn:disabled{opacity:0.35;cursor:not-allowed;}
 /* 2a — free-form focus length. Styled as a pill so it sits in the preset row
    as a peer rather than as a form control that wandered in. */
 .pomo-preset-input{font-family:var(--font-mono);font-size:10px;padding:6px 10px;border-radius:20px;border:1px dashed var(--border2);background:transparent;color:var(--text);width:58px;text-align:center;letter-spacing:0.05em;transition:border-color var(--t-fast,120ms);}
