@@ -89,7 +89,7 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
       <div className={`tt-term${term.id === selectedId ? ' selected' : ''} lvl-${term.level}`} style={{ '--tt-depth': depth }}>
         <button type="button" className="tt-term-main" onClick={() => onSelect(term.id)}>
           <span className="tt-term-level">{t(`tt.level.${term.level}`)}</span>
-          <span className="tt-term-name">{term.name}</span>
+          <span className="tt-term-name"><bdi>{term.name}</bdi></span>
           {range && (
             // `title` keeps the exact ISO dates one hover away — the compact
             // form is for scanning, not for checking a boundary.
@@ -653,7 +653,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
           the term on screen, and open in a sheet. */}
       <button type="button" className="tt-terms-row" onClick={() => setTermsOpen(true)}>
         <span className="tt-terms-row-label">{t('pf.termsBreaks')}</span>
-        {selected && <span className="tt-terms-row-value">{selected.name}</span>}
+        {selected && <span className="tt-terms-row-value"><bdi>{selected.name}</bdi></span>}
         <Icon name="chevRight" className="kit-flip" />
       </button>
       {termsOpen && (
@@ -700,7 +700,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
             <>
               <div className="tt-main-head">
                 <div>
-                  <div className="tt-main-title">{selected.name}</div>
+                  <div className="tt-main-title"><bdi>{selected.name}</bdi></div>
                   <div className="tt-main-sub">
                     {t(`tt.level.${selected.level}`)}
                     {range.from && <span> · {range.to ? fmtDateRange(range.from, range.to) : `${fmtDateRange(range.from)} → ${t('tt.openEnded')}`}</span>}
