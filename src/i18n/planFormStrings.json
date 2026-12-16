@@ -30,7 +30,9 @@
   "credits_other": "{{count}} credits",
   "backToPlan": "Back to Plan",
   "courseActions": "Course actions",
-  "editCourse": "Edit course"
+  "editCourse": "Edit course",
+  "termsBreaks": "Terms & breaks",
+  "noLessons": "No lessons in this term yet."
  },
  "fi": {
   "titleNeeded": "Lisää otsikko.",
@@ -63,7 +65,9 @@
   "credits_other": "{{count}} op",
   "backToPlan": "Takaisin suunnitelmaan",
   "courseActions": "Kurssin toiminnot",
-  "editCourse": "Muokkaa kurssia"
+  "editCourse": "Muokkaa kurssia",
+  "termsBreaks": "Lukukaudet ja lomat",
+  "noLessons": "Tällä jaksolla ei ole vielä oppitunteja."
  },
  "fr": {
   "titleNeeded": "Ajoutez un titre.",
@@ -96,7 +100,9 @@
   "credits_other": "{{count}} crédits",
   "backToPlan": "Retour au plan",
   "courseActions": "Actions du cours",
-  "editCourse": "Modifier le cours"
+  "editCourse": "Modifier le cours",
+  "termsBreaks": "Périodes et vacances",
+  "noLessons": "Aucun cours dans cette période pour l’instant."
  },
  "de": {
   "titleNeeded": "Gib einen Titel ein.",
@@ -129,7 +135,9 @@
   "credits_other": "{{count}} Credits",
   "backToPlan": "Zurück zum Plan",
   "courseActions": "Kursaktionen",
-  "editCourse": "Kurs bearbeiten"
+  "editCourse": "Kurs bearbeiten",
+  "termsBreaks": "Zeiträume & Ferien",
+  "noLessons": "In diesem Zeitraum gibt es noch keine Stunden."
  },
  "es": {
   "titleNeeded": "Añade un título.",
@@ -162,7 +170,9 @@
   "credits_other": "{{count}} créditos",
   "backToPlan": "Volver al plan",
   "courseActions": "Acciones del curso",
-  "editCourse": "Editar curso"
+  "editCourse": "Editar curso",
+  "termsBreaks": "Periodos y vacaciones",
+  "noLessons": "Aún no hay clases en este periodo."
  },
  "zh": {
   "titleNeeded": "请输入标题。",
@@ -194,7 +204,9 @@
   "credits_other": "{{count}} 学分",
   "backToPlan": "返回计划",
   "courseActions": "课程操作",
-  "editCourse": "编辑课程"
+  "editCourse": "编辑课程",
+  "termsBreaks": "学期与假期",
+  "noLessons": "本学期还没有课程。"
  },
  "hi": {
   "titleNeeded": "शीर्षक जोड़ें।",
@@ -227,7 +239,9 @@
   "credits_other": "{{count}} क्रेडिट",
   "backToPlan": "योजना पर वापस जाएँ",
   "courseActions": "कोर्स के विकल्प",
-  "editCourse": "कोर्स संपादित करें"
+  "editCourse": "कोर्स संपादित करें",
+  "termsBreaks": "सत्र और छुट्टियाँ",
+  "noLessons": "इस सत्र में अभी कोई कक्षा नहीं है।"
  },
  "pt": {
   "titleNeeded": "Adicione um título.",
@@ -260,7 +274,9 @@
   "credits_other": "{{count}} créditos",
   "backToPlan": "Voltar ao plano",
   "courseActions": "Ações do curso",
-  "editCourse": "Editar curso"
+  "editCourse": "Editar curso",
+  "termsBreaks": "Períodos e férias",
+  "noLessons": "Ainda não há aulas neste período."
  },
  "id": {
   "titleNeeded": "Tambahkan judul.",
@@ -292,7 +308,9 @@
   "credits_other": "{{count}} sks",
   "backToPlan": "Kembali ke Rencana",
   "courseActions": "Tindakan mata kuliah",
-  "editCourse": "Edit mata kuliah"
+  "editCourse": "Edit mata kuliah",
+  "termsBreaks": "Semester & libur",
+  "noLessons": "Belum ada pelajaran di periode ini."
  },
  "ar": {
   "titleNeeded": "أضف عنوانًا.",
@@ -329,6 +347,8 @@
   "credits_other": "{{count}} وحدة",
   "backToPlan": "العودة إلى الخطة",
   "courseActions": "إجراءات المقرر",
-  "editCourse": "تعديل المقرر"
+  "editCourse": "تعديل المقرر",
+  "termsBreaks": "الفصول والعطلات",
+  "noLessons": "لا توجد حصص في هذا الفصل بعد."
  }
 }

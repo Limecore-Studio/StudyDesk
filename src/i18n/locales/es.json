@@ -1003,7 +1003,6 @@
     "termSaved": "Periodo guardado",
     "termDeleted": "Periodo eliminado",
     "termDeletedTree": "Periodo eliminado, junto con {{n}} dentro",
-    "pickTerm": "Elige un periodo para ver su horario.",
     "emptyTitle": "Aún no hay periodos",
     "emptyBody": "Añade un curso escolar y dentro sus semestres y periodos. El horario puede colgar de cualquier nivel: de un periodo cuando los horarios difieren, del semestre cuando no.",
     "openEnded": "en curso",

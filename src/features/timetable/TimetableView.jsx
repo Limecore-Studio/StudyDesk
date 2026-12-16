@@ -31,6 +31,10 @@ import '../../styles/timetable.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { attendanceOps } from '../../lib/childDeletes.js';
+import { Sheet } from '../../lib/kit/Overlay.jsx';
+import { EmptyState } from '../../lib/kit/Layout.jsx';
+import { Icon } from '../../lib/kit/icons.jsx';
+import '../../i18n/planFormStrings.js';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -89,7 +93,8 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
           {range && (
             // `title` keeps the exact ISO dates one hover away — the compact
             // form is for scanning, not for checking a boundary.
-            <span className={`tt-term-dates${ownDates ? '' : ' inherited'}`} title={`${from || '…'} → ${to || '…'}`}>
+            // #381 (C4): localised there too, not ISO.
+            <span className={`tt-term-dates${ownDates ? '' : ' inherited'}`} title={from && to ? fmtDateRange(from, to) : fmtDateRange(from || to)}>
               {range}
             </span>
           )}
@@ -502,6 +507,8 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   // the bottom bar is sized for four. Attendance also genuinely belongs
   // *inside* the timetable — it is the same lessons, on real dates.
   const [sub, setSub] = useState('schedule');
+  // #381 (C4): the term tree and the breaks live behind one row.
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const byId = useMemo(() => termIndex(terms), [terms]);
   // Falls back to the first root so the grid has something to show on arrival
@@ -641,43 +648,54 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
 
   return (
     <div className="tt">
+      {/* #381 (C4): the term editor and the breaks sat above the grid at every
+          tier, pushing the week below the fold. They are one row now, naming
+          the term on screen, and open in a sheet. */}
+      <button type="button" className="tt-terms-row" onClick={() => setTermsOpen(true)}>
+        <span className="tt-terms-row-label">{t('pf.termsBreaks')}</span>
+        {selected && <span className="tt-terms-row-value">{selected.name}</span>}
+        <Icon name="chevRight" className="kit-flip" />
+      </button>
+      {termsOpen && (
+        <Sheet title={t('pf.termsBreaks')} onClose={() => setTermsOpen(false)}>
+          <aside className="tt-tree">
+            <div className="section-label">
+              {t('tt.terms')}
+              <button
+                className="btn btn-sm"
+                style={{ marginLeft: 'auto' }}
+                onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}
+              >
+                {t('tt.addYear')}
+              </button>
+            </div>
+            <ul className="tt-roots">
+              {roots.map((r) => (
+                <TermNode
+                  key={r.id} term={r} terms={terms} depth={0}
+                  selectedId={selected?.id} onSelect={(id) => { setSelectedId(id); setTermsOpen(false); }}
+                  onAdd={(parentId, level) => setTermDraft({ parentId, level })}
+                  onEdit={(term) => setTermDraft(term)}
+                  onDelete={removeTerm}
+                  t={t}
+                />
+              ))}
+            </ul>
+            {/* StudyDesk#365: holidays and breaks sit under the terms. */}
+            <BreaksPanel terms={terms} />
+          </aside>
+        </Sheet>
+      )}
       <div className="tt-panes">
-        <aside className="tt-tree">
-          <div className="section-label">
-            {t('tt.terms')}
-            <button
-              className="btn btn-sm"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}
-            >
-              {t('tt.addYear')}
-            </button>
-          </div>
-          {roots.length === 0 && (
+        <section className="tt-main">
+          {!selected && (
             <div className="tt-empty">
               <CalendarRange size={20} strokeWidth={1.5} />
               <div className="tt-empty-title">{t('tt.emptyTitle')}</div>
               <div className="tt-empty-body">{t('tt.emptyBody')}</div>
+              <button className="btn btn-sm" onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}>{t('tt.addYear')}</button>
             </div>
           )}
-          <ul className="tt-roots">
-            {roots.map((r) => (
-              <TermNode
-                key={r.id} term={r} terms={terms} depth={0}
-                selectedId={selected?.id} onSelect={setSelectedId}
-                onAdd={(parentId, level) => setTermDraft({ parentId, level })}
-                onEdit={(term) => setTermDraft(term)}
-                onDelete={removeTerm}
-                t={t}
-              />
-            ))}
-          </ul>
-          {/* StudyDesk#365: holidays and breaks sit under the terms. */}
-          <BreaksPanel terms={terms} />
-        </aside>
-
-        <section className="tt-main">
-          {!selected && <div className="empty">{t('tt.pickTerm')}</div>}
           {selected && (
             <>
               <div className="tt-main-head">
@@ -722,7 +740,11 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                 <Attendance state={state} dispatch={dispatch} session={session} term={selected} />
               )}
 
-              {sub === 'schedule' && <WeekGrid
+              {sub === 'schedule' && entries.length === 0 && (
+                <EmptyState icon="calendar" text={t('pf.noLessons')} actionLabel={t('tt.addLesson')}
+                  onAction={() => setLessonDraft({ weekday: weekStart, startMin: 9 * 60, endMin: 9 * 60 + DEFAULT_LESSON_MIN })} />
+              )}
+              {sub === 'schedule' && entries.length > 0 && <WeekGrid
                 entries={entries}
                 courses={state.courses || {}}
                 weekStart={weekStart}

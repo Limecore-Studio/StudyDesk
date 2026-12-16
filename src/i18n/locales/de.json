@@ -995,7 +995,6 @@
     "termSaved": "Zeitraum gespeichert",
     "termDeleted": "Zeitraum entfernt",
     "termDeletedTree": "Zeitraum entfernt, samt {{n}} darin",
-    "pickTerm": "Wähle einen Zeitraum, um seinen Stundenplan zu sehen.",
     "emptyTitle": "Noch keine Zeiträume",
     "emptyBody": "Lege ein Schuljahr an und darin die Semester und Perioden. Ein Stundenplan kann an jeder Ebene hängen — an einer Periode, wenn die Pläne sich unterscheiden, sonst am Semester.",
     "openEnded": "laufend",

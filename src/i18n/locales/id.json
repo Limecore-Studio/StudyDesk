@@ -987,7 +987,6 @@
     "termSaved": "Periode disimpan",
     "termDeleted": "Periode dihapus",
     "termDeletedTree": "Periode dihapus, beserta {{n}} di dalamnya",
-    "pickTerm": "Pilih periode untuk melihat jadwalnya.",
     "emptyTitle": "Belum ada periode",
     "emptyBody": "Tambahkan tahun ajaran, lalu semester dan periode di dalamnya. Jadwal bisa menempel di tingkat mana pun — di periode bila jadwalnya berbeda, di semester bila sama.",
     "openEnded": "berjalan",
