@@ -122,6 +122,13 @@ function Chip({ item, onOpen, t }) {
 
 function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, selected, onSelect, onOpen, t }) {
   const dow = useMemo(() => weekdayLabels(weekStart, locale), [weekStart, locale]);
+  // #381 (C3): a phone column is ~35 px at 150 %, where some locales' short
+  // names are whole words (Arabic "السبت") and ran into each other. Phones
+  // show the narrow form; 4 Jan 2026 is a Sunday (weekday 0).
+  const dowNarrow = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 4 + ((weekStart + i) % 7))));
+  }, [weekStart, locale]);
   const today = todayIso();
   // Weekend columns depend on where the week starts, so they are derived, not
   // hardcoded to the last two columns.
@@ -129,7 +136,7 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
 
   return (
     <div className="cal-sheet">
-      <div className="cal-dow">{dow.map((d, i) => <div key={i}>{d}</div>)}</div>
+      <div className="cal-dow">{dow.map((d, i) => <div key={i}><span className="cal-dow-full">{d}</span><span className="cal-dow-narrow" aria-hidden="true">{dowNarrow[i]}</span></div>)}</div>
       {rows.map((row, ri) => {
         const laid = layoutBands(bands, row);
         return (
