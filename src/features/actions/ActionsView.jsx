@@ -20,7 +20,8 @@ const BUCKET_COLORS = {
 
 // ── ActionsView — Next Up ─────────────────────────────────────────────────────
 // v1.20 (StudyDesk#156) — progress counters, loaded when the panel renders.
-const CountersPanel = lazy(() => import('../counters/CountersPanel.jsx'));
+// The progress counters, and the rest of today when nothing is due (E2b).
+const NextUpExtras = lazy(() => import('./NextUpExtras.jsx'));
 // v1.22 (limecore#126): the done sheet opens on a tap, never on first paint.
 const DoneList = lazy(() => import('./DoneList.jsx'));
 
@@ -140,7 +141,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
         {doneLink}
       </div>
     </div>
-    <Suspense fallback={null}><CountersPanel state={state}/></Suspense>
+    <Suspense fallback={null}><NextUpExtras state={state} today/></Suspense>
     {doneSheet}
   </div>;
   // Three buckets side by side on a wide screen rather than stacked: Today /
@@ -199,7 +200,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     })}
     {doneLink}
     {doneSheet}
-    <Suspense fallback={null}><CountersPanel state={state}/></Suspense>
+    <Suspense fallback={null}><NextUpExtras state={state}/></Suspense>
     <div className="divider"/>
     <div className="section-label">{t('av.act.addManually')}</div>
     <div className="quick-add-box">

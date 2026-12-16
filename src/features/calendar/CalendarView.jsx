@@ -48,6 +48,8 @@ import { parseLocalDate, toLocalISO, addDays, fmtTime, fmtDateFull, formatLocale
 import { downloadIcs } from '../../lib/ics.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/calendar.css';
+import { LessonRows, FreeWindowRows } from './DayRows.jsx';
+import { minutesClock } from '../../lib/minutesClock.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtDuration } from '../../lib/units.js';
@@ -91,13 +93,6 @@ function relativeDayLabel(iso, t) {
 
 const minutesLabel = fmtDuration;
 
-/** 495 → "08:15". A wall-clock position on the grid, not a duration.
- *  Deliberately not locale-formatted: this labels a row of a 24-hour grid
- *  whose gutter is already numeric, and a 12-hour "8:15 AM" beside an "08"
- *  gutter reads as two different clocks. */
-function minutesClock(mins) {
-  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-}
 
 // ── Chips ──────────────────────────────────────────────────────────────────
 
@@ -837,24 +832,7 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
         </div>
       )}
 
-      {lessons.length > 0 && (
-        <div className="cal-agenda-group">
-          <div className="cal-agenda-rel">{t('tt.lessonsToday', { n: lessons.length })}</div>
-          {lessons.map((l) => (
-            <div key={l.id} className="cal-row is-lesson" style={{ '--row-color': l.color || 'var(--border2)' }}>
-              <div className="cal-row-mark" aria-hidden="true" />
-              <div className="cal-row-body">
-                <div className="cal-row-title">{l.title || t('tt.lesson')}</div>
-                <div className="cal-row-meta">
-                  <span>{minutesClock(l.startMin)}–{minutesClock(l.endMin)}</span>
-                  {l.room && <span>· {l.room}</span>}
-                  <span>· {l.termName}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <LessonRows lessons={lessons} t={t} />
 
       {planned.length > 0 && (
         <div className="cal-agenda-group">
@@ -970,33 +948,8 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
           the main route its discoverability: from the month view nothing on
           screen said a study block could be planned at all. Drag and "p"
           remain as accelerators. */}
-      {gaps.length > 0 && (
-        <div className="cal-agenda-group">
-          <div className="cal-agenda-rel">{t('cal.freeWindows')}</div>
-          {gaps.map((g) => {
-            const inner = (
-              <>
-                <span className="cal-gap-time">{minutesClock(g.from)}</span>
-                <span className="cal-gap-len">{t('cal.freeFor', { len: minutesLabel(g.to - g.from) })}</span>
-                {onPlanGap && <span className="cal-gap-add" aria-hidden="true">+</span>}
-              </>
-            );
-            return onPlanGap ? (
-              <button
-                key={`${g.from}-${g.to}`}
-                type="button"
-                className="cal-gap"
-                title={t('cal.planNewTitle')}
-                onClick={() => onPlanGap(iso, g.from, Math.min(g.to - g.from, DEFAULT_PLAN_MIN))}
-              >
-                {inner}
-              </button>
-            ) : (
-              <div key={`${g.from}-${g.to}`} className="cal-gap">{inner}</div>
-            );
-          })}
-        </div>
-      )}
+      <FreeWindowRows gaps={gaps} t={t}
+        onPlan={onPlanGap && ((g) => onPlanGap(iso, g.from, Math.min(g.to - g.from, DEFAULT_PLAN_MIN)))} />
     </div>
   );
 }
