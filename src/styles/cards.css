@@ -80,6 +80,7 @@
    name is the page title, so it is not repeated here. */
 .cdv-head{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-inline-start:3px solid var(--border2);border-radius:6px;padding:4px 6px;margin-bottom:16px;box-shadow:var(--shadow);}
 .cdv-sub{flex:1;min-width:0;font-size:13px;color:var(--muted);}
+.cdv-sub bdi{white-space:nowrap;}
 /* Every row here is this course's, so rows do not name it again. */
 .cdv .plan-row-course{display:none;}
 /* auto-fit rather than four fixed columns: at the tablet width four stat
