@@ -834,9 +834,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     {phase==="focus"&&!isStopwatch&&<div className="pomo-presets" role="group" aria-label={t('sv.fDuration')}>
       {FOCUS_PRESETS.map(m=><button key={m} type="button" aria-pressed={!customOpen&&customFocus===m} className={"pomo-preset-btn"+(!customOpen&&customFocus===m?" active":"")} onClick={()=>{setCustomOpen(false);changeCustom(m);}}>{fmtMins(m)}</button>)}
       <button type="button" aria-pressed={customOpen} className={"pomo-preset-btn"+(customOpen?" active":"")} disabled={running&&!customOpen} onClick={()=>setCustomOpen(true)}>{t('gv.modeCustom')}</button>
-      {customOpen&&<FocusMinutesInput
+      {customOpen&&<label className="pomo-preset-field"><FocusMinutesInput
         className="pomo-preset-input" text={customText} setText={setCustomText} autoFocus={customAsked}
-        commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/>}
+        commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/></label>}
     </div>}
     {!isStopwatch&&<button className="lockin-enter" onClick={toggleLockIn} title={t('av.tm.lockInTitle')}>
       🔒 {t('av.tm.lockInBtn')}

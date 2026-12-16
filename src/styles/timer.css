@@ -29,6 +29,12 @@
 .pomo-preset-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
 /* #381 (E1): chips are touch targets; Custom sits with them. */
 .pomo-preset-btn,.pomo-preset-input{min-height:36px;}
+/* 36 px to look at, 44 px to hit: the target reaches 4 px above and below,
+   half of the 8 px row gap, so no two chips' targets overlap. */
+.pomo-preset-btn{position:relative;}
+.pomo-preset-btn::after{content:"";position:absolute;inset:-4px 0;}
+.pomo-preset-field{display:inline-flex;padding-block:4px;margin-block:-4px;cursor:text;}
+.pomo-presets{row-gap:8px;}
 .pomo-preset-btn:disabled{opacity:0.35;cursor:not-allowed;}
 /* 2a — free-form focus length. Styled as a pill so it sits in the preset row
    as a peer rather than as a form control that wandered in. */
