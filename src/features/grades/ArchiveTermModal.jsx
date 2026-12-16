@@ -11,6 +11,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { archiveOptions, termMembers } from '../../lib/termArchive.js';
+import { iso } from '../../lib/bidi.js';
 
 const css = `
 .at-note{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 14px;}
@@ -94,7 +95,7 @@ export default function ArchiveTermModal({ courses, terms, entries, onArchive, o
                   onKeyDown={(e) => onKeyDown(e, i)}
                 >
                   {Array.from({ length: o.depth }, (_, d) => <span key={d} className="at-rail" style={{ width: 10 }} />)}
-                  <span className="at-term-name">{o.name || '—'}</span>
+                  <span className="at-term-name">{o.name ? <bdi>{o.name}</bdi> : '—'}</span>
                   <span className="at-level">{t(`tt.level.${o.level}`)}</span>
                 </button>
               ))}
@@ -108,7 +109,7 @@ export default function ArchiveTermModal({ courses, terms, entries, onArchive, o
                 ) : (
                   <div className="at-courses" role="group" aria-labelledby="at-courses-label">
                     {active.map((c) => {
-                      const tag = [c.semester, c.schoolYear].filter(Boolean).join(' · ');
+                      const tag = [c.semester, c.schoolYear].filter(Boolean).map(iso).join(' · ');
                       return (
                         <label key={c.id} className="at-course">
                           <input type="checkbox" checked={ticked.has(c.id)} onChange={() => toggle(c.id)} />

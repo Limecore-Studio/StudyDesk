@@ -35,6 +35,7 @@ import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { EmptyState } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import '../../i18n/planFormStrings.js';
+import { iso } from '../../lib/bidi.js';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -329,7 +330,7 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
             <select value={termId} onChange={(e) => setTermId(e.target.value)}>
               {termOptions.map(({ term, depth }) => (
                 <option key={term.id} value={term.id}>
-                  {`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${term.name}`}
+                  {`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}`}
                 </option>
               ))}
             </select>

@@ -21,7 +21,8 @@ describe('overallSeries (#377)', () => {
   it('puts archived terms first and the current term last, one point per day', () => {
     const s = overallSeries(state);
     expect(s.map((x) => x.key)).toEqual(['2025/26|Spring', 'current']);
-    expect(s[0].label).toBe('Spring 2025/26');
+    // Each part is bidi-isolated (FSI … PDI) for RTL layouts.
+    expect(s[0].label).toBe('\u2068Spring\u2069 \u20682025/26\u2069');
     expect(s[1].label).toBe('');
     expect(s[1].points.map((p) => p.date)).toEqual(['2026-09-01', '2026-10-01']);
   });

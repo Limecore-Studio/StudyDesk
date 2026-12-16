@@ -13,6 +13,7 @@
 
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
 import { startOfWeek } from './calendar.js';
+import { iso } from './bidi.js';
 
 /** Weighted mean of `grades`, or null when there is nothing to average. */
 export function weightedMean(grades) {
@@ -206,7 +207,7 @@ export function overallSeries(state) {
       terms.set(key, {
         key,
         current: !c.archivedAt,
-        label: c.archivedAt ? [c.semester, c.schoolYear].filter(Boolean).join(' ') : '',
+        label: c.archivedAt ? [c.semester, c.schoolYear].filter(Boolean).map(iso).join(' ') : '',
         grades: [],
       });
     }
