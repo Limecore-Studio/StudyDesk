@@ -73,7 +73,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
     course.schoolYear && String(course.schoolYear).replace(/(\d)-(\d)/, '$1–$2'),
     course.credits != null && t('pf.credits', { count: Number(course.credits) }),
     course.archivedAt && t('cal.archived'),
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean);
 
   const body = (
     <div className="cdv">
@@ -84,7 +84,9 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
         <button type="button" className="kit-ic-btn cdv-back" aria-label={t('pf.backToPlan')} title={t('pf.backToPlan')} onClick={() => dispatch(COURSE_BACK)}>
           <Icon name="back" className="kit-flip" />
         </button>
-        <div className="cdv-sub">{sub}</div>
+        {/* Each part isolated: in Arabic, "2026–27" laid out bare in an RTL
+            line comes out as "27–2026". */}
+        <div className="cdv-sub">{sub.map((p, i) => <span key={i}>{i > 0 && ' · '}<bdi>{p}</bdi></span>)}</div>
         <button ref={moreRef} type="button" className="kit-ic-btn" aria-haspopup="menu" aria-expanded={menuOpen}
           aria-label={t('pf.courseActions')} title={t('pf.courseActions')} onClick={() => setMenuOpen((o) => !o)}>
           <Icon name="more" />
