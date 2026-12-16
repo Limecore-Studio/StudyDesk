@@ -732,7 +732,6 @@
       "noExams": "Nenhuma prova ainda.",
       "completedExams": "Provas concluídas ({{count}})",
       "courses": "Disciplinas",
-      "noCourses": "Nenhuma disciplina ainda.",
       "due": "{{count}} a entregar",
       "exam_one": "{{count}} prova",
       "exam_other": "{{count}} provas",
@@ -746,7 +745,6 @@
       "dueTitle": "{{due}} a entregar em breve · {{open}} em aberto no total"
     },
     "ec": {
-      "examTag": "PROVA",
       "difficulty": "DIFICULDADE:",
       "startStudying": "COMEÇAR A ESTUDAR:",
       "now": "agora",
@@ -760,7 +758,6 @@
       "studyFor": "Estudar para {{label}}",
       "prepareFor": "Preparar para {{label}}",
       "topicMore": " (+{{n}} mais)",
-      "editExam": "Editar exame",
       "examDate": "Data do exame",
       "examToday": "prova hoje",
       "examTomorrow": "prova amanhã",

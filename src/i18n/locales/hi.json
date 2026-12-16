@@ -726,7 +726,6 @@
       "noExams": "अभी कोई परीक्षा नहीं।",
       "completedExams": "पूरी हुई परीक्षाएँ ({{count}})",
       "courses": "विषय",
-      "noCourses": "अभी कोई विषय नहीं।",
       "due": "{{count}} देने हैं",
       "exam_one": "{{count}} परीक्षा",
       "exam_other": "{{count}} परीक्षाएँ",
@@ -739,7 +738,6 @@
       "dueTitle": "{{due}} जल्दी देय · कुल {{open}} खुले"
     },
     "ec": {
-      "examTag": "परीक्षा",
       "difficulty": "कठिनाई:",
       "startStudying": "पढ़ाई शुरू करें:",
       "now": "अभी",
@@ -753,7 +751,6 @@
       "studyFor": "{{label}} के लिए पढ़ें",
       "prepareFor": "{{label}} की तैयारी करें",
       "topicMore": " (+{{n}} और)",
-      "editExam": "परीक्षा संपादित करें",
       "examDate": "परीक्षा की तारीख",
       "examToday": "परीक्षा आज",
       "examTomorrow": "परीक्षा कल",

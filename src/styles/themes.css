@@ -582,12 +582,14 @@ html[data-theme="stacks"] .asgn-item[data-stamp-kind="filed"]::after {
 html[data-theme="stacks"] .asgn-check { order: 0; align-self: center; margin-top: 0; }
 html[data-theme="stacks"] .asgn-body { order: 1; }
 html[data-theme="stacks"] .asgn-clip { order: 3; }
-/* The edit/delete buttons carry no `order`, so they default to 0 and would
-   sit between the checkbox and the title once the other children are
-   ordered. Pushed past the stamp so the row reads spine -> title -> stamp
-   -> controls, which is the order the handoff draws. */
-html[data-theme="stacks"] .asgn-item > .btn-danger-text { order: 4; align-self: center; }
-html[data-theme="slate"] .asgn-item > .btn-danger-text { align-self: center; }
+/* The row's ⋯ carries no `order`, so it defaults to 0 and would sit between
+   the checkbox and the title once the other children are ordered. Pushed
+   past the stamp so the row reads spine -> title -> stamp -> controls, which
+   is the order the handoff draws. */
+html[data-theme="stacks"] .asgn-item > .kit-row-more { order: 4; align-self: center; }
+html[data-theme="slate"] .asgn-item > .kit-row-more { align-self: center; }
+/* #381: the course's colour dot, suppressed like the swatch it replaced. */
+html[data-theme="stacks"] .plan-row-dot { display: none; }
 
 /* The stamp carries the date, so the free theme's due text would say it
    twice. Course colour is suppressed for the same reason the spine exists:

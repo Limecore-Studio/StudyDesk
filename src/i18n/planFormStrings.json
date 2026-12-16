@@ -14,7 +14,18 @@
   "startStudying": "Start studying",
   "startFromLevel": "Set by the difficulty. Pick a day to change it.",
   "useLevelDate": "Use the difficulty's date",
-  "startAfterExam": "Pick a day on or before the exam."
+  "startAfterExam": "Pick a day on or before the exam.",
+  "add": "Add",
+  "addAssignment": "Add assignment",
+  "addExam": "Add exam",
+  "addCourse": "Add course",
+  "emptyAsgn": "Nothing to hand in right now.",
+  "emptyExams": "No exams coming up.",
+  "emptyCourses": "Add a course to plan its assignments and exams.",
+  "deleteAsgnTitle": "Delete this assignment?",
+  "deleteAsgnBody": "It is removed, with its attachments, from all your devices.",
+  "deleteExamTitle": "Delete this exam?",
+  "deleteExamBody": "It is removed, with its topics, from all your devices."
  },
  "fi": {
   "titleNeeded": "Lisää otsikko.",
@@ -31,7 +42,18 @@
   "startStudying": "Aloita opiskelu",
   "startFromLevel": "Vaikeuden mukaan. Valitse päivä muuttaaksesi.",
   "useLevelDate": "Käytä vaikeuden mukaista päivää",
-  "startAfterExam": "Valitse koepäivä tai sitä aiempi päivä."
+  "startAfterExam": "Valitse koepäivä tai sitä aiempi päivä.",
+  "add": "Lisää",
+  "addAssignment": "Lisää tehtävä",
+  "addExam": "Lisää koe",
+  "addCourse": "Lisää kurssi",
+  "emptyAsgn": "Ei palautettavaa juuri nyt.",
+  "emptyExams": "Ei tulevia kokeita.",
+  "emptyCourses": "Lisää kurssi, niin voit suunnitella sen tehtävät ja kokeet.",
+  "deleteAsgnTitle": "Poistetaanko tehtävä?",
+  "deleteAsgnBody": "Se poistetaan liitteineen kaikilta laitteiltasi.",
+  "deleteExamTitle": "Poistetaanko koe?",
+  "deleteExamBody": "Se poistetaan aiheineen kaikilta laitteiltasi."
  },
  "fr": {
   "titleNeeded": "Ajoutez un titre.",
@@ -48,7 +70,18 @@
   "startStudying": "Commencer à réviser",
   "startFromLevel": "Fixé par la difficulté. Choisissez un jour pour le changer.",
   "useLevelDate": "Utiliser la date de la difficulté",
-  "startAfterExam": "Choisissez un jour avant ou le jour de l'examen."
+  "startAfterExam": "Choisissez un jour avant ou le jour de l'examen.",
+  "add": "Ajouter",
+  "addAssignment": "Ajouter un devoir",
+  "addExam": "Ajouter un examen",
+  "addCourse": "Ajouter un cours",
+  "emptyAsgn": "Rien à rendre pour le moment.",
+  "emptyExams": "Aucun examen à venir.",
+  "emptyCourses": "Ajoutez un cours pour planifier ses devoirs et ses examens.",
+  "deleteAsgnTitle": "Supprimer ce devoir ?",
+  "deleteAsgnBody": "Il est supprimé, avec ses pièces jointes, de tous vos appareils.",
+  "deleteExamTitle": "Supprimer cet examen ?",
+  "deleteExamBody": "Il est supprimé, avec ses thèmes, de tous vos appareils."
  },
  "de": {
   "titleNeeded": "Gib einen Titel ein.",
@@ -65,7 +98,18 @@
   "startStudying": "Lernbeginn",
   "startFromLevel": "Nach der Schwierigkeit. Wähle einen Tag, um ihn zu ändern.",
   "useLevelDate": "Datum der Schwierigkeit verwenden",
-  "startAfterExam": "Wähle einen Tag bis zum Prüfungstag."
+  "startAfterExam": "Wähle einen Tag bis zum Prüfungstag.",
+  "add": "Hinzufügen",
+  "addAssignment": "Aufgabe hinzufügen",
+  "addExam": "Prüfung hinzufügen",
+  "addCourse": "Kurs hinzufügen",
+  "emptyAsgn": "Gerade ist nichts abzugeben.",
+  "emptyExams": "Keine anstehenden Prüfungen.",
+  "emptyCourses": "Füge einen Kurs hinzu, um seine Aufgaben und Prüfungen zu planen.",
+  "deleteAsgnTitle": "Diese Aufgabe löschen?",
+  "deleteAsgnBody": "Sie wird mit ihren Anhängen von all deinen Geräten entfernt.",
+  "deleteExamTitle": "Diese Prüfung löschen?",
+  "deleteExamBody": "Sie wird mit ihren Themen von all deinen Geräten entfernt."
  },
  "es": {
   "titleNeeded": "Añade un título.",
@@ -82,7 +126,18 @@
   "startStudying": "Empezar a estudiar",
   "startFromLevel": "Según la dificultad. Elige un día para cambiarlo.",
   "useLevelDate": "Usar la fecha de la dificultad",
-  "startAfterExam": "Elige un día hasta el del examen."
+  "startAfterExam": "Elige un día hasta el del examen.",
+  "add": "Añadir",
+  "addAssignment": "Añadir tarea",
+  "addExam": "Añadir examen",
+  "addCourse": "Añadir curso",
+  "emptyAsgn": "No hay nada que entregar ahora mismo.",
+  "emptyExams": "No hay exámenes próximos.",
+  "emptyCourses": "Añade un curso para planificar sus tareas y exámenes.",
+  "deleteAsgnTitle": "¿Eliminar esta tarea?",
+  "deleteAsgnBody": "Se elimina, con sus archivos adjuntos, de todos tus dispositivos.",
+  "deleteExamTitle": "¿Eliminar este examen?",
+  "deleteExamBody": "Se elimina, con sus temas, de todos tus dispositivos."
  },
  "zh": {
   "titleNeeded": "请输入标题。",
@@ -99,7 +154,18 @@
   "startStudying": "开始复习",
   "startFromLevel": "按难度设定。选择日期可更改。",
   "useLevelDate": "使用难度对应的日期",
-  "startAfterExam": "请选择考试当天或之前的日期。"
+  "startAfterExam": "请选择考试当天或之前的日期。",
+  "add": "添加",
+  "addAssignment": "添加作业",
+  "addExam": "添加考试",
+  "addCourse": "添加课程",
+  "emptyAsgn": "目前没有要提交的作业。",
+  "emptyExams": "近期没有考试。",
+  "emptyCourses": "添加课程后即可规划它的作业和考试。",
+  "deleteAsgnTitle": "删除这项作业？",
+  "deleteAsgnBody": "它及其附件将从你的所有设备中删除。",
+  "deleteExamTitle": "删除这场考试？",
+  "deleteExamBody": "它及其主题将从你的所有设备中删除。"
  },
  "hi": {
   "titleNeeded": "शीर्षक जोड़ें।",
@@ -116,7 +182,18 @@
   "startStudying": "पढ़ाई शुरू करें",
   "startFromLevel": "कठिनाई के अनुसार। बदलने के लिए दिन चुनें।",
   "useLevelDate": "कठिनाई वाली तारीख़ इस्तेमाल करें",
-  "startAfterExam": "परीक्षा के दिन या उससे पहले का दिन चुनें।"
+  "startAfterExam": "परीक्षा के दिन या उससे पहले का दिन चुनें।",
+  "add": "जोड़ें",
+  "addAssignment": "असाइनमेंट जोड़ें",
+  "addExam": "परीक्षा जोड़ें",
+  "addCourse": "कोर्स जोड़ें",
+  "emptyAsgn": "अभी जमा करने के लिए कुछ नहीं है।",
+  "emptyExams": "कोई आने वाली परीक्षा नहीं।",
+  "emptyCourses": "इसके असाइनमेंट और परीक्षाओं की योजना बनाने के लिए एक कोर्स जोड़ें।",
+  "deleteAsgnTitle": "यह असाइनमेंट हटाएँ?",
+  "deleteAsgnBody": "यह अपने अटैचमेंट के साथ आपके सभी डिवाइस से हटा दिया जाएगा।",
+  "deleteExamTitle": "यह परीक्षा हटाएँ?",
+  "deleteExamBody": "यह अपने विषयों के साथ आपके सभी डिवाइस से हटा दी जाएगी।"
  },
  "pt": {
   "titleNeeded": "Adicione um título.",
@@ -133,7 +210,18 @@
   "startStudying": "Começar a estudar",
   "startFromLevel": "Definido pela dificuldade. Escolha um dia para mudar.",
   "useLevelDate": "Usar a data da dificuldade",
-  "startAfterExam": "Escolha um dia até o da prova."
+  "startAfterExam": "Escolha um dia até o da prova.",
+  "add": "Adicionar",
+  "addAssignment": "Adicionar tarefa",
+  "addExam": "Adicionar exame",
+  "addCourse": "Adicionar curso",
+  "emptyAsgn": "Nada para entregar agora.",
+  "emptyExams": "Nenhum exame por vir.",
+  "emptyCourses": "Adicione um curso para planear as tarefas e os exames dele.",
+  "deleteAsgnTitle": "Eliminar esta tarefa?",
+  "deleteAsgnBody": "É removida, com os anexos, de todos os seus dispositivos.",
+  "deleteExamTitle": "Eliminar este exame?",
+  "deleteExamBody": "É removido, com os tópicos, de todos os seus dispositivos."
  },
  "id": {
   "titleNeeded": "Tambahkan judul.",
@@ -150,7 +238,18 @@
   "startStudying": "Mulai belajar",
   "startFromLevel": "Mengikuti tingkat kesulitan. Pilih hari untuk mengubahnya.",
   "useLevelDate": "Pakai tanggal dari tingkat kesulitan",
-  "startAfterExam": "Pilih hari sebelum atau pada hari ujian."
+  "startAfterExam": "Pilih hari sebelum atau pada hari ujian.",
+  "add": "Tambah",
+  "addAssignment": "Tambah tugas",
+  "addExam": "Tambah ujian",
+  "addCourse": "Tambah mata kuliah",
+  "emptyAsgn": "Tidak ada yang perlu dikumpulkan saat ini.",
+  "emptyExams": "Tidak ada ujian mendatang.",
+  "emptyCourses": "Tambahkan mata kuliah untuk merencanakan tugas dan ujiannya.",
+  "deleteAsgnTitle": "Hapus tugas ini?",
+  "deleteAsgnBody": "Tugas dan lampirannya dihapus dari semua perangkat Anda.",
+  "deleteExamTitle": "Hapus ujian ini?",
+  "deleteExamBody": "Ujian dan topiknya dihapus dari semua perangkat Anda."
  },
  "ar": {
   "titleNeeded": "أضف عنوانًا.",
@@ -167,6 +266,17 @@
   "startStudying": "بدء المذاكرة",
   "startFromLevel": "حسب الصعوبة. اختر يومًا لتغييره.",
   "useLevelDate": "استخدام تاريخ الصعوبة",
-  "startAfterExam": "اختر يومًا في يوم الاختبار أو قبله."
+  "startAfterExam": "اختر يومًا في يوم الاختبار أو قبله.",
+  "add": "إضافة",
+  "addAssignment": "إضافة واجب",
+  "addExam": "إضافة اختبار",
+  "addCourse": "إضافة مقرر",
+  "emptyAsgn": "لا شيء للتسليم الآن.",
+  "emptyExams": "لا اختبارات قادمة.",
+  "emptyCourses": "أضف مقررًا لتخطيط واجباته واختباراته.",
+  "deleteAsgnTitle": "حذف هذا الواجب؟",
+  "deleteAsgnBody": "يُحذف مع مرفقاته من جميع أجهزتك.",
+  "deleteExamTitle": "حذف هذا الاختبار؟",
+  "deleteExamBody": "يُحذف مع موضوعاته من جميع أجهزتك."
  }
 }

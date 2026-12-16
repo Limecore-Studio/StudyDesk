@@ -720,7 +720,6 @@
       "noExams": "Belum ada ujian.",
       "completedExams": "Ujian yang selesai ({{count}})",
       "courses": "Mata pelajaran",
-      "noCourses": "Belum ada mata pelajaran.",
       "due": "{{count}} harus dikumpulkan",
       "exam_other": "{{count}} ujian",
       "clear": "kosong",
@@ -732,7 +731,6 @@
       "dueTitle": "{{due}} segera jatuh tempo · total {{open}} terbuka"
     },
     "ec": {
-      "examTag": "UJIAN",
       "difficulty": "TINGKAT KESULITAN:",
       "startStudying": "MULAI BELAJAR:",
       "now": "sekarang",
@@ -746,7 +744,6 @@
       "studyFor": "Belajar untuk {{label}}",
       "prepareFor": "Persiapan untuk {{label}}",
       "topicMore": " (+{{n}} lagi)",
-      "editExam": "Edit ujian",
       "examDate": "Tanggal ujian",
       "examToday": "ujian hari ini",
       "examTomorrow": "ujian besok",
