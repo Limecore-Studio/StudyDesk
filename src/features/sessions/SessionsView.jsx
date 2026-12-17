@@ -6,6 +6,9 @@ import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey, dayKeyToDate } from '../../lib/studyDay.js';
 import { fmtHours, fmtMins } from '../../lib/units.js';
+import { ListRow } from '../../lib/kit/Menu.jsx';
+import { SectionHeader } from '../../lib/kit/Layout.jsx';
+import { Icon } from '../../lib/kit/icons.jsx';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -15,24 +18,30 @@ const css = `
 .sv-stat-value{font-size:22px;font-weight:600;font-family:var(--font-display);}
 .sv-date-head{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:var(--muted2);text-transform:uppercase;margin:18px 0 6px;}
 .sv-date-head:first-child{margin-top:0;}
-.sv-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-bottom:6px;font-size:13px;}
+.sv-day{margin-bottom:8px;}
+.sv-list{border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+.sv-list>div+div{border-top:1px solid var(--border);}
+/* #381 (C5): one line — dot · course · start · focus · duration. */
+.sv-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;font-size:14px;}
 .sv-item-pip{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--border2);}
-.sv-item-body{flex:1;min-width:0;}
-.sv-item-title{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sv-item-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.04em;}
-.sv-item-dur{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;}
-.sv-focus{display:inline-flex;gap:3px;margin-inline-start:8px;vertical-align:middle;}
+.sv-item-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;}
+.sv-item-note{font-weight:400;color:var(--muted);}
+.sv-item-ai{margin-inline-start:6px;font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;padding:1px 5px;border-radius:4px;border:1px solid var(--border2);color:var(--muted);vertical-align:middle;}
+.sv-item-time,.sv-item-dur{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums lining-nums;}
+.sv-item-dur{color:var(--text);min-width:3.5em;text-align:end;}
+.sv-focus-num{display:none;font-family:var(--font-mono);font-size:12px;color:var(--muted);flex-shrink:0;}
+@media (max-width:480px){.sv-wrap{padding-inline:16px;}.sv-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px;}.sv-stat{padding:10px 12px;}.sv-stat-value{font-size:20px;}.sv-row{gap:8px;}.sv-row .sv-focus{display:none;}.sv-focus-num{display:inline;}}
+.sv-focus{display:inline-flex;gap:3px;flex-shrink:0;}
 .sv-focus-pip{width:5px;height:5px;border-radius:50%;background:var(--border2);}
 .sv-focus-pip.on{background:var(--text);}
+.sv-item-sum{font-size:12px;color:var(--muted);padding:0 12px 10px 30px;margin-top:-6px;}
+/* Large text on a phone: the name gets the first line to itself rather than
+   shrinking to a letter; time, focus and duration go under it. */
+@media (max-width:360px){.sv-row{flex-wrap:wrap;row-gap:4px;column-gap:6px;}.sv-item-title{flex:1 1 calc(100% - 18px);}.sv-item-time{margin-inline-start:14px;}.sv-item-dur{margin-inline-start:auto;min-width:0;}}
+.sv-empty-body{margin:0;font-size:13px;color:var(--muted);max-width:280px;}
 .sv-focus-row{display:flex;gap:6px;}
-.sv-log-past-row{display:flex;justify-content:flex-end;margin:-12px 0 16px;}
 .sv-focus-row button{flex:1;padding:9px 0;font-family:var(--font-display);font-size:15px;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);transition:all 120ms var(--ease-page-turn,ease);}
 .sv-focus-row button.on{border-color:var(--text);background:var(--text);color:var(--bg);}
-.sv-item-actions{display:flex;gap:4px;}
-.sv-item-actions button{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px 6px;font-size:14px;}
-.sv-item-actions button:hover{color:var(--text);}
-.sv-item-actions button.danger:hover{color:#c0392b;}
-.sv-empty{padding:48px 20px;text-align:center;border:1px dashed var(--border2);border-radius:10px;background:var(--surface);color:var(--muted);}
 `;
 
 // #54 — `key` is a study-day key from lib/studyDay.js, and "today" here is the
@@ -105,25 +114,18 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.allHours')}</div><div className="sv-stat-value">{fmtHours(total)}</div></div>
         </div>
 
-        {/* v1.15 Item 6 — #51 asked for manual entry on the Timer tab after it
-            had shipped there (v1.12.0, under the timer). It was the place
-            nobody looks: a list of sessions is where you notice one is missing,
-            so the same entry sits here too. Hidden when the list is empty,
-            because the empty state below carries it instead. */}
-        {onLogPast && sessions.length > 0 && (
-          <div className="sv-log-past-row">
-            <button type="button" className="btn-outline btn-sm" onClick={onLogPast}>+ {t('av.tm.logPast')}</button>
-          </div>
+        {/* v1.15 Item 6 (#51): manual entry sits with the list, where a missing
+            session is noticed. #381 (C5): as the section header's add (B7). */}
+        {sessions.length > 0 && (
+          <SectionHeader label={t('settings.sessionsLbl')} addLabel={onLogPast ? t('av.tm.logPast') : undefined} onAdd={onLogPast} />
         )}
 
         {sessions.length === 0 && (
-          <div className="sv-empty">
-            <div style={{ fontSize: 32, marginBottom: 10, color: 'var(--muted2)' }}>≡</div>
-            <div style={{ fontWeight: 600, marginBottom: 6, color: 'var(--text)' }}>{t('sv.emptyTitle')}</div>
-            <div style={{ fontSize: 13 }}>{t('sv.emptyBody')}</div>
-            {onLogPast && (
-              <button type="button" className="btn-outline btn-sm" style={{ marginTop: 14 }} onClick={onLogPast}>+ {t('av.tm.logPast')}</button>
-            )}
+          <div className="kit-empty">
+            <Icon name="clock" size={28} />
+            <p className="kit-empty-text">{t('sv.emptyTitle')}</p>
+            <p className="sv-empty-body">{t('sv.emptyBody')}</p>
+            {onLogPast && <button type="button" className="kit-btn" onClick={onLogPast}>{t('av.tm.logPast')}</button>}
           </div>
         )}
 
@@ -134,59 +136,43 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
               <div className="sv-date-head">
                 {fmtDateHeader(dateKey, dayStart, t, lang)} · {fmtHours(dayTotal)}
               </div>
+              <div className="sv-list">
               {list.map((s) => {
                 const course = s.subjectId ? state.courses[s.subjectId] : null;
+                const name = course?.name || s.notes || t('sv.generalStudy');
                 return (
-                  <div key={s.id} className="sv-item">
-                    <span className="sv-item-pip" style={{ background: course?.color || 'var(--border2)' }} />
-                    <div className="sv-item-body">
-                      <div className="sv-item-title">
-                        {course?.name || s.notes || t('sv.generalStudy')}
-                        {s.aiSessionSummary && (
-                          <span
-                            title={t('sv.aiBadge')}
-                            style={{
-                              marginLeft: 6,
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: 9,
-                              letterSpacing: '0.08em',
-                              padding: '1px 5px',
-                              borderRadius: 4,
-                              border: '1px solid var(--border2)',
-                              color: 'var(--muted)',
-                              verticalAlign: 'middle',
-                            }}
-                          >
-                            AI
-                          </span>
-                        )}
-                      </div>
-                      <div className="sv-item-meta">
-                        {fmtTime(s.startedAt)}
-                        {course && s.notes ? ` · ${s.notes}` : ''}
+                  <div key={s.id}>
+                    <ListRow label={name} onEdit={() => setEditing(s)} onDelete={() => delSession(s.id)}>
+                      <span className="sv-row">
+                        <span className="sv-item-pip" style={{ background: course?.color || 'var(--border2)' }} />
+                        <span className="sv-item-title">
+                          {name}
+                          {course && s.notes && <span className="sv-item-note"> · {s.notes}</span>}
+                          {s.aiSessionSummary && <span className="sv-item-ai" title={t('sv.aiBadge')}>AI</span>}
+                        </span>
+                        <span className="sv-item-time">{fmtTime(s.startedAt)}</span>
                         {s.focusRating != null && (
-                          <span className="sv-focus" title={t('sv.focusTitle', { n: s.focusRating })} aria-label={t('sv.focusAria', { n: s.focusRating })}>
+                          <span className="sv-focus" title={t('sv.focusTitle', { n: s.focusRating })} role="img" aria-label={t('sv.focusAria', { n: s.focusRating })}>
                             {[1, 2, 3, 4, 5].map((n) => (
                               <span key={n} className={'sv-focus-pip' + (n <= s.focusRating ? ' on' : '')} />
                             ))}
                           </span>
                         )}
+                        {/* Phones: the dots cost the course name its width, so "4/5". */}
+                        {s.focusRating != null && <span className="sv-focus-num" aria-hidden="true">{s.focusRating}/5</span>}
+                        <span className="sv-item-dur">{fmtMins(s.durationMinutes)}</span>
+                      </span>
+                    </ListRow>
+                    {s.aiSessionSummary && (
+                      <div className="sv-item-sum">
+                        {s.aiSessionSummary}
+                        {s.aiComprehension != null ? ` · ${s.aiComprehension}/5` : ''}
                       </div>
-                      {s.aiSessionSummary && (
-                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
-                          {s.aiSessionSummary}
-                          {s.aiComprehension != null ? ` · ${s.aiComprehension}/5` : ''}
-                        </div>
-                      )}
-                    </div>
-                    <span className="sv-item-dur">{fmtMins(s.durationMinutes)}</span>
-                    <span className="sv-item-actions">
-                      <button onClick={() => setEditing(s)} title={t('common.edit')} aria-label={t('common.edit')}>✎</button>
-                      <button className="danger" onClick={() => delSession(s.id)} title={t('common.delete')} aria-label={t('common.delete')}>×</button>
-                    </span>
+                    )}
                   </div>
                 );
               })}
+              </div>
             </div>
           );
         })}

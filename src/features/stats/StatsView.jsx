@@ -48,6 +48,16 @@ const css = `
 .st-split-bar-track{flex:2;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
 .st-split-bar-fill{height:100%;border-radius:4px;}
 .st-split-val{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;min-width:52px;text-align:end;}
+/* #381 (C5) phone fit: the note drops under its title instead of wrapping
+   beside it, and a course's bar takes its own line so the name keeps the
+   row's width. */
+@media (max-width:480px){
+  .st-wrap{padding-inline:16px;}
+  .st-card{padding:14px;}
+  .st-card-head{flex-wrap:wrap;row-gap:4px;}
+  .st-split-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;}
+  .st-split-bar-track{grid-column:2 / 4;grid-row:2;}
+}
 
 /* Streak */
 .st-streak-dots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
