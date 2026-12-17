@@ -13,7 +13,7 @@ import '../../i18n/kitStrings.js';
 import './kit.css';
 
 /** children: an element (gets the a11y props) or a function of them. */
-export function Field({ label, helper, error, children, labelAs }) {
+export function Field({ label, helper, error, children, labelAs, hideLabel }) {
   const id = useId();
   const helpId = id + '-h', errId = id + '-e';
   const describedBy = [error ? errId : null, helper ? helpId : null].filter(Boolean).join(' ') || undefined;
@@ -22,7 +22,7 @@ export function Field({ label, helper, error, children, labelAs }) {
   const Label = labelAs || 'label';
   return (
     <div className="kit-field">
-      <Label className="kit-label" {...(Label === 'label' ? { htmlFor: id } : { id: id + '-l' })}>{label}</Label>
+      <Label className={'kit-label' + (hideLabel ? ' kit-sr' : '')} {...(Label === 'label' ? { htmlFor: id } : { id: id + '-l' })}>{label}</Label>
       {control}
       {error && <p className="kit-error" id={errId}><Icon name="alert" size={16} />{error}</p>}
       {helper && <p className="kit-helper" id={helpId}>{helper}</p>}

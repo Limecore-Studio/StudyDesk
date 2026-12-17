@@ -5,6 +5,7 @@ import { AI_ERRORS } from '../../lib/aiProvider.js';
 import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 // `datetime-local` reads and writes LOCAL wall-clock time with no zone, so it
 // must never be fed or read through toISOString(). NCC 1.10.1 shipped exactly
@@ -115,11 +116,9 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
         </div>
 
         <div className="input-group">
-          <div className="input-label">{t('ss.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">{t('ss.generalStudy')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('ss.fCourse')} value={subjectId}
+            options={[{value:'',label:t('ss.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={setSubjectId} />
         </div>
 
         <div className="modal-grid">

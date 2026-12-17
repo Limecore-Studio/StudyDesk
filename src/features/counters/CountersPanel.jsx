@@ -17,6 +17,7 @@ import { counterValue, counterProgress, liveCounters, stepFor, PERIODS } from '.
 import { getCounters, subscribeCounters, saveCounter, removeCounter, bump, refreshCounters } from '../../lib/counterStore.js';
 import '../../styles/counters.css';
 import { fmtNumTrim } from '../../lib/units.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const UNIT_PRESETS = ['pages', 'chapters', 'hours'];
 const fmt = (n) => fmtNumTrim(n, 2);
@@ -75,10 +76,9 @@ function CounterForm({ initial, courses, onDone }) {
     <div className="ctr-form-row ctr-form-row--split">
       <input type="text" inputMode="decimal" placeholder={t('ctr.targetPh')} aria-label={t('ctr.target')}
         value={target} onChange={(e) => setTarget(e.target.value)}/>
-      {courses.length > 0 && <select value={subjectId} aria-label={t('ctr.course')} onChange={(e) => setSubjectId(e.target.value)}>
-        <option value="">{t('ctr.noCourse')}</option>
-        {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>}
+      {courses.length > 0 && <PickerField label={t('ctr.course')} value={subjectId} hideLabel
+        options={[{value:'',label:t('ctr.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+        onChange={setSubjectId} />}
     </div>
     <div className="ctr-form-actions">
       <button type="button" className="btn btn-sm" onClick={save} disabled={!valid}>{t('ctr.save')}</button>

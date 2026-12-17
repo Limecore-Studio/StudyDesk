@@ -90,7 +90,7 @@ export default function PastCourseModal({ courses, onCreate, onClose }) {
           <div className="input-group">
             <div className="input-label">{t('gv.pcTerm')}</div>
             <input
-              type="text" value={semester} list="gv-pc-terms"
+              type="text" dir="auto" value={semester} list="gv-pc-terms"
               placeholder={t('gv.pcTermPh')}
               onChange={(e) => setSemester(e.target.value)}
             />
@@ -103,7 +103,7 @@ export default function PastCourseModal({ courses, onCreate, onClose }) {
         <div className="input-group">
           <div className="input-label">{t('gv.pcYear')}</div>
           <input
-            type="text" value={schoolYear} list="gv-pc-years"
+            type="text" dir="auto" value={schoolYear} list="gv-pc-years"
             placeholder={t('gv.pcYearPh')}
             onChange={(e) => setSchoolYear(e.target.value)}
           />

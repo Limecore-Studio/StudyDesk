@@ -25,7 +25,7 @@ import '../../i18n/kitStrings.js';
 import './kit.css';
 
 /** options: { value, label, mark? }[] (mark: a colour for the leading dot). */
-export function PickerField({ label, value, options, onChange, placeholder, helper, error, onBlur }) {
+export function PickerField({ label, value, options, onChange, placeholder, helper, error, onBlur, hideLabel }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const ref = useRef(null);
@@ -40,7 +40,7 @@ export function PickerField({ label, value, options, onChange, placeholder, help
   const shown = filterOptions(options, query);
 
   return (
-    <Field label={label} helper={helper} error={error}>
+    <Field label={label} helper={helper} error={error} hideLabel={hideLabel}>
       {(a) => (
         <>
           <button ref={ref} type="button" className="kit-box" {...a} aria-haspopup={tier === 'phone' ? 'dialog' : 'listbox'}

@@ -4,7 +4,8 @@ import { readCollapsed, writeCollapsed } from "../../lib/planSections.js";
 import { preferredDueWindow, countsAsDue } from "../../lib/dueWindow.js";
 import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import { daysUntil, urgencyColor, urgencyLabel, examUrgencyLabel } from "../../lib/deadlines.js";
-import { SectionHeader, EmptyState } from "../../lib/kit/Layout.jsx";
+import { SectionHeader, EmptyState, ListDetail } from "../../lib/kit/Layout.jsx";
+import { useShellTier } from "../../lib/useShell.js";
 import "../../i18n/planFormStrings.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
@@ -42,23 +43,43 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
   }, []);
   const openAsgns=state.assignments.filter(a=>!a.done).sort(byDueAsc);
   const openExams=state.exams.filter(e=>!e.done).sort(byDueAsc); // v1.18.1 (#148): undated exams last
+  // #381: on desktop the assignments and exams are a list beside the selected
+  // one's detail (B3). The first open item is selected until the user picks.
+  const tier = useShellTier();
+  const wide = tier === 'desktop';
+  const [picked, setPicked] = useState(null);
+  const pickedItem = picked && (picked.kind === 'a' ? state.assignments : state.exams).find((x) => x.id === picked.id && !x.deletedAt);
+  const sel = wide ? (pickedItem ? picked : openAsgns[0] ? { kind: 'a', id: openAsgns[0].id } : openExams[0] ? { kind: 'e', id: openExams[0].id } : null) : null;
+  const selectA = wide ? (id) => () => setPicked({ kind: 'a', id }) : () => undefined;
+  const selectE = wide ? (id) => () => setPicked({ kind: 'e', id }) : () => undefined;
+  const isSel = (kind, id) => !!sel && sel.kind === kind && sel.id === id;
   // The root is NOT a tiling grid: this view also holds the course cards,
   // and tiling those would break them.
   // Only the flat lists tile, which is where the vertical length comes from.
-  return <div className="sd-page-plan">
+  const sections = <>
     <Section id="assignments" label={t('av.pl.assignments')} onAdd={onAddAsgn} collapsed={collapsed} onToggle={toggleSection}>
     {openAsgns.length===0&&<EmptyState icon="check" text={t('pf.emptyAsgn')} actionLabel={t('pf.addAssignment')} onAction={onAddAsgn}/>}
-    <div className="sd-list-tile">{openAsgns.map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash}/>)}</div>
-    {state.assignments.filter(a=>a.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completed',{count:state.assignments.filter(a=>a.done).length})}</summary>{state.assignments.filter(a=>a.done).sort(byDueDesc).map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash}/>)}</details>}
+    <div className="sd-list-tile">{openAsgns.map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</div>
+    {state.assignments.filter(a=>a.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completed',{count:state.assignments.filter(a=>a.done).length})}</summary>{state.assignments.filter(a=>a.done).sort(byDueDesc).map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</details>}
     </Section>
     {/* v1.15 Item 1 removed this section's own calendar; #381 (C1) drops the
         "Calendar →" button that replaced it: the List / Calendar / Timetable
         switcher right above is the one way there. */}
     <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} collapsed={collapsed} onToggle={toggleSection}>
-    {openExams.map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus}/>)}
+    {openExams.map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
     {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
     {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch}/>)}</details>}
     </Section>
+  </>;
+  return <div className="sd-page-plan">
+    {wide ? <ListDetail tier={tier} listWidth={420} list={<>
+      {sections}
+    </>} detail={sel && (sel.kind === 'a'
+      ? (() => { const a = state.assignments.find((x) => x.id === sel.id); return a && <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} detail/>; })()
+      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} detail/>; })())}
+      empty={null}/> : <>
+      {sections}
+    </>}
     {/* Hidden on phones by CSS: the course chip strip at the top of Plan
         already lists every course (plus Add course), and course detail has
         the Edit button, so a second list at the bottom only repeated it.

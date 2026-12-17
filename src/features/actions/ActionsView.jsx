@@ -4,7 +4,6 @@ import { setLanguage, SUPPORTED_LANGS, LANGUAGE_NAMES } from "../../i18n/index.j
 import { useScrollSelectedIntoView } from "../../lib/useScrollSelectedIntoView.js";
 import { daysUntil, examStudyPlan } from "../../lib/deadlines.js";
 import { fmtDate } from "../../lib/dates.js";
-import { enterSubmit } from "../../lib/imeSubmit.js";
 import FirstSteps from "../onboarding/FirstSteps.jsx";
 import { fmtTime } from "../../lib/dates.js";
 import { openPlansBetween } from "../../lib/planRun.js";
@@ -22,6 +21,7 @@ const BUCKET_COLORS = {
 // v1.20 (StudyDesk#156) — progress counters, loaded when the panel renders.
 // The progress counters, and the rest of today when nothing is due (E2b).
 const NextUpExtras = lazy(() => import('./NextUpExtras.jsx'));
+const QuickAdd = lazy(() => import('./QuickAdd.jsx'));
 // v1.22 (limecore#126): the done sheet opens on a tap, never on first paint.
 const DoneList = lazy(() => import('./DoneList.jsx'));
 
@@ -34,7 +34,6 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   const doneCount = doneItems(state).length;
   const doneLink = doneCount>0&&<button type="button" className="done-open" onClick={()=>setShowDone(true)}>{t('done.open',{count:doneCount})}</button>;
   const doneSheet = showDone&&<Suspense fallback={null}><DoneList state={state} dispatch={dispatch} showFlash={showFlash} onClose={()=>setShowDone(false)}/></Suspense>;
-  const [newText, setNewText] = useState(""); const [newBucket, setNewBucket] = useState("today"); const [newCourse, setNewCourse] = useState("");
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
   // v1.5 (5D) — active = non-archived. When every course is archived (a new
   // period just started) OR none exist yet (first run), Next Up has nothing to
@@ -95,7 +94,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     return openPlansBetween(state.plannedSessions, start.getTime(), end.getTime());
   })();
   const allActions = [...visibleManual, ...suggestedActions.filter(s=>!visibleManual.some(a=>a.sourceId===s.sourceId&&a.suggested))];
-  const addAction = () => { if(!newText.trim()) return; dispatch({type:"ADD_ACTION",text:newText.trim(),bucket:newBucket,courseId:newCourse||null}); setNewText(""); showFlash(t('av.act.addedToNextUp')); };
+  const addAction = ({text,bucket,courseId}) => { dispatch({type:"ADD_ACTION",text,bucket,courseId}); showFlash(t('av.act.addedToNextUp')); };
   // v1.5 (5D) — empty-period / first-run re-onboarding: no active courses to plan around.
   if(activeCourses.length === 0) return <div>
     <div className="nextup-unlock">
@@ -203,16 +202,6 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     <Suspense fallback={null}><NextUpExtras state={state}/></Suspense>
     <div className="divider"/>
     <div className="section-label">{t('av.act.addManually')}</div>
-    <div className="quick-add-box">
-      <div className="input-row">
-        <input type="text" placeholder={t('av.act.whatToDo')} value={newText} onChange={e=>setNewText(e.target.value)} {...enterSubmit(addAction)} style={{flex:2}}/>
-        <select value={newBucket} onChange={e=>setNewBucket(e.target.value)} style={{flex:1,maxWidth:130}}>{BUCKETS.map(b=><option key={b} value={b}>{t(`av.bucket.${b}`)}</option>)}</select>
-        <button className="btn" onClick={addAction}>{t('av.act.add')}</button>
-      </div>
-      {courses.length>0&&<select value={newCourse} onChange={e=>setNewCourse(e.target.value)} style={{marginTop:8,fontSize:12}}>
-        <option value="">{t('av.act.noCourse')}</option>
-        {courses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>}
-    </div>
+    <Suspense fallback={null}><QuickAdd courses={courses} onAdd={addAction}/></Suspense>
   </div>;
 }

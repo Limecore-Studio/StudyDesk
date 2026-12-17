@@ -15,14 +15,17 @@ import { holdDelete } from "../../lib/heldDelete.js";
 import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
 import { haptic } from "../../lib/haptic.js";
 
-export default function AsgnItem({ asgn, courses, dispatch, attachments = [], session, showFlash }) {
+// #381: `onSelect`/`selected` make it a list row on desktop (the click selects
+// it for the detail pane); `detail` is that pane: attachments open, notes whole.
+export default function AsgnItem({ asgn, courses, dispatch, attachments = [], session, showFlash, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const course=courses[asgn.courseId]; const days=daysUntil(asgn.dueDate);
   const [editing,setEditing]=useState(false);
   // v1.10 — the row itself is the drop target, which is what "drag-drop file
   // attachment on assignments" actually means: drag the essay onto the essay.
-  const [showAt,setShowAt]=useState(false);
+  const [showAtState,setShowAt]=useState(false);
+  const showAt=detail||showAtState;
   const drop=useAttachmentDrop({assignmentId:asgn.id,dispatch,session,showFlash});
   const mine=attachments.filter(a=>a.assignmentId===asgn.id&&!a.deletedAt);
   // StudyDesk#381: editing opens the shared assignment form (title, due date
@@ -39,12 +42,12 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
   const edit=()=>setEditing(true);
   const editForm=editing&&<Suspense fallback={null}><AssignmentForm initial={asgn} courses={[]} onSave={save} onClose={()=>setEditing(false)}/></Suspense>;
   return <div
-    className={"asgn-item"+(asgn.done?" done":"")+(drop.isOver?" drop-over":"")+(showAt?" has-panel":"")}
+    className={"asgn-item"+(asgn.done?" done":"")+(drop.isOver?" drop-over":"")+(showAt?" has-panel":"")+(selected?" is-selected":"")+(detail?" asgn-item--detail":"")}
     {...drop.dropProps}
     onDrop={(e)=>{ drop.dropProps.onDrop(e); setShowAt(true); }}
   >
     <div className={"asgn-check"+(asgn.done?" checked":"")} onClick={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
-    <div className="asgn-body" role="button" tabIndex={0} onClick={edit} onKeyDown={rowKeyHandler({onEdit:edit,onDelete:del})}>
+    <div className="asgn-body" role="button" tabIndex={0} aria-current={selected||undefined} onClick={onSelect||edit} onKeyDown={rowKeyHandler({onEdit:onSelect||edit,onDelete:del})}>
       <div className={"asgn-title"+(asgn.done?" done":"")}>{asgn.title}</div>
       <div className="asgn-meta">
         {/* #381 (C1): due · course · type, the due date read as people say it. */}
@@ -54,7 +57,7 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
       </div>
       {asgn.notes&&<div className="asgn-notes">{asgn.notes}</div>}
     </div>
-    <button
+    {!detail&&<button
       className={"asgn-clip"+(mine.length?" has":"")}
       onClick={()=>setShowAt(v=>!v)}
       aria-expanded={showAt}
@@ -62,7 +65,7 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
     >
       <Paperclip size={13} strokeWidth={1.75}/>
       {mine.length>0&&<span className="asgn-clip-n">{mine.length}</span>}
-    </button>
+    </button>}
     <RowActions label={asgn.title} onEdit={edit} onDelete={del}/>
     {showAt&&<AttachmentList
       attachments={mine}

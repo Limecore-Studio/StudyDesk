@@ -12,70 +12,90 @@
 // AddExamModal.jsx so App can load it on demand. v1.24 polish (#381): the
 // assignment and exam forms moved to PlanForms.jsx, on the shared kit.
 
-import { useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import CoursePicker from '../../lib/CoursePicker.jsx';
-import { enterSubmit } from '../../lib/imeSubmit.js';
 import { haptic } from '../../lib/haptic.js';
+import { FormSheet } from '../../lib/kit/Overlay.jsx';
+import { Field, TextField } from '../../lib/kit/Fields.jsx';
+import { useKitForm } from '../../lib/kit/hooks.js';
+import { useShellTier } from '../../lib/useShell.js';
+import '../../i18n/planFormStrings.js';
 
 export function EditCourseModal({ course, courses, onSave, onDelete, onClose }) {
   const { t } = useTranslation();
-  const [name,setName]=useState(course.name);
-  const [color,setColor]=useState(course.color);
-  const [credits,setCredits]=useState(course.credits!=null?String(course.credits):"1");
-  const [semester,setSemester]=useState(course.semester||"");
-  const [schoolYear,setSchoolYear]=useState(course.schoolYear||"");
-  const [confirmDelete,setConfirmDelete]=useState(false);
+  const tier = useShellTier();
   // v1.5 — autocomplete options from previously-used period / school-year
   // values so free-text input stays consistent before the history view (5C).
   const allCourses = Object.values(courses||{});
   const periodOptions = [...new Set(allCourses.map(c=>c.semester).filter(Boolean))].sort();
   const yearOptions = [...new Set(allCourses.map(c=>c.schoolYear).filter(Boolean))].sort();
-  const doSave = () => {
-    if(!name.trim()) return;
-    const cr = parseFloat(credits);
-    onSave(name.trim(), color, isNaN(cr)||cr<0?1:cr, semester.trim()||null, schoolYear.trim()||null);
+  const validate = useCallback((v) => (v.name.trim() ? {} : { name: t('pf.nameNeeded') }), [t]);
+  const form = useKitForm({
+    name: course.name || '',
+    color: course.color,
+    credits: course.credits != null ? String(course.credits) : '1',
+    semester: course.semester || '',
+    schoolYear: course.schoolYear || '',
+  }, validate);
+  const { values: v, set, blur, errors } = form;
+  const submit = () => {
+    if (!form.submit(['name'])) return false;
+    const cr = parseFloat(v.credits);
+    onSave(v.name.trim(), v.color, isNaN(cr)||cr<0?1:cr, v.semester.trim()||null, v.schoolYear.trim()||null);
+    return true;
   };
-  return <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('course.edit')} onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
-    <div className="modal-title">{t('course.edit')}</div>
-    <div className="input-group"><div className="input-label">{t('course.name')}</div><input type="text" value={name} onChange={e=>setName(e.target.value)} {...enterSubmit(doSave)} autoFocus/></div>
-    <div className="modal-grid">
-      <div className="input-group"><div className="input-label">{t('course.credits')}</div><input type="number" step="0.5" min="0" value={credits} onChange={e=>setCredits(e.target.value)}/></div>
-      <div className="input-group"><div className="input-label">{t('course.period')}</div><input type="text" list="period-options" placeholder={t('course.periodPlaceholder')} value={semester} onChange={e=>setSemester(e.target.value)}/>
-        <datalist id="period-options">{periodOptions.map(p=><option key={p} value={p}/>)}</datalist></div>
-    </div>
-    <div className="input-group"><div className="input-label">{t('course.schoolYear')}</div><input type="text" list="schoolyear-options" placeholder={t('course.yearPlaceholder')} value={schoolYear} onChange={e=>setSchoolYear(e.target.value)}/>
-      <datalist id="schoolyear-options">{yearOptions.map(y=><option key={y} value={y}/>)}</datalist></div>
-    <div className="input-group"><div className="input-label">{t('course.color')}</div>
-      <CoursePicker value={color} onChange={setColor}/>
-    </div>
-    {/* v1.10 — the confirmation replaces the footer rather than joining it.
-        Previously the question and both answers were pushed into the same flex
-        row as Save and Cancel, which is why the text "doesnt quite fit in":
-        five items competing for one modal width, with the question the only
-        one that could shrink. Asking someone to confirm a destructive action
-        while still offering Save is also a muddle — one question at a time. */}
-    {confirmDelete
-      ?<div className="confirm-delete">
-        <div className="confirm-delete-q">{t('course.deleteConfirm')}</div>
-        {/* Equal width, distinguished by colour rather than size. Weighting the
-            destructive button larger is a defensible pattern, but here it was
-            an accident of two different classes — .btn-red is 11px/8x16 and
-            .btn-outline 10px/7x14 — compounded by "Yes, delete" being five
-            times the length of "No". */}
-        <div className="confirm-delete-actions">
-          {/* limecore#130: warning feedback on confirming a destructive action. */}
-          <button className="btn-red" onClick={()=>{ haptic.warning(); onDelete(); }}>{t('course.yesDelete')}</button>
-          <button className="btn-outline" onClick={()=>setConfirmDelete(false)}>{t('course.no')}</button>
-        </div>
-      </div>
-      :<div style={{display:"flex",gap:8,marginTop:8,alignItems:"center"}}>
-        <button className="btn" onClick={doSave}>{t('common.save')}</button>
-        <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-        <span style={{flex:1}}/>
-        <button className="btn-outline" style={{color:"#c0392b",borderColor:"#c0392b"}} onClick={()=>setConfirmDelete(true)}>{t('course.delete')}</button>
-      </div>}
-  </div></div>;
+  // dir="auto": a value with no letters ("2026–27") falls back to LTR
+  // instead of showing as "27–2026" in Arabic.
+  // #381: on the kit FormSheet. Save and Cancel in the bottom bar, Delete
+  // below the fields, asked once in a confirm dialog (it used to replace the
+  // footer with an inline question).
+  return (
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t('course.edit')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}
+      deleteLabel={t('course.delete')}
+      onDelete={() => { haptic.warning(); onDelete(); }}
+      deleteConfirm={{ title: t('course.delete'), message: t('course.deleteConfirm'), confirmLabel: t('course.yesDelete') }}>
+      <TextField label={t('course.name')} placeholder={t('course.namePlaceholder')} value={v.name} dir="auto"
+        onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
+      <TextField label={t('course.credits')} type="number" inputMode="decimal" step="0.5" min="0"
+        value={v.credits} onChange={(x) => set('credits', x)} />
+      <TextField label={t('course.period')} placeholder={t('course.periodPlaceholder')} list="period-options" dir="auto"
+        value={v.semester} onChange={(x) => set('semester', x)} />
+      <datalist id="period-options">{periodOptions.map(p=><option key={p} value={p}/>)}</datalist>
+      <TextField label={t('course.schoolYear')} placeholder={t('course.yearPlaceholder')} list="schoolyear-options" dir="auto"
+        value={v.schoolYear} onChange={(x) => set('schoolYear', x)} />
+      <datalist id="schoolyear-options">{yearOptions.map(y=><option key={y} value={y}/>)}</datalist>
+      <Field label={t('course.color')} labelAs="div">
+        <CoursePicker value={v.color} onChange={(x) => set('color', x)} />
+      </Field>
+    </FormSheet>
+  );
 }
 
 // ── PlanView — unified planning surface (assignments + exams + courses) ────────
+
+// #381: Add course on the kit, out of App.jsx (startup) into this lazy chunk.
+// App still owns the colour so that adding several in a row steps through them.
+export function AddCourseModal({ initialColor, onAdd, onClose }) {
+  const { t } = useTranslation();
+  const tier = useShellTier();
+  const validate = useCallback((v) => (v.name.trim() ? {} : { name: t('pf.nameNeeded') }), [t]);
+  const form = useKitForm({ name: '', color: initialColor }, validate);
+  const { values: v, set, blur, errors } = form;
+  const submit = () => {
+    if (!form.submit(['name'])) return false;
+    onAdd({ name: v.name.trim(), color: v.color });
+    return true;
+  };
+  return (
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t('av.md.addCourse')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('av.chrome.addCourse')}>
+      <TextField label={t('course.name')} placeholder={t('course.namePlaceholder')} value={v.name} dir="auto" autoFocus
+        onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
+      <Field label={t('course.color')} labelAs="div">
+        <CoursePicker value={v.color} onChange={(x) => set('color', x)} />
+      </Field>
+    </FormSheet>
+  );
+}

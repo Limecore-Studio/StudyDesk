@@ -58,6 +58,7 @@ import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 import { Menu } from '../../lib/kit/Menu.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -1018,11 +1019,9 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
         )}
 
         <div className="input-group">
-          <div className="input-label">{t('sv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">{t('cal.planNoCourse')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('sv.fCourse')} value={subjectId}
+            options={[{value:'',label:t('cal.planNoCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={setSubjectId} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('cal.planTitle')}</div>
@@ -1056,15 +1055,9 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
             no visible end is the kind of thing that fills a calendar. */}
         {isNew && (
           <div className="input-group">
-            <div className="input-label">{t('cal.planRepeat')}</div>
-            <select value={String(repeatWeeks)} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
-              <option value="0">{t('cal.planRepeatNone')}</option>
-              {REPEAT_WEEK_CHOICES.map((n) => (
-                <option key={n} value={n}>
-                  {n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}
-                </option>
-              ))}
-            </select>
+            <PickerField label={t('cal.planRepeat')} value={String(repeatWeeks)}
+              options={[{value:'0',label:t('cal.planRepeatNone')},...REPEAT_WEEK_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))]}
+              onChange={(v) => setRepeatWeeks(Number(v))} />
             {repeatWeeks > 0 && (
               <div className="tt-hint">
                 {t('cal.planRepeatSummary', { count: occurrences, until: fmtDateFull(horizon) })}
@@ -1204,13 +1197,9 @@ function CommitmentEditor({ draft, onSave, onDelete, onClose, t }) {
         {weekly && (
           <div className="plan-row plan-row-2">
             <div className="input-group">
-              <div className="input-label">{t('tt.fDay')}</div>
-              <select value={weekday} onChange={(ev) => setWeekday(ev.target.value)}>
-                {labels.map((label, i) => {
-                  const dayValue = (weekStart + i) % 7;
-                  return <option key={dayValue} value={dayValue}>{label}</option>;
-                })}
-              </select>
+              <PickerField label={t('tt.fDay')} value={String(weekday)}
+                options={labels.map((label, i) => ({value:String((weekStart + i) % 7),label}))}
+                onChange={setWeekday} />
             </div>
             {/* v1.14 Item 7b (#51) — "I have obligations that are every 2
                 weeks". Next to the weekday because the two together are the
@@ -1218,14 +1207,9 @@ function CommitmentEditor({ draft, onSave, onDelete, onClose, t }) {
                 occurrence on or after the start date, not from the start date
                 itself — see commitments.js. */}
             <div className="input-group">
-              <div className="input-label">{t('cm.fEvery')}</div>
-              <select value={every} onChange={(ev) => setEvery(ev.target.value)}>
-                {INTERVAL_CHOICES.map((n) => (
-                  <option key={n} value={n}>
-                    {n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}
-                  </option>
-                ))}
-              </select>
+              <PickerField label={t('cm.fEvery')} value={String(every)}
+                options={INTERVAL_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))}
+                onChange={setEvery} />
             </div>
           </div>
         )}

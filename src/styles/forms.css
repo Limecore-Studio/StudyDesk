@@ -270,3 +270,15 @@ button.asgn-check.checked{background:var(--text);}
 .cfd-btn:hover{background:var(--press);}
 .cfd-btn--go{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .cfd-btn--go:hover{background:color-mix(in srgb,var(--danger-fill),#000 10%);}
+
+/* #381: Plan → List on desktop is a list beside the selected item (B3). */
+.kit-ld-list .asgn-item.is-selected,
+.kit-ld-list .exam-card.is-selected { background: var(--press); box-shadow: inset 3px 0 0 var(--text); }
+[dir=rtl] .kit-ld-list .asgn-item.is-selected,
+[dir=rtl] .kit-ld-list .exam-card.is-selected { box-shadow: inset -3px 0 0 var(--text); }
+.kit-ld-list .sd-list-tile { grid-template-columns: minmax(0, 1fr); }
+.asgn-item--detail { flex-wrap: wrap; padding: 20px; }
+.asgn-item--detail .asgn-title { font-size: 20px; white-space: normal; }
+.asgn-item--detail .asgn-notes { -webkit-line-clamp: unset; display: block; white-space: pre-wrap; margin-top: 10px; }
+.exam-card--detail .exam-card-header { cursor: default; }
+.exam-card--detail .exam-card-title { font-size: 20px; }
