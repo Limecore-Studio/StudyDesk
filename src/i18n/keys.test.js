@@ -25,6 +25,8 @@ const ARCHIVE = JSON.parse(readFileSync(join(SRC, 'i18n/archiveStrings.json'), '
 en.archive = ARCHIVE.en;
 // StudyDesk#330 — and the help.* strings (i18n/helpStrings.js).
 const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8'));
+// StudyDesk#381 — the pf.* bundle carries plurals too (pf.credits).
+const PF = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8'));
 en.help = HELP.en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
@@ -109,6 +111,7 @@ describe('i18n plurals', () => {
       // The on-demand bundles merge into the same tree at run time.
       if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
       if (HELP[lng]) tree.help = HELP[lng];
+      if (PF[lng]) tree.pf = PF[lng];
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();

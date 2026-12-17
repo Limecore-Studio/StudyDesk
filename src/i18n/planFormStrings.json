@@ -25,7 +25,12 @@
   "deleteAsgnTitle": "Delete this assignment?",
   "deleteAsgnBody": "It is removed, with its attachments, from all your devices.",
   "deleteExamTitle": "Delete this exam?",
-  "deleteExamBody": "It is removed, with its topics, from all your devices."
+  "deleteExamBody": "It is removed, with its topics, from all your devices.",
+  "credits_one": "{{count}} credit",
+  "credits_other": "{{count}} credits",
+  "backToPlan": "Back to Plan",
+  "courseActions": "Course actions",
+  "editCourse": "Edit course"
  },
  "fi": {
   "titleNeeded": "Lisää otsikko.",
@@ -53,7 +58,12 @@
   "deleteAsgnTitle": "Poistetaanko tehtävä?",
   "deleteAsgnBody": "Se poistetaan liitteineen kaikilta laitteiltasi.",
   "deleteExamTitle": "Poistetaanko koe?",
-  "deleteExamBody": "Se poistetaan aiheineen kaikilta laitteiltasi."
+  "deleteExamBody": "Se poistetaan aiheineen kaikilta laitteiltasi.",
+  "credits_one": "{{count}} op",
+  "credits_other": "{{count}} op",
+  "backToPlan": "Takaisin suunnitelmaan",
+  "courseActions": "Kurssin toiminnot",
+  "editCourse": "Muokkaa kurssia"
  },
  "fr": {
   "titleNeeded": "Ajoutez un titre.",
@@ -81,7 +91,12 @@
   "deleteAsgnTitle": "Supprimer ce devoir ?",
   "deleteAsgnBody": "Il est supprimé, avec ses pièces jointes, de tous vos appareils.",
   "deleteExamTitle": "Supprimer cet examen ?",
-  "deleteExamBody": "Il est supprimé, avec ses thèmes, de tous vos appareils."
+  "deleteExamBody": "Il est supprimé, avec ses thèmes, de tous vos appareils.",
+  "credits_one": "{{count}} crédit",
+  "credits_other": "{{count}} crédits",
+  "backToPlan": "Retour au plan",
+  "courseActions": "Actions du cours",
+  "editCourse": "Modifier le cours"
  },
  "de": {
   "titleNeeded": "Gib einen Titel ein.",
@@ -109,7 +124,12 @@
   "deleteAsgnTitle": "Diese Aufgabe löschen?",
   "deleteAsgnBody": "Sie wird mit ihren Anhängen von all deinen Geräten entfernt.",
   "deleteExamTitle": "Diese Prüfung löschen?",
-  "deleteExamBody": "Sie wird mit ihren Themen von all deinen Geräten entfernt."
+  "deleteExamBody": "Sie wird mit ihren Themen von all deinen Geräten entfernt.",
+  "credits_one": "{{count}} Credit",
+  "credits_other": "{{count}} Credits",
+  "backToPlan": "Zurück zum Plan",
+  "courseActions": "Kursaktionen",
+  "editCourse": "Kurs bearbeiten"
  },
  "es": {
   "titleNeeded": "Añade un título.",
@@ -137,7 +157,12 @@
   "deleteAsgnTitle": "¿Eliminar esta tarea?",
   "deleteAsgnBody": "Se elimina, con sus archivos adjuntos, de todos tus dispositivos.",
   "deleteExamTitle": "¿Eliminar este examen?",
-  "deleteExamBody": "Se elimina, con sus temas, de todos tus dispositivos."
+  "deleteExamBody": "Se elimina, con sus temas, de todos tus dispositivos.",
+  "credits_one": "{{count}} crédito",
+  "credits_other": "{{count}} créditos",
+  "backToPlan": "Volver al plan",
+  "courseActions": "Acciones del curso",
+  "editCourse": "Editar curso"
  },
  "zh": {
   "titleNeeded": "请输入标题。",
@@ -165,7 +190,11 @@
   "deleteAsgnTitle": "删除这项作业？",
   "deleteAsgnBody": "它及其附件将从你的所有设备中删除。",
   "deleteExamTitle": "删除这场考试？",
-  "deleteExamBody": "它及其主题将从你的所有设备中删除。"
+  "deleteExamBody": "它及其主题将从你的所有设备中删除。",
+  "credits_other": "{{count}} 学分",
+  "backToPlan": "返回计划",
+  "courseActions": "课程操作",
+  "editCourse": "编辑课程"
  },
  "hi": {
   "titleNeeded": "शीर्षक जोड़ें।",
@@ -193,7 +222,12 @@
   "deleteAsgnTitle": "यह असाइनमेंट हटाएँ?",
   "deleteAsgnBody": "यह अपने अटैचमेंट के साथ आपके सभी डिवाइस से हटा दिया जाएगा।",
   "deleteExamTitle": "यह परीक्षा हटाएँ?",
-  "deleteExamBody": "यह अपने विषयों के साथ आपके सभी डिवाइस से हटा दी जाएगी।"
+  "deleteExamBody": "यह अपने विषयों के साथ आपके सभी डिवाइस से हटा दी जाएगी।",
+  "credits_one": "{{count}} क्रेडिट",
+  "credits_other": "{{count}} क्रेडिट",
+  "backToPlan": "योजना पर वापस जाएँ",
+  "courseActions": "कोर्स के विकल्प",
+  "editCourse": "कोर्स संपादित करें"
  },
  "pt": {
   "titleNeeded": "Adicione um título.",
@@ -221,7 +255,12 @@
   "deleteAsgnTitle": "Eliminar esta tarefa?",
   "deleteAsgnBody": "É removida, com os anexos, de todos os seus dispositivos.",
   "deleteExamTitle": "Eliminar este exame?",
-  "deleteExamBody": "É removido, com os tópicos, de todos os seus dispositivos."
+  "deleteExamBody": "É removido, com os tópicos, de todos os seus dispositivos.",
+  "credits_one": "{{count}} crédito",
+  "credits_other": "{{count}} créditos",
+  "backToPlan": "Voltar ao plano",
+  "courseActions": "Ações do curso",
+  "editCourse": "Editar curso"
  },
  "id": {
   "titleNeeded": "Tambahkan judul.",
@@ -249,7 +288,11 @@
   "deleteAsgnTitle": "Hapus tugas ini?",
   "deleteAsgnBody": "Tugas dan lampirannya dihapus dari semua perangkat Anda.",
   "deleteExamTitle": "Hapus ujian ini?",
-  "deleteExamBody": "Ujian dan topiknya dihapus dari semua perangkat Anda."
+  "deleteExamBody": "Ujian dan topiknya dihapus dari semua perangkat Anda.",
+  "credits_other": "{{count}} sks",
+  "backToPlan": "Kembali ke Rencana",
+  "courseActions": "Tindakan mata kuliah",
+  "editCourse": "Edit mata kuliah"
  },
  "ar": {
   "titleNeeded": "أضف عنوانًا.",
@@ -277,6 +320,15 @@
   "deleteAsgnTitle": "حذف هذا الواجب؟",
   "deleteAsgnBody": "يُحذف مع مرفقاته من جميع أجهزتك.",
   "deleteExamTitle": "حذف هذا الاختبار؟",
-  "deleteExamBody": "يُحذف مع موضوعاته من جميع أجهزتك."
+  "deleteExamBody": "يُحذف مع موضوعاته من جميع أجهزتك.",
+  "credits_zero": "{{count}} وحدة",
+  "credits_one": "وحدة واحدة",
+  "credits_two": "وحدتان",
+  "credits_few": "{{count}} وحدات",
+  "credits_many": "{{count}} وحدة",
+  "credits_other": "{{count}} وحدة",
+  "backToPlan": "العودة إلى الخطة",
+  "courseActions": "إجراءات المقرر",
+  "editCourse": "تعديل المقرر"
  }
 }
