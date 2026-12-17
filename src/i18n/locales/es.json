@@ -732,7 +732,6 @@
       "noExams": "Aún no hay exámenes.",
       "completedExams": "Exámenes completados ({{count}})",
       "courses": "Cursos",
-      "noCourses": "Aún no hay cursos.",
       "due": "{{count}} pendientes",
       "exam_one": "{{count}} examen",
       "exam_other": "{{count}} exámenes",
@@ -746,7 +745,6 @@
       "dueTitle": "{{due}} pendientes pronto · {{open}} abiertas en total"
     },
     "ec": {
-      "examTag": "EXAMEN",
       "difficulty": "DIFICULTAD:",
       "startStudying": "EMPEZAR A ESTUDIAR:",
       "now": "ahora",
@@ -760,7 +758,6 @@
       "studyFor": "Estudiar: {{label}}",
       "prepareFor": "Preparar: {{label}}",
       "topicMore": " (+{{n}} más)",
-      "editExam": "Editar examen",
       "examDate": "Fecha del examen",
       "examToday": "examen hoy",
       "examTomorrow": "examen mañana",

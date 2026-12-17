@@ -65,7 +65,6 @@
 
 /* v1.15 Item 1 — the Plan tab's own month grid and agenda lived here. Both
    are gone; the Calendar sub-tab is the one calendar. This is its way in. */
-.plan-open-cal{margin-bottom:14px;}
 
 .nextup-unlock{display:flex;gap:16px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow);}
 .nextup-unlock-icon{font-size:28px;color:var(--border2);flex-shrink:0;margin-top:2px;}
@@ -218,5 +217,3 @@
 
 /* v1.13 (#45) — the exam edit affordance. Muted until hover, like the course
    row's own edit button, so a card full of controls does not shout. */
-.exam-edit-btn{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px 5px;display:flex;align-items:center;transition:color 0.1s;}
-.exam-edit-btn:hover{color:var(--text);}

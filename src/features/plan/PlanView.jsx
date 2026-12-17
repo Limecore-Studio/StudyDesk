@@ -4,43 +4,24 @@ import { readCollapsed, writeCollapsed } from "../../lib/planSections.js";
 import { preferredDueWindow, countsAsDue } from "../../lib/dueWindow.js";
 import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import { daysUntil, urgencyColor, urgencyLabel, examUrgencyLabel } from "../../lib/deadlines.js";
+import { SectionHeader, EmptyState } from "../../lib/kit/Layout.jsx";
+import "../../i18n/planFormStrings.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
 
-// ── PlanSectionHead ───────────────────────────────────────────────────────────
-//
-// v1.14 Item 3 (#51) — the LIST view's three section headings, now foldable.
-//
-// The chevron is `course-card-chevron`, the same mark the course cards below
-// already use for exactly this gesture, rather than a second one that means the
-// same thing: the tab teaches the affordance once. It also inherits the RTL
-// mirroring rule those cards already carry.
-//
-// The heading text becomes the button and the Add button stays a sibling, so
-// `.section-label`'s ordering rules — hairline at order 1, action at order 2 —
-// keep working untouched, and the Add buttons stay aligned down the right edge
-// whether a section is open or shut.
-function PlanSectionHead({ id, label, open, onToggle, children }) {
-  return (
-    <div className="section-label">
-      {/* No aria-controls: the section body is a fragment of siblings rather
-          than one element, so there is nothing honest to point at.
-          aria-expanded alone is valid and is what gets announced. */}
-      <button
-        type="button"
-        className="section-toggle"
-        onClick={() => onToggle(id)}
-        aria-expanded={open}
-      >
-        <span className={"course-card-chevron" + (open ? " open" : "")} aria-hidden="true">▶</span>
-        {label}
-      </button>
-      {children}
-    </div>
-  );
+// StudyDesk#381 (v1.24 polish, C1): the three sections use the kit's B7
+// header (label, rule, quiet "+ Add", fold chevron) and B6 empty states, in
+// place of v1.14's own foldable heading (#51) and a one-line "No …". The
+// fold state still lives in planSections.js.
+function Section({ id, label, onAdd, collapsed, onToggle, children }) {
+  const { t } = useTranslation();
+  return <section className="plan-sec">
+    <SectionHeader id={`plan-${id}`} label={label} addLabel={t('pf.add')} onAdd={onAdd} collapsed={!!collapsed[id]} onToggle={() => onToggle(id)}/>
+    <div id={`plan-${id}`}>{!collapsed[id] && children}</div>
+  </section>;
 }
 
-export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onEditCourse, onOpenCalendar, onStartFocus }) {
+export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onEditCourse, onStartFocus }) {
   const { t } = useTranslation();
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
   const [expandedCourse, setExpandedCourse] = useState({});
@@ -65,45 +46,30 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
   // and tiling those would break them.
   // Only the flat lists tile, which is where the vertical length comes from.
   return <div className="sd-page-plan">
-    <PlanSectionHead id="assignments" label={t('av.pl.assignments')} open={!collapsed.assignments} onToggle={toggleSection}>
-      <button className="btn btn-sm" onClick={onAddAsgn}>{t('av.pl.add')}</button>
-    </PlanSectionHead>
-    {!collapsed.assignments && <>
-    {openAsgns.length===0&&<div className="empty">{t('av.pl.noOpenAsgn')}</div>}
+    <Section id="assignments" label={t('av.pl.assignments')} onAdd={onAddAsgn} collapsed={collapsed} onToggle={toggleSection}>
+    {openAsgns.length===0&&<EmptyState icon="check" text={t('pf.emptyAsgn')} actionLabel={t('pf.addAssignment')} onAction={onAddAsgn}/>}
     <div className="sd-list-tile">{openAsgns.map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash}/>)}</div>
     {state.assignments.filter(a=>a.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completed',{count:state.assignments.filter(a=>a.done).length})}</summary>{state.assignments.filter(a=>a.done).sort(byDueDesc).map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash}/>)}</details>}
-    </>}
-    <div className="divider"/>
-    <PlanSectionHead id="exams" label={t('cal.statExams')} open={!collapsed.exams} onToggle={toggleSection}>
-      <button className="btn btn-sm" onClick={onAddExam}>{t('av.pl.add')}</button>
-    </PlanSectionHead>
-    {!collapsed.exams && <>
-    {/* v1.15 Item 1 — this section used to carry its own month grid and a
-        60-day agenda: a second calendar with separate logic from the Calendar
-        tab beside it, and the source of "three different calendars". The one
-        calendar is a tap away; the exam cards below are the summary. */}
-    <button type="button" className="btn-outline btn-sm plan-open-cal" onClick={onOpenCalendar}>
-      {t('cal.planCalendar')} <span className="rtl-mirror" aria-hidden>→</span>
-    </button>
+    </Section>
+    {/* v1.15 Item 1 removed this section's own calendar; #381 (C1) drops the
+        "Calendar →" button that replaced it: the List / Calendar / Timetable
+        switcher right above is the one way there. */}
+    <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} collapsed={collapsed} onToggle={toggleSection}>
     {openExams.map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus}/>)}
-    {openExams.length===0&&<div className="empty">{t('av.pl.noExams')}</div>}
+    {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
     {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch}/>)}</details>}
-    </>}
+    </Section>
     {/* Hidden on phones by CSS: the course chip strip at the top of Plan
         already lists every course (plus Add course), and course detail has
         the Edit button, so a second list at the bottom only repeated it.
         Tablet and desktop keep it — they have no chip strip. */}
     <div className="plan-courses">
-    <div className="divider"/>
-    <PlanSectionHead id="courses" label={t('av.pl.courses')} open={!collapsed.courses} onToggle={toggleSection}>
-      <button className="btn btn-sm" onClick={onAddCourse}>{t('av.pl.add')}</button>
-    </PlanSectionHead>
-    {!collapsed.courses && <>
-    {courses.length===0&&<div className="empty">{t('av.pl.noCourses')}</div>}
+    <Section id="courses" label={t('av.pl.courses')} onAdd={onAddCourse} collapsed={collapsed} onToggle={toggleSection}>
+    {courses.length===0&&<EmptyState text={t('pf.emptyCourses')} actionLabel={t('pf.addCourse')} onAction={onAddCourse}/>}
     <div className="home-grid">
       {courses.map(c=>{const openA=state.assignments.filter(a=>a.courseId===c.id&&!a.done);const openE=state.exams.filter(e=>e.courseId===c.id&&!e.done);const isOpen=!!expandedCourse[c.id];const dueA=openA.filter(a=>countsAsDue(daysUntil(a.dueDate),a.type,dueWindow));const nextA=openA.filter(a=>a.dueDate).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate))[0];const nextE=openE.filter(e=>e.dueDate).sort(byDueAsc)[0];const hasUrgent=openA.some(a=>{const d=daysUntil(a.dueDate);return d!==null&&d<=2;})||openE.some(e=>{const d=daysUntil(e.dueDate);return d!==null&&d<=5;});return <div key={c.id} className="course-card" style={{borderInlineStartColor:c.color}}><div role="button" tabIndex={0} className="course-card-compact" onClick={()=>setExpandedCourse(x=>({...x,[c.id]:!x[c.id]}))} onKeyDown={e=>(e.key==="Enter"||e.key===" ")&&setExpandedCourse(x=>({...x,[c.id]:!x[c.id]}))}><div className="course-card-left"><div className="course-card-name">{c.name}</div><div className="course-card-pills">{dueA.length>0&&<span className={"course-card-pill"+(hasUrgent?" urgent":"")} title={t('av.pl.dueTitle',{due:dueA.length,open:openA.length})}>{t('av.pl.due',{count:dueA.length})}</span>}{dueA.length===0&&openA.length>0&&<span className="course-card-pill" title={t('av.pl.openTitle',{count:openA.length})}>{t('av.pl.open',{count:openA.length})}</span>}{openE.length>0&&<span className="course-card-pill" style={{background:"rgba(109,63,160,0.08)",color:"#6d3fa0",borderColor:"rgba(109,63,160,0.18)"}}>{t('av.pl.exam',{count:openE.length})}</span>}{openA.length===0&&openE.length===0&&<span className="course-card-pill" style={{color:"#2e7d52",borderColor:"rgba(46,125,82,0.2)"}}>{t('av.pl.clear')}</span>}</div></div><span className={"course-card-chevron"+(isOpen?" open":"")}>▶</span></div>{isOpen&&<div className="course-card-detail"><div className="course-card-next">{nextE&&<div style={{color:"#6d3fa0",marginBottom:5,fontFamily:"var(--font-mono)",fontSize:11}}>📝 <strong>{nextE.title}</strong> — {examUrgencyLabel(daysUntil(nextE.dueDate),t)}</div>}{nextA&&<div style={{marginBottom:5}}>{t('av.pl.next')} <strong>{nextA.title}</strong><span style={{color:urgencyColor(daysUntil(nextA.dueDate)),marginLeft:6,fontFamily:"var(--font-mono)",fontSize:11}}>{urgencyLabel(daysUntil(nextA.dueDate),t)}</span></div>}{!nextA&&!nextE&&<span style={{color:"var(--muted2)",fontFamily:"var(--font-mono)",fontSize:11}}>{t('av.pl.nothingDue')}</span>}</div><div className="course-card-actions"><button className="btn-outline btn-sm" onClick={()=>onEditCourse({id:c.id,name:c.name,color:c.color})}>{t('av.pl.edit')}</button></div></div>}</div>;})}
     </div>
-    </>}
+    </Section>
     </div>
   </div>;
 }

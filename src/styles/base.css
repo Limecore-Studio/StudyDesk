@@ -305,7 +305,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
   .mobile-course-add{min-height:32px;font-family:inherit;}
   .mobile-courses-scroll::-webkit-scrollbar{display:none;}
   .mobile-course-chip{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;white-space:nowrap;font-size:12px;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
-  .mobile-course-chip.active{border-color:var(--text);}
+  /* StudyDesk#381 (C1): the open course is filled, not just outlined, and the
+     strip's far edge fades so it reads as scrollable. The end padding lets the
+     last chip scroll clear of the fade. */
+  .mobile-course-chip.active{border-color:var(--text);background:var(--text);color:var(--bg);}
+  .mobile-courses-scroll{padding-inline-end:40px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);}
+  [dir=rtl] .mobile-courses-scroll{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent);}
   .mobile-course-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
   .plan-courses{display:none;}
   .mobile-course-add{padding:6px 12px;background:transparent;border:1px dashed var(--border2);border-radius:20px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0;}

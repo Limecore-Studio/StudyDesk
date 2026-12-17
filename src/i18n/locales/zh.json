@@ -724,7 +724,6 @@
       "noExams": "还没有考试。",
       "completedExams": "已完成的考试（{{count}}）",
       "courses": "课程",
-      "noCourses": "还没有课程。",
       "due": "{{count}} 项到期",
       "exam_one": "{{count}} 场考试",
       "exam_other": "{{count}} 场考试",
@@ -737,7 +736,6 @@
       "dueTitle": "{{due}} 项即将到期 · 共 {{open}} 项未完成"
     },
     "ec": {
-      "examTag": "考试",
       "difficulty": "难度：",
       "startStudying": "开始学习：",
       "now": "现在",
@@ -751,7 +749,6 @@
       "studyFor": "学习：{{label}}",
       "prepareFor": "准备：{{label}}",
       "topicMore": "（还有 {{n}} 个）",
-      "editExam": "编辑考试",
       "examDate": "考试日期",
       "examToday": "今天考试",
       "examTomorrow": "明天考试",

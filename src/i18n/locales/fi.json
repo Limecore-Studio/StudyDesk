@@ -726,7 +726,6 @@
       "noExams": "Ei vielä kokeita.",
       "completedExams": "Valmiit kokeet ({{count}})",
       "courses": "Kurssit",
-      "noCourses": "Ei vielä kursseja.",
       "due": "{{count}} erääntyy",
       "exam_one": "{{count}} koe",
       "exam_other": "{{count}} koetta",
@@ -739,7 +738,6 @@
       "dueTitle": "{{due}} erääntyy pian · {{open}} avoinna yhteensä"
     },
     "ec": {
-      "examTag": "KOE",
       "difficulty": "VAIKEUS:",
       "startStudying": "ALOITA OPISKELU:",
       "now": "nyt",
@@ -753,7 +751,6 @@
       "studyFor": "Opiskele: {{label}}",
       "prepareFor": "Valmistaudu: {{label}}",
       "topicMore": " (+{{n}} lisää)",
-      "editExam": "Muokkaa koetta",
       "examDate": "Kokeen päivä",
       "examToday": "koe tänään",
       "examTomorrow": "koe huomenna",

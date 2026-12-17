@@ -754,7 +754,6 @@
       "noExams": "لا توجد اختبارات بعد.",
       "completedExams": "الاختبارات المكتملة ({{count}})",
       "courses": "المواد",
-      "noCourses": "لا توجد مواد بعد.",
       "due": "{{count}} مستحق",
       "exam_zero": "لا اختبارات",
       "exam_one": "اختبار واحد",
@@ -771,7 +770,6 @@
       "dueTitle": "{{due}} تستحق قريبًا · {{open}} مفتوحة إجمالًا"
     },
     "ec": {
-      "examTag": "اختبار",
       "difficulty": "الصعوبة:",
       "startStudying": "ابدأ الدراسة:",
       "now": "الآن",
@@ -785,7 +783,6 @@
       "studyFor": "ادرس لـ {{label}}",
       "prepareFor": "استعدّ لـ {{label}}",
       "topicMore": " (+{{n}} أخرى)",
-      "editExam": "تعديل الاختبار",
       "examDate": "تاريخ الاختبار",
       "examToday": "الاختبار اليوم",
       "examTomorrow": "الاختبار غدًا",

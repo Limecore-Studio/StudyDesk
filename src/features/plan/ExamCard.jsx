@@ -1,9 +1,11 @@
 import { useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Pencil } from "lucide-react";
-import { fmtDate, fmtDateFull } from "../../lib/dates.js";
+import { fmtDateFull } from "../../lib/dates.js";
+import { dueText } from "../../lib/dueText.js";
+import { RowActions } from "../../lib/kit/Menu.jsx";
+import { useConfirm } from "../../lib/useConfirm.js";
 import { DIFFICULTY_COLORS, LEVEL_NAME, examLevel } from "../../lib/examDifficulty.js";
-import { daysUntil, studyStartDate, urgencyColor, examUrgencyLabel } from "../../lib/deadlines.js";
+import { daysUntil, studyStartDate, urgencyColor } from "../../lib/deadlines.js";
 import { enterSubmit } from "../../lib/imeSubmit.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
 const ExamForm = lazy(() => import("./PlanForms.jsx"));
@@ -14,6 +16,7 @@ import { haptic } from "../../lib/haptic.js";
 // ── ExamCard ──────────────────────────────────────────────────────────────────
 export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [topicInput, setTopicInput] = useState("");
   const [open, setOpen] = useState(false);
   // v1.13 (#45). Same shape as AsgnItem's inline editor rather than a modal:
@@ -24,6 +27,12 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   // stored exam on every open. A blank title cannot be saved (the form says
   // so), so an exam never loses its name.
   const startEdit = () => setEditing(true);
+  // #381 (B5): Edit and Delete are in the ⋯; Delete always asks first.
+  const del = async () => {
+    if (!(await confirm(t('pf.deleteExamBody'), { title: t('pf.deleteExamTitle'), confirmLabel: t('common.delete'), danger: true }))) return;
+    dispatch({type:"DELETE_EXAM",id:exam.id});
+    holdDelete({title:t('done.deleted',{title:exam.title}),ops:[["delete_exam",{id:exam.id}]],restore:{type:"RESTORE_DELETED",list:"exams",row:exam}});
+  };
   const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);
@@ -44,9 +53,10 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
       <div className="exam-card-header-info">
         <div className={"exam-card-title"+(exam.done?" done":"")}>{exam.title}</div>
         <div className="exam-card-meta">
-          {course&&<span className="asgn-course" style={{background:course.color+"18",color:course.color}}>{course.name}</span>}
-          <span className="tag tag-exam">{t('av.ec.examTag')}</span>
-          {exam.dueDate&&<span style={{fontFamily:"var(--font-mono)",fontSize:11,fontWeight:500,color:exam.done?"var(--muted2)":urgencyColor(days)}}>{fmtDate(exam.dueDate,t)}{exam.examTime&&` ${exam.examTime}`} · {examUrgencyLabel(days,t)}</span>}
+          {/* #381 (C1): date · course, as on assignment rows. The section is
+              already headed Exams, so the row no longer says "Exam". */}
+          {exam.dueDate&&<span style={{fontFamily:"var(--font-mono)",fontSize:11,fontWeight:500,color:exam.done?"var(--muted2)":urgencyColor(days)}}>{dueText(exam.dueDate,t)}{exam.examTime&&` ${exam.examTime}`}</span>}
+          {course&&<span className="asgn-course plan-row-course"><span className="plan-row-dot" style={{background:course.color}} aria-hidden="true"/>{course.name}</span>}
         </div>
         {topics.length>0&&<div className="exam-header-progress"><div className="exam-header-progress-track"><div className="exam-header-progress-fill" style={{width:pct+"%",background:progressColor}}/></div><span className="exam-header-progress-txt">{t('av.ec.topicsCount',{done:doneCnt,total:topics.length})}{pct===100?" ✓":""}</span></div>}
       </div>
@@ -54,12 +64,7 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
           the course cards' chevron, decorative and mirrored in RTL. */}
       {!exam.done&&onStartFocus&&<button className="btn btn-sm" style={{flexShrink:0}} onClick={e=>{e.stopPropagation();onStartFocus({subjectId:exam.courseId,label:exam.title});}}>{t('pr.start')}</button>}
       <span className={"course-card-chevron"+(open?" open":"")} aria-hidden="true">▶</span>
-      {/* v1.13 (#45). Beside delete, because that is where somebody who wants
-          to change an exam has been going and finding only delete. */}
-      <button className="exam-edit-btn" style={{flexShrink:0}} onClick={e=>{e.stopPropagation();startEdit();}} aria-label={t('av.ec.editExam')} title={t('av.ec.editExam')}>
-        <Pencil size={13} strokeWidth={1.75}/>
-      </button>
-      <button className="btn-danger-text" style={{flexShrink:0}} onClick={e=>{e.stopPropagation();dispatch({type:"DELETE_EXAM",id:exam.id});holdDelete({title:t('done.deleted',{title:exam.title}),ops:[["delete_exam",{id:exam.id}]],restore:{type:"RESTORE_DELETED",list:"exams",row:exam}});}} aria-label={t('common.delete')} title={t('common.delete')}>×</button>
+      <span onClick={e=>e.stopPropagation()} style={{display:"contents"}}><RowActions label={exam.title} onEdit={startEdit} onDelete={del}/></span>
     </div>
     {open&&<div className="exam-card-body">
       {exam.notes&&<div className="exam-card-notes">{exam.notes}</div>}

@@ -726,7 +726,6 @@
       "noExams": "Noch keine Prüfungen.",
       "completedExams": "Erledigte Prüfungen ({{count}})",
       "courses": "Kurse",
-      "noCourses": "Noch keine Kurse.",
       "due": "{{count}} fällig",
       "exam_one": "{{count}} Prüfung",
       "exam_other": "{{count}} Prüfungen",
@@ -739,7 +738,6 @@
       "dueTitle": "{{due}} bald fällig · {{open}} offen insgesamt"
     },
     "ec": {
-      "examTag": "PRÜFUNG",
       "difficulty": "SCHWIERIGKEIT:",
       "startStudying": "LERNBEGINN:",
       "now": "jetzt",
@@ -753,7 +751,6 @@
       "studyFor": "Lernen: {{label}}",
       "prepareFor": "Vorbereiten: {{label}}",
       "topicMore": " (+{{n}} mehr)",
-      "editExam": "Prüfung bearbeiten",
       "examDate": "Prüfungsdatum",
       "examToday": "Prüfung heute",
       "examTomorrow": "Prüfung morgen",
