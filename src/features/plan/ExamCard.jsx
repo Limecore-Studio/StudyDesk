@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Pencil } from "lucide-react";
 import { fmtDate, fmtDateFull } from "../../lib/dates.js";
 import { DIFFICULTY_COLORS } from "../../lib/examDifficulty.js";
 import { daysUntil, studyStartDate, urgencyColor, examUrgencyLabel } from "../../lib/deadlines.js";
 import { enterSubmit } from "../../lib/imeSubmit.js";
-import DateInput from "../../lib/DateInput.jsx";
+// Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
+const ExamForm = lazy(() => import("./PlanForms.jsx"));
 import { offerUndo } from "../../lib/doneList.js";
 import { holdDelete } from "../../lib/heldDelete.js";
 import { haptic } from "../../lib/haptic.js";
@@ -19,31 +20,11 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   // an exam card is already an expandable panel, and a modal over it would be
   // a second layer for a three-field form.
   const [editing, setEditing] = useState(false);
-  const [eTitle, setETitle] = useState(exam.title);
-  const [eDate, setEDate] = useState(exam.dueDate || "");
-  const [eNotes, setENotes] = useState(exam.notes || "");
-  const [eDiff, setEDiff] = useState(exam.difficulty || "medium");
-  const startEdit = () => {
-    // Re-seed from the row on every open. Without this, editing, cancelling,
-    // and reopening shows the abandoned draft rather than what is stored.
-    setETitle(exam.title); setEDate(exam.dueDate || "");
-    setENotes(exam.notes || ""); setEDiff(exam.difficulty || "medium");
-    setEditing(true);
-  };
-  const saveEdit = () => {
-    dispatch({
-      type: "EDIT_EXAM",
-      id: exam.id,
-      // A blank title falls back rather than clearing: an exam with no name
-      // is unusable, and the delete button is right there for people who mean
-      // to remove it.
-      title: eTitle.trim() || exam.title,
-      dueDate: eDate || null,
-      notes: eNotes,
-      difficulty: eDiff,
-    });
-    setEditing(false);
-  };
+  // StudyDesk#381: editing opens the shared exam form, re-seeded from the
+  // stored exam on every open. A blank title cannot be saved (the form says
+  // so), so an exam never loses its name.
+  const startEdit = () => setEditing(true);
+  const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);
   const diff=exam.difficulty||"medium"; const topics=exam.topics||[];
@@ -53,23 +34,9 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   const addTopic=()=>{ if(!topicInput.trim()) return; dispatch({type:"ADD_EXAM_TOPIC",examId:exam.id,title:topicInput.trim()}); setTopicInput(""); };
   // v1.19 — `display:flex`: without it the gap below did nothing and the
   // fields sat flush against each other and the buttons.
-  if (editing) return <div className="exam-card" style={{borderInlineStartColor:course?.color||"var(--border2)",display:"flex",flexDirection:"column",gap:12,padding:14}}>
-    <input type="text" value={eTitle} onChange={e=>setETitle(e.target.value)} style={{fontWeight:500}} autoFocus aria-label={t('av.md.examSubject')}/>
-    <DateInput type="date" value={eDate} onChange={e=>setEDate(e.target.value)} aria-label={t('av.ec.examDate')}/>
-    <div className="study-plan-bar">
-      <span className="study-plan-label">{t('av.ec.difficulty')}</span>
-      {["easy","medium","hard","brutal"].map(d=>(
-        <span key={d} className="difficulty-pill"
-          style={{background:eDiff===d?DIFFICULTY_COLORS[d]+"18":"transparent",color:eDiff===d?DIFFICULTY_COLORS[d]:"var(--muted2)",borderColor:eDiff===d?DIFFICULTY_COLORS[d]:"var(--border2)"}}
-          onClick={()=>setEDiff(d)}>{t(`av.difficulty.${d}`)}</span>
-      ))}
-    </div>
-    <textarea value={eNotes} onChange={e=>setENotes(e.target.value)} placeholder={t('sv.fNotes')+"…"} style={{minHeight:48,fontSize:12}}/>
-    <div style={{display:"flex",gap:8,marginTop:4}}>
-      <button className="btn btn-sm" onClick={saveEdit}>{t('common.save')}</button>
-      <button className="btn-outline btn-sm" onClick={()=>setEditing(false)}>{t('common.cancel')}</button>
-    </div>
-  </div>;
+  const editForm = editing && <Suspense fallback={null}><ExamForm initial={exam}
+    courses={Object.values(courses).filter((c) => c && !c.deletedAt && (!c.archivedAt || c.id === exam.courseId))}
+    onSave={saveEdit} onClose={() => setEditing(false)} /></Suspense>;
   return <div className={"exam-card"+(exam.done?" done":"")} style={{borderInlineStartColor:course?.color||"var(--border2)"}}>
     <div className="exam-card-header" onClick={()=>setOpen(o=>!o)}>
       <div className={"asgn-check"+(exam.done?" checked":"")} style={{marginTop:5,flexShrink:0}} onClick={e=>{e.stopPropagation();const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);}}}/>
@@ -117,5 +84,6 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
         </div>
       </div>
     </div>}
+    {editForm}
   </div>;
 }

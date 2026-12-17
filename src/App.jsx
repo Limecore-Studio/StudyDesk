@@ -91,7 +91,9 @@ const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
 // One import call for both (a second costs the startup bundle ~90 bytes).
 const courseModals = () => import("./features/plan/CourseModals.jsx");
-const AddAsgnModal = lazy(() => courseModals().then((m) => ({ default: m.AddAsgnModal })));
+// StudyDesk#381: the assignment and exam forms are one chunk (PlanForms.jsx).
+const planForms = () => import("./features/plan/PlanForms.jsx");
+const AddAsgnModal = lazy(() => planForms().then((m) => ({ default: m.AssignmentForm })));
 const EditCourseModal = lazy(() => courseModals().then((m) => ({ default: m.EditCourseModal })));
 const CoursePicker = lazy(() => import("./lib/CoursePicker.jsx"));
 // The save sheet is what keeps a finished focus round, so it is fetched when the
@@ -126,7 +128,7 @@ const AnalyticsView = lazy(() => import("./features/analytics/AnalyticsView.jsx"
 const TimetableView = lazy(() => import("./features/timetable/TimetableView.jsx"));
 const SettingsView = lazy(() => import("./features/settings/SettingsView.jsx"));
 // v1.19 (#158) — on demand: its repeat brings planRepeat.js and timetable.js.
-const AddExamModal = lazy(() => import("./features/plan/AddExamModal.jsx"));
+const AddExamModal = lazy(planForms);
 // v1.17 (limecore#12): only a first run ever shows onboarding.
 // Progress counters refresh on demand (two call sites, one import).
 const refreshCounters = () => import("./lib/counterStore.js").then((m) => m.refreshCounters());
