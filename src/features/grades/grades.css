@@ -36,7 +36,18 @@
 .gv2-crow[aria-current="true"],.gv2-crow[aria-expanded="true"]{background:var(--sel-bg);font-weight:500;}
 .gv2-crow[aria-current="true"]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--gv2-dot,var(--text));}
 .gv2-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--border2);}
-.gv2-cname{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere;}
+.gv2-cname{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:break-word;}
+.gv2-figs{display:flex;align-items:center;gap:12px;flex:none;}
+/* #400: on a narrow row (a phone with large text) the name takes the whole
+   first line and wraps between words; credits, mean and grade move to a
+   second line at the end. It used to keep them beside the name, which left
+   it ~30px and broke "History" into "Histo / ry". */
+.gv2-course{container:gv2-row / inline-size;}
+@container gv2-row (max-width: 300px){
+  .gv2-crow{flex-wrap:wrap;row-gap:2px;padding-block:8px;}
+  .gv2-cname{flex:1 1 calc(100% - 22px);}
+  .gv2-figs{flex:1 1 100%;justify-content:flex-end;}
+}
 .gv2-cr{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;}
 .gv2-mean{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;direction:ltr;unicode-bidi:isolate;}
 .gv2-cgrade{font-family:var(--font-display);font-size:20px;min-width:28px;text-align:end;font-variant-numeric:lining-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate;}
