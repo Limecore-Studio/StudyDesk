@@ -139,3 +139,17 @@
   .an-card { padding: 14px; }
   .an-heat-cell { width: 9px; height: 9px; }
 }
+
+/* StudyDesk#377 (v1.24 polish) — Trends: overall line, compare up to 3. */
+.an-term-rule { stroke: var(--border2); stroke-dasharray: 3 3; }
+.an-end-label { font-family: var(--font-sans); font-size: 12px; fill: var(--text); }
+.an-compare { margin-top: 12px; }
+.an-compare-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.an-compare-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+.an-compare-hint { font-size: 13px; color: var(--muted); flex: 1; }
+.an-key:disabled { cursor: not-allowed; opacity: .38; }
+.an-later { font-size: 14px; color: var(--muted); margin: 4px 2px 16px; }
+:is(:lang(ar), :lang(hi), :lang(zh)) .an-compare-label { letter-spacing: 0; text-transform: none; }
+.an-btn { min-height: 40px; padding: 0 14px; border: 1px solid var(--border2); border-radius: 8px; background: none; color: var(--text); font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.an-btn:hover { background: var(--press); }
+.an-btn--text { border-color: transparent; }

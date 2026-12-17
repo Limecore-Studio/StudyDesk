@@ -1,0 +1,62 @@
+{
+  "en": {
+    "label": "Keep ticking in the background",
+    "note": "The tick goes on when you leave the app, until the block ends or you pause it. While it does, Android shows a \"Timer ticking\" notification.",
+    "notifTitle": "Timer ticking",
+    "notifText": "The focus tick goes on while StudyDesk is in the background."
+  },
+  "fi": {
+    "label": "Tikitä myös taustalla",
+    "note": "Tikitys jatkuu, kun poistut sovelluksesta, kunnes jakso päättyy tai keskeytät sen. Sillä välin Android näyttää ilmoituksen \"Ajastin tikittää\".",
+    "notifTitle": "Ajastin tikittää",
+    "notifText": "Keskittymisen tikitys jatkuu, kun StudyDesk on taustalla."
+  },
+  "de": {
+    "label": "Im Hintergrund weiterticken",
+    "note": "Das Ticken läuft weiter, wenn du die App verlässt, bis der Block endet oder du ihn pausierst. Solange zeigt Android die Benachrichtigung „Timer tickt“.",
+    "notifTitle": "Timer tickt",
+    "notifText": "Das Fokus-Ticken läuft weiter, während StudyDesk im Hintergrund ist."
+  },
+  "fr": {
+    "label": "Continuer le tic-tac en arrière-plan",
+    "note": "Le tic-tac continue quand vous quittez l'app, jusqu'à la fin du bloc ou une pause. Pendant ce temps, Android affiche la notification « Minuteur en marche ».",
+    "notifTitle": "Minuteur en marche",
+    "notifText": "Le tic-tac de concentration continue pendant que StudyDesk est en arrière-plan."
+  },
+  "es": {
+    "label": "Seguir sonando en segundo plano",
+    "note": "El tictac sigue cuando sales de la app, hasta que termine el bloque o lo pauses. Mientras tanto, Android muestra la notificación «Temporizador en marcha».",
+    "notifTitle": "Temporizador en marcha",
+    "notifText": "El tictac de concentración sigue mientras StudyDesk está en segundo plano."
+  },
+  "pt": {
+    "label": "Continuar o tique-taque em segundo plano",
+    "note": "O tique-taque continua quando você sai do app, até o bloco terminar ou você pausar. Enquanto isso, o Android mostra a notificação \"Temporizador em andamento\".",
+    "notifTitle": "Temporizador em andamento",
+    "notifText": "O tique-taque de foco continua enquanto o StudyDesk está em segundo plano."
+  },
+  "id": {
+    "label": "Tetap berdetak di latar belakang",
+    "note": "Detak tetap berjalan saat kamu keluar dari aplikasi, sampai blok selesai atau kamu menjedanya. Selama itu, Android menampilkan notifikasi \"Timer berdetak\".",
+    "notifTitle": "Timer berdetak",
+    "notifText": "Detak fokus tetap berjalan saat StudyDesk di latar belakang."
+  },
+  "hi": {
+    "label": "बैकग्राउंड में भी टिक-टिक जारी रखें",
+    "note": "ऐप छोड़ने पर भी टिक-टिक चलती रहती है, जब तक ब्लॉक खत्म न हो या आप उसे रोकें नहीं। तब तक Android \"टाइमर चल रहा है\" सूचना दिखाता है।",
+    "notifTitle": "टाइमर चल रहा है",
+    "notifText": "StudyDesk बैकग्राउंड में होने पर भी फ़ोकस की टिक-टिक जारी है।"
+  },
+  "zh": {
+    "label": "在后台继续滴答",
+    "note": "离开应用后滴答声会继续，直到本时段结束或你暂停。在此期间，Android 会显示“计时器正在滴答”通知。",
+    "notifTitle": "计时器正在滴答",
+    "notifText": "StudyDesk 在后台时，专注滴答声继续。"
+  },
+  "ar": {
+    "label": "استمرار التكتكة في الخلفية",
+    "note": "تستمر التكتكة عند مغادرة التطبيق حتى تنتهي الجلسة أو توقفها مؤقتًا. خلال ذلك يعرض Android إشعار \"المؤقت يعمل\".",
+    "notifTitle": "المؤقت يعمل",
+    "notifText": "تستمر تكتكة التركيز بينما يعمل StudyDesk في الخلفية."
+  }
+}

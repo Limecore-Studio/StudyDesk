@@ -24,7 +24,7 @@ const DESKTOP = "(min-width: 1201px)";
 
 // Keep in sync with base.css. The 768/769 boundary is the app's existing one
 // and is deliberately not moved — every mobile rule already keys off it.
-function readTier() {
+export function readTier() {
   // Defaults to the phone tier if matchMedia is somehow unavailable: this app
   // ships as an Android WebView first, so the phone layout is the safe render.
   if (typeof window === "undefined" || !window.matchMedia) return "phone";

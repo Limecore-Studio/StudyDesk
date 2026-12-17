@@ -65,7 +65,6 @@
 
 /* v1.15 Item 1 — the Plan tab's own month grid and agenda lived here. Both
    are gone; the Calendar sub-tab is the one calendar. This is its way in. */
-.plan-open-cal{margin-bottom:14px;}
 
 .nextup-unlock{display:flex;gap:16px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow);}
 .nextup-unlock-icon{font-size:28px;color:var(--border2);flex-shrink:0;margin-top:2px;}
@@ -73,17 +72,25 @@
 .nextup-unlock-title{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.35;}
 .nextup-unlock-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
 .quick-add-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:24px;box-shadow:var(--shadow);}
+/* #381: When and Course on kit pickers, side by side; each takes half, and
+   they stack when there is no room for both. */
+.quick-add-pickers{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.quick-add-pickers>.kit-field{flex:1 1 130px;min-width:0;}
 /* ── Course detail (v1.9 Item 14a) ───────────────────────────────────────────
    The middle pane of the desktop three-pane layout. The sidebar is pane one
    and has existed since v1.0; this is what clicking a course in it was always
    supposed to open. */
-.cdv-head{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--border);border-inline-start:3px solid var(--border2);border-radius:6px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);}
-.cdv-head-main{flex:1;min-width:0;}
-.cdv-name{font-family:var(--font-display);font-size:22px;font-weight:500;line-height:1.2;}
-.cdv-sub{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;color:var(--muted2);text-transform:uppercase;}
+/* #381 (C2): back · "Autumn · 2026–27 · 1 credit" · ⋯ on one line. The course
+   name is the page title, so it is not repeated here. */
+.cdv-head{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-inline-start:3px solid var(--border2);border-radius:6px;padding:4px 6px;margin-bottom:16px;box-shadow:var(--shadow);}
+.cdv-sub{flex:1;min-width:0;font-size:13px;color:var(--muted);}
+.cdv-sub bdi{white-space:nowrap;}
+/* Every row here is this course's, so rows do not name it again. */
+.cdv .plan-row-course{display:none;}
 /* auto-fit rather than four fixed columns: at the tablet width four stat
    blocks each get ~140px and the labels wrap to three lines. */
-.cdv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:22px;}
+.cdv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:22px;}
+.cdv-stats.n4{grid-template-columns:repeat(4,1fr);}
 .cdv-stat{background:var(--surface);padding:12px 14px;}
 .cdv-stat-value{font-family:var(--font-display);font-size:21px;line-height:1.1;}
 .cdv-stat-label{font-family:var(--font-mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);margin-top:4px;}
@@ -104,16 +111,13 @@
 
 @media(max-width:768px){
   .home-grid{grid-template-columns:1fr;}
-  /* StudyDesk#341: on a phone the text field takes its own line and the
-     bucket + Add share the next. In one row the bucket got ~34px of text room,
-     which cut Finnish "TÄNÄÄN" and German "HEUTE" to a few letters. */
-  .quick-add-box .input-row{flex-direction:row;flex-wrap:wrap;}
-  .quick-add-box .input-row input[type="text"]{flex:1 1 100% !important;}
-  .quick-add-box .input-row select{max-width:none;flex:1 1 auto !important;}
+  /* StudyDesk#341 kept the bucket out of the text field's row on phones;
+     #381 moved it to the pickers below, so the text and Add share one row. */
+  .quick-add-box .input-row{flex-direction:row;}
+  .quick-add-box .input-row input[type="text"]{flex:1 1 0;min-width:0;}
   .study-plan-bar{flex-direction:column;align-items:flex-start;gap:6px;}
   .topic-item{padding:12px 10px;}
-  .cdv-head{padding:14px;}
-  .cdv-name{font-size:19px;}
+  .cdv-stats.n4{grid-template-columns:repeat(2,1fr);}
 }
 
 /* ── Referral prompt (v1.11 Item 8) ────────────────────────────────────────
@@ -218,5 +222,3 @@
 
 /* v1.13 (#45) — the exam edit affordance. Muted until hover, like the course
    row's own edit button, so a card full of controls does not shout. */
-.exam-edit-btn{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px 5px;display:flex;align-items:center;transition:color 0.1s;}
-.exam-edit-btn:hover{color:var(--text);}

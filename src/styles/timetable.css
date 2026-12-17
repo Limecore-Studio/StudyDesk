@@ -378,3 +378,29 @@
 
 /* v1.13 — the alternating-weeks hint under the repeat selector. */
 .tt-hint{margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--muted2);}
+
+/* ── Breaks and holidays (StudyDesk#365) ─────────────────────────────────
+ * Under the term outline, ruled the same way. The day count takes the
+ * level slot, so a break reads as a peer of the terms around it. */
+.tt-breaks { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--cal-rule, var(--border)); }
+.tt-breaks .tt-hint { margin: 2px 0 8px; }
+.tt-breaks-empty { font-style: italic; }
+.tt-break .tt-term-level { min-width: 4.5em; }
+/* A break day: the same quiet hatch the Calendar uses, so "school is off"
+   looks the same wherever it appears. */
+.at-day.is-break{background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--border) 6px 7px),var(--surface);}
+.at-day-break{opacity:1;color:var(--muted);letter-spacing:0.04em;}
+
+/* #381 (C4): the term tree and breaks behind one row, above the week. */
+.tt-terms-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+  padding: 0 12px; margin-bottom: 16px; cursor: pointer; text-align: start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font: inherit;
+}
+.tt-terms-row:hover { border-color: var(--border2); }
+.tt-terms-row-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tt-terms-row-value { margin-inline-start: auto; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-terms-row .kit-ic { flex-shrink: 0; color: var(--muted); }
+.tt-terms-row-label + .kit-ic { margin-inline-start: auto; }
+.tt-empty .btn { margin-top: 10px; }

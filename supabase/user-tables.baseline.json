@@ -1,0 +1,214 @@
+{
+  "$comment": [
+    "limecore#133. Hand-kept input to scripts/gen-user-tables.mjs; do not read this file anywhere else.",
+    "`baseline`: public tables that hold a user's rows but are NOT created in StudyDesk's supabase/migrations/ (they predate the folder, or NCC/LimeLog/limecore created them). Taken from the live schema on 2026-12-07 (every public table with a user_id column, plus profiles keyed id = auth.uid()). When another repo adds a user table, add it here in the same PR that adds it to the export lists.",
+    "`excluded`: user-keyed tables that are deliberately NOT in any app's export. Each needs a reason a reviewer can check; the check fails if an export lists one of them."
+  ],
+  "baseline": [
+    {
+      "table": "profiles",
+      "owner": "id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "user_preferences",
+      "owner": "user_id",
+      "createdIn": "limecore:20260527103304_create_user_preferences_for_local_data_prompt.sql"
+    },
+    {
+      "table": "supporter_entitlements",
+      "owner": "user_id",
+      "createdIn": "limecore:20260824134642_supporter_entitlements.sql"
+    },
+    {
+      "table": "kofi_alt_emails",
+      "owner": "user_id",
+      "createdIn": "limecore:20261008091354_v118_kofi_alt_email_verified.sql"
+    },
+    {
+      "table": "app_opens",
+      "owner": "user_id",
+      "createdIn": "limecore:20260830073939_v112_item0_app_opens_retention.sql"
+    },
+    {
+      "table": "feedback",
+      "owner": "user_id",
+      "createdIn": "limecore:20260817174203_feedback_channel.sql"
+    },
+    {
+      "table": "client_errors",
+      "owner": "user_id",
+      "createdIn": "limecore:20260926102322_v116_client_errors.sql"
+    },
+    {
+      "table": "subjects",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "grades",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "study_sessions",
+      "owner": "user_id",
+      "createdIn": "limecore:20260514082931_v2b_study_sessions_and_readings.sql"
+    },
+    {
+      "table": "assignment_attachments",
+      "owner": "user_id",
+      "createdIn": "limecore:20260809135847_studydesk_assignment_attachments.sql"
+    },
+    {
+      "table": "academic_terms",
+      "owner": "user_id",
+      "createdIn": "limecore:20260809135707_studydesk_academic_terms.sql"
+    },
+    {
+      "table": "timetable_entries",
+      "owner": "user_id",
+      "createdIn": "limecore:20260809135748_studydesk_timetable_entries.sql"
+    },
+    {
+      "table": "planned_sessions",
+      "owner": "user_id",
+      "createdIn": "limecore:20260809135810_studydesk_planned_sessions.sql"
+    },
+    {
+      "table": "readings",
+      "owner": "user_id",
+      "createdIn": "limecore:20260514082931_v2b_study_sessions_and_readings.sql"
+    },
+    {
+      "table": "commitments",
+      "owner": "user_id",
+      "createdIn": "limecore:20260812191201_studydesk_commitments.sql"
+    },
+    {
+      "table": "transactions",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "budget_categories",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "budget_category_shares",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "manual_assets",
+      "owner": "user_id",
+      "createdIn": "limecore:20260516184614_manual_assets_and_watchlist.sql"
+    },
+    {
+      "table": "portfolio_holdings",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "portfolio_lots",
+      "owner": "user_id",
+      "createdIn": "limecore:20260516133109_portfolio_lots_and_etf_class.sql"
+    },
+    {
+      "table": "stock_sales",
+      "owner": "user_id",
+      "createdIn": "limecore:20260617191601_v131_bug23_stock_sales_table.sql"
+    },
+    {
+      "table": "portfolio_cash_entries",
+      "owner": "user_id",
+      "createdIn": "limecore:20260618103458_v132_portfolio_cash_entries.sql"
+    },
+    {
+      "table": "watchlist_items",
+      "owner": "user_id",
+      "createdIn": "limecore:20260516184614_manual_assets_and_watchlist.sql"
+    },
+    {
+      "table": "recurring_rules",
+      "owner": "user_id",
+      "createdIn": "limecore:20261022114651_v119_recurring_rules.sql"
+    },
+    {
+      "table": "goals",
+      "owner": "user_id",
+      "createdIn": "limecore:20260518080745_goals_table.sql"
+    },
+    {
+      "table": "tasks",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "task_shares",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "habits",
+      "owner": "user_id",
+      "createdIn": "limecore:20260602161257_v1_2_habits_and_completions.sql"
+    },
+    {
+      "table": "habit_completions",
+      "owner": "user_id",
+      "createdIn": "limecore:20260602161257_v1_2_habits_and_completions.sql"
+    },
+    {
+      "table": "braindump_entries",
+      "owner": "user_id",
+      "createdIn": "limecore:20260830160648_v112_item10_braindump_entries.sql"
+    },
+    {
+      "table": "work_quality_logs",
+      "owner": "user_id",
+      "createdIn": "limecore:20260623133708_v150_work_quality_logs.sql"
+    },
+    {
+      "table": "workout_sessions",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "workout_sets",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "exercise_prs",
+      "owner": "user_id",
+      "createdIn": "limecore:20260623140921_v160_exercise_prs.sql"
+    },
+    {
+      "table": "body_metrics",
+      "owner": "user_id",
+      "createdIn": "limecore:20260603133900_v1_2_body_metrics.sql"
+    },
+    {
+      "table": "share_invite_rate_limits",
+      "owner": "user_id",
+      "createdIn": "limecore:20260511133418_initial_schema_with_rls_audit_softdelete.sql"
+    },
+    {
+      "table": "kofi_alt_email_sends",
+      "owner": "user_id",
+      "createdIn": "nexus-command-center:20261127130000_kofi_alt_email_send_caps.sql"
+    }
+  ],
+  "excluded": [
+    {
+      "table": "share_invite_rate_limits",
+      "reason": "Rate-limit counter with a deny-all policy (limecore 20260525170129); the user cannot read it, so an export would only hold an error. Already left out by NCC#317."
+    },
+    {
+      "table": "kofi_alt_email_sends",
+      "reason": "Send-cap counter for alt-email codes; all access revoked from anon and authenticated (NCC 20261127130000). Purged by the v1.22 purge job."
+    }
+  ]
+}

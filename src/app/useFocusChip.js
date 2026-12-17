@@ -16,6 +16,10 @@ import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { TIMER_CHANGE_EVENT } from "../lib/timerSnapshot.js";
 
+// Loaded on demand (native only). One import call rather than three keeps the
+// startup bundle smaller (check:bundle-size).
+const focusMode = () => import("../lib/focusMode.js");
+
 /** What the chip should show for the `sd-timer` record, or null for no chip.
  *  Pure, for the tests. Lock In returns `'lockin'`: TimerView owns it then. */
 export function chipFor(rec, now = Date.now()) {
@@ -62,7 +66,7 @@ export function useFocusActions(onSession, onStart) {
     if (!Capacitor.isNativePlatform()) return undefined;
     let off = () => {};
     let gone = false;
-    void import("../lib/focusMode.js").then((m) => {
+    void focusMode().then((m) => {
       if (gone) return;
       off = m.onFocusAction((action) => {
         // limecore#127: the Quick Settings tile on an idle timer starts a new
@@ -104,7 +108,7 @@ export function useFocusChip(enabled, t) {
       if (key === lastKey) return;
       const wasLockIn = lastKey === "lockin";
       lastKey = key;
-      void import("../lib/focusMode.js").then((m) => {
+      void focusMode().then((m) => {
         if (!want) {
           // Lock In has already stopped its own chip when it ended.
           if (!wasLockIn) return m.stopFocus();
@@ -165,7 +169,7 @@ export function useFocusTile(t) {
       const key = `${tile.state}|${Math.round(tile.endsAt / 2000)}`;
       if (key === lastKey) return;
       lastKey = key;
-      void import("../lib/focusMode.js").then((m) => m.setTile({
+      void focusMode().then((m) => m.setTile({
         ...tile,
         leftText: tr("timer.tileLeft", { n: "{n}" }),
         runningText: tr("timer.tileRunning"),

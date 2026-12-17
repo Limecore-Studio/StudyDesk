@@ -7,7 +7,8 @@
 //     title, alt, aria-label, aria-description, label;
 //   - string literals passed to toast/alert/confirm-style calls.
 // Also flagged: an English unit glued to a number ({n}h, `${m}m`, `${b} KB`),
-// which lib/units.js formats per language instead.
+// which lib/units.js formats per language instead. And (StudyDesk#376) a
+// stored YYYY-MM-DD date shown as it is, instead of through lib/dates.js.
 // Brand names, units the app never translates, and symbols are allowed (ALLOW
 // below). A line can opt out with `// i18n-ok: <reason>` on it or the line
 // above, for text that genuinely is not language (a sample formula, a code).
@@ -77,6 +78,21 @@ function scan(path) {
     return out;
   };
   const lit = (n) => { const r = results(n).filter(isLanguage); return r.length ? r.join(' | ') : null; };
+  // StudyDesk#376 — a stored date rendered as it is ("2026-11-27"). Dates live
+  // as ISO strings (YYYY-MM-DD); on screen they go through lib/dates.js
+  // (fmtDate, fmtDateFull, fmtDateRange). Flags a date-named field shown as
+  // JSX text or inside a visible attribute, directly or via ?:, ||, ?? or a
+  // template; a call (fmtDate(x.date)) is not followed, so it passes.
+  const DATEISH = /^(date|from|to|startsOn|endsOn)$|Date$/;
+  const rawDate = (n) => {
+    if (!n) return null;
+    if (n.type === 'MemberExpression' && !n.computed && DATEISH.test(n.property?.name || '')) return n.property.name;
+    if (n.type === 'ConditionalExpression') return rawDate(n.consequent) || rawDate(n.alternate);
+    if (n.type === 'LogicalExpression') return (n.operator !== '&&' && rawDate(n.left)) || rawDate(n.right);
+    if (n.type === 'BinaryExpression' && n.operator === '+') return rawDate(n.left) || rawDate(n.right);
+    if (n.type === 'TemplateLiteral') { for (const e of n.expressions) { const r = rawDate(e); if (r) return r; } }
+    return null;
+  };
   const visit = (node, parent) => {
     if (!node || typeof node.type !== 'string') return;
     if (node.type === 'JSXText' && isLanguage(node.value)) add(node, node.value);
@@ -91,6 +107,14 @@ function scan(path) {
     if (node.type === 'JSXExpressionContainer' && (parent?.type === 'JSXElement' || parent?.type === 'JSXFragment')) {
       const s = lit(node.expression);
       if (s != null && isLanguage(s)) add(node, s);
+    }
+    if (node.type === 'JSXExpressionContainer' && (parent?.type === 'JSXElement' || parent?.type === 'JSXFragment')) {
+      const d = rawDate(node.expression);
+      if (d) add(node, `raw date .${d} shown as text (format it with lib/dates.js)`);
+    }
+    if (node.type === 'JSXAttribute' && ATTRS.has(node.name?.name) && node.value?.type === 'JSXExpressionContainer') {
+      const d = rawDate(node.value.expression);
+      if (d) add(node, `raw date .${d} in ${node.name.name} (format it with lib/dates.js)`);
     }
     if (node.type === 'JSXAttribute' && ATTRS.has(node.name?.name)) {
       const v = node.value?.type === 'JSXExpressionContainer' ? node.value.expression : node.value;

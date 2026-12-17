@@ -1,57 +1,63 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Paperclip } from "lucide-react";
-import { fmtDate } from "../../lib/dates.js";
-import { daysUntil, urgencyColor, urgencyLabel } from "../../lib/deadlines.js";
+import { daysUntil, urgencyColor } from "../../lib/deadlines.js";
+import { dueText } from "../../lib/dueText.js";
+import { RowActions } from "../../lib/kit/Menu.jsx";
+import { rowKeyHandler } from "../../lib/kit/hooks.js";
+import { useConfirm } from "../../lib/useConfirm.js";
 import AttachmentList from "./Attachments.jsx";
 import { useAttachmentDrop } from "./useAttachmentDrop.js";
-import DateInput from "../../lib/DateInput.jsx";
+// Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
+const AssignmentForm = lazy(() => import("./PlanForms.jsx").then((m) => ({ default: m.AssignmentForm })));
 import { offerUndo } from "../../lib/doneList.js";
 import { holdDelete } from "../../lib/heldDelete.js";
 import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
 import { haptic } from "../../lib/haptic.js";
 
-export default function AsgnItem({ asgn, courses, dispatch, attachments = [], session, showFlash }) {
+// #381: `onSelect`/`selected` make it a list row on desktop (the click selects
+// it for the detail pane); `detail` is that pane: attachments open, notes whole.
+export default function AsgnItem({ asgn, courses, dispatch, attachments = [], session, showFlash, onSelect, selected, detail }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const course=courses[asgn.courseId]; const days=daysUntil(asgn.dueDate);
   const [editing,setEditing]=useState(false);
   // v1.10 — the row itself is the drop target, which is what "drag-drop file
   // attachment on assignments" actually means: drag the essay onto the essay.
-  const [showAt,setShowAt]=useState(false);
+  const [showAtState,setShowAt]=useState(false);
+  const showAt=detail||showAtState;
   const drop=useAttachmentDrop({assignmentId:asgn.id,dispatch,session,showFlash});
   const mine=attachments.filter(a=>a.assignmentId===asgn.id&&!a.deletedAt);
-  const [editTitle,setEditTitle]=useState(asgn.title);
-  const [editDate,setEditDate]=useState(asgn.dueDate||"");
-  const [editTime,setEditTime]=useState(asgn.dueTime||"");
-  const [editNotes,setEditNotes]=useState(asgn.notes||"");
-  // Clearing the date clears the time with it: a time with no day is not a
-  // deadline, and leaving it behind would resurrect it if a date came back.
-  const save=()=>{ dispatch({type:"EDIT_ASSIGNMENT",id:asgn.id,title:editTitle.trim()||asgn.title,dueDate:editDate,dueTime:editDate?editTime:"",notes:editNotes}); setEditing(false); };
-  if(editing) return <div className="asgn-item" style={{flexDirection:"column",gap:12}}>
-    <input type="text" value={editTitle} onChange={e=>setEditTitle(e.target.value)} style={{fontWeight:500}} autoFocus/>
-    <div style={{display:"flex",gap:8}}>
-      <DateInput type="date" value={editDate} onChange={e=>setEditDate(e.target.value)} style={{flex:"1 1 auto"}}/>
-      <DateInput type="time" value={editTime} disabled={!editDate} onChange={e=>setEditTime(e.target.value)} style={{flex:"0 1 auto"}} aria-label={t('av.md.dueTimeOpt')}/>
-    </div>
-    <textarea value={editNotes} onChange={e=>setEditNotes(e.target.value)} placeholder={t('sv.fNotes')+"…"} style={{minHeight:48,fontSize:12}}/>
-    <div style={{display:"flex",gap:8,marginTop:4}}><button className="btn btn-sm" onClick={save}>{t('common.save')}</button><button className="btn-outline btn-sm" onClick={()=>setEditing(false)}>{t('common.cancel')}</button></div>
-  </div>;
+  // StudyDesk#381: editing opens the shared assignment form (title, due date
+  // and time, notes: what EDIT_ASSIGNMENT has always changed). Clearing the
+  // date clears the time with it; the form does that.
+  const save=({title,dueDate,dueTime,notes})=>{ dispatch({type:"EDIT_ASSIGNMENT",id:asgn.id,title:title||asgn.title,dueDate,dueTime,notes}); setEditing(false); };
+  // #381 (B5): no pencil and × on the row. Tapping the row edits; Delete is
+  // in the ⋯ and always asks first. The undo toast still follows, as before.
+  const del=async()=>{
+    if(!(await confirm(t('pf.deleteAsgnBody'),{title:t('pf.deleteAsgnTitle'),confirmLabel:t('common.delete'),danger:true}))) return;
+    dispatch({type:"DELETE_ASSIGNMENT",id:asgn.id});
+    holdDelete({title:t('done.deleted',{title:asgn.title}),ops:[["delete_assignment",{id:asgn.id}],...assignmentAttachmentOps(mine,[asgn.id])],restore:{type:"RESTORE_DELETED",list:"assignments",row:asgn}});
+  };
+  const edit=()=>setEditing(true);
+  const editForm=editing&&<Suspense fallback={null}><AssignmentForm initial={asgn} courses={[]} onSave={save} onClose={()=>setEditing(false)}/></Suspense>;
   return <div
-    className={"asgn-item"+(asgn.done?" done":"")+(drop.isOver?" drop-over":"")+(showAt?" has-panel":"")}
+    className={"asgn-item"+(asgn.done?" done":"")+(drop.isOver?" drop-over":"")+(showAt?" has-panel":"")+(selected?" is-selected":"")+(detail?" asgn-item--detail":"")}
     {...drop.dropProps}
     onDrop={(e)=>{ drop.dropProps.onDrop(e); setShowAt(true); }}
   >
     <div className={"asgn-check"+(asgn.done?" checked":"")} onClick={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
-    <div className="asgn-body">
+    <div className="asgn-body" role="button" tabIndex={0} aria-current={selected||undefined} onClick={onSelect||edit} onKeyDown={rowKeyHandler({onEdit:onSelect||edit,onDelete:del})}>
       <div className={"asgn-title"+(asgn.done?" done":"")}>{asgn.title}</div>
       <div className="asgn-meta">
-        {course&&<span className="asgn-course" style={{background:course.color+"18",color:course.color}}>{course.name}</span>}
+        {/* #381 (C1): due · course · type, the due date read as people say it. */}
+        {asgn.dueDate&&<span className="asgn-due" style={{color:asgn.done?"var(--muted2)":urgencyColor(days)}}>{dueText(asgn.dueDate,t)}{asgn.dueTime&&` ${asgn.dueTime}`}</span>}
+        {course&&<span className="asgn-course plan-row-course"><span className="plan-row-dot" style={{background:course.color}} aria-hidden="true"/>{course.name}</span>}
         {asgn.type&&<span className="asgn-type">{t(`av.assignType.${asgn.type}`,{defaultValue:asgn.type})}</span>}
-        {asgn.dueDate&&<span className="asgn-due" style={{color:asgn.done?"var(--muted2)":urgencyColor(days)}}>{fmtDate(asgn.dueDate,t)}{asgn.dueTime&&` ${asgn.dueTime}`} · {urgencyLabel(days,t)}</span>}
       </div>
       {asgn.notes&&<div className="asgn-notes">{asgn.notes}</div>}
     </div>
-    <button
+    {!detail&&<button
       className={"asgn-clip"+(mine.length?" has":"")}
       onClick={()=>setShowAt(v=>!v)}
       aria-expanded={showAt}
@@ -59,9 +65,8 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
     >
       <Paperclip size={13} strokeWidth={1.75}/>
       {mine.length>0&&<span className="asgn-clip-n">{mine.length}</span>}
-    </button>
-    <button className="btn-danger-text" style={{fontSize:13,color:"var(--muted2)"}} onClick={()=>setEditing(true)} title={t('av.pl.edit')} aria-label={t('av.pl.edit')}>✎</button>
-    <button className="btn-danger-text" onClick={()=>{dispatch({type:"DELETE_ASSIGNMENT",id:asgn.id});holdDelete({title:t('done.deleted',{title:asgn.title}),ops:[["delete_assignment",{id:asgn.id}],...assignmentAttachmentOps(mine,[asgn.id])],restore:{type:"RESTORE_DELETED",list:"assignments",row:asgn}});}} aria-label={t('common.delete')} title={t('common.delete')}>×</button>
+    </button>}
+    <RowActions label={asgn.title} onEdit={edit} onDelete={del}/>
     {showAt&&<AttachmentList
       attachments={mine}
       dispatch={dispatch}
@@ -70,5 +75,6 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
       uploadFiles={drop.uploadFiles}
       busy={drop.busy}
     />}
+    {editForm}
   </div>;
 }

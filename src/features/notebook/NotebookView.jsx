@@ -18,7 +18,7 @@
 //   * the note records the session id, so a debrief can list what was written
 //     during it (§3 rule 3).
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import NotebookTree from './NotebookTree.jsx';
@@ -30,6 +30,7 @@ import { readLayout, writeLayout, isUnarranged } from './layout.js';
 import TimerPill from '../timer/TimerPill.jsx';
 import { readTimerSnapshot, subscribeTimer } from '../../lib/timerSnapshot.js';
 import { fmtTime, fmtDate, fmtDateFull, toLocalISO } from '../../lib/dates.js';
+import { Menu } from '../../lib/kit/Menu.jsx';
 
 // "Edited 14:30" today, "Edited 3 Oct" this year, the full date before that.
 // The header used a bare `toLocaleString()`, seconds included, which read as a
@@ -302,27 +303,9 @@ export default function NotebookView({ state, dispatch, onDeleteNote, onOpenTime
             <span>{t('nb.allNotes')}</span>
           </button>
           {active && (
-            <label className="nb-head-course">
-              <span
-                className="nb-scope-pip"
-                style={{ background: activeCourse?.color || 'var(--border2)' }}
-                aria-hidden="true"
-              />
-              {/* A select rather than a drag target: the tree is a list on a
-                  phone, and dragging a note between collapsed course groups is
-                  not a gesture that works one-handed. */}
-              <select
-                className="nb-head-course-select"
-                value={active.courseId || ''}
-                onChange={(e) => updateCourse(e.target.value)}
-                aria-label={t('nb.fileUnder')}
-              >
-                <option value="">{t('nb.unfiled')}</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </label>
+            // #381: the kit menu, not a native <select>. Still reads as the
+            // label it replaced: text and a dot, no box.
+            <NoteCourseMenu active={active} activeCourse={activeCourse} courses={courses} onPick={updateCourse} t={t} />
           )}
           {/* Not on a note with nothing in it yet: creating one stamps it, and
               "Edited" on a blank page claims an edit nobody made. */}
@@ -386,5 +369,29 @@ export default function NotebookView({ state, dispatch, onDeleteNote, onOpenTime
         {helpOpen && <ShortcutSheet onClose={closeHelp} />}
       </div>
     </div>
+  );
+}
+
+// A select rather than a drag target: the tree is a list on a phone, and
+// dragging a note between collapsed course groups is not a gesture that
+// works one-handed.
+function NoteCourseMenu({ active, activeCourse, courses, onPick, t }) {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  const dot = (c) => <span className="nb-scope-pip" style={{ background: c || 'var(--border2)' }} aria-hidden="true" />;
+  const value = active.courseId || '';
+  const opts = [{ id: '', name: t('nb.unfiled') }, ...courses];
+  return (
+    <span className="nb-head-course">
+      <button ref={ref} type="button" className="nb-head-course-select" aria-haspopup="listbox" aria-expanded={open}
+        aria-label={`${t('nb.fileUnder')}: ${activeCourse?.name || t('nb.unfiled')}`} onClick={() => setOpen((o) => !o)}>
+        {dot(activeCourse?.color)}
+        <span className="nb-head-course-name">{activeCourse?.name || t('nb.unfiled')}</span>
+      </button>
+      {open && (
+        <Menu anchorRef={ref} role="listbox" label={t('nb.fileUnder')} width={220} onClose={() => setOpen(false)}
+          items={opts.map((c) => ({ key: c.id, label: c.name, mark: dot(c.color), selected: c.id === value, onSelect: () => onPick(c.id) }))} />
+      )}
+    </span>
   );
 }

@@ -43,6 +43,12 @@
    read. Same trick the app already uses on `.topbar-date`. */
 .cal-title-year { color: var(--muted2); font-weight: 400; }
 .cal-bar-spacer { flex: 1; }
+/* #381 (C3): ‹ Month › reads as one control; Today and ⋯ sit beside it. */
+.cal-nav-title .cal-title { padding: 0 10px; white-space: nowrap; }
+.cal-today { background: var(--surface); border: 1px solid var(--border2); border-radius: 4px; color: var(--text); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 0 12px; min-height: 36px; cursor: pointer; }
+.cal-today:hover { border-color: var(--text); }
+.cal-nav-title { background: var(--surface); }
+.cal-nav-title .cal-title { border-inline: 1px solid var(--border); }
 
 .cal-nav { display: inline-flex; align-items: center; border: 1px solid var(--border2); border-radius: 4px; overflow: hidden; }
 .cal-nav button {
@@ -569,20 +575,13 @@
   gap: 12px;
   min-width: 0;
 }
-.cal-agenda-head { display: flex; align-items: baseline; gap: 10px; }
-.cal-agenda-title { font-family: var(--font-display); font-size: 19px; }
+.cal-agenda-head { display: flex; align-items: center; gap: 10px; }
+/* #381 (C3): "Thu 10 Dec · Today" on one line; a long locale ellipsises. */
+.cal-agenda-title { font-family: var(--font-display); font-size: 19px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-agenda-title .cal-agenda-rel { font-size: 11px; }
 .cal-agenda-rel { font-family: var(--font-mono); font-size: 10px; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; }
 .cal-agenda-close { margin-inline-start: auto; background: none; border: 0; color: var(--muted2); cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 4px; }
 .cal-agenda-close:hover { color: var(--text); }
-/* v1.15 Item 3 — Week / Day drill-down from the picked day. */
-.cal-agenda-drill { margin-inline-start: auto; display: inline-flex; gap: 6px; }
-.cal-agenda-drill + .cal-agenda-close { margin-inline-start: 4px; }
-.cal-agenda-drill button {
-  background: var(--surface); border: 1px solid var(--border2); border-radius: 4px; color: var(--muted);
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-  padding: 5px 9px; min-height: 28px; cursor: pointer;
-}
-.cal-agenda-drill button:hover { color: var(--text); border-color: var(--text); }
 .cal-agenda-group { display: flex; flex-direction: column; gap: 6px; }
 .cal-agenda-empty { font-size: 12px; color: var(--muted2); font-style: italic; }
 
@@ -638,6 +637,15 @@
   .cal-chip.is-assignment { background: transparent; border: 1.5px solid var(--chip-color, var(--muted2)); }
   .cal-chip.is-session { background: var(--border2); }
   .cal-chip-label, .cal-pip, .cal-more { display: none; }
+  /* #381 (C3): the dots' legend, and break days shaded like the break band. */
+  .cal .cal-dow-full { display: none; }
+  .cal .cal-dow-narrow { display: inline; }
+  .cal .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 4px 2px; font-size: 11px; color: var(--muted); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .cal-lg { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .cal-lg.is-assignment { background: transparent; border: 1.5px solid var(--muted); box-sizing: border-box; }
+  .cal-lg.is-session { background: var(--border2); }
+  .cal-lg.is-break { border-radius: 2px; width: 12px; background: var(--surface2, var(--surface)); border: 1px dotted var(--border2, var(--border)); }
   /* v1.21 (#206) — was a 4px strip with font-size 0: on a phone a band had no
      label at all, and colour was the only cue. Now 10px with the exam's title
      (the "Revise ·" prefix dropped, the strip already says it), cut to what the
@@ -751,8 +759,9 @@
   display: flex; align-items: center; gap: 7px; width: 100%;
   padding: 9px 10px; text-align: start; cursor: pointer;
   font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted);
-  background: none; border: 1px dashed var(--rule, var(--border2)); border-radius: 6px;
+  text-transform: uppercase; color: var(--text);
+  /* #381 (C3): "Plan a study block" and "Add blocker" share one style. */
+  background: none; border: 1px solid var(--border2); border-radius: 6px; min-height: 44px;
 }
 .cal-add-blocker-plus {
   font-family: var(--font-display); font-size: 14px; line-height: 1;
@@ -776,13 +785,37 @@
   font-size: 13px; line-height: 18px; text-align: center; flex: 0 0 auto;
 }
 
-/* The main thing this panel is for: planning study into the day. Same quiet
-   outlined shape as the blocker button, but a solid rule in ink, so the two
-   read as a pair with an order. */
-.cal-add-blocker.is-plan { border-style: solid; border-color: var(--border2); color: var(--text); }
 .cal-add-blocker + .cal-add-blocker { margin-top: 6px; }
 @media (hover: hover) {
   .cal-add-blocker:hover { color: var(--text); border-color: var(--text); }
   .cal-gap:hover .cal-gap-len { color: var(--text); }
   .cal-gap:hover .cal-gap-add { background: var(--accent2, var(--border2)); color: var(--on-solid); }
+}
+
+/* StudyDesk#365 — a holiday or break. Flat paper with a dotted rule rather
+   than the revision hatch: the hatch means "something to do here", a break
+   means the opposite, so it is the quietest band on the row and the only one
+   without a course stripe. Theme colours only, so every theme draws it. */
+.cal-band.is-break {
+  background-image: none;
+  background-color: var(--surface2, var(--surface));
+  border: 1px dotted var(--border2, var(--border));
+  color: var(--muted);
+  padding-inline-start: 7px;
+}
+.cal-band.is-break::before { display: none; }
+.cal-legend { display: none; }
+.cal-dow-narrow { display: none; }
+.cal-cell.on-break { background: var(--surface2, var(--surface)); }
+.cal-cell.on-break .cal-daynum { color: var(--muted2); }
+.cal-agenda-break {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border: 1px dotted var(--border2, var(--border));
+  border-radius: 4px;
+  background: var(--surface2, var(--surface));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }

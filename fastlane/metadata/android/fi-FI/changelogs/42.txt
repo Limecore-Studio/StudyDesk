@@ -1,0 +1,3 @@
+Kokeet tarkemmin.
+
+Kokeilla on nyt kellonaika, vaikeus 1–5 ja lukemisen aloituspäivä, ja kalenterivienti sisältää kellonajan. Asetukset, Plan, kurssisivu, kalenteri, lukujärjestys ja ajastin on rakennettu uudelleen: valitsimet pudotusvalikoiden tilalla, selkeämmät rivit ja koko levyiset arvosanat. Kun mitään ei ole erääntymässä, Next Up näyttää päivän tunnit ja vapaan ajan. Takaisin-painike sulkee ensin päällimmäisen ikkunan.

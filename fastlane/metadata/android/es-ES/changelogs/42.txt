@@ -1,0 +1,3 @@
+Exámenes con más detalle.
+
+Los exámenes tienen ahora hora, dificultad de 1 a 5 y fecha de inicio de estudio, y la exportación del calendario incluye la hora. Ajustes, Plan, la página del curso, el calendario, el horario y el Temporizador están rehechos: selectores en lugar de desplegables, filas más claras y Notas a todo el ancho. Si no hay nada pendiente, Next Up muestra las clases y el tiempo libre de hoy. Atrás cierra primero la hoja superior.

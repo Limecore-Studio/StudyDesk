@@ -864,8 +864,8 @@ body.nb-editing .mobile-tabbar { display: none !important; }
      list screen these rows are the navigation and have to be hittable with a
      thumb. The desktop sidebar keeps its own density. */
   .nb.is-list .nb-tree-new,
-  .nb.is-list .nb-course-row { padding-block: 12px; font-size: 14px; }
-  .nb.is-list .nb-note-row { padding-block: 12px; font-size: 13.5px; }
+  .nb.is-list .nb-course-row { padding-block: 12px; font-size: 14px; min-height: 48px; }
+  .nb.is-list .nb-note-row { padding-block: 12px; font-size: 13.5px; min-height: 48px; }
 
   .nb-head-browse {
     display: inline-flex;
@@ -1110,6 +1110,10 @@ body.nb-editing .mobile-tabbar { display: none !important; }
   cursor: pointer;
   max-width: calc(40vw / var(--ui-zoom, 1));
 }
+.nb-head-course-select { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; min-width: 0; position: relative; }
+/* 32px to look at, 44px to tap (as the Timer chips, #402). */
+.nb-head-course-select::after { content: ""; position: absolute; inset: -6px 0; }
+.nb-head-course-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-head-course-select:hover,
 .nb-head-course-select:focus-visible {
   /* The format bar's own ground. A token rather than a tint literal — every

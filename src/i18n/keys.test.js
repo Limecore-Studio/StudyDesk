@@ -15,8 +15,29 @@ const en = JSON.parse(readFileSync(join(SRC, 'i18n/locales/en.json'), 'utf8'));
 Object.assign(en.auth, JSON.parse(readFileSync(join(SRC, 'i18n/passwordStrings.json'), 'utf8')).en);
 // limecore#87 — the consent.* strings load on demand too (i18n/consentStrings.js).
 en.consent = JSON.parse(readFileSync(join(SRC, 'i18n/consentStrings.json'), 'utf8')).en;
+// StudyDesk#365 — and the breaks.* strings (i18n/breakStrings.js).
+const BREAKS = JSON.parse(readFileSync(join(SRC, 'i18n/breakStrings.json'), 'utf8'));
+en.breaks = BREAKS.en;
 // limecore#136 — the deletion.* strings load on demand too (i18n/deletionStrings.js).
 en.deletion = JSON.parse(readFileSync(join(SRC, 'i18n/deletionStrings.json'), 'utf8')).en;
+// StudyDesk#351/#352 — and the archive.* strings (i18n/archiveStrings.js).
+const ARCHIVE = JSON.parse(readFileSync(join(SRC, 'i18n/archiveStrings.json'), 'utf8'));
+en.archive = ARCHIVE.en;
+// StudyDesk#330 — and the help.* strings (i18n/helpStrings.js).
+const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8'));
+// StudyDesk#381 — the pf.* bundle carries plurals too (pf.credits).
+const PF = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8'));
+en.help = HELP.en;
+// StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
+en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
+// v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
+en.kit = JSON.parse(readFileSync(join(SRC, 'i18n/kitStrings.json'), 'utf8')).en;
+// StudyDesk#377 — and the gv2.* strings (i18n/gradesStrings.js).
+en.gv2 = JSON.parse(readFileSync(join(SRC, 'i18n/gradesStrings.json'), 'utf8')).en;
+en.an2 = JSON.parse(readFileSync(join(SRC, 'i18n/trendsStrings.json'), 'utf8')).en;
+en.sv3 = JSON.parse(readFileSync(join(SRC, 'i18n/settingsPageStrings.json'), 'utf8')).en;
+// StudyDesk#381 — the pf.* form strings (i18n/planFormStrings.js).
+en.pf = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
@@ -85,7 +106,13 @@ describe('i18n plurals', () => {
     const gaps = [];
     for (const file of readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
       const lng = file.slice(0, -5);
-      const forms = pluralForms(JSON.parse(readFileSync(join(LOCALES, file), 'utf8')));
+      const tree = JSON.parse(readFileSync(join(LOCALES, file), 'utf8'));
+      if (BREAKS[lng]) tree.breaks = BREAKS[lng];
+      // The on-demand bundles merge into the same tree at run time.
+      if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
+      if (HELP[lng]) tree.help = HELP[lng];
+      if (PF[lng]) tree.pf = PF[lng];
+      const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();
       for (let n = 0; n <= 1000; n++) needed.add(rules.select(n));

@@ -30,6 +30,8 @@ import {
 import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent, applyFeedChanges } from '../../lib/feedImport.js';
 import { readJson, writeJson } from '../../lib/localStore.js';
 import * as outbox from '../../lib/outbox.js';
+import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
 // removing a feed's rows when the user unsubscribes. It is NOT the identity
@@ -126,10 +128,13 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // too. Only reachable on a SUCCESSFUL fetch — see refreshFeed's contract.
     if (removed > 0) {
       const goneUids = previous.filter((p) => !merged.some((m) => m.uid === p.uid));
-      for (const id of await existingIds(goneUids, scope)) {
+      const gone = await existingIds(goneUids, scope);
+      for (const id of gone) {
         dispatch({ type: 'DELETE_ASSIGNMENT', id });
         if (session) outbox.enqueue('delete_assignment', { id });
       }
+      // StudyDesk#244: an imported row can carry files; they go with it.
+      if (session) for (const [k, p] of assignmentAttachmentOps(before.attachments, gone)) outbox.enqueue(k, p);
     }
 
     writeJson(ITEMS_KEY, { ...store, [feed.id]: merged });
@@ -228,6 +233,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
       dispatch({ type: 'DELETE_ASSIGNMENT', id });
       if (session) outbox.enqueue('delete_assignment', { id });
     }
+    // StudyDesk#244: and their attachments, rows and files.
+    if (session) for (const [k, p] of assignmentAttachmentOps(stateRef.current.attachments, ids)) outbox.enqueue(k, p);
     const next = { ...store };
     delete next[feed.id];
     writeJson(ITEMS_KEY, next);
@@ -307,11 +314,9 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
           </div>
           {courses.length > 0 && (
             <div className="input-group">
-              <div className="input-label">{t('feed.courseLabel')}</div>
-              <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-                <option value="">{t('feed.noCourse')}</option>
-                {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <PickerField label={t('feed.courseLabel')} value={courseId}
+                options={[{value:'',label:t('feed.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+                onChange={setCourseId} />
             </div>
           )}
           {err && <div className="feed-row-err">{err}</div>}
@@ -354,11 +359,9 @@ function FeedCourseMap({ feed, sources, courses, onSave, onClose, t }) {
         <p className="sv2-note" style={{ marginTop: 0 }}>{t('feed.mapHelp')}</p>
         {sources.map((src) => (
           <div key={src.key} className="input-group">
-            <div className="input-label">{t('feed.mapSource', { label: src.label, n: src.count })}</div>
-            <select value={map[src.key] || ''} onChange={(e) => set(src.key, e.target.value)}>
-              <option value="">{t('feed.notMapped')}</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <PickerField label={t('feed.mapSource', { label: src.label, n: src.count })} value={map[src.key] || ''}
+              options={[{value:'',label:t('feed.notMapped')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+              onChange={(v) => set(src.key, v)} />
           </div>
         ))}
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>

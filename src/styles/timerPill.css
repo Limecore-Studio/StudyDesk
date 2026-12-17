@@ -46,7 +46,7 @@
   .timer-pill-dot{animation:none;}
 }
 
-.timer-pill-time{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:0.02em;}
+.timer-pill-time{font-size:12px;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0.02em;}
 
 /* The task name when there is one, the phase when there is not. Truncated
    rather than wrapped — the topbar is a single row and a two-line pill would

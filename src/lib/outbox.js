@@ -796,6 +796,11 @@ export function subscribe(listener) {
 // re-installs that wipe localStorage lose any pending items, which is the
 // only path to true data loss in this design.
 
+// A handler whose push code loads on demand: one import call per module
+// instead of one per kind keeps the startup bundle small (check:bundle-size).
+const lazyOp = (load, fn) => (p) => load().then((m) => m[fn](p));
+const counterSync = () => import('./counterSync.js');
+
 const KIND_DISPATCH = {
   // v1.10 - feedback. Idempotent on retry via the client-supplied id; see
   // sync.submitFeedback for why it is an INSERT rather than an UPSERT.
@@ -823,6 +828,10 @@ const KIND_DISPATCH = {
   archive_semester: (p) => sync.archiveSemester(p.courses, p.semester, p.stamp),
   // v1.18.1 (StudyDesk#163): a restore carries its edit stamp too.
   restore_semester: (p) => sync.restoreSemester(p.courses, p.semester, p.stamp),
+  // StudyDesk#351: archive (`at` = the stamp) or restore (`at` = null) a
+  // chosen set of courses (a term, or one archived group). `courses` holds
+  // only those courses, snapshotted at enqueue time.
+  archive_courses: (p) => sync.setCoursesArchived(p.courses, p.at, p.stamp),
   // v1.10 — planned study blocks, the academic-term tree and the weekly
   // timetable. Same snapshot-not-patch contract as the assignments above.
   upsert_planned: (p) => sync.upsertPlannedSession(p),
@@ -843,6 +852,9 @@ const KIND_DISPATCH = {
   // Non-study blockers — training, clubs, shifts.
   upsert_commitment: (p) => sync.upsertCommitment(p),
   delete_commitment: (p) => sync.deleteCommitment(p.id),
+  // v1.24 (StudyDesk#365): holidays and breaks. One kind for add, edit and
+  // delete (a tombstone is a snapshot too); push code loaded on demand.
+  upsert_break: lazyOp(() => import('./breakSync.js'), 'upsertBreak'),
   // v1.13 Tier 2 — lesson attendance (#31).
   upsert_attendance: (p) => sync.upsertAttendance(p),
   delete_attendance: (p) => sync.deleteAttendance(p),
@@ -864,7 +876,9 @@ const KIND_DISPATCH = {
   record_app_open: (p) => readConsent().opens === true && sync.recordAppOpen(p),
   // v1.20 (StudyDesk#156) — progress counters. Their push code loads on
   // demand, so it stays out of the startup bundle.
-  upsert_counter: (p) => import('./counterSync.js').then((m) => m.upsertCounter(p)),
-  delete_counter: (p) => import('./counterSync.js').then((m) => m.deleteCounter(p)),
-  upsert_counter_day: (p) => import('./counterSync.js').then((m) => m.upsertCounterDay(p)),
+  upsert_counter: lazyOp(counterSync, 'upsertCounter'),
+  delete_counter: lazyOp(counterSync, 'deleteCounter'),
+  upsert_counter_day: lazyOp(counterSync, 'upsertCounterDay'),
+  // v1.24 (StudyDesk#352): official GPA figures, push code loaded on demand.
+  upsert_gpa_official: lazyOp(() => import('./gpaOfficialSync.js'), 'upsertOfficial'),
 };

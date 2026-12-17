@@ -188,7 +188,7 @@ html, body, #root {
 .wg-timer-clock {
   flex: none;
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--text);
 }
 .wg-timer.is-paused .wg-timer-clock { color: var(--muted2); }
@@ -262,7 +262,7 @@ html, body, #root {
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--muted2);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .wg-row-tick {

@@ -8,10 +8,13 @@
 // rather than in TimerView because TimerView unmounts when the user switches
 // tabs mid-block. The rule for when it ticks is tickRule.js `shouldTick`.
 import { readTimerSnapshot, subscribeTimer } from './timerSnapshot.js';
-import { shouldTick } from './tickRule.js';
+import { Capacitor } from '@capacitor/core';
+import i18n from 'i18next';
+import { shouldTick, backgroundTickPlan } from './tickRule.js';
 import { playTick, stopTicks } from './tickSound.js';
-import { phoneIsQuiet } from './focusMode.js';
-import { tickWhenQuiet } from './tickPrefs.js';
+import { phoneIsQuiet, tickService } from './focusMode.js';
+import { tickWhenQuiet, tickInBackground } from './tickPrefs.js';
+import '../i18n/tickBgStrings.js'; // tickBg.* (the service's notification)
 
 // How often the ringer / DND state is re-read while ticking. A phone switched
 // to silent mid-block goes quiet within this.
@@ -43,7 +46,38 @@ export function startTimerTick() {
     else if (sounding) { stopTicks(); sounding = false; } // silenced mid-block
   };
 
+  // StudyDesk#332 — the Android background tick (TimerTickService). Started
+  // here while the app is on screen, because Android 12+ refuses to start a
+  // foreground service from the background; once running it carries on when
+  // the app is hidden and stops itself at the block's end. `sent` is what the
+  // service was last told: null when stopped, undefined before the first call
+  // (a WebView reload may have left one running, so the first "off" is sent).
+  let sent;
+  const native = Capacitor.isNativePlatform();
+  const syncService = () => {
+    if (!native) return;
+    const plan = backgroundTickPlan({
+      native, enabled: true, background: tickInBackground(),
+      snap: readTimerSnapshot(), now: Date.now(),
+    });
+    if (!plan) {
+      if (sent !== null) { sent = null; void tickService({ on: false }); }
+      return;
+    }
+    if (document.visibilityState !== 'visible') return;
+    const whenQuiet = tickWhenQuiet();
+    // A running service is told again only when the end moved (+5 min, a
+    // re-anchor) by more than the rounding of `secs`, or the quiet rule changed.
+    if (sent && sent.whenQuiet === whenQuiet && Math.abs(sent.endsAt - plan.endsAt) < 2500) return;
+    sent = { endsAt: plan.endsAt, whenQuiet };
+    void tickService({
+      on: true, endsAt: plan.endsAt, whenQuiet,
+      title: i18n.t('tickBg.notifTitle'), text: i18n.t('tickBg.notifText'),
+    });
+  };
+
   const update = () => {
+    syncService();
     const running = !!readTimerSnapshot() && document.visibilityState === 'visible';
     if (running && tickId === null) {
       void ask().then(tick);
@@ -64,5 +98,7 @@ export function startTimerTick() {
     document.removeEventListener('visibilitychange', update);
     clearInterval(tickId); clearInterval(pollId);
     stopTicks();
+    // A setting switched off (or the app tearing down) ends the background tick too.
+    if (native && sent !== null) void tickService({ on: false });
   };
 }

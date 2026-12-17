@@ -157,20 +157,8 @@ export function findUnsynced(state, remote, opts = {}) {
   for (const e of state?.exams || []) {
     if (!e?.id || e.deletedAt || remoteExams.has(e.id) || queued(e) || maybePurged(e)) continue;
     if (!parentWillExist(e.courseId)) continue;
-    out.push({
-      kind: 'upsert_exam',
-      payload: {
-        id: e.id,
-        courseId: e.courseId,
-        title: e.title,
-        dueDate: e.dueDate,
-        difficulty: e.difficulty,
-        notes: e.notes,
-        done: e.done,
-        topics: e.topics,
-        updatedAt: e.updatedAt,
-      },
-    });
+    // The exam itself: upsertExam (sync.js) picks the columns it sends (#389).
+    out.push({ kind: 'upsert_exam', payload: e });
   }
 
   for (const a of state?.assignments || []) {

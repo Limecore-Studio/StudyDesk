@@ -51,7 +51,7 @@
 .ctr-value {
   font-family: var(--font-mono);
   font-size: 17px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--text);
 }
 .ctr-unit { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }

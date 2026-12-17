@@ -59,6 +59,14 @@ jobs:
       - name: Hardcoded strings guard
         run: npm run check:i18n-literals
 
+      # limecore#133 — "Export my data" must read every table that holds the
+      # user's rows. supabase/user-tables.json is generated from the migrations
+      # (plus a baseline of tables created outside them); this fails when that
+      # file is stale or when SERVER_TABLES misses one. NCC and LimeLog vendor
+      # the JSON and scripts/check-export-tables.mjs.
+      - name: Export table coverage
+        run: npm run check:export-tables
+
       # Static, no browser, so it runs early and covers EVERY component —
       # including views the boot gate's tab sweep does not reach. A dependency
       # array evaluated during render that names a value declared further down

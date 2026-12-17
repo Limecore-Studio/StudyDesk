@@ -2,7 +2,8 @@
 // Assert that the packaged desktop app can be updated over: no mobile sources
 // packed into it, and no installed path long enough to break the update.
 //
-// Run manually:  node scripts/check-desktop-paths.mjs
+// Run manually:  node scripts/check-desktop-paths.mjs [unpacked dir]
+// (default release/win-unpacked; pass release/linux-unpacked for a Linux build)
 // Runs at the end of `npm run electron:build`, against release/win-unpacked.
 //
 // Why this exists (limecore#52). Desktop builds up to 1.16 packed every
@@ -25,7 +26,7 @@ import { join, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 
 const ROOT = process.cwd();
-const UNPACKED = join(ROOT, 'release', 'win-unpacked');
+const UNPACKED = process.argv[2] ? join(ROOT, process.argv[2]) : join(ROOT, 'release', 'win-unpacked');
 // Installed under C:\Users\<name>\AppData\Local\Programs\<product>\ and moved
 // to C:\Users\<name>\AppData\Local\Temp\nsXXXX.tmp\old-install\ on update:
 // about 50 characters plus the username before this relative path starts.
@@ -79,6 +80,19 @@ if (mobilePacked.length) {
     `    app.asar carries ${mobilePacked.length} Android/iOS entries, e.g.\n` +
     `      ${mobilePacked[0]}\n` +
     `    Exclude them in package.json \`build.files\`.`,
+  );
+}
+
+// StudyDesk#362 — `@capacitor/cli` is a build tool (devDependencies). In
+// `dependencies` it was packed, unused, into app.asar with tar, cross-spawn
+// and the rest of its tree, and carried their security alerts into the
+// desktop installer.
+const cliPacked = packed.filter((p) => /[\\/]node_modules[\\/]@capacitor[\\/]cli[\\/]/.test(p));
+if (cliPacked.length) {
+  fail(
+    `    app.asar carries @capacitor/cli (${cliPacked.length} entries), e.g.\n` +
+    `      ${cliPacked[0]}\n` +
+    `    Keep it in devDependencies.`,
   );
 }
 

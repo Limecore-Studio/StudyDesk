@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2, CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
+import BreaksPanel from './BreaksPanel.jsx';
 import { shortenLabels } from '../../lib/courseLabels.js';
 import {
   TERM_LEVELS, childLevel, childrenOf, termIndex, resolveTermRange,
@@ -24,12 +25,18 @@ import {
   planSeriesWrite, entriesInSeries,
 } from '../../lib/timetable.js';
 import { resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
-import { formatLocale, parseLocalDate } from '../../lib/dates.js';
+import { formatLocale, parseLocalDate, fmtDateRange } from '../../lib/dates.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/timetable.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { attendanceOps } from '../../lib/childDeletes.js';
+import { Sheet } from '../../lib/kit/Overlay.jsx';
+import { EmptyState } from '../../lib/kit/Layout.jsx';
+import { Icon } from '../../lib/kit/icons.jsx';
+import '../../i18n/planFormStrings.js';
+import { iso } from '../../lib/bidi.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -84,11 +91,12 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
       <div className={`tt-term${term.id === selectedId ? ' selected' : ''} lvl-${term.level}`} style={{ '--tt-depth': depth }}>
         <button type="button" className="tt-term-main" onClick={() => onSelect(term.id)}>
           <span className="tt-term-level">{t(`tt.level.${term.level}`)}</span>
-          <span className="tt-term-name">{term.name}</span>
+          <span className="tt-term-name"><bdi>{term.name}</bdi></span>
           {range && (
             // `title` keeps the exact ISO dates one hover away — the compact
             // form is for scanning, not for checking a boundary.
-            <span className={`tt-term-dates${ownDates ? '' : ' inherited'}`} title={`${from || '…'} → ${to || '…'}`}>
+            // #381 (C4): localised there too, not ISO.
+            <span className={`tt-term-dates${ownDates ? '' : ' inherited'}`} title={from && to ? fmtDateRange(from, to) : fmtDateRange(from || to)}>
               {range}
             </span>
           )}
@@ -234,11 +242,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-title">{draft.id ? t('tt.editLesson') : t('tt.newLesson')}</div>
         <div className="input-group">
-          <div className="input-label">{t('sv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setErr(''); }}>
-            <option value="">{t('tt.noCourse')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('sv.fCourse')} value={subjectId}
+            options={[{value:'',label:t('tt.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={(v) => { setSubjectId(v); setErr(''); }} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('tt.fLabel')}</div>
@@ -305,12 +311,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
             says out loud: without it, "week A" is a label with no anchor and
             two users will read it two different ways. */}
         <div className="input-group">
-          <div className="input-label">{t('tt.fRepeat')}</div>
-          <select value={parity} onChange={(e) => setParity(e.target.value)}>
-            <option value="">{t('tt.repeatEvery')}</option>
-            <option value="1">{t('tt.repeatOdd')}</option>
-            <option value="2">{t('tt.repeatEven')}</option>
-          </select>
+          <PickerField label={t('tt.fRepeat')} value={parity}
+            options={[{value:'',label:t('tt.repeatEvery')},{value:'1',label:t('tt.repeatOdd')},{value:'2',label:t('tt.repeatEven')}]}
+            onChange={setParity} />
           {parity && <div className="tt-hint">{t('tt.repeatNote')}</div>}
         </div>
         {/* Only when there is an existing lesson to move. On a NEW one the
@@ -319,14 +322,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
             the grid they created it on. */}
         {draft.id && termOptions.length > 1 && (
           <div className="input-group">
-            <div className="input-label">{t('tt.fScope')}</div>
-            <select value={termId} onChange={(e) => setTermId(e.target.value)}>
-              {termOptions.map(({ term, depth }) => (
-                <option key={term.id} value={term.id}>
-                  {`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${term.name}`}
-                </option>
-              ))}
-            </select>
+            <PickerField label={t('tt.fScope')} value={termId}
+              options={termOptions.map(({term,depth})=>({value:term.id,label:`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}`}))}
+              onChange={setTermId} />
             {/* The one consequence that is not obvious. Parity is counted from
                 the START OF THE TERM the lesson hangs off, so the same "week
                 A" lands on different weeks under a different term — see
@@ -501,6 +499,8 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   // the bottom bar is sized for four. Attendance also genuinely belongs
   // *inside* the timetable — it is the same lessons, on real dates.
   const [sub, setSub] = useState('schedule');
+  // #381 (C4): the term tree and the breaks live behind one row.
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const byId = useMemo(() => termIndex(terms), [terms]);
   // Falls back to the first root so the grid has something to show on arrival
@@ -640,49 +640,62 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
 
   return (
     <div className="tt">
+      {/* #381 (C4): the term editor and the breaks sat above the grid at every
+          tier, pushing the week below the fold. They are one row now, naming
+          the term on screen, and open in a sheet. */}
+      <button type="button" className="tt-terms-row" onClick={() => setTermsOpen(true)}>
+        <span className="tt-terms-row-label">{t('pf.termsBreaks')}</span>
+        {selected && <span className="tt-terms-row-value"><bdi>{selected.name}</bdi></span>}
+        <Icon name="chevRight" className="kit-flip" />
+      </button>
+      {termsOpen && (
+        <Sheet title={t('pf.termsBreaks')} onClose={() => setTermsOpen(false)}>
+          <aside className="tt-tree">
+            <div className="section-label">
+              {t('tt.terms')}
+              <button
+                className="btn btn-sm"
+                style={{ marginLeft: 'auto' }}
+                onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}
+              >
+                {t('tt.addYear')}
+              </button>
+            </div>
+            <ul className="tt-roots">
+              {roots.map((r) => (
+                <TermNode
+                  key={r.id} term={r} terms={terms} depth={0}
+                  selectedId={selected?.id} onSelect={(id) => { setSelectedId(id); setTermsOpen(false); }}
+                  onAdd={(parentId, level) => setTermDraft({ parentId, level })}
+                  onEdit={(term) => setTermDraft(term)}
+                  onDelete={removeTerm}
+                  t={t}
+                />
+              ))}
+            </ul>
+            {/* StudyDesk#365: holidays and breaks sit under the terms. */}
+            <BreaksPanel terms={terms} />
+          </aside>
+        </Sheet>
+      )}
       <div className="tt-panes">
-        <aside className="tt-tree">
-          <div className="section-label">
-            {t('tt.terms')}
-            <button
-              className="btn btn-sm"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}
-            >
-              {t('tt.addYear')}
-            </button>
-          </div>
-          {roots.length === 0 && (
+        <section className="tt-main">
+          {!selected && (
             <div className="tt-empty">
               <CalendarRange size={20} strokeWidth={1.5} />
               <div className="tt-empty-title">{t('tt.emptyTitle')}</div>
               <div className="tt-empty-body">{t('tt.emptyBody')}</div>
+              <button className="btn btn-sm" onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}>{t('tt.addYear')}</button>
             </div>
           )}
-          <ul className="tt-roots">
-            {roots.map((r) => (
-              <TermNode
-                key={r.id} term={r} terms={terms} depth={0}
-                selectedId={selected?.id} onSelect={setSelectedId}
-                onAdd={(parentId, level) => setTermDraft({ parentId, level })}
-                onEdit={(term) => setTermDraft(term)}
-                onDelete={removeTerm}
-                t={t}
-              />
-            ))}
-          </ul>
-        </aside>
-
-        <section className="tt-main">
-          {!selected && <div className="empty">{t('tt.pickTerm')}</div>}
           {selected && (
             <>
               <div className="tt-main-head">
                 <div>
-                  <div className="tt-main-title">{selected.name}</div>
+                  <div className="tt-main-title"><bdi>{selected.name}</bdi></div>
                   <div className="tt-main-sub">
                     {t(`tt.level.${selected.level}`)}
-                    {range.from && <span> · {range.from} → {range.to || t('tt.openEnded')}</span>}
+                    {range.from && <span> · {range.to ? fmtDateRange(range.from, range.to) : `${fmtDateRange(range.from)} → ${t('tt.openEnded')}`}</span>}
                   </div>
                 </div>
                 <button
@@ -719,7 +732,11 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                 <Attendance state={state} dispatch={dispatch} session={session} term={selected} />
               )}
 
-              {sub === 'schedule' && <WeekGrid
+              {sub === 'schedule' && entries.length === 0 && (
+                <EmptyState icon="calendar" text={t('pf.noLessons')} actionLabel={t('tt.addLesson')}
+                  onAction={() => setLessonDraft({ weekday: weekStart, startMin: 9 * 60, endMin: 9 * 60 + DEFAULT_LESSON_MIN })} />
+              )}
+              {sub === 'schedule' && entries.length > 0 && <WeekGrid
                 entries={entries}
                 courses={state.courses || {}}
                 weekStart={weekStart}

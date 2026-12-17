@@ -21,8 +21,10 @@
    are not text fields, and width:100% with 9px padding would make both wrong.
    This list is opt-in by design — anything new added to a form needs adding
    here too, which is the trap that has now caught three input types. */
-input[type=text],input[type=password],input[type=date],input[type=time],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--border2);color:var(--text);padding:9px 12px;font-family:var(--font-sans);font-size:13px;border-radius:4px;outline:none;transition:border-color 0.15s;width:100%;}
-input[type=text]:focus,input[type=password]:focus,input[type=date]:focus,input[type=time]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--focus-ring);}
+input[type=text],input[type=password],input[type=date],input[type=time],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--field-border);color:var(--text);padding:9px 12px;font-family:var(--font-sans);font-size:13px;border-radius:4px;outline:none;transition:border-color 0.15s;width:100%;}
+input[type=text]:focus,input[type=password]:focus,input[type=date]:focus,input[type=time]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);}
+/* v1.24 kit (B2): an invalid field is 2 px --danger, set on blur and on submit; focus never looks like an error. */
+:is(input,select,textarea)[aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger);}
 textarea{resize:vertical;min-height:80px;line-height:1.6;}
 /* The native dropdown arrow is painted INSIDE the padding box, so symmetric
    padding lets the value slide under it. Invisible at full width, obvious in a
@@ -86,15 +88,6 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    its section name was - three buttons, three positions, on one screen. */
 .section-label::after{content:'';flex:1;height:1px;background:var(--border);order:1;}
 .section-label .btn,.section-label .btn-outline{order:2;flex:0 0 auto;}
-/* v1.14 Item 3 — the heading text is a button now. It inherits every type
-   property from `.section-label` rather than restating them, so a theme that
-   restyles the label (Stacks and Slate both do) restyles the toggle with it
-   and cannot leave the two disagreeing. */
-.section-toggle{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:none;padding:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:24px;}
-.section-toggle:hover{color:var(--text);}
-/* The chevron sits before the word here, not after it as on a course card, so
-   the label's own margin rule has to be undone. */
-.section-toggle .course-card-chevron{margin-inline-start:0;}
 .asgn-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
 .asgn-item.done{opacity:0.45;}
 .asgn-check{width:17px;height:17px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
@@ -108,6 +101,16 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .asgn-course{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;}
 .asgn-type{font-family:var(--font-mono);font-size:10px;color:var(--muted);}
 .asgn-due{font-family:var(--font-mono);font-size:10px;font-weight:500;}
+/* StudyDesk#381 (C1): a Plan row reads dot · title · due · course. The course
+   is a colour dot and its name, not a tinted pill, and the row body is the
+   edit button (B5), with Edit and Delete in the ⋯ beside it. */
+.asgn-course.plan-row-course{display:inline-flex;align-items:center;gap:5px;padding:0;background:none;color:var(--muted);}
+.plan-row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.asgn-item .asgn-body{cursor:pointer;border-radius:4px;}
+.asgn-item .asgn-body:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:4px;}
+.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:40px;height:40px;margin-block:-8px;}
+.plan-sec{margin-bottom:8px;}
+.plan-sec .kit-empty{margin-block:4px 16px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
 .tag-exam{background:var(--exam-bg);color:var(--exam);}
@@ -252,3 +255,30 @@ button.asgn-check.checked{background:var(--text);}
 .undo-bar-next{flex-basis:100%;display:flex;align-items:center;gap:14px;min-width:0;opacity:0.9;}
 .undo-bar-next .undo-bar-text{flex:1;}
 .ss-next{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted);border-top:1px dashed var(--border2);padding-top:10px;margin:4px 0 8px;}
+
+/* Confirm dialog (lib/ConfirmDialog.jsx), v1.24 design pass 2 B4: centred in
+   every tier, width min(100% - 40px, 400px), title as a question in the
+   display face, the destructive verb on --danger-fill with white text,
+   48 px buttons that stack full-width when they don't fit side by side. */
+.cfd-backdrop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.4);}
+:where([data-mode],[data-theme=slate]) .cfd-backdrop{background:rgba(0,0,0,0.5);}
+.cfd-card{width:min(100%,400px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);box-sizing:border-box;}
+.cfd-title{font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25;color:var(--text);margin:0 0 8px;}
+.cfd-msg{font-size:15px;line-height:1.5;color:var(--muted);margin:0 0 20px;white-space:pre-line;}
+.cfd-actions{display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;}
+.cfd-btn{flex:1 1 auto;min-height:48px;padding:0 18px;font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--field-border);color:var(--text);}
+.cfd-btn:hover{background:var(--press);}
+.cfd-btn--go{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
+.cfd-btn--go:hover{background:color-mix(in srgb,var(--danger-fill),#000 10%);}
+
+/* #381: Plan → List on desktop is a list beside the selected item (B3). */
+.kit-ld-list .asgn-item.is-selected,
+.kit-ld-list .exam-card.is-selected { background: var(--press); box-shadow: inset 3px 0 0 var(--text); }
+[dir=rtl] .kit-ld-list .asgn-item.is-selected,
+[dir=rtl] .kit-ld-list .exam-card.is-selected { box-shadow: inset -3px 0 0 var(--text); }
+.kit-ld-list .sd-list-tile { grid-template-columns: minmax(0, 1fr); }
+.asgn-item--detail { flex-wrap: wrap; padding: 20px; }
+.asgn-item--detail .asgn-title { font-size: 20px; white-space: normal; }
+.asgn-item--detail .asgn-notes { -webkit-line-clamp: unset; display: block; white-space: pre-wrap; margin-top: 10px; }
+.exam-card--detail .exam-card-header { cursor: default; }
+.exam-card--detail .exam-card-title { font-size: 20px; }

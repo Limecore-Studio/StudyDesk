@@ -1,0 +1,82 @@
+{
+ "en": {
+  "overall": "Overall average",
+  "compare": "Compare courses",
+  "upTo3": "Up to 3",
+  "overallOnly": "Overall only",
+  "corrLater": "Study time vs grades appears once a course has more grades.",
+  "trendStart": "Your trend starts with your first grade."
+ },
+ "fi": {
+  "overall": "Kokonaiskeskiarvo",
+  "compare": "Vertaa kursseja",
+  "upTo3": "Enintään 3",
+  "overallOnly": "Vain kokonaiskeskiarvo",
+  "corrLater": "Opiskeluaika vs. arvosanat näkyy, kun kurssilla on enemmän arvosanoja.",
+  "trendStart": "Kehityksesi alkaa ensimmäisestä arvosanasta."
+ },
+ "de": {
+  "overall": "Gesamtdurchschnitt",
+  "compare": "Fächer vergleichen",
+  "upTo3": "Bis zu 3",
+  "overallOnly": "Nur gesamt",
+  "corrLater": "Lernzeit vs. Noten erscheint, sobald ein Fach mehr Noten hat.",
+  "trendStart": "Dein Trend beginnt mit deiner ersten Note."
+ },
+ "es": {
+  "overall": "Media general",
+  "compare": "Comparar asignaturas",
+  "upTo3": "Hasta 3",
+  "overallOnly": "Solo la media general",
+  "corrLater": "Tiempo de estudio vs. notas aparece cuando una asignatura tenga más notas.",
+  "trendStart": "Tu tendencia empieza con tu primera nota."
+ },
+ "fr": {
+  "overall": "Moyenne générale",
+  "compare": "Comparer des cours",
+  "upTo3": "Jusqu'à 3",
+  "overallOnly": "Moyenne générale seule",
+  "corrLater": "Temps d'étude vs notes apparaît quand un cours a plus de notes.",
+  "trendStart": "Votre tendance commence avec votre première note."
+ },
+ "pt": {
+  "overall": "Média geral",
+  "compare": "Comparar disciplinas",
+  "upTo3": "Até 3",
+  "overallOnly": "Só a média geral",
+  "corrLater": "Tempo de estudo vs. notas aparece quando uma disciplina tiver mais notas.",
+  "trendStart": "Sua tendência começa com a primeira nota."
+ },
+ "id": {
+  "overall": "Rata-rata keseluruhan",
+  "compare": "Bandingkan mata pelajaran",
+  "upTo3": "Hingga 3",
+  "overallOnly": "Hanya rata-rata keseluruhan",
+  "corrLater": "Waktu belajar vs nilai muncul setelah mata pelajaran punya lebih banyak nilai.",
+  "trendStart": "Trenmu dimulai dari nilai pertamamu."
+ },
+ "hi": {
+  "overall": "कुल औसत",
+  "compare": "कोर्स की तुलना करें",
+  "upTo3": "अधिकतम 3",
+  "overallOnly": "सिर्फ़ कुल औसत",
+  "corrLater": "किसी कोर्स में ज़्यादा ग्रेड होने पर पढ़ाई का समय बनाम ग्रेड दिखेगा।",
+  "trendStart": "आपका रुझान पहले ग्रेड से शुरू होता है।"
+ },
+ "zh": {
+  "overall": "总平均",
+  "compare": "比较课程",
+  "upTo3": "最多 3 门",
+  "overallOnly": "仅总平均",
+  "corrLater": "某门课程的成绩更多后，会显示学习时间与成绩的关系。",
+  "trendStart": "你的趋势从第一个成绩开始。"
+ },
+ "ar": {
+  "overall": "المعدل العام",
+  "compare": "قارن المواد",
+  "upTo3": "حتى 3",
+  "overallOnly": "المعدل العام فقط",
+  "corrLater": "يظهر وقت الدراسة مقابل الدرجات عندما تحصل مادة على درجات أكثر.",
+  "trendStart": "يبدأ اتجاهك مع أول درجة لك."
+ }
+}

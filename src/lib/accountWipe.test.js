@@ -27,6 +27,8 @@ describe('wipeAccountLocalData', () => {
   it('clears the outbox, entitlement and avatar, and the calendar feeds and timer, and keeps device settings', async () => {
     const { wipeAccountLocalData, ACCOUNT_LOCAL_KEYS } = await import('./accountWipe.js');
     expect(ACCOUNT_LOCAL_KEYS).toEqual(expect.arrayContaining(['studydesk-calendar-feeds', 'studydesk-calendar-feed-items', 'sd-timer']));
+    // v1.24 (StudyDesk#352): the official GPA figures are the account's.
+    expect(ACCOUNT_LOCAL_KEYS).toContain('sd-gpa-official');
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');
     store.set('studydesk-grade-mode', 'custom');
     wipeAccountLocalData();
@@ -62,6 +64,12 @@ describe('per-person settings go with the account', () => {
     wipeAccountLocalData();
     expect(store.has('studydesk.lastAppOpen')).toBe(false);
     expect(store.has('sd-error-reports')).toBe(false);
+  });
+  it('clears the breaks and holidays (StudyDesk#365)', async () => {
+    const { wipeAccountLocalData } = await import('./accountWipe.js');
+    store.set('sd-breaks', '{"entries":[]}');
+    wipeAccountLocalData();
+    expect(store.has('sd-breaks')).toBe(false);
   });
   it('abandoning a password reset signs out this device only', async () => {
     const { readFileSync } = await import('node:fs');

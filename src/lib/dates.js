@@ -104,6 +104,19 @@ export function fmtDateFull(s) {
   });
 }
 
+// "12 Aug 2026 – 5 Jun 2027" — a date range (terms, breaks). StudyDesk#376:
+// the Timetable header showed the raw ISO strings. Intl's formatRange drops
+// the repeated month or year where the locale does; the fallback joins two
+// full dates. An open end (`to` empty) gives the start date alone.
+export function fmtDateRange(from, to, locale = formatLocale()) {
+  if (!from) return '';
+  const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const a = parseLocalDate(from);
+  if (!to) return fmt.format(a);
+  const b = parseLocalDate(to);
+  try { return fmt.formatRange(a, b); } catch { return `${fmt.format(a)} – ${fmt.format(b)}`; }
+}
+
 // "14:30" — session start times.
 // hour12:false pins the 24-hour clock the app has always shown. Dropping it
 // would flip en users to "02:30 PM", which is a clock-convention change rather
@@ -118,6 +131,11 @@ export function fmtTime(iso) {
 // "Sunday 26 July" — the main screen header.
 export function fmtToday(date = new Date()) {
   return date.toLocaleDateString(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// "Thu, 10 Dec" — the page header (v1.24 polish, B1).
+export function fmtTodayShort(date = new Date()) {
+  return date.toLocaleDateString(formatLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /** Local YYYY-MM-DD for a Date, without the UTC shift `toISOString` would

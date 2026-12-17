@@ -13,18 +13,35 @@ import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import { fmtTime } from '../../lib/dates.js';
 import { startFocus, stopFocus } from '../../lib/focusMode.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.js';
 import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock } from '../../lib/focusTimer.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/studyDay.js';
-import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
 import '../../styles/timer.css';
 import { haptic } from '../../lib/haptic.js';
-import { fmtHours, fmtMins } from '../../lib/units.js';
+import { fmtMins } from '../../lib/units.js';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+
+// StudyDesk#383 — the clock in fixed-width cells. Playfair Display's figures
+// are proportional (a 1 is far narrower than a 0) and Google's subset has no
+// `tnum` feature, so a running countdown shifted sideways every second. Each
+// digit gets a 0.62 em cell (the widest, 0) and the colon 0.3 em (design pass 2,
+// E1, tuned to the font); the cells
+// are hidden from screen readers, which read the time once as plain text.
+function Clock({ text }) {
+  return (
+    <>
+      <span className="pomo-cells" aria-hidden="true">
+        {[...text].map((ch, i) => <span key={i} className={ch === ":" ? "pomo-c" : "pomo-d"}>{ch}</span>)}
+      </span>
+      <span className="pomo-sr">{text}</span>
+    </>
+  );
+}
 
 // ── Pomodoro Timer ────────────────────────────────────────────────────────────
 // Module scope so the hooks below can close over them without the exhaustive-deps
@@ -35,6 +52,7 @@ const FOCUS_SECS = 25*60, SHORT_SECS = 5*60, LONG_SECS = 15*60;
 // was hard-capped at 60 (Pomodoro) and 90 (Lock In), so a user who studies in
 // two-hour blocks had no way to say so. These are the real bounds now.
 const MIN_FOCUS_MIN = 5, MAX_FOCUS_MIN = 240;
+const FOCUS_PRESETS = [15, 20, 25, 30, 45, 60];
 const clampFocus = (v) => Math.max(MIN_FOCUS_MIN, Math.min(MAX_FOCUS_MIN, Math.round(v)));
 
 // The presets stay as one-tap defaults; this is the escape hatch for anyone
@@ -46,9 +64,10 @@ const clampFocus = (v) => Math.max(MIN_FOCUS_MIN, Math.min(MAX_FOCUS_MIN, Math.r
 // every keystroke. App.jsx:1757 records that exact bug being found and fixed in
 // the onboarding course field, where it upset IME composition. This is a text
 // field too.
-function FocusMinutesInput({ text, setText, commit, disabled, className, label }) {
+function FocusMinutesInput({ text, setText, commit, disabled, className, label, autoFocus }) {
   return (
     <input
+      autoFocus={autoFocus}
       type="number"
       inputMode="numeric"
       className={className}
@@ -113,6 +132,11 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   // commits on blur or Enter. Binding it straight to customFocus would clamp
   // each keystroke, so typing "120" would collapse to 5 at the first digit.
   const [customText, setCustomText] = useState(String(_saved.customFocus||25));
+  // #381 (E1): Custom is open when the length on the clock is not a preset.
+  // `customAsked` focuses the field only when the user taps Custom.
+  const [customOpen, setCustomOpenRaw] = useState(() => !FOCUS_PRESETS.includes(customFocus));
+  const [customAsked, setCustomAsked] = useState(false);
+  const setCustomOpen = (v) => { setCustomOpenRaw(v); setCustomAsked(v); };
   // 2c - 'pomodoro' counts down to a target; 'stopwatch' counts up with no
   // target and no break cycling. secsLeft carries the display value in both,
   // so the tick, the persistence and the resume correction stay single-path
@@ -736,7 +760,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
             transform="rotate(-90 110 110)"/>
         </svg>
         <div className="pomo-ring-label">
-          <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:"#faf8f4"}}>{fmtMMSS(secsLeft)}</div>
+          <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:"#faf8f4"}}><Clock text={fmtMMSS(secsLeft)} /></div>
           <div className="pomo-phase" style={{color:"rgba(250,248,244,0.5)"}}>{t('av.tm.focusDone',{n:focusDone})}</div>
         </div>
       </div>
@@ -784,7 +808,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           transform="rotate(-90 110 110)"/>
       </svg>
       <div className="pomo-ring-label">
-        <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:phaseColor}}>{fmtMMSS(secsLeft)}</div>
+        <div className={"pomo-time"+(timerDone?" pomo-time-flash":"")} style={{color:phaseColor}}><Clock text={fmtMMSS(secsLeft)} /></div>
         <div className="pomo-phase">{isStopwatch?t('av.tm.modeStopwatch'):phase==="focus"?t('av.tm.focus'):phase==="short"?t('av.tm.shortBreak'):t('av.tm.longBreak')}</div>
       </div>
     </div>
@@ -805,11 +829,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><polygon points="5,4 15,12 5,20"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
       </button>}
     </div>
-    {phase==="focus"&&!isStopwatch&&<div className="pomo-presets">
-      {[15,20,25,30,45,60].map(m=><button key={m} className={"pomo-preset-btn"+(customFocus===m?" active":"")} onClick={()=>changeCustom(m)}>{fmtMins(m)}</button>)}
-      <FocusMinutesInput
-        className="pomo-preset-input" text={customText} setText={setCustomText}
-        commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/>
+    {/* #381 (E1): the presets, then a Custom chip. The minutes field only
+        shows once Custom is picked (or the length is not a preset). */}
+    {phase==="focus"&&!isStopwatch&&<div className="pomo-presets" role="group" aria-label={t('sv.fDuration')}>
+      {FOCUS_PRESETS.map(m=><button key={m} type="button" aria-pressed={!customOpen&&customFocus===m} className={"pomo-preset-btn"+(!customOpen&&customFocus===m?" active":"")} onClick={()=>{setCustomOpen(false);changeCustom(m);}}>{fmtMins(m)}</button>)}
+      <button type="button" aria-pressed={customOpen} className={"pomo-preset-btn"+(customOpen?" active":"")} disabled={running&&!customOpen} onClick={()=>setCustomOpen(true)}>{t('gv.modeCustom')}</button>
+      {customOpen&&<label className="pomo-preset-field"><FocusMinutesInput
+        className="pomo-preset-input" text={customText} setText={setCustomText} autoFocus={customAsked}
+        commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/></label>}
     </div>}
     {!isStopwatch&&<button className="lockin-enter" onClick={toggleLockIn} title={t('av.tm.lockInTitle')}>
       🔒 {t('av.tm.lockInBtn')}
@@ -838,11 +865,11 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           "Physics" told the app nothing it could act on. Keeping the
           task-fill behaviour means nothing regresses for anyone using it as
           a shortcut for typing. */}
-      {courses.length>0&&<select
-        aria-label={t('av.tm.courseAria')}
+      {courses.length>0&&<div style={{marginTop:6}}><PickerField
+        label={t('av.tm.courseAria')}
         value={courseId}
-        onChange={e=>{
-          const id = e.target.value;
+        options={[{value:'',label:t('av.tm.courseNone')},...courses.map(c=>({value:c.id,label:c.name,mark:c.color}))]}
+        onChange={id=>{
           setCourseId(id);
           // A different subject is a different piece of study, not more of
           // the block's (#185): the run ends and later rounds save freely.
@@ -852,11 +879,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           // with "Physics" because the user then picked the course would
           // destroy the more specific of the two.
           if (c && !task.trim()) setTask(c.name);
-        }}
-        style={{marginTop:6}}>
-        <option value="">{t('av.tm.courseNone')}</option>
-        {courses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>}
+        }}/></div>}
     </div>
     <button className="pomo-log-past" onClick={logPastSession}>
       {t('av.tm.logPast')}
@@ -871,34 +894,9 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       const todayList = sessions
         .filter(s => studyDayKey(s.startedAt, dayStart) === today)
         .sort((a,b)=> (b.startedAt||"").localeCompare(a.startedAt||""));
-      // Weekly summary: group by ISO Monday-week. The Monday was computed with
-      // LOCAL date arithmetic and then read back with toISOString() — the same
-      // UTC slice, so the bar a session landed in could be a week out for a
-      // Sunday-evening or Monday-morning block. Both halves are local now.
-      // StudyDesk#246: from the user's week start, as the calendar does.
-      const ws = userWeekStart();
-      const getWeekKey = (iso) => studyWeekKey(iso, dayStart, ws);
-      const weekMap = {};
-      sessions.forEach(s => {
-        const wk = getWeekKey(s.startedAt); if(!wk) return;
-        weekMap[wk] = (weekMap[wk]||0) + (Number(s.durationMinutes)||0);
-      });
-      const weeks = Object.entries(weekMap).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8);
-      const thisWeekKey = getWeekKey(new Date());
       return <div className="pomo-session-log">
-        <div className="section-label" style={{marginTop:24}}>{t('av.tm.weeklyHours')}</div>
-        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>
-          {weeks.map(([wk,mins])=>{
-            const hrs = fmtHours(mins);
-            const label = wk===thisWeekKey?t('av.tm.thisWeek'):t('av.tm.wk',{n:wk.slice(5)});
-            const barH = Math.max(4, Math.round((mins/600)*48));
-            return <div key={wk} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,minWidth:44}}>
-              <span style={{fontFamily:"var(--font-mono)",fontSize:9,color:"var(--muted2)"}}>{hrs}</span>
-              <div style={{width:28,height:barH,background:wk===thisWeekKey?"var(--text)":"var(--border2)",borderRadius:2,alignSelf:"flex-end"}}/>
-              <span style={{fontFamily:"var(--font-mono)",fontSize:8,color:"var(--muted2)",textAlign:"center"}}>{label}</span>
-            </div>;
-          })}
-        </div>
+        {/* #381 (E1): Weekly hours moved to Stats → This week, which already
+            charts the same weeks. Today's sessions stay with the timer. */}
         {todayList.length>0 && <>
           <div className="section-label">{t('av.tm.todaysSessions')}</div>
           {todayList.map(s=>{

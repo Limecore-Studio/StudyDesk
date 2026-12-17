@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useReducer, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { fmtToday, fmtTime } from "./lib/dates.js";
+import { fmtTodayShort, fmtTime } from "./lib/dates.js";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { supabase, readStoredSession } from "./lib/supabase.js";
@@ -50,14 +50,14 @@ import './styles/onboarding.css';
 import './styles/print.css';
 import './styles/desktop.css';
 import { COURSE_COLORS } from "./lib/courseColors.js";
-import { NotebookPen, CalendarDays, Award, Timer, PanelLeftClose, PanelLeftOpen, BookOpen } from "lucide-react";
+import { NotebookPen, CalendarDays, Award, Timer, PanelLeftClose, PanelLeftOpen, BookOpen, Plus } from "lucide-react";
 import { checkForDesktopUpdate, runDesktopUpdateAction, useDesktopUpdate } from "./lib/desktopUpdate.js";
 import { AccountAvatar } from "./lib/avatar.jsx";
-import { useShellTier, useSidebarRail } from "./lib/useShell.js";
-import { enterSubmit } from "./lib/imeSubmit.js";
+import { useShellTier, useSidebarRail, readTier } from "./lib/useShell.js";
 import { rehydrateState } from "./app/rehydrate.js";
 import { useFocusChip, useFocusActions, useFocusTile } from "./app/useFocusChip.js";
 import { useTimerTick } from "./app/useTimerTick.js";
+import { backStep, runBackLayers } from "./lib/backNav.js";
 import { usePersistState } from "./app/usePersistState.js";
 import { useGradeScaleSync } from "./app/useGradeScaleSync.js";
 import { useReminders } from "./app/useReminders.js";
@@ -88,9 +88,13 @@ const loadDataRights = () => import("./lib/dataRights.js");
 const StorageAlert = lazy(() => import("./features/settings/StorageAlert.jsx"));
 const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
-const AddAsgnModal = lazy(() => import("./features/plan/CourseModals.jsx").then((m) => ({ default: m.AddAsgnModal })));
-const EditCourseModal = lazy(() => import("./features/plan/CourseModals.jsx").then((m) => ({ default: m.EditCourseModal })));
-const CoursePicker = lazy(() => import("./lib/CoursePicker.jsx"));
+// One import call for both (a second costs the startup bundle ~90 bytes).
+const courseModals = () => import("./features/plan/CourseModals.jsx");
+// StudyDesk#381: the assignment and exam forms are one chunk (PlanForms.jsx).
+const planForms = () => import("./features/plan/PlanForms.jsx");
+const AddAsgnModal = lazy(() => planForms().then((m) => ({ default: m.AssignmentForm })));
+const EditCourseModal = lazy(() => courseModals().then((m) => ({ default: m.EditCourseModal })));
+const AddCourseModal = lazy(() => courseModals().then((m) => ({ default: m.AddCourseModal })));
 // The save sheet is what keeps a finished focus round, so it is fetched when the
 // app goes idle after launch rather than at the moment a round ends: a failed
 // fetch then (a web deploy mid-session) must not cost the round.
@@ -123,8 +127,10 @@ const AnalyticsView = lazy(() => import("./features/analytics/AnalyticsView.jsx"
 const TimetableView = lazy(() => import("./features/timetable/TimetableView.jsx"));
 const SettingsView = lazy(() => import("./features/settings/SettingsView.jsx"));
 // v1.19 (#158) — on demand: its repeat brings planRepeat.js and timetable.js.
-const AddExamModal = lazy(() => import("./features/plan/AddExamModal.jsx"));
+const AddExamModal = lazy(planForms);
 // v1.17 (limecore#12): only a first run ever shows onboarding.
+// Progress counters refresh on demand (two call sites, one import).
+const refreshCounters = () => import("./lib/counterStore.js").then((m) => m.refreshCounters());
 const OnboardingView = lazy(() => import("./features/onboarding/OnboardingView.jsx"));
 // v1.20 (limecore#71): almost every launch never shows it.
 const ReportPromptCard = lazy(() => import("./features/settings/ReportPromptCard.jsx"));
@@ -292,7 +298,6 @@ export default function App() {
   const [editingCourse, setEditingCourse] = useState(null);
   const [showAddAsgn, setShowAddAsgn] = useState(false);
   const [showAddExam, setShowAddExam] = useState(false);
-  const [newCourseName, setNewCourseName] = useState("");
   const [newCourseColor, setNewCourseColor] = useState(COURSE_COLORS[0]);
   const showFlash = useCallback((msg) => { setFlash(msg); setTimeout(()=>setFlash(null),2200); }, []);
   // v1.18.2: the grade scale follows the account, so NCC can read it.
@@ -548,7 +553,7 @@ export default function App() {
       void focus?.refreshFocusSync();
       // v1.20 (#156): progress counters live outside the reducer; their store
       // loads on demand, so this costs nothing until counters are in use.
-      if (localStorage.getItem("sd-counters")) void import("./lib/counterStore.js").then((m) => m.refreshCounters());
+      if (localStorage.getItem("sd-counters")) void refreshCounters();
       // v1.22 (limecore#126): the reconciler loads on demand. The import starts
       // with the pull and is awaited before the merge, so everything from the
       // merge to the reconcile below still runs in one synchronous step, against
@@ -619,7 +624,7 @@ export default function App() {
       if (named.includes("focus_timers")) void focus?.refreshFocusSync();
       // v1.20 (#156): the counters' own store, likewise.
       if (named.includes("progress_counters") || named.includes("progress_counter_days")) {
-        void import("./lib/counterStore.js").then((m) => m.refreshCounters());
+        void refreshCounters();
       }
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
@@ -975,26 +980,28 @@ export default function App() {
 
   // #26 — Android back button: dismiss modals first, then navigate home, then exit
   useEffect(() => {
+    // StudyDesk#380: the steps are lib/backNav.js; a course page goes back to Plan.
     const handler = CapApp.addListener("backButton", () => {
-      if (showAddCourse||showAddAsgn||showAddExam||editingCourse) {
+      if (runBackLayers()) return; // a confirm, sheet, form or Settings page closes first (#387)
+      const step = backStep(state.view, Boolean(showAddCourse||showAddAsgn||showAddExam||editingCourse));
+      if (step === "close") {
         setShowAddCourse(false); setShowAddAsgn(false); setShowAddExam(false); setEditingCourse(null);
-      } else if (state.view !== "actions") {
-        dispatch({type:"SET_VIEW", view:"actions"});
-      } else {
+      } else if (step === "exit") {
         CapApp.exitApp();
+      } else {
+        dispatch(step);
       }
     });
     return () => { handler.then(h=>h.remove()); };
   }, [showAddCourse,showAddAsgn,showAddExam,editingCourse,state.view]);
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
-  const todayStr = fmtToday();
+  const todayStr = fmtTodayShort();
+  const [addGradeTick, setAddGradeTick] = useState(0);
+  const gradesAddable = state.view==="grades" && state.grades.some(g=>{ const c=state.courses[g.subjectId]; return c && !c.deletedAt && !c.archivedAt; });
   const urgent = state.assignments.filter(a=>{ if(a.done) return false; const d=daysUntil(a.dueDate); return d!==null&&d<=0; });
   const urgentExams = state.exams.filter(e=>!e.done&&daysUntil(e.dueDate)!==null&&daysUntil(e.dueDate)<=3);
-  const addCourse = () => {
-    if(!newCourseName.trim()) return;
+  const addCourse = ({ name, color }) => {
     const id = newSyncId();
-    const name = newCourseName.trim();
-    const color = newCourseColor;
     dispatch({type:"ADD_COURSE", id, name, color});
     // Advance to the next preset so adding several courses in a row gives each
     // a different colour — what the old index-based picker did with
@@ -1002,7 +1009,7 @@ export default function App() {
     // returns -1 and this lands on COURSE_COLORS[0]: a deliberate reset rather
     // than carrying a one-off colour into the next course.
     setNewCourseColor(COURSE_COLORS[(COURSE_COLORS.indexOf(color) + 1) % COURSE_COLORS.length]);
-    setNewCourseName(""); setShowAddCourse(false); showFlash(t('av.flash.courseAdded'));
+    setShowAddCourse(false); showFlash(t('av.flash.courseAdded'));
     if (session) outbox.enqueue("upsert_subject", { id, name, color });
   };
 
@@ -1036,10 +1043,16 @@ export default function App() {
   // on whichever Plan sub-tab they last used — usually the list, which is not
   // the thing the card just offered to show them. Routing knowledge stays in
   // the one file that already has it.
-  const goFirstStep = useCallback((step) => {
-    if (step === "timetable") { dispatch({type:"SET_VIEW",view:"plan"}); choosePlanSub("timetable"); return; }
-    if (step === "session") { dispatch({type:"SET_VIEW",view:"timer"}); return; }
-    if (step === "grade") dispatch({type:"SET_VIEW",view:"grades"});
+  // StudyDesk#330: the tour and Settings → Help go through here too, so a
+  // place is also a Plan sub-tab (list, calendar), the notebook, or a view.
+  const goFirstStep = useCallback((p) => {
+    // The notebook is its own view beside a sidebar and a Timer sub-tab on a
+    // phone. The tier is read now, not captured: the tour keeps this function
+    // while the window is resized or the tablet rotated.
+    if (p === "notes" && readTier() !== "phone") p = "notebook";
+    else if (p === "session" || p === "timer" || p === "notes") { setTimerSub(p === "notes" ? p : "timer"); p = "timer"; }
+    if (p === "timetable" || p === "calendar" || p === "list") { choosePlanSub(p); p = "plan"; }
+    dispatch({type:"SET_VIEW",view: p === "grade" ? "grades" : p});
   }, [dispatch, choosePlanSub]);
 
   // v1.9 (Item 6) — icons are back, but not the ones that were dropped.
@@ -1104,7 +1117,7 @@ export default function App() {
   return (<>
     
     {!onboarded && onboardChecked && (
-      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete}/></Suspense>
+      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep}/></Suspense>
     )}
     {onboarded && (
       <div className={"app"+(rail?" is-rail":"")} data-tier={shellTier}>
@@ -1192,6 +1205,7 @@ export default function App() {
             notesTucked ? t('nav.notebook')
             : state.view==="actions" ? t('topbar.nextUp')
             : state.view==="status" ? (state.courses[state.activeCourse]?.name || t('nav.plan'))
+            : state.view==="settings" ? t('av.chrome.settings')
             : activeView?.label
           }</h1>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -1203,11 +1217,18 @@ export default function App() {
               onOpen={()=>dispatch({type:"SET_VIEW",view:"timer"})}
             />
             <div className="topbar-date">{todayStr}</div>
+            {/* v1.24 polish: on tablet and desktop, Grades' one primary action
+                sits in the bar (the phone keeps it in the page). */}
+            {state.view==="grades" && shellTier!=="phone" && gradesAddable && (
+              <button className="topbar-primary" onClick={()=>setAddGradeTick(n=>n+1)}>
+                <Plus size={15} strokeWidth={2} aria-hidden="true"/>{t('gv.addGrade').replace(/^\+\s*/,'')}
+              </button>
+            )}
             {/* v1.3.1 — profile avatar opens Settings (matches NCC/LimeLog).
                 Sign in / sign out now live inside Settings. Guests show "·". */}
             <button
               className={"topbar-avatar"+(state.view==="settings"?" active":"")}
-              style={state.view==="settings"?undefined:accountAvatar.tintStyle}
+              style={accountAvatar.tintStyle}
               onClick={()=>dispatch({type:"SET_VIEW",view:"settings"})}
               /* v1.14 Item 12 — the name the user chose, when they have chosen
                  one; the address only as the fallback it always was. */
@@ -1308,7 +1329,7 @@ export default function App() {
                 {planSub==="timetable" &&
                   <TimetableView state={state} dispatch={dispatch} session={session} showFlash={showFlash}/>}
                 {planSub==="list" &&
-                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onEditCourse={(c)=>setEditingCourse(c)} onOpenCalendar={()=>choosePlanSub("calendar")} onStartFocus={startFocusFor}/>}
+                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
                 </Suspense>
               </div>
             </>
@@ -1338,7 +1359,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick}/>}
                 </Suspense>
               </div>
             </>
@@ -1373,7 +1394,7 @@ export default function App() {
               onOpenTimer={()=>{ setTimerSub("timer"); dispatch({type:"SET_VIEW",view:"timer"}); }}
             />
           )}
-          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session}/>}
+          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
           </Suspense>
           </div>
         </div>
@@ -1394,12 +1415,7 @@ export default function App() {
     )}
 
     {/* ── Modals ── */}
-    {showAddCourse&&<div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('av.md.addCourse')} onClick={()=>setShowAddCourse(false)}><div className="modal" onClick={e=>e.stopPropagation()}>
-      <div className="modal-title">{t('av.md.addCourse')}</div>
-      <div className="input-group"><div className="input-label">{t('course.name')}</div><input type="text" placeholder={t('course.namePlaceholder')} value={newCourseName} onChange={e=>setNewCourseName(e.target.value)} {...enterSubmit(addCourse)} autoFocus/></div>
-      <div style={{marginBottom:16}}><Suspense fallback={null}><CoursePicker value={newCourseColor} onChange={setNewCourseColor}/></Suspense></div>
-      <div style={{display:"flex",gap:8}}><button className="btn" onClick={addCourse}>{t('av.chrome.addCourse')}</button><button className="btn-outline" onClick={()=>setShowAddCourse(false)}>{t('common.cancel')}</button></div>
-    </div></div>}
+    {showAddCourse&&<Suspense fallback={null}><AddCourseModal initialColor={newCourseColor} onAdd={addCourse} onClose={()=>setShowAddCourse(false)}/></Suspense>}
     {showAddAsgn&&<Suspense fallback={null}><AddAsgnModal courses={courses} activeCourse={state.activeCourse} terms={state.academicTerms} onAdd={(data)=>{const ds=data.dates?.length?data.dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_ASSIGNMENT",title:data.title,courseId:data.courseId,assignType:data.type,dueDate,dueTime:data.dueTime,notes:data.notes});setShowAddAsgn(false);showFlash(ds.length>1?t('av.flash.assignmentsAdded',{count:ds.length}):t('av.flash.assignmentAdded'));}} onClose={()=>setShowAddAsgn(false)}/></Suspense>}
     {showAddExam&&<Suspense fallback={null}><AddExamModal courses={courses} activeCourse={state.activeCourse} terms={state.academicTerms} onAdd={({dates,...data})=>{const ds=dates?.length?dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_EXAM",...data,dueDate});setShowAddExam(false);showFlash(ds.length>1?t('av.flash.examsAdded',{count:ds.length}):t('av.flash.examAdded'));}} onClose={()=>setShowAddExam(false)}/></Suspense>}
     {editingCourse&&<Suspense fallback={null}><EditCourseModal

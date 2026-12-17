@@ -13,6 +13,7 @@ import { selectAll } from './selectAll.js';
 import { pushStamp, recordPull } from './editStamp.js';
 import { stampNow } from './serverClock.js';
 import { dueTimeToSql } from './dueAt.js';
+import { LEVEL_NAME, NAME_LEVEL } from './examDifficulty.js';
 import { toLocalISO } from './dates.js';
 import { isPageStale } from './deviceOwner.js';
 import { TABLE_KEYS } from './liveHints.js';
@@ -139,6 +140,16 @@ export async function restoreSemester(courses, semester, stamp) {
   return { restored: targets.length - failed, failed };
 }
 
+/**
+ * StudyDesk#351 — archive (`archivedAt` an ISO stamp) or restore (null) these
+ * courses, each by its own one-column write (setArchivedAt below). `courses`
+ * is the snapshot taken when the user pressed the button, so a course created
+ * offline can still be inserted whole. Any failure rejects, so the outbox
+ * retries the batch; each write is idempotent.
+ */
+export const setCoursesArchived = (courses, archivedAt, stamp) =>
+  Promise.all(Object.values(courses || {}).map((c) => setArchivedAt(c, archivedAt, stamp)));
+
 // v1.18.1 (StudyDesk#145): an archive or restore changes ONE column. It used
 // to upsert the whole course from the snapshot taken when the user pressed
 // the button, stamped at push time: archived offline at 10:00, renamed on
@@ -209,12 +220,15 @@ function lacksArchiveStamp(error) {
     && /archived_edited_at/.test(error.message || '');
 }
 
+// A soft delete: the tombstone and the edit stamp together, so the
+// set_updated_at trigger lets it win (one helper, not fifteen copies, keeps
+// the startup bundle smaller).
+const tomb = (table, stamp) => supabase.from(table).update({ deleted_at: stamp, updated_at: stamp });
+
 export async function deleteSubject(id) {
   // Soft-delete the subject AND cascade-soft-delete its grades, per brief.
   const stamp = nowISO();
-  const { error: gErr } = await supabase
-    .from('grades')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error: gErr } = await tomb('grades', stamp)
     .eq('subject_id', id);
   if (gErr) throw gErr;
   // v1.7 — assignments and exams cascade too, matching the local reducer, which
@@ -223,14 +237,12 @@ export async function deleteSubject(id) {
   // user's to-do list because it happened to be tagged to a deleted course
   // would be a worse surprise than an orphaned tag.
   const [aErr, eErr] = await Promise.all([
-    supabase.from('assignments').update({ deleted_at: stamp, updated_at: stamp }).eq('subject_id', id),
-    supabase.from('exams').update({ deleted_at: stamp, updated_at: stamp }).eq('subject_id', id),
+    tomb('assignments', stamp).eq('subject_id', id),
+    tomb('exams', stamp).eq('subject_id', id),
   ]).then((rs) => rs.map((r) => r.error));
   if (aErr) throw aErr;
   if (eErr) throw eErr;
-  const { error } = await supabase
-    .from('subjects')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('subjects', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -255,9 +267,7 @@ export async function upsertGrade({ id, subjectId, grade, weight, date, updatedA
 
 export async function deleteGrade(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('grades')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('grades', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -320,9 +330,7 @@ export async function updateStudySession({ id, subjectId, startedAt, durationMin
 
 export async function deleteStudySession(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('study_sessions')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('study_sessions', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -391,39 +399,42 @@ export async function upsertAssignment({ id, courseId, title, type, dueDate, due
 
 export async function deleteAssignment(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('assignments')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('assignments', stamp)
     .eq('id', id);
   if (error) throw error;
 }
 
-export async function upsertExam({ id, courseId, title, dueDate, difficulty, notes, done, topics, updatedAt }) {
+export async function upsertExam({ id, courseId, title, dueDate, difficulty, level, examTime, studyStart, notes, done, topics, updatedAt }) {
   if (!courseId) throw new Error('courseId is required (exam must reference a course)');
   const userId = await currentUserId();
-  const { error } = await supabase.from('exams').upsert({
+  // #389: the 1–5 level, with the name kept in step for older builds and NCC
+  // (the server trigger does the same for writes from those builds).
+  const lv = level || NAME_LEVEL[difficulty] || null;
+  await upsertTolerant('exams', {
     id,
     user_id: userId,
     subject_id: courseId,
     title,
     due_date: dueDate || null,
-    difficulty: difficulty ?? null,
+    difficulty: lv ? LEVEL_NAME[lv] : difficulty ?? null,
+    // From 20261212_exam_time_difficulty_start.sql (applied 2026-12-12). The
+    // tolerant upsert stays: a database without them drops these, not the row.
+    difficulty_level: lv,
+    exam_time: dueTimeToSql(examTime),
+    study_start: studyStart || null,
     notes: notes || null,
     done: Boolean(done),
     // Topics ride along inside the exam row. Guard the shape: a corrupt local
     // value would otherwise fail the jsonb column and block the whole push.
     topics: Array.isArray(topics) ? topics : [],
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['difficulty_level', 'exam_time', 'study_start']);
   return id;
 }
 
 export async function deleteExam(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('exams')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('exams', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -490,9 +501,7 @@ export async function upsertAction({ id, text, bucket, courseId, done, updatedAt
 
 export async function deleteAction(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('study_actions')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('study_actions', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -535,9 +544,7 @@ export async function upsertPlannedSession({ id, subjectId, startsAt, durationMi
 
 export async function deletePlannedSession(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('planned_sessions')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('planned_sessions', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -580,14 +587,10 @@ export async function upsertTerm({ id, parentId, level, name, startsOn, endsOn, 
 export async function deleteTerm({ id, descendantIds = [] }) {
   const stamp = nowISO();
   const ids = [id, ...descendantIds];
-  const { error: teErr } = await supabase
-    .from('timetable_entries')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error: teErr } = await tomb('timetable_entries', stamp)
     .in('term_id', ids);
   if (teErr) throw teErr;
-  const { error } = await supabase
-    .from('academic_terms')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('academic_terms', stamp)
     .in('id', ids);
   if (error) throw error;
 }
@@ -623,9 +626,7 @@ export async function upsertTimetableEntry({ id, termId, subjectId, title, weekd
 
 export async function deleteTimetableEntry(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('timetable_entries')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('timetable_entries', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -670,9 +671,7 @@ export async function upsertCommitment({ id, title, color, weekday, startsOn, en
 
 export async function deleteCommitment(id) {
   const stamp = nowISO();
-  const { error } = await supabase
-    .from('commitments')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('commitments', stamp)
     .eq('id', id);
   if (error) throw error;
 }
@@ -780,9 +779,7 @@ export async function deleteAttachment({ id, storagePath }) {
   // (which is what they asked for) and the orphan is a storage-cleanup
   // problem; doing it the other way round can leave a row pointing at nothing,
   // which renders as a file that errors every time it is opened.
-  const { error } = await supabase
-    .from('assignment_attachments')
-    .update({ deleted_at: stamp, updated_at: stamp })
+  const { error } = await tomb('assignment_attachments', stamp)
     .eq('id', id);
   if (error) throw error;
   if (storagePath) {
@@ -867,7 +864,7 @@ export async function deleteAttendance({ id, timetableEntryId, date, updatedAt }
   //    offline had a delete newer than the final re-mark, and the server
   //    declined the re-mark. The outbox now stamps the edit (editStamp).
   const stamp = pushStamp(updatedAt);
-  let q = supabase.from('lesson_attendance').update({ deleted_at: stamp, updated_at: stamp });
+  let q = tomb('lesson_attendance', stamp);
   if (timetableEntryId && date) {
     const userId = await currentUserId();
     q = q.eq('user_id', userId).eq('timetable_entry_id', timetableEntryId).eq('date', date);

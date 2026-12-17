@@ -28,9 +28,9 @@
 // Dragging a PLANNED block reschedules the plan; dragging a SESSION still
 // corrects when it happened. Dragging on empty grid creates a plan.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Download, Printer, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import {
   resolveWeekStart, weekdayLabels, monthGrid, weekGrid, startOfWeek,
   buildEvents, sortDayItems, layoutBands, layoutDayColumn, timedOn, allDayOn,
@@ -48,9 +48,17 @@ import { parseLocalDate, toLocalISO, addDays, fmtTime, fmtDateFull, formatLocale
 import { downloadIcs } from '../../lib/ics.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/calendar.css';
+import { LessonRows, FreeWindowRows } from './DayRows.jsx';
+import { minutesClock } from '../../lib/minutesClock.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtDuration } from '../../lib/units.js';
+import { liveBreaks, breakOn } from '../../lib/breaks.js';
+import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
+import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
+import { Menu } from '../../lib/kit/Menu.jsx';
+import { Icon } from '../../lib/kit/icons.jsx';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -88,13 +96,6 @@ function relativeDayLabel(iso, t) {
 
 const minutesLabel = fmtDuration;
 
-/** 495 → "08:15". A wall-clock position on the grid, not a duration.
- *  Deliberately not locale-formatted: this labels a row of a 24-hour grid
- *  whose gutter is already numeric, and a 12-hour "8:15 AM" beside an "08"
- *  gutter reads as two different clocks. */
-function minutesClock(mins) {
-  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-}
 
 // ── Chips ──────────────────────────────────────────────────────────────────
 
@@ -122,6 +123,13 @@ function Chip({ item, onOpen, t }) {
 
 function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, selected, onSelect, onOpen, t }) {
   const dow = useMemo(() => weekdayLabels(weekStart, locale), [weekStart, locale]);
+  // #381 (C3): a phone column is ~35 px at 150 %, where some locales' short
+  // names are whole words (Arabic "السبت") and ran into each other. Phones
+  // show the narrow form; 4 Jan 2026 is a Sunday (weekday 0).
+  const dowNarrow = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 4 + ((weekStart + i) % 7))));
+  }, [weekStart, locale]);
   const today = todayIso();
   // Weekend columns depend on where the week starts, so they are derived, not
   // hardcoded to the last two columns.
@@ -129,7 +137,7 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
 
   return (
     <div className="cal-sheet">
-      <div className="cal-dow">{dow.map((d, i) => <div key={i}>{d}</div>)}</div>
+      <div className="cal-dow">{dow.map((d, i) => <div key={i}><span className="cal-dow-full">{d}</span><span className="cal-dow-narrow" aria-hidden="true">{dowNarrow[i]}</span></div>)}</div>
       {rows.map((row, ri) => {
         const laid = layoutBands(bands, row);
         return (
@@ -153,7 +161,10 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
                     + (cell.inMonth ? '' : ' outside')
                     + (cell.iso === today ? ' today' : '')
                     + (cell.iso === selected ? ' selected' : '')
-                    + (isWeekendCol(ci) ? ' weekend' : '')}
+                    + (isWeekendCol(ci) ? ' weekend' : '')
+                    // #381 (C3): a break day is shaded, so it does not read
+                    // like a school day with its lessons.
+                    + (bands.some((b) => b.kind === 'break' && b.from <= cell.iso && cell.iso <= b.to) ? ' on-break' : '')}
                   onClick={() => onSelect(cell.iso)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(cell.iso); } }}
                 >
@@ -177,6 +188,7 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
                   <div
                     key={seg.band.id}
                     className={'cal-band'
+                      + (seg.band.kind === 'break' ? ' is-break' : '')
                       + (seg.continuesLeft ? ' cont-start' : '')
                       + (seg.continuesRight ? ' cont-end' : '')}
                     style={{
@@ -191,10 +203,10 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
                       '--band-mark': c || 'var(--muted)',
                       '--band-ink': 'var(--text)',
                     }}
-                    title={t('cal.revisionFor', { title: seg.band.title })}
+                    title={seg.band.kind === 'break' ? t('breaks.onBreak', { name: seg.band.title }) : t('cal.revisionFor', { title: seg.band.title })}
                     onClick={() => onSelect(row[seg.startCol].iso)}
                   >
-                    <span className="cal-band-label"><span className="cal-band-pre">{t('cal.revise')} · </span>{seg.band.title}</span>
+                    <span className="cal-band-label"><span className="cal-band-pre">{seg.band.kind === 'break' ? t('breaks.band') : t('cal.revise')} · </span><bdi>{seg.band.title}</bdi></span>
                   </div>
                 );
               })}
@@ -202,6 +214,14 @@ function MonthSheet({ rows, bands, byDay, commitmentsByDay, weekStart, locale, s
           </div>
         );
       })}
+      {/* #381 (C3): what the phone's dots mean. Wider tiers label every chip,
+          so the legend is phone-only (CSS). */}
+      <div className="cal-legend" aria-hidden="true">
+        <span><i className="cal-lg is-exam" />{t('cal.statExams')}</span>
+        <span><i className="cal-lg is-assignment" />{t('av.pl.assignments')}</span>
+        <span><i className="cal-lg is-session" />{t('cal.study')}</span>
+        <span><i className="cal-lg is-break" />{t('breaks.band')}</span>
+      </div>
     </div>
   );
 }
@@ -705,12 +725,14 @@ function nextWholeHourMin() {
   return Math.min(23 * 60, (new Date().getHours() + 1) * 60);
 }
 
-function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpen, onClose, onOpenWeek, onOpenDay, onPlanGap, onAddBlocker, studyUntil, t }) {
+function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpen, onClose, onPlanGap, onAddBlocker, studyUntil, t }) {
   const items = sortDayItems(byDay.get(iso) || []);
   // v1.21 (#206) — the revision windows this day is in, nearest exam first.
   // On a phone the month's bands are too thin to say which exam they are for,
   // so the day you tap has to.
   const windows = revisionWindowsOn(bands, iso);
+  // StudyDesk#365: a break is a band too; the day says which one it is in.
+  const onBreak = bands.find((b) => b.kind === 'break' && b.from <= iso && iso <= b.to);
   const examItem = (w) => (byDay.get(w.examDate) || []).find((i) => i.kind === 'exam' && i.id === w.id);
   const timed = items.filter((i) => i.kind === 'session');
   const planned = items.filter((i) => i.kind === 'planned').sort((a, b) => a.startMin - b.startMin);
@@ -750,25 +772,19 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
   return (
     <div className="cal-agenda-pane">
       <div className="cal-agenda-head">
-        <div>
-          <div className="cal-agenda-title">
-            {parseLocalDate(iso).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </div>
-          <div className="cal-agenda-rel">{relativeDayLabel(iso, t)}</div>
+        {/* #381 (C3): one line, "Thu 10 Dec · Today", that does not wrap. The
+            Week / Day drill-down buttons (v1.15 Item 3) are gone: they repeated
+            the Month / Week / Day switch above, which now opens on this day. */}
+        <div className="cal-agenda-title">
+          {parseLocalDate(iso).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}
+          <span className="cal-agenda-rel"> · {relativeDayLabel(iso, t)}</span>
         </div>
-        {/* v1.15 Item 3 — drill-down from wherever this day was picked. Each
-            is passed only when it leads somewhere new: Week mode offers Day,
-            Day mode offers Week, Month offers both. */}
-        {(onOpenWeek || onOpenDay) && (
-          <div className="cal-agenda-drill">
-            {onOpenWeek && <button type="button" onClick={() => onOpenWeek(iso)}>{t('cal.week')}</button>}
-            {onOpenDay && <button type="button" onClick={() => onOpenDay(iso)}>{t('cal.day')}</button>}
-          </div>
-        )}
         <button type="button" className="cal-agenda-close" onClick={onClose} aria-label={t('common.close')}>×</button>
       </div>
 
-      {items.length === 0 && lessons.length === 0 && commitments.length === 0 && windows.length === 0 && (
+      {onBreak && <div className="cal-agenda-break">{t('breaks.onBreak', { name: onBreak.title })}</div>}
+
+      {!onBreak && items.length === 0 && lessons.length === 0 && commitments.length === 0 && windows.length === 0 && (
         <div className="cal-agenda-empty">{t('cal.dayEmpty')}</div>
       )}
 
@@ -829,24 +845,7 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
         </div>
       )}
 
-      {lessons.length > 0 && (
-        <div className="cal-agenda-group">
-          <div className="cal-agenda-rel">{t('tt.lessonsToday', { n: lessons.length })}</div>
-          {lessons.map((l) => (
-            <div key={l.id} className="cal-row is-lesson" style={{ '--row-color': l.color || 'var(--border2)' }}>
-              <div className="cal-row-mark" aria-hidden="true" />
-              <div className="cal-row-body">
-                <div className="cal-row-title">{l.title || t('tt.lesson')}</div>
-                <div className="cal-row-meta">
-                  <span>{minutesClock(l.startMin)}–{minutesClock(l.endMin)}</span>
-                  {l.room && <span>· {l.room}</span>}
-                  <span>· {l.termName}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <LessonRows lessons={lessons} t={t} />
 
       {planned.length > 0 && (
         <div className="cal-agenda-group">
@@ -932,7 +931,7 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
           {onPlanGap && (
             <button
               type="button"
-              className="cal-add-blocker is-plan"
+              className="cal-add-blocker"
               title={`${t('cal.planNewTitle')} (P)`}
               onClick={() => onPlanGap(iso, nextWholeHourMin(), DEFAULT_PLAN_MIN)}
             >
@@ -962,33 +961,8 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
           the main route its discoverability: from the month view nothing on
           screen said a study block could be planned at all. Drag and "p"
           remain as accelerators. */}
-      {gaps.length > 0 && (
-        <div className="cal-agenda-group">
-          <div className="cal-agenda-rel">{t('cal.freeWindows')}</div>
-          {gaps.map((g) => {
-            const inner = (
-              <>
-                <span className="cal-gap-time">{minutesClock(g.from)}</span>
-                <span className="cal-gap-len">{t('cal.freeFor', { len: minutesLabel(g.to - g.from) })}</span>
-                {onPlanGap && <span className="cal-gap-add" aria-hidden="true">+</span>}
-              </>
-            );
-            return onPlanGap ? (
-              <button
-                key={`${g.from}-${g.to}`}
-                type="button"
-                className="cal-gap"
-                title={t('cal.planNewTitle')}
-                onClick={() => onPlanGap(iso, g.from, Math.min(g.to - g.from, DEFAULT_PLAN_MIN))}
-              >
-                {inner}
-              </button>
-            ) : (
-              <div key={`${g.from}-${g.to}`} className="cal-gap">{inner}</div>
-            );
-          })}
-        </div>
-      )}
+      <FreeWindowRows gaps={gaps} t={t}
+        onPlan={onPlanGap && ((g) => onPlanGap(iso, g.from, Math.min(g.to - g.from, DEFAULT_PLAN_MIN)))} />
     </div>
   );
 }
@@ -1045,11 +1019,9 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
         )}
 
         <div className="input-group">
-          <div className="input-label">{t('sv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">{t('cal.planNoCourse')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('sv.fCourse')} value={subjectId}
+            options={[{value:'',label:t('cal.planNoCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={setSubjectId} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('cal.planTitle')}</div>
@@ -1083,15 +1055,9 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
             no visible end is the kind of thing that fills a calendar. */}
         {isNew && (
           <div className="input-group">
-            <div className="input-label">{t('cal.planRepeat')}</div>
-            <select value={String(repeatWeeks)} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
-              <option value="0">{t('cal.planRepeatNone')}</option>
-              {REPEAT_WEEK_CHOICES.map((n) => (
-                <option key={n} value={n}>
-                  {n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}
-                </option>
-              ))}
-            </select>
+            <PickerField label={t('cal.planRepeat')} value={String(repeatWeeks)}
+              options={[{value:'0',label:t('cal.planRepeatNone')},...REPEAT_WEEK_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))]}
+              onChange={(v) => setRepeatWeeks(Number(v))} />
             {repeatWeeks > 0 && (
               <div className="tt-hint">
                 {t('cal.planRepeatSummary', { count: occurrences, until: fmtDateFull(horizon) })}
@@ -1231,13 +1197,9 @@ function CommitmentEditor({ draft, onSave, onDelete, onClose, t }) {
         {weekly && (
           <div className="plan-row plan-row-2">
             <div className="input-group">
-              <div className="input-label">{t('tt.fDay')}</div>
-              <select value={weekday} onChange={(ev) => setWeekday(ev.target.value)}>
-                {labels.map((label, i) => {
-                  const dayValue = (weekStart + i) % 7;
-                  return <option key={dayValue} value={dayValue}>{label}</option>;
-                })}
-              </select>
+              <PickerField label={t('tt.fDay')} value={String(weekday)}
+                options={labels.map((label, i) => ({value:String((weekStart + i) % 7),label}))}
+                onChange={setWeekday} />
             </div>
             {/* v1.14 Item 7b (#51) — "I have obligations that are every 2
                 weeks". Next to the weekday because the two together are the
@@ -1245,14 +1207,9 @@ function CommitmentEditor({ draft, onSave, onDelete, onClose, t }) {
                 occurrence on or after the start date, not from the start date
                 itself — see commitments.js. */}
             <div className="input-group">
-              <div className="input-label">{t('cm.fEvery')}</div>
-              <select value={every} onChange={(ev) => setEvery(ev.target.value)}>
-                {INTERVAL_CHOICES.map((n) => (
-                  <option key={n} value={n}>
-                    {n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}
-                  </option>
-                ))}
-              </select>
+              <PickerField label={t('cm.fEvery')} value={String(every)}
+                options={INTERVAL_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))}
+                onChange={setEvery} />
             </div>
           </div>
         )}
@@ -1327,7 +1284,16 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
   // they almost always want first is the one they are standing in.
   const [selected, setSelected] = useState(todayIso);
 
-  const { byDay, bands } = useMemo(() => buildEvents(state), [state]);
+  const { byDay, bands: examBands } = useMemo(() => buildEvents(state), [state]);
+  // StudyDesk#365 — holidays and breaks: a band each, ahead of the revision
+  // windows, and no lessons on their days.
+  const breakList = useSyncExternalStore(subscribeBreaks, getBreaks);
+  useEffect(() => { refreshBreaks().catch(() => {}); }, []);
+  const breaks = useMemo(() => liveBreaks(breakList), [breakList]);
+  const bands = useMemo(() => [
+    ...breaks.map((b) => ({ id: `break:${b.id}`, kind: 'break', title: b.name, from: b.startDate, to: b.endDate })),
+    ...examBands,
+  ], [breaks, examBands]);
 
   // Course name -> the shortest label that still tells the courses apart. Only
   // the ribbon uses it: the day agenda and every editor show full names, where
@@ -1385,7 +1351,8 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
       // format puts the month FIRST in en and last in fi — the join order that
       // reads correctly is a property of the locale, not something to hardcode.
       // Intl already knows it: "August 9 – 15", "9.–15. elokuuta".
-      const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
+      // #381 (C3): short months, so the range fits the one-line toolbar.
+      const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
       try {
         return fmt.formatRange(start, end);
       } catch {
@@ -1412,11 +1379,11 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
       // passes it. Without it A/B parity snapped to Monday, so on a term
       // starting on a Sunday, or a Sunday-to-Thursday week, the Calendar and
       // Attendance showed opposite weeks.
-      const list = lessonsOn(state, iso, weekStart);
+      const list = breakOn(breaks, iso) ? [] : lessonsOn(state, iso, weekStart);
       if (list.length) map.set(iso, list);
     }
     return map;
-  }, [state, days, selected, weekStart]);
+  }, [state, days, selected, weekStart, breaks]);
 
   // Commitments are expanded per date for the same reason lessons are — a
   // weekly rule is not a stored event — but over a WIDER set of dates: unlike
@@ -1685,6 +1652,8 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
     onOpenItem?.(item);
   }, [onOpenItem]);
 
+  const moreRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const exportIcs = () => {
     const n = downloadIcs(state, { locale });
     // -1 is the native platform declining, not a failure to find anything —
@@ -1785,29 +1754,31 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
 
   return (
     <div className="cal" ref={rootRef} tabIndex={-1} onKeyDown={onKeyDown} role="application" aria-label={t('cal.title')}>
+      {/* #381 (C3): one toolbar. ‹ Month › · Today · Month / Week / Day · ⋯,
+          with Export and Print in the ⋯. Week and Day open on the picked day,
+          so the day panel needs no drill-down buttons of its own. */}
       <div className="cal-bar">
-        <div className="cal-title">
-          {title} <span className="cal-title-year">{year}</span>
+        <div className="cal-nav cal-nav-title">
+          <button type="button" onClick={() => step(-1)} aria-label={t('cal.prev')}><ChevronLeft size={14} strokeWidth={1.75} className="rtl-mirror" /></button>
+          {/* A week across New Year already names both years (formatRange). */}
+          <div className="cal-title">{title}{!title.includes(year) && <> <span className="cal-title-year">{year}</span></>}</div>
+          <button type="button" onClick={() => step(1)} aria-label={t('cal.next')}><ChevronRight size={14} strokeWidth={1.75} className="rtl-mirror" /></button>
         </div>
+        <button type="button" className="cal-today" onClick={() => { setAnchor(todayIso()); setSelected(todayIso()); }}>{t('cal.today')}</button>
         <div className="cal-bar-spacer" />
         <div className="cal-modes" role="tablist" aria-label={t('cal.viewMode')}>
           <button type="button" role="tab" aria-selected={mode === 'month'} className={mode === 'month' ? 'active' : ''} onClick={() => setMode('month')}>{t('cal.month')}</button>
-          <button type="button" role="tab" aria-selected={mode === 'week'} className={mode === 'week' ? 'active' : ''} onClick={() => setMode('week')}>{t('cal.week')}</button>
+          <button type="button" role="tab" aria-selected={mode === 'week'} className={mode === 'week' ? 'active' : ''} onClick={() => openWeek(selected || anchor)}>{t('cal.week')}</button>
           <button type="button" role="tab" aria-selected={mode === 'day'} className={mode === 'day' ? 'active' : ''} onClick={() => openDay(selected || anchor)}>{t('cal.day')}</button>
         </div>
-        <div className="cal-nav">
-          <button type="button" onClick={() => step(-1)} aria-label={t('cal.prev')}><ChevronLeft size={14} strokeWidth={1.75} className="rtl-mirror" /></button>
-          <button type="button" onClick={() => { setAnchor(todayIso()); setSelected(todayIso()); }}>{t('cal.today')}</button>
-          <button type="button" onClick={() => step(1)} aria-label={t('cal.next')}><ChevronRight size={14} strokeWidth={1.75} className="rtl-mirror" /></button>
-        </div>
-        <div className="cal-nav">
-          <button type="button" onClick={exportIcs} title={t('cal.exportIcsHint')}>
-            <Download size={13} strokeWidth={1.75} /> {t('cal.exportIcs')}
-          </button>
-          <button type="button" onClick={() => window.print()} title={t('cal.printHint')}>
-            <Printer size={13} strokeWidth={1.75} />
-          </button>
-        </div>
+        <button ref={moreRef} type="button" className="kit-ic-btn cal-more-btn" aria-haspopup="menu" aria-expanded={menuOpen}
+          aria-label={t('kit.more')} title={t('kit.more')} onClick={() => setMenuOpen((o) => !o)}>
+          <Icon name="more" />
+        </button>
+        {menuOpen && <Menu anchorRef={moreRef} onClose={() => setMenuOpen(false)} items={[
+          { label: t('cal.exportIcs'), onSelect: exportIcs },
+          { label: t('kit.print'), onSelect: () => window.print() },
+        ]} />}
       </div>
 
       {/* One structure at every tier; CSS decides whether the agenda sits beside
@@ -1830,8 +1801,6 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
             locale={locale}
             onOpen={openItem}
             onClose={mode === 'day' ? () => openWeek(anchor) : () => setSelected(null)}
-            onOpenWeek={mode === 'week' ? undefined : openWeek}
-            onOpenDay={mode === 'day' ? undefined : openDay}
             onPlanGap={openNewPlan}
             // Every tier gets this button, not just phone. Blockers shipped in
             // v1.10 reachable ONLY by pressing "c" — which meant that on a

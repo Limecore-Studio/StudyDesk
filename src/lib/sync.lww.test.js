@@ -331,7 +331,7 @@ describe('semester archive stamped at the edit (StudyDesk#163)', () => {
   it('archiving locally leaves the course\'s content stamp alone', () => {
     const s = reducer(local({ m: course() }), { type: 'ARCHIVE_SEMESTER', semester: 'Fall', stamp: '2026-10-12T10:00:00.000Z' });
     expect(s.courses.m).toMatchObject({ archivedAt: '2026-10-12T10:00:00.000Z', archivedEditedAt: '2026-10-12T10:00:00.000Z', updatedAt: T0 });
-    const r = reducer(s, { type: 'RESTORE_SEMESTER', semester: 'Fall', stamp: '2026-10-12T10:05:00.000Z' });
+    const r = reducer(s, { type: 'RESTORE_COURSE', id: 'm', stamp: '2026-10-12T10:05:00.000Z' });
     expect(r.courses.m).toMatchObject({ archivedAt: null, archivedEditedAt: '2026-10-12T10:05:00.000Z', updatedAt: T0 });
   });
 });

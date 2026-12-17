@@ -12,6 +12,18 @@ describe('child delete ops', () => {
     ];
     expect(assignmentAttachmentOps(att, ['a1'])).toEqual([['delete_attachment', { id: 'f1', storagePath: 'u/a1/x.pdf' }]]);
   });
+  it('feed-deleted rows (withdrawn event, removed feed) take their files too', () => {
+    // CalendarFeeds deletes several imported rows at once, some under an older
+    // id kept because of their attachments (limecore#96).
+    const att = [
+      { id: 'f1', assignmentId: 'old-v1-id', storagePath: 'u/old-v1-id/x.pdf' },
+      { id: 'f2', assignmentId: 'kept', storagePath: 'u/kept/y.pdf' },
+    ];
+    expect(assignmentAttachmentOps(att, ['old-v1-id', 'scoped-id'])).toEqual([
+      ['delete_attachment', { id: 'f1', storagePath: 'u/old-v1-id/x.pdf' }],
+    ]);
+    expect(assignmentAttachmentOps(undefined, ['a'])).toEqual([]);
+  });
   it('a notebook page takes its attachments', () => {
     expect(noteAttachmentOps([{ id: 'n1f', entryId: 'n1', storagePath: 'u/n1/p.png' }, { id: 'n2f', entryId: 'n2' }], 'n1'))
       .toEqual([['delete_note_attachment', { id: 'n1f', storagePath: 'u/n1/p.png' }]]);
