@@ -49,24 +49,8 @@
 }
 
 /* ── Settings ──────────────────────────────────────────────────────────── */
-/* CSS columns rather than grid: the panels are independent, self-contained
-   and wildly different heights, which is exactly the case multi-column
-   handles better than a row-aligned grid (no ragged bottoms to chase). */
-.app[data-tier="desktop"] .sv2-wrap {
-  max-width: none;
-  padding-inline: 0;
-  columns: 2;
-  column-gap: 18px;
-}
-.app[data-tier="desktop"] .sv2-section {
-  break-inside: avoid;
-  /* `columns` needs this: a margin-top on the first block in a column is
-     dropped in some engines and kept in others, which staggers the tops. */
-  margin-top: 0;
-  margin-bottom: 18px;
-  display: inline-block;
-  width: 100%;
-}
+/* StudyDesk#378 (v1.24 polish): the two/three-column masonry is gone; wide
+   screens show the page list beside the open page (SettingsView, .sv3--wide). */
 
 /* ── Grades ────────────────────────────────────────────────────────────── */
 .app[data-tier="desktop"] .gv-wrap {
@@ -174,7 +158,6 @@
   grid-column: 1 / -1;
 }
 @media (min-width: 1600px) {
-  .app[data-tier="desktop"] .sv2-wrap { columns: 3; }
   .app[data-tier="desktop"] .sd-list-tile { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 }
 

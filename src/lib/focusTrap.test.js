@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { trapStep, trapTab } from './focusTrap.js';
+import { trapTab } from './focusTrap.js';
+import { trapStep } from './trapStep.js';
 
 describe('focus trap (B4)', () => {
   it('wraps Tab from the last element to the first, and Shift+Tab back', () => {
