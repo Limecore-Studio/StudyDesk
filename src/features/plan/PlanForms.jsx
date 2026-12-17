@@ -20,13 +20,13 @@ import { PickerField, DateField, TimeField } from '../../lib/kit/Pickers.jsx';
 import { useKitForm } from '../../lib/kit/hooks.js';
 import { useShellTier } from '../../lib/useShell.js';
 import { ASSIGN_TYPES, OTHER_ASSIGN_TYPE } from '../../lib/assignTypes.js';
-import { DIFFICULTY_DAYS } from '../../lib/examDifficulty.js';
-import { addDays, fmtDateFull } from '../../lib/dates.js';
+import { LEVEL_DAYS, LEVEL_NAME, examLevel } from '../../lib/examDifficulty.js';
+import { studyStartDate } from '../../lib/deadlines.js';
+import { fmtDateFull } from '../../lib/dates.js';
 import { fmtDays } from '../../lib/units.js';
 import { REPEAT_WEEK_CHOICES, MAX_OCCURRENCES, repeatHorizon, occurrenceDates } from '../../lib/planRepeat.js';
 import '../../i18n/planFormStrings.js';
 
-const DIFFICULTIES = ['easy', 'medium', 'hard', 'brutal'];
 const N_MIN = 2;
 const N_MAX = REPEAT_WEEK_CHOICES[REPEAT_WEEK_CHOICES.length - 1];
 
@@ -153,6 +153,7 @@ export default function ExamForm({ courses, activeCourse, terms, initial, onAdd,
     if (!v.title.trim()) e.title = t('pf.titleNeeded');
     if (!v.courseId) e.courseId = t('pf.courseNeeded');
     if (!v.dueDate) e.dueDate = t('pf.dateNeeded');
+    else if (v.studyStart > v.dueDate) e.studyStart = t('pf.startAfterExam');
     return e;
   }, [t]);
   const [initialCourse] = useState(() => initial?.courseId || activeCourse || courses[0]?.id || '');
@@ -160,7 +161,11 @@ export default function ExamForm({ courses, activeCourse, terms, initial, onAdd,
     title: initial?.title || '',
     courseId: initialCourse,
     dueDate: initial?.dueDate || '',
-    difficulty: initial?.difficulty || 'medium',
+    // #389: the 1–5 level, the exam's time, and its own study start ('' =
+    // from the level). Saved with the matching name for older builds.
+    level: initial ? examLevel(initial) : 3,
+    examTime: initial?.examTime || '',
+    studyStart: initial?.studyStart || '',
     notes: initial?.notes || '',
     repeat: 0,
     until: '',
@@ -168,14 +173,18 @@ export default function ExamForm({ courses, activeCourse, terms, initial, onAdd,
   const { values: v, set, blur, errors } = form;
 
   function submit() {
-    if (!form.submit(['title', 'courseId', 'dueDate'])) return false;
-    const data = { title: v.title.trim(), courseId: v.courseId, dueDate: v.dueDate, difficulty: v.difficulty, notes: v.notes };
+    if (!form.submit(['title', 'courseId', 'dueDate', 'studyStart'])) return false;
+    // A repeat has no one start date: each exam then starts by its level.
+    const own = repeats ? '' : v.studyStart;
+    const data = { title: v.title.trim(), courseId: v.courseId, dueDate: v.dueDate, examTime: v.examTime,
+      level: v.level, difficulty: LEVEL_NAME[v.level], studyStart: own === derived ? '' : own, notes: v.notes };
     if (isEdit) onSave(data);
     else onAdd({ ...data, dates: repeatDates(v, v.dueDate, terms) });
     return true;
   }
 
-  const start = v.dueDate ? addDays(v.dueDate, -DIFFICULTY_DAYS[v.difficulty]) : '';
+  const derived = v.dueDate ? studyStartDate({ dueDate: v.dueDate, level: v.level }) : '';
+  const repeats = !isEdit && v.repeat !== 0;
   return (
     <FormSheet variant={variantFor(tier)} title={isEdit ? t('pf.editExam') : t('av.md.addExam')}
       onClose={onClose} onSubmit={submit} dirty={form.dirty}
@@ -186,10 +195,18 @@ export default function ExamForm({ courses, activeCourse, terms, initial, onAdd,
         onChange={(x) => set('courseId', x)} onBlur={() => blur('courseId')} error={errors.courseId} />
       <DateField label={t('av.md.examDate')} value={v.dueDate} quick={false}
         onChange={(x) => set('dueDate', x)} onBlur={() => blur('dueDate')} error={errors.dueDate} />
-      {/* The four levels set how early studying starts (examDifficulty.js). */}
-      <ChipGroup label={t('av.md.difficultyLabel')} value={v.difficulty} onChange={(x) => set('difficulty', x)}
-        helper={start ? t('pf.studyStartOn', { date: fmtDateFull(start) }) : undefined}
-        options={DIFFICULTIES.map((d) => ({ value: d, label: `${t(`av.difficulty.${d}`)} · ${fmtDays(DIFFICULTY_DAYS[d])}` }))} />
+      {v.dueDate && <TimeField label={t('av.md.dueTimeOpt')} value={v.examTime} onChange={(x) => set('examTime', x)} />}
+      {/* 1–5 sets how early studying starts (examDifficulty.js LEVEL_DAYS). */}
+      <Stepper label={t('pf.difficulty15')} value={v.level} min={1} max={5} onChange={(n) => set('level', n)}
+        helper={t('pf.leadTime', { days: fmtDays(LEVEL_DAYS[v.level]) })} />
+      {v.dueDate && !repeats && (
+        <DateField label={t('pf.startStudying')} value={v.studyStart || derived} max={v.dueDate} quick={false}
+          onChange={(x) => set('studyStart', x === derived ? '' : x)} onBlur={() => blur('studyStart')} error={errors.studyStart}
+          helper={v.studyStart ? undefined : t('pf.startFromLevel')} />
+      )}
+      {v.dueDate && !repeats && v.studyStart && (
+        <button type="button" className="kit-btn kit-btn--text" style={{ alignSelf: 'flex-start' }} onClick={() => set('studyStart', '')}>{t('pf.useLevelDate')}</button>
+      )}
       {!isEdit && v.dueDate && <RepeatFields v={v} set={set} firstDate={v.dueDate} terms={terms} summaryKey="av.md.examRepeatSummary" />}
       <TextField multiline label={t('av.md.notesOpt')} placeholder={t('av.md.examNotesPh')} value={v.notes}
         onChange={(x) => set('notes', x)} />

@@ -180,7 +180,7 @@ export function reducer(state, action) {
       copy[i] = { ...copy[i], ...next };
       return {...state, assignments: copy};
     }
-    case "ADD_EXAM":    { const e={id:action.id||newSyncId(),courseId:action.courseId,title:action.title,dueDate:action.dueDate,difficulty:action.difficulty||"medium",notes:action.notes||"",done:false,topics:[],updatedAt:action.updatedAt||stampNow()}; return {...state,exams:[...state.exams,e]}; }
+    case "ADD_EXAM":    { const e={id:action.id||newSyncId(),courseId:action.courseId,title:action.title,dueDate:action.dueDate,difficulty:action.difficulty||"medium",level:action.level||null,examTime:action.examTime||"",studyStart:action.studyStart||"",notes:action.notes||"",done:false,topics:[],updatedAt:action.updatedAt||stampNow()}; return {...state,exams:[...state.exams,e]}; }
     case "TOGGLE_EXAM": return {...state,exams:state.exams.map(e=>e.id===action.id?{...e,done:!e.done,updatedAt:stampNow()}:e)};
     // v1.13 (#45) — `deflate8818`, 2026-08-31: "Sometimes exams get
     // rescheduled, change name, aren't as difficult as once thought."
@@ -196,17 +196,16 @@ export function reducer(state, action) {
     // carry it too. Topics are deliberately NOT touched — they have their own
     // actions and a form field that could silently drop them is exactly the
     // loss this fixes.
-    case "EDIT_EXAM": return {...state,exams:state.exams.map(e=>e.id!==action.id?e:{
-      ...e,
-      title: action.title !== undefined ? action.title : e.title,
-      dueDate: action.dueDate !== undefined ? action.dueDate : e.dueDate,
-      notes: action.notes !== undefined ? action.notes : e.notes,
-      difficulty: action.difficulty !== undefined ? action.difficulty : e.difficulty,
-      courseId: action.courseId !== undefined ? action.courseId : e.courseId,
-      updatedAt: stampNow(),
+    // #389: level, examTime and studyStart (empty = derived) join them.
+    case "EDIT_EXAM": return {...state,exams:state.exams.map(e=>{
+      if (e.id!==action.id) return e;
+      const n={...e,updatedAt:stampNow()};
+      for (const k of ["title","dueDate","notes","difficulty","courseId","level","examTime","studyStart"]) if (action[k]!==undefined) n[k]=action[k];
+      return n;
     })};
     case "DELETE_EXAM": return {...state,exams:state.exams.filter(e=>e.id!==action.id)};
-    case "UPDATE_EXAM_DIFFICULTY": return {...state,exams:state.exams.map(e=>e.id===action.id?{...e,difficulty:action.difficulty,updatedAt:stampNow()}:e)};
+    // The named pills clear the 1–5 level, which then follows the name (#389).
+    case "UPDATE_EXAM_DIFFICULTY": return {...state,exams:state.exams.map(e=>e.id===action.id?{...e,difficulty:action.difficulty,level:null,updatedAt:stampNow()}:e)};
     // Topic ids stay uid(): they live inside the exam's jsonb payload and are
     // never rows of their own, so Postgres never sees them as a uuid column.
     case "ADD_EXAM_TOPIC":    return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:[...(e.topics||[]),{id:uid(),title:action.title,done:false}],updatedAt:stampNow()}:e)};

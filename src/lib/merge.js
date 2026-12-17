@@ -174,6 +174,10 @@ function mergeExam(localE, remoteRow) {
     title: remoteRow.title,
     dueDate: remoteRow.due_date || '',
     difficulty: remoteRow.difficulty || 'medium',
+    // #389 — null/absent until the migration is live; the name then decides.
+    level: remoteRow.difficulty_level || null,
+    examTime: normalizeDueTime(remoteRow.exam_time),
+    studyStart: remoteRow.study_start || '',
     notes: remoteRow.notes || '',
     done: Boolean(remoteRow.done),
     // Topics travel as jsonb. Guard the shape — the local UI maps over this

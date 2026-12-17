@@ -1,6 +1,6 @@
 // Deadline arithmetic shared by the plan views and the reminder scheduler.
 import { parseLocalDate, addDays } from "./dates.js";
-import { DIFFICULTY_DAYS } from "./examDifficulty.js";
+import { LEVEL_DAYS, examLevel } from "./examDifficulty.js";
 
 // Local midnight for "today", computed PER CALL — never frozen at module load.
 // A Capacitor WebView backgrounded overnight and resumed without a cold restart
@@ -16,7 +16,9 @@ export function examUrgencyLabel(d, t){ if(d===null||!t) return ""; if(d<0) retu
 // v1.18.1 (StudyDesk#148): an exam's date may be cleared (exams.due_date is
 // nullable), and addDays(null) threw, taking the Plan tab down on every device
 // that pulled the row. No date, no study start.
-export function studyStartDate(e){ if(!e?.dueDate) return null; return addDays(e.dueDate,-DIFFICULTY_DAYS[e.difficulty||"medium"]); }
+// #389: the user's own start date wins, unless it falls after the exam (an
+// old build can move the exam without knowing about it).
+export function studyStartDate(e){ if(!e?.dueDate) return null; const s=e.studyStart; return s&&s<=e.dueDate?s:addDays(e.dueDate,-LEVEL_DAYS[examLevel(e)]); }
 
 // v1.19 (#154, quick win) — which exams Next Up suggests, and when to start
 // studying for each. Every exam already has a study start derived from its

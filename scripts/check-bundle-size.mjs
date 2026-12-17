@@ -43,7 +43,11 @@ import { fileURLToPath } from 'node:url';
 // the assignment/exam forms on the kit), limecore registry. Startup before
 // 675,566 B, after 675,586 B (+20 B); budget = measured + 69 B = 675,655 B,
 // written as 659.82 KiB (675,655.7 B).
-const BUDGET_KIB = 659.82;
+// v1.24 (#389): owner-approved 2026-12-12 (exam time, 1-5 difficulty and an
+// editable study start), limecore registry. Startup before 675,586 B, after
+// 675,826 B (+240 B); budget = measured + 69 B = 675,895 B, written as
+// 660.06 KiB (675,901 B: the next 0.01 KiB up).
+const BUDGET_KIB = 660.06;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');

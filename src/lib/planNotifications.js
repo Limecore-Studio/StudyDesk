@@ -1,6 +1,5 @@
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { parseLocalDate, addDays, fmtTime } from "./dates.js";
-import { DIFFICULTY_DAYS } from "./examDifficulty.js";
 import { dueDayReminderAt, dueMoment, rankOpenDeadlines } from "./dueAt.js";
 import { studyStartDate } from "./deadlines.js";
 import { ACTION_DONE_ID } from "./notificationActions.js";
@@ -229,7 +228,8 @@ export function buildReminders(exams, assignments, courses, plannedSessions, pla
     const label = c ? `${exam.title} — ${c.name}` : exam.title;
     // Study start day at 9am
     const startAt = parseLocalDate(studyStartDate(exam)); startAt.setHours(9,0,0,0);
-    const days = DIFFICULTY_DAYS[exam.difficulty||"medium"];
+    // Days from the start to the exam: a set start date (#389) has its own.
+    const days = Math.round((parseLocalDate(exam.dueDate) - parseLocalDate(studyStartDate(exam))) / 864e5);
     if (startAt.getTime() > now) notes.push({ key: `exam-start:${exam.id}`, title: t('notif.examStartTitle'), body: t('notif.examStartBody', { label, count: days }), schedule: { at: startAt }, ...style });
     // 2 days before at 9am
     const twoDay = parseLocalDate(addDays(exam.dueDate,-2)); twoDay.setHours(9,0,0,0);
