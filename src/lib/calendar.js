@@ -11,7 +11,7 @@
 // will eventually shift one of them across midnight.
 
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
-import { DIFFICULTY_DAYS } from './examDifficulty.js';
+import { studyStartDate } from './deadlines.js';
 
 // ── Week start ─────────────────────────────────────────────────────────────
 // The grid StudyDesk shipped until now started every week on Sunday for every
@@ -170,10 +170,8 @@ function courseOf(state, id) {
   return c && !c.deletedAt ? c : null;
 }
 
-export function studyWindowStart(exam) {
-  if (!exam?.dueDate) return null;
-  return addDays(exam.dueDate, -(DIFFICULTY_DAYS[exam.difficulty || 'medium'] ?? 0));
-}
+// One rule for the study start everywhere (#389: a set date overrides it).
+export const studyWindowStart = studyStartDate;
 
 /** Minutes past local midnight for a stored session timestamp. */
 export function minutesIntoDay(startedAt) {

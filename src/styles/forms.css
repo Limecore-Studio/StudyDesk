@@ -88,15 +88,6 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    its section name was - three buttons, three positions, on one screen. */
 .section-label::after{content:'';flex:1;height:1px;background:var(--border);order:1;}
 .section-label .btn,.section-label .btn-outline{order:2;flex:0 0 auto;}
-/* v1.14 Item 3 — the heading text is a button now. It inherits every type
-   property from `.section-label` rather than restating them, so a theme that
-   restyles the label (Stacks and Slate both do) restyles the toggle with it
-   and cannot leave the two disagreeing. */
-.section-toggle{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:none;padding:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:24px;}
-.section-toggle:hover{color:var(--text);}
-/* The chevron sits before the word here, not after it as on a course card, so
-   the label's own margin rule has to be undone. */
-.section-toggle .course-card-chevron{margin-inline-start:0;}
 .asgn-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
 .asgn-item.done{opacity:0.45;}
 .asgn-check{width:17px;height:17px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
@@ -110,6 +101,16 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .asgn-course{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;}
 .asgn-type{font-family:var(--font-mono);font-size:10px;color:var(--muted);}
 .asgn-due{font-family:var(--font-mono);font-size:10px;font-weight:500;}
+/* StudyDesk#381 (C1): a Plan row reads dot · title · due · course. The course
+   is a colour dot and its name, not a tinted pill, and the row body is the
+   edit button (B5), with Edit and Delete in the ⋯ beside it. */
+.asgn-course.plan-row-course{display:inline-flex;align-items:center;gap:5px;padding:0;background:none;color:var(--muted);}
+.plan-row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.asgn-item .asgn-body{cursor:pointer;border-radius:4px;}
+.asgn-item .asgn-body:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:4px;}
+.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:40px;height:40px;margin-block:-8px;}
+.plan-sec{margin-bottom:8px;}
+.plan-sec .kit-empty{margin-block:4px 16px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
 .tag-exam{background:var(--exam-bg);color:var(--exam);}
@@ -269,3 +270,15 @@ button.asgn-check.checked{background:var(--text);}
 .cfd-btn:hover{background:var(--press);}
 .cfd-btn--go{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .cfd-btn--go:hover{background:color-mix(in srgb,var(--danger-fill),#000 10%);}
+
+/* #381: Plan → List on desktop is a list beside the selected item (B3). */
+.kit-ld-list .asgn-item.is-selected,
+.kit-ld-list .exam-card.is-selected { background: var(--press); box-shadow: inset 3px 0 0 var(--text); }
+[dir=rtl] .kit-ld-list .asgn-item.is-selected,
+[dir=rtl] .kit-ld-list .exam-card.is-selected { box-shadow: inset -3px 0 0 var(--text); }
+.kit-ld-list .sd-list-tile { grid-template-columns: minmax(0, 1fr); }
+.asgn-item--detail { flex-wrap: wrap; padding: 20px; }
+.asgn-item--detail .asgn-title { font-size: 20px; white-space: normal; }
+.asgn-item--detail .asgn-notes { -webkit-line-clamp: unset; display: block; white-space: pre-wrap; margin-top: 10px; }
+.exam-card--detail .exam-card-header { cursor: default; }
+.exam-card--detail .exam-card-title { font-size: 20px; }

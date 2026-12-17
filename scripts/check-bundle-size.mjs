@@ -35,11 +35,26 @@ import { fileURLToPath } from 'node:url';
 // StudyDesk#341 (i18n pass): StorageAlert went lazy, so startup fell to
 // 659.69 KiB (675,525 B) even with the per-language units; lowered to that,
 // rounded up to the next 0.1 KiB.
+// v1.24 polish (#378 review): owner-approved 2026-12-12 (Android Back layer
+// stack), limecore registry. Startup before 675,463 B, after 675,566 B
+// (+103 B); budget = measured + the 69 B headroom = 675,635 B = 659.80 KiB.
+// A raise of its own, not part of the 2 KB header/dialog allowance.
+// v1.24 polish (#381, PR #390): owner-approved 2026-12-12 (kit menu fix and
+// the assignment/exam forms on the kit), limecore registry. Startup before
+// 675,566 B, after 675,586 B (+20 B); budget = measured + 69 B = 675,655 B,
+// written as 659.82 KiB (675,655.7 B).
+// v1.24 (#389): owner-approved 2026-12-12 (exam time, 1-5 difficulty and an
+// editable study start), limecore registry. Startup before 675,586 B, after
+// 675,826 B (+240 B); budget = measured + 69 B = 675,895 B, written as
+// 660.06 KiB (675,901 B: the next 0.01 KiB up).
 // v1.24 polish (#381, shared page header B1): owner-approved 2026-12-11,
 // limecore registry. The header may raise the budget by up to 2 KB (2,048 B),
 // together with the B4 confirm dialog. Measured 676,477 B with the header,
 // plus the 8 B of headroom before it: 676,485 B = 660.63 KiB (+952 B).
-const BUDGET_KIB = 660.63;
+// v1.24 merge round (2026-12-17): with the header on top of develop, startup
+// measured 674,513 B, under the #389 budget, so the header's 952 B raise is
+// not needed and the budget stays at 660.06 KiB (675,901 B).
+const BUDGET_KIB = 660.06;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');

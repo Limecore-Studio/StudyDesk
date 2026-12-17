@@ -7,6 +7,7 @@
 //  - "1 CR" shows only when the active courses' credits differ.
 
 import { termsOn } from './timetable.js';
+import { iso } from './bidi.js';
 
 /** Archived terms with an average, oldest first: { label, value, at }. */
 export function archivedTermAverages(history) {
@@ -15,7 +16,7 @@ export function archivedTermAverages(history) {
     for (const t of y.terms || []) {
       if (t.calc == null) continue;
       const at = (t.courses || []).reduce((m, c) => (c.archivedAt && c.archivedAt > m ? c.archivedAt : m), '');
-      const label = [t.period, y.schoolYear].filter(Boolean).join(' ');
+      const label = [t.period, y.schoolYear].filter(Boolean).map(iso).join(' ');
       out.push({ label, value: t.calc, at });
     }
   }

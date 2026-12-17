@@ -39,13 +39,13 @@ import { ListRow, Menu } from '../../lib/kit/Menu.jsx';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import './grades.css';
+// Names and scale labels mix scripts; isolate each so "·" stays between them in RTL.
+import { iso } from '../../lib/bidi.js';
 
 function uid() { return crypto.randomUUID(); }
 const norm = (s) => String(s ?? '').trim().toLocaleLowerCase();
 // The older strings carry a leading "+ "; kit buttons draw the plus as an icon.
 const plain = (s) => String(s).replace(/^\+\s*/, '');
-// Names and scale labels mix scripts; isolate each so "·" stays between them in RTL.
-const iso = (s) => `\u2068${s}\u2069`;
 // StudyDesk#377: the summary line opens Settings at its Grades part. The page
 // travels in sessionStorage (SettingsView reads and clears 'sd-settings-page')
 // rather than a shared module, which would add a chunk to the startup preload map.
@@ -276,7 +276,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   const activeGroups = useMemo(() => groupBySemester(activeSubjects), [activeSubjects]);
   const archivedList = useMemo(() => archivedGroups(state.courses), [state.courses]);
   const groupLabel = (g) => [g.semester || (g.schoolYear ? t('archive.wholeYear') : t('gv.noSemester')), g.schoolYear]
-    .filter(Boolean).join(' · ');
+    .filter(Boolean).map(iso).join(' · ');
   const showCredits = creditsDiffer(activeSubjects);
 
   // Wide screens: the first course is selected on arrival, and a selection
@@ -373,9 +373,12 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           onClick={() => (wide ? setSelectedId(s.id) : setExpandedId(isOpen ? null : s.id))}>
           <span className="gv2-dot" style={{ background: s.color || 'var(--muted2)' }} />
           <span className="gv2-cname">{s.name}</span>
-          {showCredits && <span className="gv2-cr">{t('gv.cr', { count: s.credits != null ? s.credits : 1 })}</span>}
-          {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
-          <span className="gv2-cgrade">{f.grade}</span>
+          {/* #400: one group, so a narrow row can move it below the name. */}
+          <span className="gv2-figs">
+            {showCredits && <span className="gv2-cr">{t('gv.cr', { count: s.credits != null ? s.credits : 1 })}</span>}
+            {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
+            <span className="gv2-cgrade">{f.grade}</span>
+          </span>
         </button>
         {!wide && isOpen && (
           <div className="gv2-open">

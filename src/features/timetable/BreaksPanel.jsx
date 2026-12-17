@@ -19,6 +19,8 @@ import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 const formatRange = fmtDateRange; // StudyDesk#376: moved to lib/dates.js
 
 const ERR = { name: 'breaks.errName', dates: 'breaks.errDates', order: 'breaks.errOrder', long: 'breaks.errLong' };
+import { iso } from '../../lib/bidi.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 function BreakForm({ draft, terms, onClose, t }) {
   const [name, setName] = useState(draft.name || '');
@@ -68,13 +70,9 @@ function BreakForm({ draft, terms, onClose, t }) {
         </div>
         {options.length > 0 && (
           <div className="input-group">
-            <div className="input-label">{t('breaks.term')}</div>
-            <select value={termId} onChange={(e) => setTermId(e.target.value)}>
-              <option value="">{t('breaks.termNone')}</option>
-              {options.map(({ term, depth }) => (
-                <option key={term.id} value={term.id}>{' '.repeat(depth)}{term.name}</option>
-              ))}
-            </select>
+            <PickerField label={t('breaks.term')} value={termId}
+              options={[{value:'',label:t('breaks.termNone')},...options.map(({term,depth})=>({value:term.id,label:'\u00a0\u00a0'.repeat(depth)+iso(term.name)}))]}
+              onChange={setTermId} />
           </div>
         )}
         {err && <div className="tt-error" role="alert">{err}</div>}

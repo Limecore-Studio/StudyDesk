@@ -25,6 +25,8 @@ const ARCHIVE = JSON.parse(readFileSync(join(SRC, 'i18n/archiveStrings.json'), '
 en.archive = ARCHIVE.en;
 // StudyDesk#330 — and the help.* strings (i18n/helpStrings.js).
 const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8'));
+// StudyDesk#381 — the pf.* bundle carries plurals too (pf.credits).
+const PF = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8'));
 en.help = HELP.en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
@@ -33,6 +35,9 @@ en.kit = JSON.parse(readFileSync(join(SRC, 'i18n/kitStrings.json'), 'utf8')).en;
 // StudyDesk#377 — and the gv2.* strings (i18n/gradesStrings.js).
 en.gv2 = JSON.parse(readFileSync(join(SRC, 'i18n/gradesStrings.json'), 'utf8')).en;
 en.an2 = JSON.parse(readFileSync(join(SRC, 'i18n/trendsStrings.json'), 'utf8')).en;
+en.sv3 = JSON.parse(readFileSync(join(SRC, 'i18n/settingsPageStrings.json'), 'utf8')).en;
+// StudyDesk#381 — the pf.* form strings (i18n/planFormStrings.js).
+en.pf = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
@@ -106,6 +111,7 @@ describe('i18n plurals', () => {
       // The on-demand bundles merge into the same tree at run time.
       if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
       if (HELP[lng]) tree.help = HELP[lng];
+      if (PF[lng]) tree.pf = PF[lng];
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();
