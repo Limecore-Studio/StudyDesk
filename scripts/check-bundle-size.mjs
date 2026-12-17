@@ -47,6 +47,13 @@ import { fileURLToPath } from 'node:url';
 // editable study start), limecore registry. Startup before 675,586 B, after
 // 675,826 B (+240 B); budget = measured + 69 B = 675,895 B, written as
 // 660.06 KiB (675,901 B: the next 0.01 KiB up).
+// v1.24 polish (#381, shared page header B1): owner-approved 2026-12-11,
+// limecore registry. The header may raise the budget by up to 2 KB (2,048 B),
+// together with the B4 confirm dialog. Measured 676,477 B with the header,
+// plus the 8 B of headroom before it: 676,485 B = 660.63 KiB (+952 B).
+// v1.24 merge round (2026-12-17): with the header on top of develop, startup
+// measured 674,513 B, under the #389 budget, so the header's 952 B raise is
+// not needed and the budget stays at 660.06 KiB (675,901 B).
 const BUDGET_KIB = 660.06;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

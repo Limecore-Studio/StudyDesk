@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useReducer, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { fmtToday, fmtTime } from "./lib/dates.js";
+import { fmtTodayShort, fmtTime } from "./lib/dates.js";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { supabase, readStoredSession } from "./lib/supabase.js";
@@ -50,7 +50,7 @@ import './styles/onboarding.css';
 import './styles/print.css';
 import './styles/desktop.css';
 import { COURSE_COLORS } from "./lib/courseColors.js";
-import { NotebookPen, CalendarDays, Award, Timer, PanelLeftClose, PanelLeftOpen, BookOpen } from "lucide-react";
+import { NotebookPen, CalendarDays, Award, Timer, PanelLeftClose, PanelLeftOpen, BookOpen, Plus } from "lucide-react";
 import { checkForDesktopUpdate, runDesktopUpdateAction, useDesktopUpdate } from "./lib/desktopUpdate.js";
 import { AccountAvatar } from "./lib/avatar.jsx";
 import { useShellTier, useSidebarRail, readTier } from "./lib/useShell.js";
@@ -995,7 +995,9 @@ export default function App() {
     return () => { handler.then(h=>h.remove()); };
   }, [showAddCourse,showAddAsgn,showAddExam,editingCourse,state.view]);
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
-  const todayStr = fmtToday();
+  const todayStr = fmtTodayShort();
+  const [addGradeTick, setAddGradeTick] = useState(0);
+  const gradesAddable = state.view==="grades" && state.grades.some(g=>{ const c=state.courses[g.subjectId]; return c && !c.deletedAt && !c.archivedAt; });
   const urgent = state.assignments.filter(a=>{ if(a.done) return false; const d=daysUntil(a.dueDate); return d!==null&&d<=0; });
   const urgentExams = state.exams.filter(e=>!e.done&&daysUntil(e.dueDate)!==null&&daysUntil(e.dueDate)<=3);
   const addCourse = ({ name, color }) => {
@@ -1215,11 +1217,18 @@ export default function App() {
               onOpen={()=>dispatch({type:"SET_VIEW",view:"timer"})}
             />
             <div className="topbar-date">{todayStr}</div>
+            {/* v1.24 polish: on tablet and desktop, Grades' one primary action
+                sits in the bar (the phone keeps it in the page). */}
+            {state.view==="grades" && shellTier!=="phone" && gradesAddable && (
+              <button className="topbar-primary" onClick={()=>setAddGradeTick(n=>n+1)}>
+                <Plus size={15} strokeWidth={2} aria-hidden="true"/>{t('gv.addGrade').replace(/^\+\s*/,'')}
+              </button>
+            )}
             {/* v1.3.1 — profile avatar opens Settings (matches NCC/LimeLog).
                 Sign in / sign out now live inside Settings. Guests show "·". */}
             <button
               className={"topbar-avatar"+(state.view==="settings"?" active":"")}
-              style={state.view==="settings"?undefined:accountAvatar.tintStyle}
+              style={accountAvatar.tintStyle}
               onClick={()=>dispatch({type:"SET_VIEW",view:"settings"})}
               /* v1.14 Item 12 — the name the user chose, when they have chosen
                  one; the address only as the fallback it always was. */
@@ -1350,7 +1359,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick}/>}
                 </Suspense>
               </div>
             </>
