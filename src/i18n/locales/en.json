@@ -995,7 +995,6 @@
     "termSaved": "Term saved",
     "termDeleted": "Term removed",
     "termDeletedTree": "Term removed, along with {{n}} inside it",
-    "pickTerm": "Pick a term to see its timetable.",
     "emptyTitle": "No terms yet",
     "emptyBody": "Add a school year, then the semesters and periods inside it. A timetable can hang off any level — use a period when the schedules differ, a semester when they don't.",
     "openEnded": "ongoing",

@@ -19,6 +19,7 @@ import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 const formatRange = fmtDateRange; // StudyDesk#376: moved to lib/dates.js
 
 const ERR = { name: 'breaks.errName', dates: 'breaks.errDates', order: 'breaks.errOrder', long: 'breaks.errLong' };
+import { iso } from '../../lib/bidi.js';
 
 function BreakForm({ draft, terms, onClose, t }) {
   const [name, setName] = useState(draft.name || '');
@@ -72,7 +73,7 @@ function BreakForm({ draft, terms, onClose, t }) {
             <select value={termId} onChange={(e) => setTermId(e.target.value)}>
               <option value="">{t('breaks.termNone')}</option>
               {options.map(({ term, depth }) => (
-                <option key={term.id} value={term.id}>{' '.repeat(depth)}{term.name}</option>
+                <option key={term.id} value={term.id}>{' '.repeat(depth)}{iso(term.name)}</option>
               ))}
             </select>
           </div>

@@ -172,9 +172,11 @@
    the name, so even "Autumn" truncated. Shortening the date range (see
    `formatTermRange`) bought some of it back; the rest is just column width the
    outline needed and the grid did not miss. */
+/* #381 (C4): the term tree moved into the "Terms & breaks" sheet, so the
+   panes are one column again; a 380px track here would hold the week grid. */
 .app[data-tier="desktop"] .tt-panes,
 .app[data-tier="tablet"] .tt-panes {
-  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 26px;
   align-items: start;
 }

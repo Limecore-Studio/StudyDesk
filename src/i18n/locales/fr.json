@@ -1003,7 +1003,6 @@
     "termSaved": "Période enregistrée",
     "termDeleted": "Période supprimée",
     "termDeletedTree": "Période supprimée, ainsi que {{n}} à l'intérieur",
-    "pickTerm": "Choisissez une période pour voir son emploi du temps.",
     "emptyTitle": "Aucune période",
     "emptyBody": "Ajoutez une année scolaire, puis les semestres et périodes qu'elle contient. Un emploi du temps peut s'attacher à n'importe quel niveau : à une période quand les horaires diffèrent, au semestre sinon.",
     "openEnded": "en cours",

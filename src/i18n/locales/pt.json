@@ -1003,7 +1003,6 @@
     "termSaved": "Período guardado",
     "termDeleted": "Período removido",
     "termDeletedTree": "Período removido, juntamente com {{n}} lá dentro",
-    "pickTerm": "Escolhe um período para ver o seu horário.",
     "emptyTitle": "Ainda sem períodos",
     "emptyBody": "Adiciona um ano letivo e, dentro dele, os semestres e períodos. O horário pode ficar em qualquer nível — num período quando os horários diferem, no semestre quando não.",
     "openEnded": "a decorrer",

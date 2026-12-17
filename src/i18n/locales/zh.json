@@ -992,7 +992,6 @@
     "termSaved": "学段已保存",
     "termDeleted": "学段已删除",
     "termDeletedTree": "学段已删除，含其中 {{n}} 项",
-    "pickTerm": "选择一个学段以查看课程表。",
     "emptyTitle": "尚无学段",
     "emptyBody": "先添加学年，再添加其中的学期与学段。课程表可挂在任意层级——课表不同就挂在学段上，相同则挂在学期上。",
     "openEnded": "进行中",
