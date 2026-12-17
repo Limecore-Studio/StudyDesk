@@ -1,0 +1,3 @@
+Ujian lebih rinci.
+
+Ujian kini punya jam, tingkat kesulitan 1–5, dan tanggal mulai belajar, dan ekspor kalender menyertakan jamnya. Pengaturan, Plan, halaman mata pelajaran, kalender, jadwal, dan Timer dibuat ulang: pemilih sebagai ganti menu tarik-turun, baris lebih jelas, dan Nilai selebar layar. Saat tidak ada tenggat, Next Up menampilkan pelajaran dan waktu luang hari ini. Tombol Kembali menutup lembar teratas lebih dulu.
