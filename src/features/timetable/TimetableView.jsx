@@ -36,6 +36,7 @@ import { EmptyState } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import '../../i18n/planFormStrings.js';
 import { iso } from '../../lib/bidi.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -241,11 +242,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-title">{draft.id ? t('tt.editLesson') : t('tt.newLesson')}</div>
         <div className="input-group">
-          <div className="input-label">{t('sv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setErr(''); }}>
-            <option value="">{t('tt.noCourse')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('sv.fCourse')} value={subjectId}
+            options={[{value:'',label:t('tt.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={(v) => { setSubjectId(v); setErr(''); }} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('tt.fLabel')}</div>
@@ -312,12 +311,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
             says out loud: without it, "week A" is a label with no anchor and
             two users will read it two different ways. */}
         <div className="input-group">
-          <div className="input-label">{t('tt.fRepeat')}</div>
-          <select value={parity} onChange={(e) => setParity(e.target.value)}>
-            <option value="">{t('tt.repeatEvery')}</option>
-            <option value="1">{t('tt.repeatOdd')}</option>
-            <option value="2">{t('tt.repeatEven')}</option>
-          </select>
+          <PickerField label={t('tt.fRepeat')} value={parity}
+            options={[{value:'',label:t('tt.repeatEvery')},{value:'1',label:t('tt.repeatOdd')},{value:'2',label:t('tt.repeatEven')}]}
+            onChange={setParity} />
           {parity && <div className="tt-hint">{t('tt.repeatNote')}</div>}
         </div>
         {/* Only when there is an existing lesson to move. On a NEW one the
@@ -326,14 +322,9 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
             the grid they created it on. */}
         {draft.id && termOptions.length > 1 && (
           <div className="input-group">
-            <div className="input-label">{t('tt.fScope')}</div>
-            <select value={termId} onChange={(e) => setTermId(e.target.value)}>
-              {termOptions.map(({ term, depth }) => (
-                <option key={term.id} value={term.id}>
-                  {`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}`}
-                </option>
-              ))}
-            </select>
+            <PickerField label={t('tt.fScope')} value={termId}
+              options={termOptions.map(({term,depth})=>({value:term.id,label:`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}`}))}
+              onChange={setTermId} />
             {/* The one consequence that is not obvious. Parity is counted from
                 the START OF THE TERM the lesson hangs off, so the same "week
                 A" lands on different weeks under a different term — see

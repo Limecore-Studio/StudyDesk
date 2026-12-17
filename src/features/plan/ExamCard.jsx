@@ -14,11 +14,14 @@ import { holdDelete } from "../../lib/heldDelete.js";
 import { haptic } from "../../lib/haptic.js";
 
 // ── ExamCard ──────────────────────────────────────────────────────────────────
-export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
+// #381: `onSelect`/`selected` make it a list row on desktop (the click selects
+// it for the detail pane); `detail` is that pane: always open, no chevron.
+export default function ExamCard({ exam, courses, dispatch, onStartFocus, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const [topicInput, setTopicInput] = useState("");
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = detail || (!onSelect && openState);
   // v1.13 (#45). Same shape as AsgnItem's inline editor rather than a modal:
   // an exam card is already an expandable panel, and a modal over it would be
   // a second layer for a three-field form.
@@ -47,8 +50,8 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
   const editForm = editing && <Suspense fallback={null}><ExamForm initial={exam}
     courses={Object.values(courses).filter((c) => c && !c.deletedAt && (!c.archivedAt || c.id === exam.courseId))}
     onSave={saveEdit} onClose={() => setEditing(false)} /></Suspense>;
-  return <div className={"exam-card"+(exam.done?" done":"")} style={{borderInlineStartColor:course?.color||"var(--border2)"}}>
-    <div className="exam-card-header" onClick={()=>setOpen(o=>!o)}>
+  return <div className={"exam-card"+(exam.done?" done":"")+(selected?" is-selected":"")+(detail?" exam-card--detail":"")} style={{borderInlineStartColor:course?.color||"var(--border2)"}}>
+    <div className="exam-card-header" onClick={()=>{ if(detail) return; if(onSelect) onSelect(); else setOpen(o=>!o); }} aria-current={selected||undefined}>
       <div className={"asgn-check"+(exam.done?" checked":"")} style={{marginTop:5,flexShrink:0}} onClick={e=>{e.stopPropagation();const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);}}}/>
       <div className="exam-card-header-info">
         <div className={"exam-card-title"+(exam.done?" done":"")}>{exam.title}</div>
@@ -63,7 +66,7 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus }) {
       {/* StudyDesk#272: Start focus on this exam, one tap. The expand caret is
           the course cards' chevron, decorative and mirrored in RTL. */}
       {!exam.done&&onStartFocus&&<button className="btn btn-sm" style={{flexShrink:0}} onClick={e=>{e.stopPropagation();onStartFocus({subjectId:exam.courseId,label:exam.title});}}>{t('pr.start')}</button>}
-      <span className={"course-card-chevron"+(open?" open":"")} aria-hidden="true">▶</span>
+      {!detail&&!onSelect&&<span className={"course-card-chevron"+(open?" open":"")} aria-hidden="true">▶</span>}
       <span onClick={e=>e.stopPropagation()} style={{display:"contents"}}><RowActions label={exam.title} onEdit={startEdit} onDelete={del}/></span>
     </div>
     {open&&<div className="exam-card-body">

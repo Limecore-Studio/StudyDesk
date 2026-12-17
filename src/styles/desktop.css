@@ -125,6 +125,10 @@
 .app[data-tier="desktop"] .sd-page-plan {
   max-width: none;
 }
+/* #381 (E2): Next Up's columns stop growing. Past ~1320px three buckets
+   became 500px-wide rows with a lot of air between a task and its Start;
+   the page sits at the start of the content area instead. */
+.app[data-tier="desktop"] .sd-page-actions { max-width: 1320px; }
 .app[data-tier="desktop"] .sd-list-tile {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));

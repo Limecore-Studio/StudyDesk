@@ -1110,6 +1110,10 @@ body.nb-editing .mobile-tabbar { display: none !important; }
   cursor: pointer;
   max-width: calc(40vw / var(--ui-zoom, 1));
 }
+.nb-head-course-select { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; min-width: 0; position: relative; }
+/* 32px to look at, 44px to tap (as the Timer chips, #402). */
+.nb-head-course-select::after { content: ""; position: absolute; inset: -6px 0; }
+.nb-head-course-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-head-course-select:hover,
 .nb-head-course-select:focus-visible {
   /* The format bar's own ground. A token rather than a tint literal — every

@@ -9,6 +9,7 @@ import { fmtHours, fmtMins } from '../../lib/units.js';
 import { ListRow } from '../../lib/kit/Menu.jsx';
 import { SectionHeader } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -218,11 +219,9 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-title">{t('sv.mEdit')}</div>
         <div className="input-group">
-          <div className="input-label">{t('sv.fCourse')}</div>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">{t('sv.generalStudy')}</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <PickerField label={t('sv.fCourse')} value={subjectId}
+            options={[{value:'',label:t('sv.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={setSubjectId} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fDuration')}</div>

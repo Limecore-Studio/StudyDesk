@@ -32,7 +32,8 @@
   "courseActions": "Course actions",
   "editCourse": "Edit course",
   "termsBreaks": "Terms & breaks",
-  "noLessons": "No lessons in this term yet."
+  "noLessons": "No lessons in this term yet.",
+  "nameNeeded": "Add a course name."
  },
  "fi": {
   "titleNeeded": "Lisää otsikko.",
@@ -67,7 +68,8 @@
   "courseActions": "Kurssin toiminnot",
   "editCourse": "Muokkaa kurssia",
   "termsBreaks": "Lukukaudet ja lomat",
-  "noLessons": "Tällä jaksolla ei ole vielä oppitunteja."
+  "noLessons": "Tällä jaksolla ei ole vielä oppitunteja.",
+  "nameNeeded": "Lisää kurssin nimi."
  },
  "fr": {
   "titleNeeded": "Ajoutez un titre.",
@@ -102,7 +104,8 @@
   "courseActions": "Actions du cours",
   "editCourse": "Modifier le cours",
   "termsBreaks": "Périodes et vacances",
-  "noLessons": "Aucun cours dans cette période pour l’instant."
+  "noLessons": "Aucun cours dans cette période pour l’instant.",
+  "nameNeeded": "Ajoutez un nom de cours."
  },
  "de": {
   "titleNeeded": "Gib einen Titel ein.",
@@ -137,7 +140,8 @@
   "courseActions": "Kursaktionen",
   "editCourse": "Kurs bearbeiten",
   "termsBreaks": "Zeiträume & Ferien",
-  "noLessons": "In diesem Zeitraum gibt es noch keine Stunden."
+  "noLessons": "In diesem Zeitraum gibt es noch keine Stunden.",
+  "nameNeeded": "Gib einen Kursnamen ein."
  },
  "es": {
   "titleNeeded": "Añade un título.",
@@ -172,7 +176,8 @@
   "courseActions": "Acciones del curso",
   "editCourse": "Editar curso",
   "termsBreaks": "Periodos y vacaciones",
-  "noLessons": "Aún no hay clases en este periodo."
+  "noLessons": "Aún no hay clases en este periodo.",
+  "nameNeeded": "Añade un nombre de asignatura."
  },
  "zh": {
   "titleNeeded": "请输入标题。",
@@ -206,7 +211,8 @@
   "courseActions": "课程操作",
   "editCourse": "编辑课程",
   "termsBreaks": "学期与假期",
-  "noLessons": "本学期还没有课程。"
+  "noLessons": "本学期还没有课程。",
+  "nameNeeded": "请输入课程名称。"
  },
  "hi": {
   "titleNeeded": "शीर्षक जोड़ें।",
@@ -241,7 +247,8 @@
   "courseActions": "कोर्स के विकल्प",
   "editCourse": "कोर्स संपादित करें",
   "termsBreaks": "सत्र और छुट्टियाँ",
-  "noLessons": "इस सत्र में अभी कोई कक्षा नहीं है।"
+  "noLessons": "इस सत्र में अभी कोई कक्षा नहीं है।",
+  "nameNeeded": "विषय का नाम जोड़ें।"
  },
  "pt": {
   "titleNeeded": "Adicione um título.",
@@ -276,7 +283,8 @@
   "courseActions": "Ações do curso",
   "editCourse": "Editar curso",
   "termsBreaks": "Períodos e férias",
-  "noLessons": "Ainda não há aulas neste período."
+  "noLessons": "Ainda não há aulas neste período.",
+  "nameNeeded": "Adicione um nome de disciplina."
  },
  "id": {
   "titleNeeded": "Tambahkan judul.",
@@ -310,7 +318,8 @@
   "courseActions": "Tindakan mata kuliah",
   "editCourse": "Edit mata kuliah",
   "termsBreaks": "Semester & libur",
-  "noLessons": "Belum ada pelajaran di periode ini."
+  "noLessons": "Belum ada pelajaran di periode ini.",
+  "nameNeeded": "Tambahkan nama mata pelajaran."
  },
  "ar": {
   "titleNeeded": "أضف عنوانًا.",
@@ -349,6 +358,7 @@
   "courseActions": "إجراءات المقرر",
   "editCourse": "تعديل المقرر",
   "termsBreaks": "الفصول والعطلات",
-  "noLessons": "لا توجد حصص في هذا الفصل بعد."
+  "noLessons": "لا توجد حصص في هذا الفصل بعد.",
+  "nameNeeded": "أضف اسم المقرر."
  }
 }

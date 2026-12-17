@@ -31,6 +31,7 @@ import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent,
 import { readJson, writeJson } from '../../lib/localStore.js';
 import * as outbox from '../../lib/outbox.js';
 import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
 // removing a feed's rows when the user unsubscribes. It is NOT the identity
@@ -313,11 +314,9 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
           </div>
           {courses.length > 0 && (
             <div className="input-group">
-              <div className="input-label">{t('feed.courseLabel')}</div>
-              <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-                <option value="">{t('feed.noCourse')}</option>
-                {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <PickerField label={t('feed.courseLabel')} value={courseId}
+                options={[{value:'',label:t('feed.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+                onChange={setCourseId} />
             </div>
           )}
           {err && <div className="feed-row-err">{err}</div>}
@@ -360,11 +359,9 @@ function FeedCourseMap({ feed, sources, courses, onSave, onClose, t }) {
         <p className="sv2-note" style={{ marginTop: 0 }}>{t('feed.mapHelp')}</p>
         {sources.map((src) => (
           <div key={src.key} className="input-group">
-            <div className="input-label">{t('feed.mapSource', { label: src.label, n: src.count })}</div>
-            <select value={map[src.key] || ''} onChange={(e) => set(src.key, e.target.value)}>
-              <option value="">{t('feed.notMapped')}</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <PickerField label={t('feed.mapSource', { label: src.label, n: src.count })} value={map[src.key] || ''}
+              options={[{value:'',label:t('feed.notMapped')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+              onChange={(v) => set(src.key, v)} />
           </div>
         ))}
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>

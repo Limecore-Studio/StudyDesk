@@ -72,6 +72,10 @@
 .nextup-unlock-title{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.35;}
 .nextup-unlock-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
 .quick-add-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:24px;box-shadow:var(--shadow);}
+/* #381: When and Course on kit pickers, side by side; each takes half, and
+   they stack when there is no room for both. */
+.quick-add-pickers{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.quick-add-pickers>.kit-field{flex:1 1 130px;min-width:0;}
 /* ── Course detail (v1.9 Item 14a) ───────────────────────────────────────────
    The middle pane of the desktop three-pane layout. The sidebar is pane one
    and has existed since v1.0; this is what clicking a course in it was always
@@ -107,12 +111,10 @@
 
 @media(max-width:768px){
   .home-grid{grid-template-columns:1fr;}
-  /* StudyDesk#341: on a phone the text field takes its own line and the
-     bucket + Add share the next. In one row the bucket got ~34px of text room,
-     which cut Finnish "TÄNÄÄN" and German "HEUTE" to a few letters. */
-  .quick-add-box .input-row{flex-direction:row;flex-wrap:wrap;}
-  .quick-add-box .input-row input[type="text"]{flex:1 1 100% !important;}
-  .quick-add-box .input-row select{max-width:none;flex:1 1 auto !important;}
+  /* StudyDesk#341 kept the bucket out of the text field's row on phones;
+     #381 moved it to the pickers below, so the text and Add share one row. */
+  .quick-add-box .input-row{flex-direction:row;}
+  .quick-add-box .input-row input[type="text"]{flex:1 1 0;min-width:0;}
   .study-plan-bar{flex-direction:column;align-items:flex-start;gap:6px;}
   .topic-item{padding:12px 10px;}
   .cdv-stats.n4{grid-template-columns:repeat(2,1fr);}
