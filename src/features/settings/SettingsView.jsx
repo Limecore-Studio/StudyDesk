@@ -86,10 +86,10 @@ function newFeedbackId() {
 
 const css = `
 /* StudyDesk#378 (v1.24 polish) — list of pages; list-detail on wide screens. */
-.sv3{padding:16px 16px 96px;}
+.sv3{padding:16px 0 96px;}
 .sv3--wide{display:grid;grid-template-columns:var(--sv3-list,380px) minmax(0,1fr);gap:0;align-items:start;padding:0;}
 .sv3-menu{display:flex;flex-direction:column;gap:24px;max-width:640px;margin:0 auto;width:100%;}
-.sv3--wide .sv3-menu{position:sticky;top:0;padding:20px 16px 48px;border-inline-end:1px solid var(--border);min-height:100%;}
+.sv3--wide .sv3-menu{position:sticky;top:0;padding-block:20px 48px;padding-inline:0 16px;border-inline-end:1px solid var(--border);min-height:100%;}
 .sv3-account{display:flex;align-items:center;gap:16px;width:100%;min-height:88px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;text-align:start;cursor:pointer;}
 .sv3-account:hover,.sv3-row:hover{background:var(--press);}
 .sv3-avatar{width:56px;height:56px;flex:none;}
@@ -104,7 +104,7 @@ const css = `
 .sv3-row-value .sv2-dot{width:8px;height:8px;flex:none;}
 .sv3 [aria-current="page"]{background:var(--sel-bg);font-weight:500;}
 .sv3 .sv3-page{max-width:640px;margin:0 auto;}
-.sv3--wide .sv3-page{padding:20px 24px 48px;width:100%;margin:0;}
+.sv3--wide .sv3-page{padding-block:20px 48px;padding-inline:24px 0;width:100%;margin:0;max-width:none;}
 .sv3-page-head{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:16px;}
 .sv3-page-title{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:500;margin:0;}
 .sv3-signout{display:flex;}
@@ -116,8 +116,10 @@ const css = `
 .sv3-row--card{width:100%;border:1px solid var(--border);border-radius:12px;margin:4px 0 8px;}
 @media (min-width:769px) and (max-width:1200px){.sv3--wide{--sv3-list:340px;}}
 
-.sv2-wrap{padding:16px 24px 80px;max-width:680px;margin:0 auto;}
-.sv2-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:14px;}
+/* StudyDesk#405 — .content is the page gutter (as on Plan); this used to add
+   24px more inside .sv3's 16px, leaving a 231px column on a 384px phone. */
+.sv2-wrap{padding:0 0 80px;max-width:680px;margin:0 auto;}
+.sv2-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;}
 .sv2-section-title{font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--muted2);text-transform:uppercase;margin-bottom:14px;}
 
 /* Feedback (v1.10) */
@@ -171,10 +173,10 @@ const css = `
    space left over. Before this the row simply overflowed its card: 350px of
    content in a 252px box. Wrapping drops the control onto its own line instead,
    which is the only honest option at 375px. */
-.sv2-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px;flex-wrap:wrap;}
+.sv2-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;font-size:16px;line-height:1.4;flex-wrap:wrap;}
 .sv2-row + .sv2-row{border-top:1px solid var(--border);}
-.sv2-row-label{color:var(--muted);font-size:13px;}
-.sv2-row-value{font-size:13px;color:var(--text);text-align:end;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.sv2-row-label{color:var(--text);font-size:16px;}
+.sv2-row-value{font-size:16px;color:var(--text);text-align:end;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
 /* flex:0 0 auto because this row is a flex container and the segmented
    control must never be the thing that gives way. Without it, adding the
    Study-until time input next to one starved it down to the width of

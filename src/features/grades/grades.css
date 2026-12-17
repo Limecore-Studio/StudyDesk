@@ -1,7 +1,12 @@
 /* StudyDesk#377 (v1.24 polish) — Grades on the shared kit. Loaded with the
    Grades chunk, not at startup. Tokens only; every theme swaps them. */
-.gv2{padding:16px 16px 96px;max-width:640px;margin:0 auto;}
-.gv2-ld .gv2{max-width:none;padding:16px 16px 48px;}
+/* StudyDesk#405 — no inline padding of its own: `.content` already gives the
+   page its gutter, the same one Plan uses. A second 16px here left the course
+   list 319px wide on a 384px phone where Plan's cards are 356px. In the
+   two-pane layout the list keeps only the gap before the divider. */
+.gv2{padding:16px 0 96px;max-width:640px;margin:0 auto;}
+.gv2-ld .gv2{max-width:none;padding-block:16px 48px;padding-inline:0 16px;}
+.gv2-ld .kit-ld-detail-in{max-width:none;padding-inline:24px 0;}
 
 /* Average block */
 .gv2-avg{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}
