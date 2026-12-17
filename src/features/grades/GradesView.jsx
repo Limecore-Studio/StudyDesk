@@ -367,9 +367,12 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo }
           onClick={() => (wide ? setSelectedId(s.id) : setExpandedId(isOpen ? null : s.id))}>
           <span className="gv2-dot" style={{ background: s.color || 'var(--muted2)' }} />
           <span className="gv2-cname">{s.name}</span>
-          {showCredits && <span className="gv2-cr">{t('gv.cr', { count: s.credits != null ? s.credits : 1 })}</span>}
-          {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
-          <span className="gv2-cgrade">{f.grade}</span>
+          {/* #400: one group, so a narrow row can move it below the name. */}
+          <span className="gv2-figs">
+            {showCredits && <span className="gv2-cr">{t('gv.cr', { count: s.credits != null ? s.credits : 1 })}</span>}
+            {f.mean && <span className="gv2-mean">{`Ø ${f.mean}`}</span>}
+            <span className="gv2-cgrade">{f.grade}</span>
+          </span>
         </button>
         {!wide && isOpen && (
           <div className="gv2-open">
