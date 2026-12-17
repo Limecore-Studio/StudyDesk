@@ -1,0 +1,3 @@
+Des examens plus détaillés.
+
+Les examens ont désormais une heure, une difficulté de 1 à 5 et une date de début de révision, et l'export du calendrier inclut l'heure. Réglages, Plan, page du cours, calendrier, emploi du temps et Minuteur sont refaits : sélecteurs au lieu de menus déroulants, lignes plus claires, Notes en pleine largeur. Quand rien n'est dû, Next Up montre les cours et le temps libre du jour. Retour ferme d'abord la feuille du dessus.

@@ -1,0 +1,3 @@
+Exams in more detail.
+
+Exams now have a time, a 1–5 difficulty and a study start date, and the calendar export includes the time. Settings, Plan, the course page, calendar, timetable and Timer are rebuilt: pickers instead of dropdowns, clearer rows and full-width Grades. When nothing is due, Next Up shows today's lessons and free time. The Back key closes the top sheet first and asks before discarding changes.

@@ -1,0 +1,3 @@
+Prüfungen genauer.
+
+Prüfungen haben jetzt eine Uhrzeit, eine Schwierigkeit von 1–5 und ein Lernstart-Datum, und der Kalenderexport enthält die Uhrzeit. Einstellungen, Plan, Kursseite, Kalender, Stundenplan und Timer sind neu gebaut: Auswahllisten statt Dropdowns, klarere Zeilen und Noten in voller Breite. Ist nichts fällig, zeigt Next Up die heutigen Stunden und freie Zeit. Die Zurück-Taste schließt zuerst das oberste Fenster und fragt vor dem Verwerfen.

@@ -1,0 +1,3 @@
+Provas com mais detalhes.
+
+As provas agora têm horário, dificuldade de 1 a 5 e data de início dos estudos, e a exportação do calendário inclui o horário. Configurações, Plan, página do curso, calendário, horário de aulas e Timer foram refeitos: seletores no lugar de listas suspensas, linhas mais claras e Notas em largura total. Quando nada vence, Next Up mostra as aulas e o tempo livre de hoje. Voltar fecha primeiro a janela de cima.
