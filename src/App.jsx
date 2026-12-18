@@ -1117,7 +1117,7 @@ export default function App() {
   return (<>
     
     {!onboarded && onboardChecked && (
-      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep}/></Suspense>
+      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep} onChooseSystem={dispatch}/></Suspense>
     )}
     {onboarded && (
       <div className={"app"+(rail?" is-rail":"")} data-tier={shellTier}>

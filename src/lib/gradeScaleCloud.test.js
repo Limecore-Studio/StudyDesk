@@ -217,3 +217,47 @@ describe('a save the server refuses (StudyDesk#233)', () => {
   });
 });
 
+
+// v2 (StudyDesk#411): the chosen school system rides in the same jsonb.
+describe('school system in the saved scale (StudyDesk#411)', () => {
+  const DIA = { id: 'dia', v: 1 };
+
+  it('toCloud / fromCloud carry the system, and omit it when there is none', () => {
+    expect(toCloud('ib', null).system).toBeUndefined();
+    const c = toCloud('ib', null, new Date(), DIA);
+    expect(c.system).toEqual(DIA);
+    expect(fromCloud(c)).toEqual({ mode: 'ib', custom: null, system: DIA });
+    expect(fromCloud(toCloud('ib', null))).toEqual({ mode: 'ib', custom: null });
+    // Junk from the server is dropped, not trusted.
+    expect(fromCloud({ ...c, system: { id: 'Not Valid!' } })).toEqual({ mode: 'ib', custom: null });
+  });
+
+  it('adopts a system chosen on another device', async () => {
+    server.rows.set('u1', { user_id: 'u1', grade_scale: toCloud('ib', null, new Date(), DIA) });
+    const apply = vi.fn();
+    expect(await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: null }, apply)).toBe('applied');
+    expect(apply).toHaveBeenCalledWith('ib', null, DIA);
+  });
+
+  it('choosing a system is a change even when the scale stays the same, and is pushed with it', async () => {
+    server.rows.set('u1', { user_id: 'u1', grade_scale: toCloud('ib', null) });
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: null }, vi.fn());
+    onLocalScaleChange('ib', null, 'u1', DIA);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(server.upserts).toHaveLength(1);
+    expect(server.upserts[0].grade_scale.system).toEqual(DIA);
+  });
+
+  it('a rules version moving on is not a change the user made', async () => {
+    server.rows.set('u1', { user_id: 'u1', grade_scale: toCloud('ib', null, new Date(), DIA) });
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, vi.fn());
+    onLocalScaleChange('ib', null, 'u1', { id: 'dia', v: 2 });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(server.upserts).toHaveLength(0);
+  });
+
+  it('the cloud value stays far under the 8 KiB the column allows', () => {
+    const dia = JSON.stringify(toCloud('custom', SCALE_PRESETS.find((p) => p.id === 'de15').scale, new Date(), DIA));
+    expect(dia.length).toBeLessThan(2500);
+  });
+});

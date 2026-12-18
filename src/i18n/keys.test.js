@@ -28,6 +28,8 @@ const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8')
 // StudyDesk#381 — the pf.* bundle carries plurals too (pf.credits).
 const PF = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8'));
 en.help = HELP.en;
+// StudyDesk#411 — and the sys.* strings (i18n/systemsStrings.js).
+en.sys = JSON.parse(readFileSync(join(SRC, 'i18n/systemsStrings.json'), 'utf8')).en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
 // v1.24 polish — and the kit.* strings (i18n/kitStrings.js).

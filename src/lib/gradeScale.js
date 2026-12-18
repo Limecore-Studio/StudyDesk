@@ -104,6 +104,17 @@ const BUILTIN = {
   us: { min: 0, max: 100, passMark: 60, direction: 'up' },
 };
 
+/** A stored or synced school-system choice ({ id, v }, StudyDesk#411), or
+ *  null. Deliberately does not look the id up in the systems registry: this
+ *  runs at startup, and the registry (src/systems) is loaded with the screens
+ *  that use it. An id the registry does not know is simply never shown. */
+export function cleanSystemRef(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.id !== 'string' || !/^[a-z][a-z0-9-]{1,23}$/.test(raw.id)) return null;
+  const v = Number(raw.v);
+  return { id: raw.id, v: Number.isInteger(v) && v > 0 ? v : 1 };
+}
+
 export function isGradeMode(mode) {
   return GRADE_MODES.includes(mode);
 }

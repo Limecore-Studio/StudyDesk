@@ -1,0 +1,21 @@
+{
+  "id": "us",
+  "version": 1,
+  "order": 4,
+  "name": "US high school (GPA)",
+  "regions": [
+    "US"
+  ],
+  "checkedOn": "2026-12-18",
+  "scale": {
+    "mode": "us",
+    "custom": null
+  },
+  "kinds": null,
+  "diploma": null,
+  "verification": {
+    "scale": "convention"
+  },
+  "sources": [],
+  "conventionNote": "The United States has no federal or national grading standard. 0-100 percent grades turned into 4.0 points with the common A+ to F ladder (93 = 4.0 ... 60 = 1.0) is the usual convention and is what StudyDesk's US mode has always used. Schools differ (plus/minus, weighted AP and honors courses), so every figure should be checked against the school's own transcript policy."
+}

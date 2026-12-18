@@ -1,0 +1,31 @@
+{
+  "id": "ib",
+  "version": 1,
+  "order": 2,
+  "name": "IB Diploma",
+  "regions": [],
+  "checkedOn": "2026-12-18",
+  "scale": {
+    "mode": "ib",
+    "custom": null
+  },
+  "kinds": null,
+  "diploma": null,
+  "verification": {
+    "scale": "secondary"
+  },
+  "sources": [
+    {
+      "id": "ib-dp-passing",
+      "title": "DP passing criteria",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "page not dated",
+      "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
+      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand.",
+      "covers": [
+        "scale"
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -10,7 +10,12 @@
 //
 //   { v: 1, mode: 'ib' | 'us' | 'custom',
 //     custom: { min, max, passMark, direction, name } | null,
+//     system?: { id, v },        // v2 (StudyDesk#411): the school system chosen
 //     updatedAt: ISO string }
+//
+// `system` is optional and rides in the same jsonb (the column's CHECK only
+// constrains `mode` and the size), so it needs no migration; NCC reads `mode`
+// and `custom` and ignores it.
 //
 // localStorage stays the fast path and the only path for guests. Rules:
 //   - A change made while signed in marks the scale dirty for that account and
@@ -24,7 +29,7 @@
 //     to it first, so the change watcher does not echo it back.
 
 import { supabase } from './supabase.js';
-import { isGradeMode, normalizeScale } from './gradeScale.js';
+import { isGradeMode, normalizeScale, cleanSystemRef } from './gradeScale.js';
 
 const DIRTY_KEY = 'studydesk-grade-scale-dirty'; // holds the user id it is dirty for
 // v1.21.1 (StudyDesk#233): user id + scaleKey of the scale the server refused
@@ -38,18 +43,23 @@ const PUSH_DELAY_MS = 1500;
 const OWNER_KEY = 'studydesk-grade-scale-owner';
 
 /** The comparable identity of a scale setting. */
-export function scaleKey(mode, custom) {
-  return JSON.stringify([mode, mode === 'custom' ? normalizeScale(custom) : null]);
+export function scaleKey(mode, custom, system = null) {
+  const base = [mode, mode === 'custom' ? normalizeScale(custom) : null];
+  // Only the id: a rules version moving on is not a change the user made.
+  return JSON.stringify(system?.id ? [...base, system.id] : base);
 }
 
 /** What goes into user_preferences.grade_scale. */
-export function toCloud(mode, custom, now = new Date()) {
-  return {
+export function toCloud(mode, custom, now = new Date(), system = null) {
+  const out = {
     v: 1,
     mode,
     custom: mode === 'custom' ? normalizeScale(custom) : null,
     updatedAt: now.toISOString(),
   };
+  const ref = cleanSystemRef(system);
+  if (ref) out.system = ref;
+  return out;
 }
 
 /** Parse the server value. Null when absent or unusable. */
@@ -57,7 +67,10 @@ export function fromCloud(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (!isGradeMode(raw.mode)) return null;
   if (raw.mode === 'custom' && (!raw.custom || typeof raw.custom !== 'object')) return null;
-  return { mode: raw.mode, custom: raw.mode === 'custom' ? normalizeScale(raw.custom) : null };
+  const out = { mode: raw.mode, custom: raw.mode === 'custom' ? normalizeScale(raw.custom) : null };
+  const system = cleanSystemRef(raw.system);
+  if (system) out.system = system;
+  return out;
 }
 
 // v1.22 (StudyDesk#246): the dirty mark is { userId, editedAt }, so a local
@@ -97,7 +110,7 @@ function markRefused(value) {
 
 let baseline = null;   // scaleKey of the setting we last synced or adopted
 let timer = null;
-let pending = null;    // { userId, mode, custom }
+let pending = null;    // { userId, mode, custom, system }
 
 // Told once per refused save (App shows the message).
 let onRefused = null;
@@ -111,18 +124,18 @@ export function _resetForTests() {
   pending = null;
 }
 
-export async function pushGradeScale(userId, mode, custom) {
+export async function pushGradeScale(userId, mode, custom, system = null) {
   if (!userId) return false;
   try {
     const { error } = await supabase.from('user_preferences').upsert(
-      { user_id: userId, grade_scale: toCloud(mode, custom), updated_at: new Date().toISOString() },
+      { user_id: userId, grade_scale: toCloud(mode, custom, new Date(), system), updated_at: new Date().toISOString() },
       { onConflict: 'user_id' },
     );
     if (error) {
       console.warn('[grade-scale] cloud write failed:', error.message);
       // 23514: the server will refuse this scale every time. Say so once.
       if (error.code === '23514') {
-        markRefused(userId + scaleKey(mode, custom));
+        markRefused(userId + scaleKey(mode, custom, system));
         onRefused?.();
       }
       return false;
@@ -137,34 +150,34 @@ export async function pushGradeScale(userId, mode, custom) {
   }
 }
 
-function schedulePush(userId, mode, custom) {
-  pending = { userId, mode, custom };
+function schedulePush(userId, mode, custom, system) {
+  pending = { userId, mode, custom, system };
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
     const p = pending;
     pending = null;
     timer = null;
-    if (p) void pushGradeScale(p.userId, p.mode, p.custom);
+    if (p) void pushGradeScale(p.userId, p.mode, p.custom, p.system);
   }, PUSH_DELAY_MS);
 }
 
 /** Call with the current setting whenever it may have changed. Before the
  *  first sync or baseline, and for the setting we just adopted, it does
  *  nothing. A real change is marked dirty and pushed when signed in. */
-export function onLocalScaleChange(mode, custom, userId) {
+export function onLocalScaleChange(mode, custom, userId, system = null) {
   if (baseline === null) return;
-  const k = scaleKey(mode, custom);
+  const k = scaleKey(mode, custom, system);
   if (k === baseline) return;
   baseline = k;
   setOwner(userId);
   if (!userId) return;   // guest: device-only, as before
   setDirty(userId);
-  schedulePush(userId, mode, custom);
+  schedulePush(userId, mode, custom, system);
 }
 
 /** Signed out or guest: the current setting is the baseline. */
-export function setBaseline(mode, custom) {
-  baseline = scaleKey(mode, custom);
+export function setBaseline(mode, custom, system = null) {
+  baseline = scaleKey(mode, custom, system);
 }
 
 /** Run once per signed-in account. `apply(mode, custom)` dispatches the
@@ -172,14 +185,14 @@ export function setBaseline(mode, custom) {
  *  network fails, so later changes are still noticed. */
 export async function syncGradeScaleOnSignIn(userId, local, apply) {
   baseline = null;
-  if (!userId) { setBaseline(local.mode, local.custom); return 'guest'; }
+  if (!userId) { setBaseline(local.mode, local.custom, local.system); return 'guest'; }
   try {
     const dirty = readDirty();
     const mine = dirty?.userId === userId;
     if (mine && dirty.editedAt === null) {
-      setBaseline(local.mode, local.custom);
-      if (localStorage.getItem(REFUSED_KEY) === userId + scaleKey(local.mode, local.custom)) return 'refused';
-      await pushGradeScale(userId, local.mode, local.custom);
+      setBaseline(local.mode, local.custom, local.system);
+      if (localStorage.getItem(REFUSED_KEY) === userId + scaleKey(local.mode, local.custom, local.system)) return 'refused';
+      await pushGradeScale(userId, local.mode, local.custom, local.system);
       return 'pushed-dirty';
     }
     const { data, error } = await supabase
@@ -187,24 +200,24 @@ export async function syncGradeScaleOnSignIn(userId, local, apply) {
       .select('grade_scale')
       .eq('user_id', userId)
       .maybeSingle();
-    if (error) { setBaseline(local.mode, local.custom); return 'error'; }
+    if (error) { setBaseline(local.mode, local.custom, local.system); return 'error'; }
     const cloud = fromCloud(data?.grade_scale);
     // StudyDesk#246: a local edit that never landed wins only when it is newer
     // than the scale another device has saved since.
     if (mine) {
       const serverAt = Date.parse(data?.grade_scale?.updatedAt ?? '');
       if (!cloud || !(serverAt > dirty.editedAt)) {
-        setBaseline(local.mode, local.custom);
-        if (localStorage.getItem(REFUSED_KEY) === userId + scaleKey(local.mode, local.custom)) return 'refused';
-        await pushGradeScale(userId, local.mode, local.custom);
+        setBaseline(local.mode, local.custom, local.system);
+        if (localStorage.getItem(REFUSED_KEY) === userId + scaleKey(local.mode, local.custom, local.system)) return 'refused';
+        await pushGradeScale(userId, local.mode, local.custom, local.system);
         return 'pushed-dirty';
       }
       clearDirty(userId);
     }
     if (cloud) {
       setOwner(userId);
-      baseline = scaleKey(cloud.mode, cloud.custom);
-      if (baseline !== scaleKey(local.mode, local.custom)) apply(cloud.mode, cloud.custom);
+      baseline = scaleKey(cloud.mode, cloud.custom, cloud.system);
+      if (baseline !== scaleKey(local.mode, local.custom, local.system)) (cloud.system ? apply(cloud.mode, cloud.custom, cloud.system) : apply(cloud.mode, cloud.custom));
       return 'applied';
     }
     // StudyDesk#246: only this account's own scale (or one from before the
@@ -218,11 +231,11 @@ export async function syncGradeScaleOnSignIn(userId, local, apply) {
       return 'reset-other-account';
     }
     setOwner(userId);
-    setBaseline(local.mode, local.custom);
-    await pushGradeScale(userId, local.mode, local.custom);
+    setBaseline(local.mode, local.custom, local.system);
+    await pushGradeScale(userId, local.mode, local.custom, local.system);
     return 'backfilled';
   } catch {
-    setBaseline(local.mode, local.custom);
+    setBaseline(local.mode, local.custom, local.system);
     return 'error';
   }
 }
