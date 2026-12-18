@@ -18,11 +18,11 @@
    writer of both.
 
    Load order — base.css, then this file, then themes.css. Both scopes here
-   are (0,1,0), the same as `[data-theme=...]`, so a paid theme applied over a
+   are (0,1,0), the same as `[data-theme=...]`, so a character theme applied over a
    remembered dark preference wins on source order. That is deliberate: Slate
    is already dark and has its own greens; letting these tokens leak into it
    would give it a warm brown ground it explicitly rejects. `theme.js` also
-   drops `data-mode` while a paid theme is active, so this is a belt-and-braces
+   drops `data-mode` while a character theme is active, so this is a belt-and-braces
    ordering guarantee rather than the mechanism.
 
    ── Contrast, measured not assumed ───────────────────────────────────────

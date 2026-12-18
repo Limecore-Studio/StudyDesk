@@ -9,7 +9,6 @@ import { otherAccountClearedMessage, requestNoteFlush } from "./lib/noteFlush.js
 import { claimForUser, readOwner, isPageStale, watchPageStale, reloadStalePage, takeStaleReloadNotice, STALE_RELOAD_FALLBACK_MS } from "./lib/deviceOwner.js";
 import { isRecoveryPending, subscribeRecovery } from "./lib/passwordRecovery.js";
 import { isGuestMode, setGuestMode } from "./lib/guestMode.js";
-import { refreshEntitlement } from "./lib/entitlement.js";
 import { wipeAccountLocalData } from "./lib/accountWipe.js";
 import { getAiKey } from "./lib/aiKey.js";
 import TimerPill from "./features/timer/TimerPill.jsx";
@@ -965,18 +964,6 @@ export default function App() {
     return () => { cancelled = true; stop?.(); };
   }, []);
 
-
-  // v1.12 Item 5 — supporter entitlement. Keyed on the user id rather than the
-  // session object so a token refresh does not re-ask; `refreshEntitlement`
-  // additionally serves from cache for six hours, so this is close to free on
-  // an ordinary launch. A network failure keeps whatever was cached — losing a
-  // supporter's perk because their train went into a tunnel is the wrong
-  // failure mode, and the module is written that way deliberately.
-  useEffect(() => {
-    const uid = session?.user?.id;
-    if (!uid) return;
-    void refreshEntitlement(uid);
-  }, [session?.user?.id]);
 
   // #26 — Android back button: dismiss modals first, then navigate home, then exit
   useEffect(() => {

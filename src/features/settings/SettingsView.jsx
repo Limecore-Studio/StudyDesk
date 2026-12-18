@@ -20,7 +20,6 @@ import { wipeAccountLocalData } from '../../lib/accountWipe.js';
 import AiKeySection from './AiKeySection.jsx';
 import ProfileSection from './ProfileSection.jsx';
 import ChangeEmail from './ChangeEmail.jsx';
-import SupporterBlock from './SupporterBlock.jsx';
 import Appearance from './Appearance.jsx';
 import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
@@ -279,23 +278,10 @@ const css = `
 .sv2-swatch{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);cursor:pointer;padding:0;transition:box-shadow .15s;}
 .sv2-swatch--on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text);}
 
-/* v1.12 Items 6b/6c - supporter badge + Ko-fi alt-email self-link. */
-.sv2-supporter{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--accent,#2e7d52);border-radius:10px;background:color-mix(in srgb,var(--accent,#2e7d52) 7%,transparent);}
-.sv2-supporter-mark{font-size:20px;line-height:1;color:var(--accent,#2e7d52);}
-.sv2-supporter-title{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text);}
-.sv2-supporter-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
-/* A disclosure, not a field in everyone's face: most users are not supporters
-   and should not be nagged, but someone who paid and sees nothing will look. */
+/* A quiet text-button disclosure (used by ChangeEmail). */
 .sv2-linkish{display:inline-block;margin-top:12px;background:none;border:none;padding:0;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .sv2-linkish:hover{color:var(--text);}
 .sv2-kofi-link{margin-top:10px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;}
-/* The Ko-fi email's code field (limecore#55): the sign-in code field's look
-   (mono, spaced digits) at Settings scale, full width like that one. */
-.sv2-code-input{font-size:18px;font-weight:700;letter-spacing:0.3em;text-indent:0.3em;text-align:center;}
-/* Secondary actions under the Ko-fi field sit as a row of the same quiet
-   links as the disclosure itself, so the outlined button stays the one thing
-   to press and the amber button is left meaning "remove". */
-.sv2-kofi-links{display:flex;flex-wrap:wrap;gap:0 18px;}
 .sv2-linkish:disabled{opacity:0.5;cursor:default;text-decoration:none;}
 /* width:auto overrides the width:100% this input now inherits from the
    shared control selector in forms.css. That inheritance is correct for a
@@ -653,8 +639,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
       // clear the outbox + reset reducer state BEFORE the auth round-trip so a
       // queued retry can't replay user A's writes against the next user, and a
       // shared device shows no residue.
-      // v1.12 Items 5 and 9: the entitlement (a paid perk) and the cached
-      // avatar URL go too. v1.18.1: one list for every wipe, calendar feeds
+      // v1.12 Item 9: the cached avatar URL goes too. v1.18.1: one list for every wipe, calendar feeds
       // included (src/lib/accountWipe.js).
       wipeAccountLocalData();
       dispatch({ type: 'RESET_AFTER_SIGNOUT' });
@@ -913,7 +898,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
 
         {/* ── Appearance (v1.13) ──
             Above Language because it is the setting people come to Settings
-            for, and because the supporter themes need to be seen. ── */}
+            for, and because the themes need to be seen. ── */}
         {show('appearance') && (<>
         <Appearance />
         </>)}
@@ -1653,13 +1638,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         </>)}
 
         {/* ── Support ──
-            Was "a link out, nothing more. No entitlements, no supporter-only
-            features, no webhook." That stopped being true in v1.12: the Ko-fi
-            webhook, the matcher and the entitlement reader all ship, so this
-            section now also shows a supporter their badge (Item 6c) and offers
-            the alt-email self-link (Item 6b).
-            Still true, and worth keeping true: nothing here GATES the app. A
-            user who never clicks any of it loses no functionality. */}
+            A link out, nothing more (v2, StudyDesk#418): no entitlements, no
+            supporter badge, no Ko-fi email linking. Nothing here gates the app. */}
         {show('help') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.support')}</div>
@@ -1674,7 +1654,6 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               {t('settings.supportDev')}
             </a>
           </div>
-          <SupporterBlock session={session} showFlash={showFlash} />
           {/* Sits with Ko-fi rather than in its own section because the two are
               about to be connected: Ko-fi's Discord bot maps a membership tier
               onto a Discord role. Same shape as the link above — an ordinary
