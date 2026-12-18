@@ -14,6 +14,7 @@
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
 import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
+import { gradeByKind } from './gradeKinds.js';
 
 /** Weighted mean of `grades`, or null when there is nothing to average. */
 export function weightedMean(grades) {
@@ -26,6 +27,17 @@ export function weightedMean(grades) {
     w += gw;
   }
   return w > 0 ? sum / w : null;
+}
+
+/** The mean of one course's grades: by kind weights when the course has them
+ *  and at least one grade has a counted kind (StudyDesk#412), else the plain
+ *  weighted mean. */
+function courseMean(grades, kindWeights) {
+  if (kindWeights) {
+    const k = gradeByKind(grades, kindWeights);
+    if (k.used) return k.value;
+  }
+  return weightedMean(grades);
 }
 
 /** Per-subject grade series, oldest first, each point carrying the running
@@ -50,7 +62,7 @@ export function gradeSeries(state) {
         date: g.date,
         grade: Number(g.grade),
         weight: Number(g.weight) || 1,
-        mean: weightedMean(acc),
+        mean: courseMean(acc, c.kindWeights),
       });
     }
     out.push({
@@ -225,7 +237,7 @@ export function overallSeries(state) {
       if (sorted[i + 1]?.date === g.date) continue; // one point per day
       let sum = 0, w = 0;
       for (const [id, list] of seen) {
-        const m = weightedMean(list);
+        const m = courseMean(list, courses[id]?.kindWeights);
         if (m == null) continue;
         const cw = Number(courses[id]?.credits) > 0 ? Number(courses[id].credits) : 1;
         sum += m * cw;

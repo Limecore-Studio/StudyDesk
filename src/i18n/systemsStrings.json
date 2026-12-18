@@ -13,7 +13,28 @@
   "open": "Open",
   "verif_official": "Checked against the official text",
   "verif_secondary": "Not yet checked against the official text: confirm it with your school",
-  "verif_convention": "A common convention, not an official rule"
+  "verif_convention": "A common convention, not an official rule",
+  "fKind": "Kind",
+  "kindNone": "Not set",
+  "wkTitle": "Weights by kind",
+  "wkBody": "How much each kind of grade counts towards this course. Only the proportions matter: 60 / 30 / 10 works the same as 6 / 3 / 1. A kind with no grades yet is left out until it has one.",
+  "wkOff": "Not set: every grade counts by its own weight.",
+  "wkSet": "Set weights",
+  "wkEdit": "Edit weights",
+  "wkClear": "Remove weights",
+  "wkSave": "Save weights",
+  "wkLeftOut": "Left out (no counted kind): {{count}}",
+  "wkAria": "Weight for {{kind}}",
+  "wkShare": "{{pct}}% of the course",
+  "kind": {
+   "exam": "Exam",
+   "test": "Test",
+   "quiz": "Quiz",
+   "oral": "Oral / participation",
+   "homework": "Homework",
+   "project": "Project",
+   "other": "Other"
+  }
  },
  "de": {
   "title": "Dein Schulsystem",
@@ -29,7 +50,28 @@
   "open": "Öffnen",
   "verif_official": "Mit dem offiziellen Text abgeglichen",
   "verif_secondary": "Noch nicht mit dem offiziellen Text abgeglichen: frage deine Schule",
-  "verif_convention": "Eine verbreitete Konvention, keine offizielle Regel"
+  "verif_convention": "Eine verbreitete Konvention, keine offizielle Regel",
+  "fKind": "Art",
+  "kindNone": "Nicht festgelegt",
+  "wkTitle": "Gewichte nach Art",
+  "wkBody": "Wie stark jede Art von Note in diesen Kurs eingeht. Nur die Verhältnisse zählen: 60 / 30 / 10 ist dasselbe wie 6 / 3 / 1. Eine Art ohne Noten bleibt unberücksichtigt, bis sie eine hat.",
+  "wkOff": "Nicht festgelegt: Jede Note zählt mit ihrem eigenen Gewicht.",
+  "wkSet": "Gewichte festlegen",
+  "wkEdit": "Gewichte bearbeiten",
+  "wkClear": "Gewichte entfernen",
+  "wkSave": "Gewichte speichern",
+  "wkLeftOut": "Nicht berücksichtigt (keine gewichtete Art): {{count}}",
+  "wkAria": "Gewicht für {{kind}}",
+  "wkShare": "{{pct}} % des Kurses",
+  "kind": {
+   "exam": "Klausur",
+   "test": "Test",
+   "quiz": "Kurztest",
+   "oral": "Mündlich / Mitarbeit",
+   "homework": "Hausaufgabe",
+   "project": "Projekt",
+   "other": "Sonstiges"
+  }
  },
  "fi": {
   "title": "Koulujärjestelmäsi",
@@ -45,7 +87,28 @@
   "open": "Avaa",
   "verif_official": "Tarkistettu virallisesta tekstistä",
   "verif_secondary": "Ei vielä tarkistettu virallisesta tekstistä: varmista asia koulultasi",
-  "verif_convention": "Yleinen käytäntö, ei virallinen sääntö"
+  "verif_convention": "Yleinen käytäntö, ei virallinen sääntö",
+  "fKind": "Laji",
+  "kindNone": "Ei asetettu",
+  "wkTitle": "Painot lajeittain",
+  "wkBody": "Kuinka paljon kukin arvosanalaji vaikuttaa tämän kurssin arvosanaan. Vain suhteilla on väliä: 60 / 30 / 10 on sama kuin 6 / 3 / 1. Laji, jolla ei ole vielä arvosanoja, jätetään huomiotta, kunnes sillä on.",
+  "wkOff": "Ei asetettu: jokainen arvosana lasketaan omalla painollaan.",
+  "wkSet": "Aseta painot",
+  "wkEdit": "Muokkaa painoja",
+  "wkClear": "Poista painot",
+  "wkSave": "Tallenna painot",
+  "wkLeftOut": "Ei huomioitu (laji ilman painoa): {{count}}",
+  "wkAria": "Paino: {{kind}}",
+  "wkShare": "{{pct}} % kurssista",
+  "kind": {
+   "exam": "Koe",
+   "test": "Testi",
+   "quiz": "Tenttiki",
+   "oral": "Suullinen / osallistuminen",
+   "homework": "Kotitehtävä",
+   "project": "Projekti",
+   "other": "Muu"
+  }
  },
  "fr": {
   "title": "Ton système scolaire",
@@ -61,7 +124,28 @@
   "open": "Ouvrir",
   "verif_official": "Vérifié d’après le texte officiel",
   "verif_secondary": "Pas encore vérifié d’après le texte officiel : confirme-le auprès de ton école",
-  "verif_convention": "Une convention courante, pas une règle officielle"
+  "verif_convention": "Une convention courante, pas une règle officielle",
+  "fKind": "Type",
+  "kindNone": "Non défini",
+  "wkTitle": "Pondération par type",
+  "wkBody": "Le poids de chaque type de note dans ce cours. Seules les proportions comptent : 60 / 30 / 10 revient à 6 / 3 / 1. Un type sans note est ignoré tant qu’il n’en a pas.",
+  "wkOff": "Non défini : chaque note compte avec son propre poids.",
+  "wkSet": "Définir la pondération",
+  "wkEdit": "Modifier la pondération",
+  "wkClear": "Supprimer la pondération",
+  "wkSave": "Enregistrer la pondération",
+  "wkLeftOut": "Ignorées (aucun type pondéré) : {{count}}",
+  "wkAria": "Poids pour {{kind}}",
+  "wkShare": "{{pct}} % du cours",
+  "kind": {
+   "exam": "Examen",
+   "test": "Contrôle",
+   "quiz": "Interro",
+   "oral": "Oral / participation",
+   "homework": "Devoir",
+   "project": "Projet",
+   "other": "Autre"
+  }
  },
  "es": {
   "title": "Tu sistema escolar",
@@ -77,7 +161,28 @@
   "open": "Abrir",
   "verif_official": "Comprobado con el texto oficial",
   "verif_secondary": "Aún no comprobado con el texto oficial: confírmalo con tu centro",
-  "verif_convention": "Una convención habitual, no una norma oficial"
+  "verif_convention": "Una convención habitual, no una norma oficial",
+  "fKind": "Tipo",
+  "kindNone": "Sin definir",
+  "wkTitle": "Pesos por tipo",
+  "wkBody": "Cuánto cuenta cada tipo de nota en este curso. Solo importan las proporciones: 60 / 30 / 10 equivale a 6 / 3 / 1. Un tipo sin notas se ignora hasta que tenga alguna.",
+  "wkOff": "Sin definir: cada nota cuenta con su propio peso.",
+  "wkSet": "Definir pesos",
+  "wkEdit": "Editar pesos",
+  "wkClear": "Quitar pesos",
+  "wkSave": "Guardar pesos",
+  "wkLeftOut": "Sin contar (ningún tipo con peso): {{count}}",
+  "wkAria": "Peso de {{kind}}",
+  "wkShare": "{{pct}} % del curso",
+  "kind": {
+   "exam": "Examen",
+   "test": "Prueba",
+   "quiz": "Control corto",
+   "oral": "Oral / participación",
+   "homework": "Tarea",
+   "project": "Proyecto",
+   "other": "Otro"
+  }
  },
  "pt": {
   "title": "O teu sistema escolar",
@@ -93,7 +198,28 @@
   "open": "Abrir",
   "verif_official": "Confirmado com o texto oficial",
   "verif_secondary": "Ainda não confirmado com o texto oficial: confirma com a tua escola",
-  "verif_convention": "Uma convenção comum, não uma regra oficial"
+  "verif_convention": "Uma convenção comum, não uma regra oficial",
+  "fKind": "Tipo",
+  "kindNone": "Não definido",
+  "wkTitle": "Pesos por tipo",
+  "wkBody": "Quanto cada tipo de nota conta neste curso. Só as proporções importam: 60 / 30 / 10 equivale a 6 / 3 / 1. Um tipo sem notas é ignorado até ter uma.",
+  "wkOff": "Não definido: cada nota conta com o seu próprio peso.",
+  "wkSet": "Definir pesos",
+  "wkEdit": "Editar pesos",
+  "wkClear": "Remover pesos",
+  "wkSave": "Guardar pesos",
+  "wkLeftOut": "Ignoradas (nenhum tipo com peso): {{count}}",
+  "wkAria": "Peso de {{kind}}",
+  "wkShare": "{{pct}} % do curso",
+  "kind": {
+   "exam": "Exame",
+   "test": "Teste",
+   "quiz": "Teste curto",
+   "oral": "Oral / participação",
+   "homework": "Trabalho de casa",
+   "project": "Projeto",
+   "other": "Outro"
+  }
  },
  "id": {
   "title": "Sistem sekolahmu",
@@ -109,7 +235,28 @@
   "open": "Buka",
   "verif_official": "Sudah dicocokkan dengan teks resmi",
   "verif_secondary": "Belum dicocokkan dengan teks resmi: konfirmasikan ke sekolahmu",
-  "verif_convention": "Konvensi umum, bukan aturan resmi"
+  "verif_convention": "Konvensi umum, bukan aturan resmi",
+  "fKind": "Jenis",
+  "kindNone": "Belum diatur",
+  "wkTitle": "Bobot per jenis",
+  "wkBody": "Seberapa besar tiap jenis nilai berpengaruh pada mata pelajaran ini. Hanya perbandingannya yang penting: 60 / 30 / 10 sama dengan 6 / 3 / 1. Jenis tanpa nilai diabaikan sampai punya nilai.",
+  "wkOff": "Belum diatur: setiap nilai dihitung dengan bobotnya sendiri.",
+  "wkSet": "Atur bobot",
+  "wkEdit": "Ubah bobot",
+  "wkClear": "Hapus bobot",
+  "wkSave": "Simpan bobot",
+  "wkLeftOut": "Diabaikan (tanpa jenis berbobot): {{count}}",
+  "wkAria": "Bobot untuk {{kind}}",
+  "wkShare": "{{pct}}% dari mata pelajaran",
+  "kind": {
+   "exam": "Ujian",
+   "test": "Tes",
+   "quiz": "Kuis",
+   "oral": "Lisan / partisipasi",
+   "homework": "PR",
+   "project": "Proyek",
+   "other": "Lainnya"
+  }
  },
  "hi": {
   "title": "आपकी स्कूल प्रणाली",
@@ -125,7 +272,28 @@
   "open": "खोलें",
   "verif_official": "आधिकारिक पाठ से मिलान किया गया",
   "verif_secondary": "अभी आधिकारिक पाठ से मिलान नहीं हुआ: अपने स्कूल से पुष्टि करें",
-  "verif_convention": "एक आम परिपाटी, आधिकारिक नियम नहीं"
+  "verif_convention": "एक आम परिपाटी, आधिकारिक नियम नहीं",
+  "fKind": "प्रकार",
+  "kindNone": "तय नहीं",
+  "wkTitle": "प्रकार के अनुसार भार",
+  "wkBody": "इस कोर्स में हर प्रकार का ग्रेड कितना गिना जाता है। केवल अनुपात मायने रखता है: 60 / 30 / 10 और 6 / 3 / 1 एक जैसे हैं। जिस प्रकार का कोई ग्रेड नहीं है, उसे तब तक छोड़ा जाता है जब तक उसका ग्रेड न हो।",
+  "wkOff": "तय नहीं: हर ग्रेड अपने भार से गिना जाता है।",
+  "wkSet": "भार तय करें",
+  "wkEdit": "भार बदलें",
+  "wkClear": "भार हटाएँ",
+  "wkSave": "भार सहेजें",
+  "wkLeftOut": "छोड़े गए (बिना भार वाला प्रकार): {{count}}",
+  "wkAria": "{{kind}} का भार",
+  "wkShare": "कोर्स का {{pct}}%",
+  "kind": {
+   "exam": "परीक्षा",
+   "test": "टेस्ट",
+   "quiz": "क्विज़",
+   "oral": "मौखिक / भागीदारी",
+   "homework": "होमवर्क",
+   "project": "प्रोजेक्ट",
+   "other": "अन्य"
+  }
  },
  "ar": {
   "title": "نظامك الدراسي",
@@ -141,7 +309,28 @@
   "open": "فتح",
   "verif_official": "تمت المطابقة مع النص الرسمي",
   "verif_secondary": "لم تتم المطابقة مع النص الرسمي بعد: تأكد من مدرستك",
-  "verif_convention": "عُرف شائع وليس قاعدة رسمية"
+  "verif_convention": "عُرف شائع وليس قاعدة رسمية",
+  "fKind": "النوع",
+  "kindNone": "غير محدد",
+  "wkTitle": "الأوزان حسب النوع",
+  "wkBody": "مقدار ما يُحتسب به كل نوع من الدرجات في هذه المادة. المهم النسب فقط: 60 / 30 / 10 تساوي 6 / 3 / 1. النوع الذي لا درجات له يُهمَل حتى تكون له درجة.",
+  "wkOff": "غير محدد: تُحتسب كل درجة بوزنها الخاص.",
+  "wkSet": "تحديد الأوزان",
+  "wkEdit": "تعديل الأوزان",
+  "wkClear": "إزالة الأوزان",
+  "wkSave": "حفظ الأوزان",
+  "wkLeftOut": "مُهمَلة (بلا نوع موزون): {{count}}",
+  "wkAria": "وزن {{kind}}",
+  "wkShare": "{{pct}}٪ من المادة",
+  "kind": {
+   "exam": "امتحان",
+   "test": "اختبار",
+   "quiz": "اختبار قصير",
+   "oral": "شفهي / مشاركة",
+   "homework": "واجب منزلي",
+   "project": "مشروع",
+   "other": "أخرى"
+  }
  },
  "zh": {
   "title": "你的学校体系",
@@ -157,6 +346,27 @@
   "open": "打开",
   "verif_official": "已对照官方文本核对",
   "verif_secondary": "尚未对照官方文本核对：请向学校确认",
-  "verif_convention": "常见惯例，并非官方规定"
+  "verif_convention": "常见惯例，并非官方规定",
+  "fKind": "类型",
+  "kindNone": "未设置",
+  "wkTitle": "按类型设置权重",
+  "wkBody": "每种类型的成绩在本课程中占多少。只有比例有意义：60 / 30 / 10 与 6 / 3 / 1 相同。尚无成绩的类型会被忽略，直到有成绩为止。",
+  "wkOff": "未设置：每个成绩按自己的权重计算。",
+  "wkSet": "设置权重",
+  "wkEdit": "编辑权重",
+  "wkClear": "移除权重",
+  "wkSave": "保存权重",
+  "wkLeftOut": "未计入（没有权重的类型）：{{count}}",
+  "wkAria": "{{kind}}的权重",
+  "wkShare": "占课程的 {{pct}}%",
+  "kind": {
+   "exam": "考试",
+   "test": "测验",
+   "quiz": "小测",
+   "oral": "口头 / 课堂表现",
+   "homework": "作业",
+   "project": "项目",
+   "other": "其他"
+  }
  }
 }

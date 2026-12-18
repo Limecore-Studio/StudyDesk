@@ -28,7 +28,7 @@ function Details({ system, lng }) {
     <div className="sys-detail">
       <div className={`sys-verif is-${v}`}>{t(`sys.verif_${v}`)}</div>
       <div className="sys-checked">{t('sys.checkedOn', { date: new Date(`${system.checkedOn}T12:00:00`).toLocaleDateString(lng, { dateStyle: 'medium' }) })}</div>
-      {system.conventionNote && <p className="sys-note">{system.conventionNote}</p>}
+      {Object.entries(system.conventionNotes ?? {}).map(([block, note]) => <p key={block} className="sys-note">{note}</p>)}
       {system.sources.length > 0 && (
         <details className="sys-sources">
           <summary>{t('sys.sources')}</summary>

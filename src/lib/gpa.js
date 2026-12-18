@@ -3,6 +3,7 @@
 // courses are handled here first; NCC follows in nexus-command-center#160.
 
 import { activeReport, overallReport, subjectReport } from './reportGrade.js';
+import { gradeByKind } from './gradeKinds.js';
 
 /**
  * US percentage → 4.0 grade points (standard letter-grade ladder).
@@ -58,10 +59,19 @@ export function calculateGPA(courses, mode = 'ib') {
 /**
  * Collapse a subject's multiple grade rows into one effective grade,
  * weighted by per-grade `weight`. If a subject has no grades, returns null.
+ *
+ * v2 (StudyDesk#412): with `kindWeights` (the course's weights by kind of
+ * grade) the course grade is the kind-weighted mean of the kinds' means
+ * (lib/gradeKinds.js); without them, or with no grade of a weighted kind, it
+ * is the plain weighted mean it always was.
  */
-export function subjectEffectiveGrade(grades) {
+export function subjectEffectiveGrade(grades, kindWeights = null) {
   const live = (grades || []).filter((g) => !g.deletedAt);
   if (live.length === 0) return null;
+  if (kindWeights) {
+    const k = gradeByKind(live, kindWeights);
+    if (k.used) return k.value;
+  }
   const totalW = live.reduce((s, g) => s + (Number(g.weight) || 0), 0);
   if (totalW === 0) {
     // Equal-weight fallback: simple mean.
@@ -98,7 +108,7 @@ export function overallAverage(subjects, grades, mode, scale) {
   const rows = Object.values(subjects)
     .filter((s) => !s.deletedAt)
     .map((s) => ({
-      report: subjectReport((grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt), report),
+      report: subjectReport((grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt), report, s.kindWeights),
       credits: gpaCredits(s.credits),
     }));
   return { ...overallReport(rows), report: true };
@@ -113,7 +123,7 @@ export function subjectsWithEffectiveGrades(subjects, grades) {
     .filter((s) => !s.deletedAt)
     .map((s) => {
       const own = (grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt);
-      const eff = subjectEffectiveGrade(own);
+      const eff = subjectEffectiveGrade(own, s.kindWeights);
       return eff == null
         ? null
         : { id: s.id, name: s.name, grade: eff, credits: gpaCredits(s.credits) };

@@ -96,3 +96,13 @@
 .gv2-w .wb-pct{white-space:normal;}
 /* Design spec: caps and letter-spacing are dropped for Arabic, Hindi and Chinese labels. */
 :is(:lang(ar),:lang(hi),:lang(zh)) :is(.gv2-avg-label,.gv2-term-label,.gv2-term-count,.gv2-detail-eyebrow,.gv2-ghead-label){letter-spacing:0;text-transform:none;}
+
+/* StudyDesk#412 — weights by kind of grade */
+.gv2-kw{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--border);}
+.gv2-kw-note{margin:4px 0;font-size:13px;line-height:1.45;color:var(--muted);}
+.gv2-kw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;}
+.gv2-kw-row input{width:88px;min-height:40px;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;font-size:15px;color:var(--text);text-align:end;}
+.gv2-kw-actions{display:flex;gap:8px;margin-top:8px;}
+.gv2-kw-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:14px;}
+.gv2-kw-list li{display:flex;justify-content:space-between;gap:12px;}
+.gv2-kind{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);}

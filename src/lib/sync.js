@@ -8,6 +8,7 @@
 //
 // All times stored as ISO strings. Soft-delete via deleted_at (never hard DELETE).
 
+import { cleanKind, cleanKindWeights } from './gradeKinds.js';
 import { supabase } from './supabase.js';
 import { selectAll } from './selectAll.js';
 import { pushStamp, recordPull } from './editStamp.js';
@@ -69,7 +70,7 @@ export async function recordAppOpen({ app, appVersion, platform, openedOn }) {
 
 // `insertOnly` (v1.18.1, StudyDesk#145) creates the row if the server lacks
 // it and leaves an existing row untouched; see setArchivedAt.
-export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, updatedAt }, { insertOnly = false } = {}) {
+export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, updatedAt }, { insertOnly = false } = {}) {
   const userId = await currentUserId();
   const row = {
     id,
@@ -94,11 +95,20 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     // preserve-on-undefined semantics as archived_at: callers that don't know
     // about it (e.g. NCC, the add-course path) won't clobber an existing value.
     ...(schoolYear !== undefined ? { school_year: schoolYear } : {}),
+    // v2 (StudyDesk#412) — weights by kind of grade, from
+    // 20261218_grade_kinds.sql. Same preserve-on-undefined rule; a server that
+    // does not have the column yet loses this field, not the row (below).
+    ...(kindWeights !== undefined ? { kind_weights: cleanKindWeights(kindWeights) } : {}),
     updated_at: pushStamp(updatedAt),
   };
-  const { error } = insertOnly
-    ? await supabase.from('subjects').upsert(row, { onConflict: 'id', ignoreDuplicates: true })
-    : await supabase.from('subjects').upsert(row);
+  const put = (r) => (insertOnly
+    ? supabase.from('subjects').upsert(r, { onConflict: 'id', ignoreDuplicates: true })
+    : supabase.from('subjects').upsert(r));
+  let { error } = await put(row);
+  if (error && error.code === 'PGRST204' && 'kind_weights' in row) {
+    const { kind_weights: _dropped, ...rest } = row;
+    ({ error } = await put(rest));
+  }
   if (error) throw error;
   return id;
 }
@@ -249,19 +259,22 @@ export async function deleteSubject(id) {
 
 // ── grades ───────────────────────────────────────────────────────────────────
 
-export async function upsertGrade({ id, subjectId, grade, weight, date, updatedAt }) {
+export async function upsertGrade({ id, subjectId, grade, weight, kind, date, updatedAt }) {
   if (!subjectId) throw new Error('subjectId is required (grade must reference a subject)');
   const userId = await currentUserId();
-  const { error } = await supabase.from('grades').upsert({
+  await upsertTolerant('grades', {
     id,
     user_id: userId,
     subject_id: subjectId,
     grade,
     weight: weight ?? 1,
+    // v2 (StudyDesk#412) — from 20261218_grade_kinds.sql. Sent only when the
+    // caller knows it (undefined keeps what the server has), and dropped for a
+    // server without the column rather than losing the grade.
+    ...(kind !== undefined ? { kind: cleanKind(kind) } : {}),
     date: date ?? todayISO(),
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['kind']);
   return id;
 }
 

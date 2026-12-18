@@ -30,6 +30,8 @@
 // NCC shows these grades too (nexus-command-center#160), so this file is the
 // one definition; NCC ports it with the same tests.
 
+import { kindPairs } from './gradeKinds.js';
+
 export const REPORT_METHODS = ['convertThenAverage', 'averageThenConvert'];
 
 /** DIA 15-point / German 1–6 with tendencies. */
@@ -147,16 +149,21 @@ const EPS = 1e-9;
  *   whole    the whole report grade, or null when `value` is exactly x.5
  *   between  [better, worse] whole grades when `value` is exactly x.5
  */
-export function subjectReport(grades, report) {
+export function subjectReport(grades, report, kindWeights = null) {
   const live = (grades || []).filter((g) => !g.deletedAt && finite(g.grade) !== null);
   if (!live.length || !report) return null;
-  const pairs = live.map((g) => [finite(g.grade), finite(g.weight) ?? 0]);
+  // v2 (StudyDesk#412): with kind weights, one pair per kind (that kind's mean,
+  // at the kind's weight) replaces one pair per grade row.
+  const byKind = kindWeights ? kindPairs(live, kindWeights) : null;
+  const pairs = byKind ?? live.map((g) => [finite(g.grade), finite(g.weight) ?? 0]);
   const fine = weightedMean(pairs);
 
   let value;
   if (report.method === 'averageThenConvert') {
     value = bandOf(fine, report);
   } else {
+    // Per kind, each kind's mean is converted to its whole grade first (a
+    // kind's mean is the value that counts, as a grade row is without kinds).
     value = weightedMean(pairs.map(([v, w]) => [bandOf(v, report), w]));
   }
   if (value === null) return null;

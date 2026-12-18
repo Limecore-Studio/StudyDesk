@@ -312,3 +312,29 @@ describe('applyRemotePull shape', () => {
     }
   });
 });
+
+describe('kinds of grades (StudyDesk#412)', () => {
+  it('a remote course brings its kind weights, cleaned; a remote grade its kind', () => {
+    const out = applyRemotePull(
+      { courses: {}, grades: [] },
+      remote({
+        subjects: [{ id: 's1', name: 'Maths', updated_at: LATE, kind_weights: { exam: 60, test: '40', bad: -1 } }],
+        grades: [{ id: 'g1', subject_id: 's1', grade: 8, weight: 1, kind: 'exam', updated_at: LATE }],
+      }),
+    );
+    expect(out.courses.s1.kindWeights).toEqual({ exam: 60, test: 40 });
+    expect(out.grades.find((g) => g.id === 'g1').kind).toBe('exam');
+  });
+
+  it('rows from before the migration (no columns) come out with null, not undefined junk', () => {
+    const out = applyRemotePull(
+      { courses: {}, grades: [] },
+      remote({
+        subjects: [{ id: 's1', name: 'Maths', updated_at: LATE }],
+        grades: [{ id: 'g1', subject_id: 's1', grade: 8, weight: 1, updated_at: LATE }],
+      }),
+    );
+    expect(out.courses.s1.kindWeights ?? null).toBeNull();
+    expect(out.grades.find((g) => g.id === 'g1').kind ?? null).toBeNull();
+  });
+});

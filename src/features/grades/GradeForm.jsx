@@ -18,10 +18,13 @@ import {
 } from '../../lib/gradeWeight.js';
 import { toLocalISO } from '../../lib/dates.js';
 import '../../i18n/gradesStrings.js';
+import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
 
 const ORDER = ['subjectId', 'grade', 'weight', 'pointsTotal', 'date'];
+// StudyDesk#412: shown when the school system (or the default list) has kinds.
+const NO_KIND = '';
 
-export default function GradeForm({ mode, scale, subjects, archivedSubjects = [], allGrades = [], initial, isEdit, onSave, onDelete, onClose }) {
+export default function GradeForm({ mode, scale, kindIds = [], subjects, archivedSubjects = [], allGrades = [], initial, isEdit, onSave, onDelete, onClose }) {
   const { t } = useTranslation();
   const everyCourse = [...subjects, ...archivedSubjects];
   const [wMode, setWMode] = useState(preferredWeightMode);
@@ -44,6 +47,7 @@ export default function GradeForm({ mode, scale, subjects, archivedSubjects = []
       return shown === null ? '1' : String(shown);
     })(),
     pointsTotal: String(DEFAULT_POINTS_TOTAL),
+    kind: initial.kind || NO_KIND,
     date: initial.date || toLocalISO(new Date()),
   }, validate);
   const { values: v, set, blur, errors } = form;
@@ -80,6 +84,7 @@ export default function GradeForm({ mode, scale, subjects, archivedSubjects = []
       subjectId: v.subjectId,
       grade: parseFloat(v.grade),
       weight: factor === null ? 1 : factor,
+      kind: v.kind || null,
       date: v.date || null,
     });
     return true;
@@ -109,6 +114,13 @@ export default function GradeForm({ mode, scale, subjects, archivedSubjects = []
       <TextField label={scale.steps ? t('gv2.orPoints') : gradeLabel}
         type="number" inputMode="decimal" step="0.01" min={scale.min} max={scale.max} placeholder={placeholder}
         value={v.grade} onChange={(x) => set('grade', x)} onBlur={() => blur('grade')} error={errors.grade} />
+      {kindIds.length > 0 && (
+        <ChipGroup label={t('sys.fKind')} value={v.kind}
+          options={[{ value: NO_KIND, label: t('sys.kindNone') },
+            ...(v.kind && !kindIds.includes(v.kind) ? [v.kind, ...kindIds] : kindIds)
+              .map((k) => ({ value: k, label: t(`sys.kind.${k}`, { defaultValue: k }) }))]}
+          onChange={(x) => set('kind', x)} />
+      )}
       <Segmented label={t('gv.fWeight')} value={wMode} onChange={switchMode}
         options={WEIGHT_MODES.map((m) => ({ value: m, label: t(`gv.wMode_${m}`) }))} />
       <TextField label={t(`gv.wMode_${wMode}`)} type="number" inputMode="decimal" step="0.05" min="0"
