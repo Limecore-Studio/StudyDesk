@@ -58,10 +58,32 @@
     ],
     "defaultWeights": null
   },
-  "diploma": null,
+  "diploma": {
+    "engine": "tariff",
+    "params": {
+      "maxEntries": 6,
+      "grades": [
+        "A*",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "points": {
+        "A*": 56,
+        "A": 48,
+        "B": 40,
+        "C": 32,
+        "D": 24,
+        "E": 16
+      }
+    }
+  },
   "verification": {
     "scale": "secondary",
-    "kinds": "convention"
+    "kinds": "convention",
+    "diploma": "official"
   },
   "sources": [
     {
@@ -70,14 +92,15 @@
       "publisher": "UCAS",
       "edition": "2026 tables (spreadsheet), sheet TARIFF POINTS",
       "url": "https://www.ucas.com/ucas-tariff-points",
-      "note": "A level A* 56, A 48, B 40, C 32, D 24, E 16 points. The grades A* to E and U (ungraded) are the A level grades used there; the 0-6 values this scale stores for them are StudyDesk's own, so that grades can be averaged.",
+      "note": "A level A* 56, A 48, B 40, C 32, D 24, E 16 points. The grades A* to E and U (ungraded) are the A level grades used there; the 0-6 values this scale stores for them are StudyDesk's own, so that grades can be averaged. Only A levels are covered by the calculator; AS levels and other qualifications are not.",
       "covers": [
-        "scale"
+        "scale",
+        "diploma"
       ],
       "sections": []
     }
   ],
   "conventionNotes": {
-    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind."
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades \u2192 the course \u2192 Weights by kind."
   }
 }

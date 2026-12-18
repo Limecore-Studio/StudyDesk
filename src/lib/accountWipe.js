@@ -18,6 +18,8 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-counters',
   // v1.24 (StudyDesk#352): official GPA figures (lib/gpaOfficialStore.js).
   'sd-gpa-official',
+  // v2 (StudyDesk#413): the final-result calculator's typed input.
+  'sd-diploma',
   // v1.22 (limecore#113): the once-a-day app_opens guard is this account's;
   // left behind, the next account's first open that day was never recorded.
   'studydesk.lastAppOpen',

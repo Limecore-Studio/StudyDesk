@@ -20,10 +20,63 @@
     ],
     "defaultWeights": null
   },
-  "diploma": null,
+  "diploma": {
+    "engine": "ib45",
+    "params": {
+      "subjects": 6,
+      "totalMax": 45,
+      "coreMatrix": {
+        "A": {
+          "A": 3,
+          "B": 3,
+          "C": 2,
+          "D": 2,
+          "E": null
+        },
+        "B": {
+          "A": 3,
+          "B": 2,
+          "C": 2,
+          "D": 1,
+          "E": null
+        },
+        "C": {
+          "A": 2,
+          "B": 2,
+          "C": 1,
+          "D": 0,
+          "E": null
+        },
+        "D": {
+          "A": 2,
+          "B": 1,
+          "C": 0,
+          "D": 0,
+          "E": null
+        },
+        "E": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null
+        }
+      },
+      "rules": {
+        "minTotal": 24,
+        "maxTwos": 3,
+        "maxThreesOrBelow": 4,
+        "hlMin": 12,
+        "hlCounted": 3,
+        "slMin": 9,
+        "slMin2": 5
+      }
+    }
+  },
   "verification": {
     "scale": "secondary",
-    "kinds": "convention"
+    "kinds": "convention",
+    "diploma": "secondary"
   },
   "sources": [
     {
@@ -32,14 +85,15 @@
       "publisher": "International Baccalaureate Organization",
       "edition": "page not dated",
       "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
-      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand.",
+      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand. The other passing conditions (no grade 1; fewer than three 2s; fewer than four grades of 3 or below; 12 points at HL, 9 at SL, 5 with two SL subjects; no E in TOK or the EE) and the TOK/EE points matrix are from school handbooks only. Check every one of them, and the D/D cell of the matrix, against the IB's own text before relying on the result.",
       "covers": [
-        "scale"
+        "scale",
+        "diploma"
       ],
       "sections": []
     }
   ],
   "conventionNotes": {
-    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind."
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades \u2192 the course \u2192 Weights by kind."
   }
 }

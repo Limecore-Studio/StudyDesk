@@ -1,0 +1,236 @@
+import { describe, it, expect } from 'vitest';
+import { getSystem, SYSTEMS } from '../index.js';
+import { engineFor, validateDiploma } from './index.js';
+import * as dia from './dia900.js';
+import * as ib from './ib45.js';
+import * as gpa from './gpa.js';
+import * as tariff from './tariff.js';
+
+const P = (id) => getSystem(id).diploma.params;
+
+describe('diploma blocks', () => {
+  it('every system with a calculator is sound and has an engine', () => {
+    for (const s of SYSTEMS) {
+      if (s.diploma) {
+        expect(validateDiploma(s.diploma)).toEqual([]);
+        expect(engineFor(s)).not.toBeNull();
+      }
+    }
+    expect(SYSTEMS.map((s) => [s.id, Boolean(s.diploma)])).toEqual([['dia', true], ['ib', true], ['alevel', true], ['us', true]]);
+  });
+  it('rejects a broken block', () => {
+    expect(validateDiploma({ engine: 'nope', params: {} })).not.toEqual([]);
+    expect(validateDiploma({ engine: 'tariff', params: { points: { A: 1 }, grades: ['A', 'B'] } })).not.toEqual([]);
+  });
+  it('the unconfirmed IB rules say so', () => {
+    expect(getSystem('ib').verification.diploma).toBe('secondary');
+    expect(getSystem('dia').verification.diploma).toBe('official');
+  });
+});
+
+describe('DIA 900 points (DIA-PO §6-7, Anlage 3-4)', () => {
+  const p = P('dia');
+  const course = (v, n = 4) => ({ halves: Array(n).fill(v) });
+  const nine = (v) => Array.from({ length: 9 }, () => course(v));
+  const exams = (vals, core = [true, true, true, false, false]) => vals.map((w, i) => ({ written: w, core: core[i] }));
+
+  it('top marks make 900 points and note 1,0', () => {
+    const r = dia.compute(p, { courses: nine(15), exams: exams([15, 15, 15, 15, 15]) });
+    expect(r.q.eI).toBe(600);
+    expect(r.a.eII).toBe(300);
+    expect(r.total).toBe(900);
+    expect(r.tenths).toBe(10);
+    expect(r.passed).toBe(true);
+  });
+
+  it('the pass line: five points throughout is 200 + 100 = 300 points, note 4,0', () => {
+    // 36 × 5 = 180 -> E I 200; five exams of 5 = 25 -> E II 100.
+    const r = dia.compute(p, { courses: nine(5), exams: exams([5, 5, 5, 5, 5]) });
+    expect([r.q.eI, r.a.eII, r.total, r.tenths, r.passed]).toEqual([200, 100, 300, 40, true]);
+  });
+
+  it('E I rounds n,5 up (Anlage 3 rule applied to 40/36)', () => {
+    // sum 181 -> 181 × 40 / 36 = 201.11 -> 201; sum 182 -> 202.22; sum 187 -> 207.78 -> 208
+    const mk = (sum) => {
+      const halves = Array(36).fill(5); let extra = sum - 180;
+      for (let i = 0; extra > 0; i++, extra--) halves[i] += 1;
+      return [{ halves }];
+    };
+    expect(dia.compute(p, { courses: mk(181), exams: [] }).q.eI).toBe(201);
+    expect(dia.compute(p, { courses: mk(187), exams: [] }).q.eI).toBe(208);
+    // exactly .5: 9 × 40 / 36 = 10 (no half); use a synthetic 8-year param to hit a tie
+    expect(dia.compute({ ...p, halfYears: 8, q: { ...p.q, factorNum: 5 } }, { courses: [{ halves: [1, 0, 0, 0, 0, 0, 0, 0] }], exams: [] }).q.eI).toBe(1); // 5/8 = .625
+    expect(dia.compute({ ...p, halfYears: 8, q: { ...p.q, factorNum: 5 } }, { courses: [{ halves: [1, 1, 0, 0, 0, 0, 0, 0] }], exams: [] }).q.eI).toBe(1); // 10/8 = 1.25
+  });
+
+  it('Block I fails on a zero, on fewer than 29 half-years of 5+, or on a sum under 180', () => {
+    const zero = dia.compute(p, { courses: [{ halves: [0, ...Array(35).fill(15)] }], exams: [] });
+    expect(zero.q.fulfilled).toBe(false);
+    expect(zero.q.checks.find((c) => c.id === 'noZero').ok).toBe(false);
+    const eight = dia.compute(p, { courses: [{ halves: [...Array(8).fill(4), ...Array(28).fill(15)] }], exams: [] });
+    expect(eight.q.checks.find((c) => c.id === 'minCount')).toMatchObject({ ok: false, have: 28 });
+    const seven = dia.compute(p, { courses: [{ halves: [...Array(7).fill(4), ...Array(29).fill(15)] }], exams: [] });
+    expect(seven.q.fulfilled).toBe(true);
+  });
+
+  it('stays undecided while half-years are missing, but fails early when it can no longer be met', () => {
+    const some = dia.compute(p, { courses: [course(10)], exams: [] });
+    expect(some.q.fulfilled).toBeNull();
+    expect(some.q.eI).toBeNull();
+    expect(some.q.eIProjected).toBe(Math.round(10 * 40)); // mean 10 -> 400
+    expect(dia.compute(p, { courses: [{ halves: Array(8).fill(3) }], exams: [] }).q.fulfilled).toBe(false);
+  });
+
+  it('Block II needs three exams of 5+ (one a core subject) and a sum of 25', () => {
+    const q = nine(15);
+    const ok = dia.compute(p, { courses: q, exams: exams([4, 4, 15, 15, 15]) }); // third is core
+    expect(ok.a.fulfilled).toBe(true);
+    const noCore = dia.compute(p, { courses: q, exams: exams([4, 4, 15, 15, 15], [false, false, false, false, false]) });
+    expect(noCore.a.checks.find((c) => c.id === 'coreExam').ok).toBe(false);
+    expect(noCore.a.fulfilled).toBe(false);
+    const two = dia.compute(p, { courses: q, exams: exams([4, 4, 4, 15, 15]) });
+    expect(two.a.checks.find((c) => c.id === 'minExams')).toMatchObject({ ok: false, have: 2 });
+    const lowSum = dia.compute(p, { courses: q, exams: exams([5, 5, 5, 5, 4]) }); // sum 24
+    expect(lowSum.a.checks.find((c) => c.id === 'minSum').ok).toBe(false);
+  });
+
+  it('written and oral combine 2:1, halves up', () => {
+    expect(dia.examResult({ written: 12, oral: 9 }, p)).toBe(11); // 33/3
+    expect(dia.examResult({ written: 10, oral: 11 }, p)).toBe(10); // 31/3 = 10.33
+    expect(dia.examResult({ written: 10, oral: 13 }, p)).toBe(11); // 33/3 = 11
+    expect(dia.examResult({ written: 14, oral: 12 }, p)).toBe(13); // 40/3 = 13.33
+    expect(dia.examResult({ written: 13, oral: 12 }, p)).toBe(13); // 38/3 = 12.67
+    expect(dia.examResult({ written: 9, oral: null }, p)).toBe(9);
+    expect(dia.examResult({ written: null, oral: 9 }, p)).toBeNull();
+  });
+
+  it('the note follows Anlage 4: truncated, not rounded; 823 is the 1,0 line; 300 is 4,0', () => {
+    expect(dia.noteTenths(900, p)).toBe(10);
+    expect(dia.noteTenths(823, p)).toBe(10);
+    expect(dia.noteTenths(822, p)).toBe(11);
+    expect(dia.noteTenths(805, p)).toBe(11);
+    expect(dia.noteTenths(804, p)).toBe(12);
+    expect(dia.noteTenths(301, p)).toBe(39);
+    expect(dia.noteTenths(300, p)).toBe(40);
+    expect(dia.minTotalFor(10, p)).toBe(823);
+    expect(dia.minTotalFor(40, p)).toBe(300);
+  });
+
+  it('says what the exams must reach once Block I is known', () => {
+    const r = dia.compute(p, { courses: nine(13), exams: [] }); // sum 468, E I = 520
+    expect(r.q.eI).toBe(520);
+    const t10 = r.targets.find((t) => t.tenths === 10);
+    // 823 - 520 = 303 -> E II 303 -> sum of five ceil(303/4) = 76 > 75: out of reach
+    expect(t10).toMatchObject({ minTotal: 823, needSum: 76, reachable: false });
+    const t20 = r.targets.find((t) => t.tenths === 20);
+    expect(t20.reachable).toBe(true);
+    expect(520 + 4 * t20.needSum).toBeGreaterThanOrEqual(t20.minTotal);
+    expect(520 + 4 * (t20.needSum - 1)).toBeLessThan(t20.minTotal);
+  });
+
+  it('no compensation between the blocks', () => {
+    // Block I fulfilled but exams fail: the total can still be high, the result is not passed.
+    const r = dia.compute(p, { courses: nine(15), exams: exams([4, 4, 4, 15, 15]) });
+    expect(r.a.fulfilled).toBe(false);
+    expect(r.passed).toBe(false);
+  });
+});
+
+describe('IB 45 points (rules NOT confirmed against the IB text)', () => {
+  const p = P('ib');
+  const subj = (grades, levels = ['HL', 'HL', 'HL', 'SL', 'SL', 'SL']) => grades.map((grade, i) => ({ level: levels[i], grade }));
+
+  it('totals the six subjects and the TOK/EE points', () => {
+    const r = ib.compute(p, { subjects: subj([7, 7, 7, 7, 7, 7]), tok: 'A', ee: 'A', cas: true });
+    expect([r.subjectPoints, r.core, r.total, r.passed]).toEqual([42, 3, 45, true]);
+  });
+  it('matrix spot checks', () => {
+    expect(ib.corePoints(p, 'A', 'B')).toBe(3);
+    expect(ib.corePoints(p, 'B', 'B')).toBe(2);
+    expect(ib.corePoints(p, 'C', 'C')).toBe(1);
+    expect(ib.corePoints(p, 'E', 'A')).toBeNull();
+    expect(ib.corePoints(p, null, 'A')).toBeNull();
+  });
+  it('fails below 24 points, on a 1, an E in the core, or three 2s', () => {
+    const base = { tok: 'C', ee: 'C', cas: true };
+    expect(ib.compute(p, { ...base, subjects: subj([4, 4, 4, 4, 4, 3]) }).rules.find((x) => x.id === 'minTotal').failing).toBe(false); // 23 + 1 = 24
+    expect(ib.compute(p, { ...base, subjects: subj([4, 4, 4, 4, 4, 2]) }).passed).toBe(false); // 22 + 1 = 23
+    expect(ib.compute(p, { ...base, subjects: subj([7, 7, 7, 7, 7, 1]) }).rules.find((x) => x.id === 'noGrade1').failing).toBe(true);
+    expect(ib.compute(p, { subjects: subj([6, 6, 6, 6, 6, 6]), tok: 'E', ee: 'A', cas: true }).passed).toBe(false);
+    expect(ib.compute(p, { ...base, subjects: subj([7, 7, 7, 2, 2, 2]) }).rules.find((x) => x.id === 'max2s').failing).toBe(true);
+  });
+  it('HL minimum is 12 (the three best HL when four are taken); SL 9, or 5 with two', () => {
+    const hl = ib.compute(p, { tok: 'A', ee: 'A', cas: true, subjects: subj([3, 3, 5, 7, 7, 7]) });
+    expect(hl.rules.find((x) => x.id === 'hlMin').failing).toBe(true); // 11
+    const four = ib.compute(p, { tok: 'A', ee: 'A', cas: true, subjects: subj([2, 4, 4, 4, 7, 7], ['HL', 'HL', 'HL', 'HL', 'SL', 'SL']) });
+    expect(four.rules.find((x) => x.id === 'hlMin').failing).toBe(false); // top three: 12
+    expect(four.rules.find((x) => x.id === 'slMin').failing).toBe(false); // two SL: 14 ≥ 5
+  });
+  it('is undecided, not passed, until CAS is confirmed and everything is entered', () => {
+    expect(ib.compute(p, { subjects: subj([7, 7, 7, 7, 7, 7]), tok: 'A', ee: 'A', cas: false }).passed).toBeNull();
+    expect(ib.compute(p, ib.defaultInput()).passed).toBeNull();
+  });
+});
+
+describe('US GPA (convention)', () => {
+  const p = P('us');
+  const courses = [
+    { id: 'a', name: 'Maths', credits: 1, percent: 95 },
+    { id: 'b', name: 'History', credits: 0.5, percent: 85 },
+    { id: 'c', name: 'Art', credits: 0.5, percent: 40 },
+  ];
+  it('weights by credits, same ladder as the app', () => {
+    const r = gpa.compute(p, gpa.defaultInput(), courses);
+    // (4.0 × 1 + 3.0 × .5 + 0 × .5) / 2 = 2.75
+    expect(r.unweighted).toBeCloseTo(2.75, 10);
+    expect(r.weighted).toBeCloseTo(2.75, 10);
+    expect(r.credits).toBe(2);
+  });
+  it('honors and AP add to a passing grade only', () => {
+    const r = gpa.compute(p, { levels: { a: 'ap', b: 'honors', c: 'ap' } }, courses);
+    // (5.0 × 1 + 3.5 × .5 + 0 × .5) / 2 = 3.375
+    expect(r.weighted).toBeCloseTo(3.375, 10);
+    expect(r.unweighted).toBeCloseTo(2.75, 10);
+  });
+  it('has no GPA without credits', () => {
+    expect(gpa.compute(p, gpa.defaultInput(), []).unweighted).toBeNull();
+    expect(gpa.compute(p, gpa.defaultInput(), [{ id: 'x', credits: 0, percent: 90 }]).unweighted).toBeNull();
+  });
+  it('matches the ladder lib/gpa.js uses', async () => {
+    const { calculateGPA } = await import('../../lib/gpa.js');
+    for (const percent of [100, 93, 92, 90, 87, 83, 80, 77, 73, 70, 67, 66, 60, 59, 0]) {
+      expect(gpa.pointsFor(percent, p)).toBe(calculateGPA([{ grade: percent, credits: 1 }], 'us'));
+    }
+  });
+});
+
+describe('UCAS tariff', () => {
+  const p = P('alevel');
+  it('adds the published points', () => {
+    const r = tariff.compute(p, { entries: [{ grade: 'A*' }, { grade: 'A' }, { grade: 'B' }] });
+    expect(r.total).toBe(56 + 48 + 40);
+    expect(r.count).toBe(3);
+  });
+  it('ignores unknown grades and caps the list', () => {
+    expect(tariff.compute(p, { entries: [{ grade: 'Z' }, { grade: 'E' }] }).total).toBe(16);
+    expect(tariff.compute(p, { entries: Array(9).fill({ grade: 'A' }) }).count).toBe(6);
+  });
+});
+
+describe('strings', () => {
+  it('every key the calculator sheet asks for exists in English', async () => {
+    const { readFileSync } = await import('node:fs');
+    const en = JSON.parse(readFileSync(new URL('../../i18n/diplomaStrings.json', import.meta.url), 'utf8')).en;
+    const src = readFileSync(new URL('../../features/systems/DiplomaSheet.jsx', import.meta.url), 'utf8');
+    const get = (path) => path.split('.').reduce((o, k) => o?.[k], en);
+    const literal = [...src.matchAll(/t\('dip\.([a-zA-Z.]+)'/g)].map((m) => m[1]);
+    for (const key of literal) expect(get(key), key).toBeTypeOf('string');
+    // the keys built at run time
+    for (const c of ['noZero', 'minCount', 'minSumQ', 'minExams', 'coreExam', 'minSumA']) expect(get(`dia.ck.${c}`), c).toBeTypeOf('string');
+    for (const r of ['cas', 'minTotal', 'noGrade1', 'max2s', 'max3', 'coreE', 'hlMin', 'slMin']) expect(get(`ib.rule.${r}`), r).toBeTypeOf('string');
+    for (const x of ['ok', 'fail', 'open']) expect(get(`st.${x}`)).toBeTypeOf('string');
+    for (const x of ['passed', 'failed', 'open']) expect(get(`res.${x}`)).toBeTypeOf('string');
+    for (const x of ['vOfficial', 'vSecondary', 'vConvention']) expect(get(x)).toBeTypeOf('string');
+    for (const x of ['regular', 'honors', 'ap']) expect(get(`us.${x}`)).toBeTypeOf('string');
+  });
+});

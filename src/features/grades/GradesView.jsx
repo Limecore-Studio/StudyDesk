@@ -26,8 +26,10 @@ import ArchiveTermModal from './ArchiveTermModal.jsx';
 import PeriodHistory from './PeriodHistory.jsx';
 import GradeForm from './GradeForm.jsx';
 import KindWeights from './KindWeights.jsx';
+import DiplomaSheet from '../systems/DiplomaSheet.jsx';
 import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
 import { getSystem } from '../../systems/index.js';
+import { engineFor } from '../../systems/diploma/index.js';
 import { KIND_IDS, effectiveWeights } from '../../lib/gradeKinds.js';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
@@ -138,6 +140,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   const [showPastCourse, setShowPastCourse] = useState(false);
   const [showArchiveTerm, setShowArchiveTerm] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showDiploma, setShowDiploma] = useState(false);
 
   function onAddClick(subjectId) {
     if (allSubjects.length === 0) {
@@ -350,7 +353,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
 
   // StudyDesk#412 — the kinds on offer: the school system's, else the shared
   // vocabulary.
-  const kindIds = getSystem(state.schoolSystem?.id)?.kinds?.ids ?? KIND_IDS;
+  const chosenSystem = getSystem(state.schoolSystem?.id);
+  const diplomaSystem = engineFor(chosenSystem) ? chosenSystem : null;
+  const kindIds = chosenSystem?.kinds?.ids ?? KIND_IDS;
   function saveKindWeights(course, weights) {
     dispatch({ type: 'SET_COURSE_KIND_WEIGHTS', id: course.id, weights });
     if (session) {
@@ -493,12 +498,13 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </div>
       ))}
 
-      {(archivedSubjects.length > 0) && (
+      {(archivedSubjects.length > 0 || diplomaSystem) && (
         <div className="gv2-foot">
-          <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>
-          <button type="button" className="kit-btn kit-btn--text" aria-expanded={showArchived} onClick={() => setShowArchived((x) => !x)}>
+          {diplomaSystem && <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowDiploma(true)}>{t('dip.title')}</button>}
+          {archivedSubjects.length > 0 && <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>}
+          {archivedSubjects.length > 0 && <button type="button" className="kit-btn kit-btn--text" aria-expanded={showArchived} onClick={() => setShowArchived((x) => !x)}>
             {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
-          </button>
+          </button>}
         </div>
       )}
 
@@ -538,6 +544,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           actions={<button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(false)}>{t('common.close')}</button>}>
           <PeriodHistory courses={state.courses} grades={grades} mode={mode} scale={scale} />
         </Sheet>
+      )}
+
+      {showDiploma && diplomaSystem && (
+        <DiplomaSheet system={diplomaSystem} courses={mode === 'us' ? subjectsWithEffectiveGrades(state.courses, grades) : []} onClose={() => setShowDiploma(false)} />
       )}
 
       {showPastCourse && (
