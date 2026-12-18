@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, KIND_IDS } from './gradeKinds.js';
+import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, KIND_IDS } from './gradeKinds.js';
 import { subjectEffectiveGrade, subjectsWithEffectiveGrades } from './gpa.js';
 import { subjectReport, DE15_REPORT } from './reportGrade.js';
 import { reducer, INITIAL } from './appReducer.js';
@@ -117,5 +117,22 @@ describe('reducer', () => {
   it('EDIT_COURSE keeps the weights', () => {
     const s = reducer(base, { type: 'SET_COURSE_KIND_WEIGHTS', id: 'c', weights: { exam: 1 } });
     expect(reducer(s, { type: 'EDIT_COURSE', id: 'c', name: 'Maths', color: '#fff' }).courses.c.kindWeights).toEqual({ exam: 1 });
+  });
+});
+
+describe('effectiveWeights', () => {
+  it('is the grade’s own weight without kind weights', () => {
+    expect(effectiveWeights([g(8, 'exam', 2), g(6, null, 1)], null)).toEqual([
+      { id: '8exam', weight: 2 }, { id: '6null', weight: 1 },
+    ]);
+  });
+  it('splits a kind’s share over its grades, and gives left-out grades 0', () => {
+    const w = effectiveWeights([g(8, 'exam', 3), g(10, 'exam', 1), g(6, 'test'), g(2, null)], { exam: 60, test: 40 });
+    const by = Object.fromEntries(w.map((x) => [x.id, x.weight]));
+    expect(by['8exam']).toBeCloseTo(0.45, 10);
+    expect(by['10exam']).toBeCloseTo(0.15, 10);
+    expect(by['6test']).toBeCloseTo(0.4, 10);
+    expect(by['2null']).toBe(0);
+    expect(w.reduce((s, x) => s + x.weight, 0)).toBeCloseTo(1, 10);
   });
 });

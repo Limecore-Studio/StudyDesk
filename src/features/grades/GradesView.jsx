@@ -28,7 +28,7 @@ import GradeForm from './GradeForm.jsx';
 import KindWeights from './KindWeights.jsx';
 import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
 import { getSystem } from '../../systems/index.js';
-import { KIND_IDS } from '../../lib/gradeKinds.js';
+import { KIND_IDS, effectiveWeights } from '../../lib/gradeKinds.js';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
 import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
@@ -324,6 +324,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   function gradeRows(s, own) {
     const sorted = [...own].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (!sorted.length) return <div className="gv2-none">{t('gv.noGradesCourse')}</div>;
+    const weighed = effectiveWeights(own, s.kindWeights);
     return (
       <div className="gv2-grows">
         {sorted.map((g) => {
@@ -336,9 +337,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
               editLabel={t('common.edit')} deleteLabel={t('common.delete')}>
               <span className="gv2-g">{label ?? fmtNum(g.grade, 2)}{label && <small>{fmtNum(g.grade, 2)}</small>}</span>
               <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>
-                <WeightBlocks items={own} activeId={g.id} compact />
+                {(weighed.find((w) => w.id === g.id)?.weight ?? 0) > 0 && <WeightBlocks items={weighed} activeId={g.id} compact />}
               </span>
-              {g.kind && <span className="gv2-kind">{t(`sys.kind.${g.kind}`, { defaultValue: g.kind })}</span>}
+              <span className="gv2-kind">{g.kind ? t(`sys.kind.${g.kind}`, { defaultValue: g.kind }) : ''}</span>
               <span className="gv2-date">{date}</span>
             </ListRow>
           );

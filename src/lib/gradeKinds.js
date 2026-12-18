@@ -118,3 +118,30 @@ export function kindPairs(grades, kindWeights, valueOf = (v) => v) {
   if (!groups.size) return null;
   return [...groups].map(([k, pairs]) => [valueOf(mean(pairs)), weights[k]]);
 }
+
+/**
+ * What each grade really counts for, as {id, weight} for the share-of-course
+ * readout. Without usable kind weights that is the grade's own weight. With
+ * them, a grade's weight is its kind's share, split over the kind's grades by
+ * their own weights; a grade with no counted kind weighs 0 (it is left out).
+ */
+export function effectiveWeights(grades, kindWeights) {
+  const live = (grades || []).filter((g) => !g.deletedAt);
+  const r = gradeByKind(live, kindWeights);
+  if (!r.used) return live.map((g) => ({ id: g.id, weight: finite(g.weight) ?? 0 }));
+  const share = new Map(r.byKind.map((k) => [k.kind, k.share]));
+  const sums = new Map();
+  const counts = new Map();
+  for (const g of live) {
+    const k = cleanKind(g.kind);
+    if (!share.has(k)) continue;
+    sums.set(k, (sums.get(k) ?? 0) + (finite(g.weight) ?? 0));
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  return live.map((g) => {
+    const k = cleanKind(g.kind);
+    if (!share.has(k)) return { id: g.id, weight: 0 };
+    const own = finite(g.weight) ?? 0;
+    return { id: g.id, weight: sums.get(k) > 0 ? (share.get(k) * own) / sums.get(k) : share.get(k) / counts.get(k) };
+  });
+}

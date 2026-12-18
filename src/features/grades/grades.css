@@ -68,7 +68,7 @@
 .gv2-ghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0;}
 .gv2-ghead-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex:1;}
 .gv2-grows{display:flex;flex-direction:column;}
-.gv2-grows .kit-row-main{min-height:56px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;}
+.gv2-grows .kit-row-main{min-height:56px;display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px;}
 .gv2-g{font-family:var(--font-display);font-size:20px;font-variant-numeric:lining-nums;direction:ltr;unicode-bidi:isolate;}
 .gv2-g small{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-inline-start:4px;}
 .gv2-w{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--muted);}
