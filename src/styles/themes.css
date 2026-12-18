@@ -1,5 +1,5 @@
-/* ── Paid alternate themes (v1.11) ─────────────────────────────────────────
-   Two supporter themes, implemented as additive token scopes over the same
+/* ── Character themes (v1.11; free for everyone since v2) ─────────────────────────────────────────
+   Two character themes, implemented as additive token scopes over the same
    custom-property names the free cream theme defines on bare `:root` in
    base.css. Component stylesheets are not edited to add a theme selector
    unless they carry a signature element that no token can express — those
@@ -432,9 +432,8 @@ html[data-theme="slate"] :where(.course-card, .exam-card) {
   text-transform: uppercase;
   color: var(--muted2);
 }
-/* The character/darkness line. Sits under the PAID group specifically — the
-   whole point is that a supporter reads it next to the thing they bought, not
-   buried in a changelog. */
+/* The character/darkness line. Sits under the character group so it is read
+   next to the thing it is about, not buried in a changelog. */
 .theme-character-note {
   margin-top: 10px;
   font-size: 12px;
@@ -452,7 +451,6 @@ html[data-theme="slate"] :where(.course-card, .exam-card) {
   font-weight: 600;
   line-height: 1.2;
 }
-.theme-option-lock { flex-shrink: 0; color: var(--muted2); }
 .theme-locked-note {
   margin-top: 10px;
   font-size: 12px;
@@ -880,7 +878,7 @@ html[data-theme="stacks"] .btn-outline {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Notebook geometry, desktop tier — the two paid themes
+   Notebook geometry, desktop tier — the two character themes
    Here rather than in notebook.css because these are theme facts, and
    notebook.css carries no theme selector by design (§8, §10). A single
    `:root` override at this breakpoint would flatten both of the departures

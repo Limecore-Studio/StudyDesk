@@ -6,7 +6,6 @@
 // feed's ICS address is a private capability URL whose poll then imported the
 // previous account's deadlines into the next one.
 import * as outbox from './outbox.js';
-import { clearEntitlement } from './entitlement.js';
 import { clearAvatarCache } from './profile.js';
 import { markLocalDataReplaced } from './deviceOwner.js';
 import { clearAiSettings } from './aiKey.js';
@@ -26,11 +25,14 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-error-reports',
   // v1.24 (StudyDesk#365): holidays and breaks (lib/breakStore.js).
   'sd-breaks',
+  // v2 (StudyDesk#418): the supporter perks are gone and nothing writes the
+  // cached entitlement any more, but a device that updates from an older
+  // version still holds one. It is cleared on the next sign-out like the rest.
+  'studydesk.entitlement',
 ];
 
 export function wipeAccountLocalData() {
   outbox.clear();
-  clearEntitlement();
   clearAvatarCache();
   // v1.22 (limecore#122): the AI key is this person's, and so is the consent
   // it carries (RESET_AFTER_SIGNOUT turns the switch off).
