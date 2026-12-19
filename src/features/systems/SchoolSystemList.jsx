@@ -37,8 +37,9 @@ function Details({ system, lng }) {
               <li key={s.id}>
                 <span className="sys-src-title">{s.title}</span>
                 <span className="sys-src-meta">{s.publisher} · {s.edition}</span>
+                {s.sections?.length > 0 && <span className="sys-src-meta">{s.sections.join('; ')}</span>}
                 {s.note && <span className="sys-src-meta">{s.note}</span>}
-                <a href={s.url} target="_blank" rel="noopener noreferrer">{t('sys.open')}</a>
+                {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer">{t('sys.open')}</a>}
               </li>
             ))}
           </ul>

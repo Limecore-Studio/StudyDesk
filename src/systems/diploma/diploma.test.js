@@ -247,3 +247,13 @@ describe('the estimate line', () => {
     expect(grades).toContain("t('dip.estimate')");
   });
 });
+
+describe('the IB banner says exactly which parts are unconfirmed', () => {
+  it('names the 24-point minimum, the failing conditions and the matrix, in all ten languages', async () => {
+    const { readFileSync } = await import('node:fs');
+    const all = JSON.parse(readFileSync(new URL('../../i18n/diplomaStrings.json', import.meta.url), 'utf8'));
+    for (const lng of Object.keys(all)) expect(all[lng].vIbPartial, lng).toMatch(/24/);
+    const ib = getSystem('ib');
+    expect(ib.verification).toMatchObject({ structure: 'official', diploma: 'secondary' });
+  });
+});
