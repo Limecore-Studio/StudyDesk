@@ -86,7 +86,8 @@
       "total": "{{points}} UCAS Tariff points",
       "note": "A levels only; AS and other qualifications are not counted."
     },
-    "estimate": "This is an estimate. StudyDesk does not promise any grades."
+    "estimate": "This is an estimate. StudyDesk does not promise any grades.",
+    "vIbPartial": "Confirmed in the IB’s official regulations: six subjects plus the core (Extended Essay, Theory of Knowledge, CAS). Not confirmed yet: the 24-point minimum, the failing conditions and the Theory of Knowledge/Extended Essay points matrix. They come from school handbooks, so check them before relying on the result."
   },
   "de": {
     "title": "Endergebnis",
@@ -175,7 +176,8 @@
       "total": "{{points}} UCAS-Tariff-Punkte",
       "note": "Nur A-Levels; AS und andere Abschlüsse zählen nicht."
     },
-    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten."
+    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten.",
+    "vIbPartial": "Bestätigt in den offiziellen IB-Regelungen: sechs Fächer plus Kern (Extended Essay, Theory of Knowledge, CAS). Noch nicht bestätigt: die Mindestpunktzahl von 24, die Bedingungen für Nichtbestehen und die Punktematrix für Theory of Knowledge/Extended Essay. Sie stammen aus Schulhandbüchern, prüfe sie also, bevor du dich auf das Ergebnis verlässt."
   },
   "fi": {
     "title": "Loppitulos",
@@ -264,7 +266,8 @@
       "total": "{{points}} UCAS Tariff -pistettä",
       "note": "Vain A-levelit; AS-kokeita ja muita tutkintoja ei lasketa."
     },
-    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja."
+    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja.",
+    "vIbPartial": "Vahvistettu IB:n virallisissa säännöissä: kuusi ainetta ja ydin (Extended Essay, Theory of Knowledge, CAS). Ei vielä vahvistettu: 24 pisteen vähimmäisraja, hylkäysehdot ja Theory of Knowledge/Extended Essay -pistetaulukko. Ne ovat koulujen oppaista, joten tarkista ne ennen kuin luotat tulokseen."
   },
   "fr": {
     "title": "Résultat final",
@@ -353,7 +356,8 @@
       "total": "{{points}} points du Tariff UCAS",
       "note": "A levels uniquement ; les AS et autres qualifications ne sont pas comptés."
     },
-    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note."
+    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note.",
+    "vIbPartial": "Confirmé dans les règlements officiels de l’IB : six matières plus le tronc commun (Extended Essay, Theory of Knowledge, CAS). Pas encore confirmé : le minimum de 24 points, les conditions d’échec et la grille de points Theory of Knowledge/Extended Essay. Elles viennent de guides d’établissements ; vérifie-les avant de te fier au résultat."
   },
   "es": {
     "title": "Resultado final",
@@ -442,7 +446,8 @@
       "total": "{{points}} puntos del Tariff UCAS",
       "note": "Solo A levels; los AS y otras titulaciones no cuentan."
     },
-    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota."
+    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota.",
+    "vIbPartial": "Confirmado en el reglamento oficial del IB: seis asignaturas más el núcleo (Extended Essay, Theory of Knowledge, CAS). Aún sin confirmar: el mínimo de 24 puntos, las condiciones de suspenso y la matriz de puntos de Theory of Knowledge/Extended Essay. Proceden de guías de colegios, así que compruébalas antes de fiarte del resultado."
   },
   "pt": {
     "title": "Resultado final",
@@ -531,7 +536,8 @@
       "total": "{{points}} pontos do Tariff UCAS",
       "note": "Apenas A levels; AS e outras qualificações não contam."
     },
-    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota."
+    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota.",
+    "vIbPartial": "Confirmado nos regulamentos oficiais do IB: seis disciplinas mais o núcleo (Extended Essay, Theory of Knowledge, CAS). Ainda não confirmado: o mínimo de 24 pontos, as condições de reprovação e a matriz de pontos de Theory of Knowledge/Extended Essay. Vêm de manuais de escolas, por isso confirma-as antes de confiar no resultado."
   },
   "id": {
     "title": "Hasil akhir",
@@ -620,7 +626,8 @@
       "total": "{{points}} poin UCAS Tariff",
       "note": "Hanya A level; AS dan kualifikasi lain tidak dihitung."
     },
-    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun."
+    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun.",
+    "vIbPartial": "Dikonfirmasi dalam peraturan resmi IB: enam mata pelajaran ditambah inti (Extended Essay, Theory of Knowledge, CAS). Belum dikonfirmasi: batas minimum 24 poin, syarat tidak lulus, dan matriks poin Theory of Knowledge/Extended Essay. Semuanya berasal dari panduan sekolah, jadi periksa dulu sebelum mengandalkan hasilnya."
   },
   "hi": {
     "title": "अंतिम परिणाम",
@@ -709,7 +716,8 @@
       "total": "{{points}} UCAS टैरिफ़ अंक",
       "note": "केवल A level; AS और अन्य योग्यताएँ नहीं गिनी जातीं।"
     },
-    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।"
+    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।",
+    "vIbPartial": "IB के आधिकारिक नियमों में पुष्टि हुई: छह विषय और कोर (Extended Essay, Theory of Knowledge, CAS)। अभी पुष्टि नहीं हुई: 24 अंकों की न्यूनतम सीमा, अनुत्तीर्ण होने की शर्तें और Theory of Knowledge/Extended Essay की अंक-तालिका। ये स्कूलों की पुस्तिकाओं से हैं, इसलिए नतीजे पर भरोसा करने से पहले इन्हें जाँच लें।"
   },
   "ar": {
     "title": "النتيجة النهائية",
@@ -798,7 +806,8 @@
       "total": "{{points}} نقطة في تعرفة UCAS",
       "note": "A levels فقط؛ لا تُحتسب AS والمؤهلات الأخرى."
     },
-    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات."
+    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات.",
+    "vIbPartial": "تأكد في لوائح IB الرسمية: ست مواد إضافة إلى النواة (Extended Essay وTheory of Knowledge وCAS). لم يتأكد بعد: الحد الأدنى 24 نقطة وشروط الرسوب ومصفوفة نقاط Theory of Knowledge/Extended Essay. مصدرها أدلة المدارس، فتحقق منها قبل الاعتماد على النتيجة."
   },
   "zh": {
     "title": "最终成绩",
@@ -887,6 +896,7 @@
       "total": "{{points}} UCAS Tariff 分",
       "note": "仅限 A level；AS 及其他资格不计入。"
     },
-    "estimate": "这只是估算。StudyDesk 不保证任何成绩。"
+    "estimate": "这只是估算。StudyDesk 不保证任何成绩。",
+    "vIbPartial": "IB 官方规定已确认：六门科目加核心部分（Extended Essay、Theory of Knowledge、CAS）。尚未确认：24 分的最低要求、不合格条件，以及 Theory of Knowledge/Extended Essay 的得分矩阵。这些来自学校手册，请在依赖结果之前自行核对。"
   }
 }
