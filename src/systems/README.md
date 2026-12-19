@@ -17,13 +17,14 @@ A definition holds:
   weights **only if an official rule sets them** (else `null`).
 - `diploma`: the final-diploma calculator (StudyDesk#413); `null` until then.
 - `verification`: per block, `official`, `secondary` or `convention`.
-  - `official`: read in the official document, cited in `sources`.
+  - `official`: read in the official document, cited in `sources`. A block may be named for a part of a system
+    (IB has `structure`, read in the general regulations, next to `scale` and `diploma`).
   - `secondary`: only confirmed by non-official pages; check it by hand
     before relying on it.
   - `convention`: no official rule exists; say what it rests on in
     `conventionNotes.<block>`.
 - `sources`: for each, `title`, `publisher`, `edition` (which version of the
-  document), `url` (https), `covers`, optionally `sections` and `note`.
+  document), `url` (https; `null` only with a `note` saying why, e.g. a copy the owner saved), `covers`, optionally `sections` and `note`.
 
 Never put a rule in a definition that cannot be traced to a source or marked
 as a convention.

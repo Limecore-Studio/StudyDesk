@@ -119,7 +119,8 @@ export function validateSystem(def) {
     need(typeof s.title === 'string' && s.title, `source ${s.id}: title`);
     need(typeof s.publisher === 'string' && s.publisher, `source ${s.id}: publisher`);
     need(typeof s.edition === 'string' && s.edition, `source ${s.id}: edition (which version of the document)`);
-    need(/^https:\/\//.test(s.url ?? ''), `source ${s.id}: url must be https`);
+    // A source read from a saved copy may have no public address; it then says so in `note`.
+    need(s.url == null ? typeof s.note === 'string' && s.note.length > 20 : /^https:\/\//.test(s.url), `source ${s.id}: url must be https (or null with a note saying why)`);
     need(Array.isArray(s.covers) && s.covers.length > 0, `source ${s.id}: covers`);
   }
   const kinds = def.kinds;
@@ -131,6 +132,7 @@ export function validateSystem(def) {
     need(w && Object.keys(w).every((k) => kinds.ids.includes(k)), 'kinds.defaultWeights must be positive weights for kinds the system offers');
     need(v?.kinds !== 'convention', 'default weights are a rule: they need a source, not a convention');
   }
+  for (const [k, val] of Object.entries(v ?? {})) need(VERIFICATION.includes(val), `verification.${k} must be one of ${VERIFICATION.join(', ')}`);
   const blocks = Object.entries(v ?? {});
   if (blocks.some(([, b]) => b !== 'convention')) need((sources ?? []).length > 0, 'a block that is not a convention must cite a source');
   for (const [block, b] of blocks) {
