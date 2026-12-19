@@ -446,6 +446,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
             </div>
           )}
         </div>
+        {hasGrades && <p className="gv2-estimate">{t('dip.estimate')}</p>}
         <div className="gv2-summary-row">
           <button type="button" className="gv2-summary" aria-label={t('gv2.summaryAria', { summary })}
             onClick={() => openSettingsPage(dispatch, 'grades')}>

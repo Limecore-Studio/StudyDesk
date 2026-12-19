@@ -230,7 +230,20 @@ describe('strings', () => {
     for (const r of ['cas', 'minTotal', 'noGrade1', 'max2s', 'max3', 'coreE', 'hlMin', 'slMin']) expect(get(`ib.rule.${r}`), r).toBeTypeOf('string');
     for (const x of ['ok', 'fail', 'open']) expect(get(`st.${x}`)).toBeTypeOf('string');
     for (const x of ['passed', 'failed', 'open']) expect(get(`res.${x}`)).toBeTypeOf('string');
-    for (const x of ['vOfficial', 'vSecondary', 'vConvention']) expect(get(x)).toBeTypeOf('string');
+    for (const x of ['vOfficial', 'vSecondary', 'vConvention', 'estimate']) expect(get(x)).toBeTypeOf('string');
     for (const x of ['regular', 'honors', 'ap']) expect(get(`us.${x}`)).toBeTypeOf('string');
+  });
+});
+
+describe('the estimate line', () => {
+  it('is shown on every calculator and in all ten languages', async () => {
+    const { readFileSync } = await import('node:fs');
+    const all = JSON.parse(readFileSync(new URL('../../i18n/diplomaStrings.json', import.meta.url), 'utf8'));
+    expect(Object.keys(all)).toHaveLength(10);
+    for (const lng of Object.keys(all)) expect(all[lng].estimate, lng).toMatch(/StudyDesk/);
+    const sheet = readFileSync(new URL('../../features/systems/DiplomaSheet.jsx', import.meta.url), 'utf8');
+    expect(sheet).toContain("t('dip.estimate')"); // above the body, so it applies to every engine
+    const grades = readFileSync(new URL('../../features/grades/GradesView.jsx', import.meta.url), 'utf8');
+    expect(grades).toContain("t('dip.estimate')");
   });
 });
