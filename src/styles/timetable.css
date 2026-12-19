@@ -404,3 +404,18 @@
 .tt-terms-row .kit-ic { flex-shrink: 0; color: var(--muted); }
 .tt-terms-row-label + .kit-ic { margin-inline-start: auto; }
 .tt-empty .btn { margin-top: 10px; }
+
+/* StudyDesk#414 — the import sheet */
+.tti{display:flex;flex-direction:column;gap:10px;}
+.tti-note{font-size:13px;color:var(--muted);margin:0;}
+.tti-err{font-size:14px;color:#b91c1c;margin:0;}
+.tti-found{font-size:15px;margin:4px 0 0;}
+.tti-lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);}
+.tti-row{display:flex;gap:8px;}
+.tti .tti-in{flex:1;width:auto;min-width:0;min-height:40px;padding:4px 8px;border:1px solid var(--border,rgba(127,127,127,.4));border-radius:8px;background:transparent;color:inherit;font:inherit;}
+.tti-file{align-self:flex-start;cursor:pointer;}
+.tti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow:auto;}
+.tti-list li{display:flex;gap:8px;align-items:baseline;font-size:14px;flex-wrap:wrap;}
+.tti-day{font-family:var(--font-mono);font-size:12px;width:36px;color:var(--muted);}
+.tti-time{font-family:var(--font-mono);font-size:12px;white-space:nowrap;}
+.tti-tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
