@@ -70,6 +70,23 @@
         "hlCounted": 3,
         "slMin": 9,
         "slMin2": 5
+      },
+      "structure": {
+        "note": "Hints for a future subject-group check; the calculator does not enforce them.",
+        "groups": [
+          "languageLiterature",
+          "languageAcquisition",
+          "individualsSocieties",
+          "sciences",
+          "mathematics"
+        ],
+        "atLeastOneOfEach": true,
+        "twoLanguageLiteratureMayReplaceAcquisition": true,
+        "interdisciplinaryCountsForTwoGroups": true
+      },
+      "bilingual": {
+        "note": "Not computed: needs the language of each subject.",
+        "minGrade": 3
       }
     }
   },
