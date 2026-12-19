@@ -83,6 +83,110 @@ describe('lessons from an iCalendar export', () => {
   });
 });
 
+// StudyDesk#428: a year-long feed with periods (jaksot) and holidays.
+describe('a school-year feed (StudyDesk#428)', () => {
+  const start = (n) => { const d = new Date(2026, 7, 17 + 7 * n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // week index -> jakso: breaks at 7 (autumn), 15-16 (Christmas), 24 (winter).
+  const JAKSOS = [[0, 6], [8, 14], [17, 23], [25, 31]];
+  const yearFeed = () => {
+    const events = [];
+    JAKSOS.forEach(([from, to], j) => {
+      for (let w = from; w <= to; w++) {
+        events.push(ev(`m${w}`, start(w), '08:15', '09:00', 'Maths', 'R1'));                          // all year
+        events.push(ev(`e${w}`, addDays(start(w), 1), '09:15', '10:00', 'English', 'R2'));            // all year
+        events.push(ev(`c${j}-${w}`, addDays(start(w), 2), '10:15', '11:00', `Course ${j + 1}`, 'R3')); // new each jakso
+      }
+    });
+    events.push(ev('sub', addDays(start(10), 3), '12:00', '12:45', 'Cover lesson'));
+    return cal(...events);
+  };
+  const titles = (r) => r.lessons.map((l) => l.title).sort();
+
+  it('with the jakso’s dates it finds that jakso’s lessons, and counts the rest as outside', () => {
+    const r = lessonsFromIcs(yearFeed(), { termStart: start(8), termEnd: addDays(start(14), 6) });
+    expect(titles(r)).toEqual(['Course 2', 'English', 'Maths']);
+    expect(r.stats.outside).toBe(7 * 3 * 3);
+    expect(r.stats.oneOff).toBe(1); // the cover lesson
+    expect(r.stats.schoolWeeks).toBe(7);
+  });
+
+  it('a whole-year term keeps what runs all year (school weeks, not calendar weeks) and drops what changed each jakso', () => {
+    const r = lessonsFromIcs(yearFeed(), { termStart: start(0), termEnd: addDays(start(31), 6) });
+    expect(titles(r)).toEqual(['English', 'Maths']);
+    expect(r.stats.schoolWeeks).toBe(28); // the 4 break weeks do not count
+  });
+
+  it('a semester of two jaksos keeps both jaksos’ lessons', () => {
+    // Course 1 and Course 2 each run 7 of 14 school weeks (50%).
+    const r = lessonsFromIcs(yearFeed(), { termStart: start(0), termEnd: addDays(start(14), 6) });
+    expect(titles(r)).toEqual(['Course 1', 'Course 2', 'English', 'Maths']);
+  });
+
+  it('a term without dates uses the latest stretch of weeks', () => {
+    const r = lessonsFromIcs(yearFeed(), {});
+    expect(titles(r)).toEqual(['Course 4', 'English', 'Maths']);
+    expect(r.stats.outside).toBeGreaterThan(0);
+  });
+
+  it('the old rule (30% of calendar weeks) would have found nothing here', () => {
+    // Course 2 runs 7 of 32 calendar weeks: under 30%. With the term's dates it is found.
+    const r = lessonsFromIcs(yearFeed(), { termStart: start(8), termEnd: addDays(start(14), 6) });
+    expect(r.lessons.some((l) => l.title === 'Course 2')).toBe(true);
+  });
+
+  it('a term that does not overlap the feed says why with numbers', () => {
+    const r = lessonsFromIcs(yearFeed(), { termStart: '2030-01-01', termEnd: '2030-06-01' });
+    expect(r.lessons).toEqual([]);
+    expect(r.stats.events).toBeGreaterThan(0);
+    expect(r.stats.outside).toBe(r.stats.events);
+  });
+
+  it('a one-week feed is that week', () => {
+    const r = lessonsFromIcs(cal(ev('a', start(3), '08:15', '09:00', 'Maths'), ev('b', addDays(start(3), 1), '08:15', '09:00', 'Art')), {});
+    expect(titles(r)).toEqual(['Art', 'Maths']);
+    expect(r.stats.schoolWeeks).toBe(1);
+  });
+
+  it('a feed with weekly rules only, whatever the term (a rule that ended before the term is outside)', () => {
+    const rule = (uid, date, rrule, summary) => ev(uid, date, '08:15', '09:00', summary, '', `RRULE:${rrule}`);
+    const r = lessonsFromIcs(cal(
+      rule('a', start(0), 'FREQ=WEEKLY;BYDAY=MO,WE', 'Maths'),
+      rule('b', start(1), 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', 'Lab'),
+      rule('old', start(0), 'FREQ=WEEKLY;UNTIL=20261001T000000Z', 'Old course'),
+    ), { termStart: start(8), termEnd: addDays(start(14), 6) });
+    expect(titles(r)).toEqual(['Lab', 'Maths', 'Maths']);
+    expect(r.stats.outside).toBe(1);
+  });
+
+  it('alternating weeks across holidays keep their parity', () => {
+    const events = [];
+    const weeks = [8, 9, 10, 11, 12, 13, 14];
+    for (const w of weeks) events.push(ev(`m${w}`, start(w), '08:15', '09:00', 'Maths'));
+    for (const w of weeks.filter((x) => x % 2 === 0)) events.push(ev(`a${w}`, addDays(start(w), 4), '13:00', '14:30', 'Chemistry lab'));
+    for (const w of weeks.filter((x) => x % 2 === 1)) events.push(ev(`b${w}`, addDays(start(w), 4), '13:00', '14:30', 'Physics lab'));
+    // plus the earlier jakso and a break, so the feed spans more than the term
+    for (const w of [0, 1, 2, 3, 4, 5, 6]) events.push(ev(`z${w}`, start(w), '08:15', '09:00', 'Maths'));
+    const r = lessonsFromIcs(cal(...events), { termStart: start(8), termEnd: addDays(start(14), 6) });
+    const by = Object.fromEntries(r.lessons.map((l) => [l.title, l.weekParity]));
+    expect(by).toEqual({ Maths: null, 'Chemistry lab': 1, 'Physics lab': 2 });
+  });
+
+  it('explains an empty file', () => {
+    const r = lessonsFromIcs(cal(), { termStart: start(0) });
+    expect(r.stats.events).toBe(0);
+  });
+
+  // The owner's real feed, if they saved it next to the registry. Never printed or committed.
+  it('reads the owner’s own feed, when it is there', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { homedir } = await import('node:os');
+    const file = `${homedir()}/projects/limecore/untis.ics`;
+    if (!existsSync(file)) return;
+    const r = lessonsFromIcs(readFileSync(file, 'utf8'), {});
+    expect(r.lessons.length).toBeGreaterThan(0);
+  });
+});
+
 describe('planImport', () => {
   const lessons = [{ key: 'k1', title: 'maths', room: 'R1', weekday: 1, startsAt: '08:15', endsAt: '09:00', weekParity: null }];
 
@@ -112,7 +216,7 @@ describe('import sheet strings', () => {
     const { readFileSync } = await import('node:fs');
     const all = JSON.parse(readFileSync(new URL('../i18n/ttImportStrings.json', import.meta.url), 'utf8'));
     const files = ['../features/timetable/ImportSheet.jsx', '../features/timetable/TimetableView.jsx'];
-    const keys = new Set(['err.invalid', 'err.cors', 'err.forbidden', 'err.failed']);
+    const keys = new Set(['err.invalid', 'err.cors', 'err.forbidden', 'err.failed', 'none', 'noneOutside', 'noneEmpty']);
     for (const f of files) {
       const src = readFileSync(new URL(f, import.meta.url), 'utf8');
       for (const m of src.matchAll(/t\('tti\.([a-zA-Z.]+)'/g)) keys.add(m[1]);
