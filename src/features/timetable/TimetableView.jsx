@@ -37,6 +37,7 @@ import { Icon } from '../../lib/kit/icons.jsx';
 import '../../i18n/planFormStrings.js';
 import { iso } from '../../lib/bidi.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import ImportSheet from './ImportSheet.jsx';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -494,6 +495,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   const [selectedId, setSelectedId] = useState(null);
   const [termDraft, setTermDraft] = useState(null);
   const [lessonDraft, setLessonDraft] = useState(null);
+  const [importing, setImporting] = useState(false);
   // v1.13 — Schedule / Attendance. A sub-tab rather than a fourth Plan tab or
   // a fifth bottom tab, for the reason the rest of this app already settled:
   // the bottom bar is sized for four. Attendance also genuinely belongs
@@ -555,6 +557,19 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   // shared by every day in it, which is what makes it a series rather than
   // several lessons that happen to look alike. Everything except the weekday
   // therefore goes into `base` and lands on all of them.
+  // StudyDesk#414 — rows from lib/timetableImport.js planImport. Lessons only:
+  // `timetable_entries` through the same reducer actions and outbox kind as a
+  // lesson typed in by hand, nothing into study sessions.
+  const importLessons = (rows) => {
+    for (const row of rows) {
+      const { id, known, ...rest } = row;
+      dispatch({ type: known ? 'EDIT_TT_ENTRY' : 'ADD_TT_ENTRY', id, ...rest });
+      if (session) outbox.enqueue('upsert_timetable', { id, ...rest });
+    }
+    setImporting(false);
+    showFlash?.(t('tti.done', { count: rows.length }));
+  };
+
   const saveLesson = (form) => {
     const base = {
       // v1.14 Item 6b — the form's choice, when it made one. A new lesson has
@@ -698,6 +713,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                     {range.from && <span> · {range.to ? fmtDateRange(range.from, range.to) : `${fmtDateRange(range.from)} → ${t('tt.openEnded')}`}</span>}
                   </div>
                 </div>
+                <button className="btn btn-sm btn-ghost" onClick={() => setImporting(true)}>{t('tti.open')}</button>
                 <button
                   className="btn btn-sm"
                   onClick={() => setLessonDraft({ weekday: weekStart, startMin: 9 * 60, endMin: 9 * 60 + DEFAULT_LESSON_MIN })}
@@ -774,6 +790,18 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
         </section>
       </div>
 
+      {importing && selected && (
+        <ImportSheet
+          term={selected}
+          termStart={range.from}
+          courses={courses}
+          existingIds={new Set((state.timetableEntries || []).map((e) => e.id))}
+          userId={session?.user?.id || null}
+          locale={locale}
+          onImport={importLessons}
+          onClose={() => setImporting(false)}
+        />
+      )}
       {termDraft && (
         <TermForm draft={termDraft} onSave={saveTerm} onClose={() => setTermDraft(null)} t={t} />
       )}

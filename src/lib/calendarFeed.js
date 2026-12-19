@@ -144,7 +144,7 @@ export function updateFeed(id, patch) {
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-async function fetchText(url) {
+export async function fetchText(url) {
   if (Capacitor.isNativePlatform()) {
     const res = await CapacitorHttp.get({
       url,
