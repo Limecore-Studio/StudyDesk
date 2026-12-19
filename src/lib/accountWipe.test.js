@@ -6,7 +6,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const calls = vi.hoisted(() => []);
 vi.mock('./outbox.js', () => ({ clear: () => calls.push('outbox') }));
-vi.mock('./entitlement.js', () => ({ clearEntitlement: () => calls.push('entitlement') }));
 vi.mock('./profile.js', () => ({ clearAvatarCache: () => calls.push('avatar') }));
 // v1.22 (limecore#122): the user's own AI key goes with the account.
 vi.mock('./aiKey.js', () => ({ clearAiSettings: async () => { calls.push('ai'); } }));
@@ -24,15 +23,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('wipeAccountLocalData', () => {
-  it('clears the outbox, entitlement and avatar, and the calendar feeds and timer, and keeps device settings', async () => {
+  it('clears the outbox and avatar, and the calendar feeds and timer, and keeps device settings', async () => {
     const { wipeAccountLocalData, ACCOUNT_LOCAL_KEYS } = await import('./accountWipe.js');
     expect(ACCOUNT_LOCAL_KEYS).toEqual(expect.arrayContaining(['studydesk-calendar-feeds', 'studydesk-calendar-feed-items', 'sd-timer']));
     // v1.24 (StudyDesk#352): the official GPA figures are the account's.
     expect(ACCOUNT_LOCAL_KEYS).toContain('sd-gpa-official');
+    // v2 (StudyDesk#418): a cached entitlement from an older version goes too.
+    expect(ACCOUNT_LOCAL_KEYS).toContain('studydesk.entitlement');
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');
     store.set('studydesk-grade-mode', 'custom');
     wipeAccountLocalData();
-    expect(calls.sort()).toEqual(['ai', 'avatar', 'entitlement', 'outbox']);
+    expect(calls.sort()).toEqual(['ai', 'avatar', 'outbox']);
     expect(ACCOUNT_LOCAL_KEYS.filter((k) => store.has(k))).toEqual([]);
     expect(store.get('studydesk-grade-mode')).toBe('custom');
   });

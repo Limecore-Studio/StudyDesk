@@ -2,7 +2,7 @@
 //
 // TWO INDEPENDENT AXES, and keeping them independent is the whole design:
 //
-//   THEME  — character.  free (cream paper) | stacks | slate     [paid]
+//   THEME  — character.  free (cream paper) | stacks | slate     [all free, v2]
 //   MODE   — lighting.   light | dark | black                    [free, v1.13]
 //
 // The free theme is the app's brand identity and is defined on bare `:root`.
@@ -14,20 +14,22 @@
 // Mode only applies to the free theme. Stacks is a light theme by its own
 // definition (manila card stock) and Slate is a dark one (a chalkboard);
 // a "Stacks dark" would be a fourth palette nobody designed and a "Slate
-// light" contradicts the theme. So `data-mode` is dropped whenever a paid
-// theme is active — see `applyTheme`, which is the only writer of either
-// attribute.
+// light" contradicts the theme. So `data-mode` is dropped whenever a
+// character theme is active — see `applyTheme`, which is the only writer of
+// either attribute.
+//
+// Every theme is free for everyone (owner decision 2026-12-18, limecore#141,
+// StudyDesk#418). There is no entitlement gate any more: what the user chose
+// is what renders.
 //
 // Applying the attributes is deliberately split in two:
 //   - the pre-paint pass in `index.html` sets them from storage before the
 //     stylesheet paints, so a dark-mode user never sees a frame of cream;
 //   - this module owns every change after that, and is the only writer.
 
-import { isEntitled } from "./entitlement";
-
 export const FREE_THEME = "free";
-export const PAID_THEMES = ["stacks", "slate"];
-export const THEMES = [FREE_THEME, ...PAID_THEMES];
+export const CHARACTER_THEMES = ["stacks", "slate"];
+export const THEMES = [FREE_THEME, ...CHARACTER_THEMES];
 
 export const LIGHT_MODE = "light";
 export const DARK_MODES = ["dark", "black"];
@@ -38,8 +40,8 @@ export const MODES = [LIGHT_MODE, ...DARK_MODES];
 export const THEME_KEY = "studydesk.theme";
 export const MODE_KEY = "studydesk.mode";
 
-export function isPaidTheme(theme) {
-  return PAID_THEMES.includes(theme);
+export function isCharacterTheme(theme) {
+  return CHARACTER_THEMES.includes(theme);
 }
 
 // Whether a given theme+mode pair renders dark overall. Callers outside CSS
@@ -51,9 +53,9 @@ export function isDarkAppearance(theme = activeTheme(), mode = activeMode(theme)
   return DARK_MODES.includes(mode);
 }
 
-// What the user last chose, regardless of whether they may currently use it.
-// Kept separate from `activeTheme()` so a lapsed supporter who renews gets
-// their theme back rather than having silently been reset to cream.
+// What the user chose. With the supporter perks gone (StudyDesk#418) this is
+// also what renders, so a device that had cached an entitlement keeps its
+// theme after updating and one that never paid can pick any of them.
 export function preferredTheme() {
   try {
     const v = localStorage.getItem(THEME_KEY);
@@ -63,16 +65,12 @@ export function preferredTheme() {
   }
 }
 
-// What should actually render. A paid theme with no entitlement falls back to
-// free silently — never to a half-applied theme.
+// What should actually render: the user's choice.
 export function activeTheme() {
-  const pref = preferredTheme();
-  if (isPaidTheme(pref) && !isEntitled()) return FREE_THEME;
-  return pref;
+  return preferredTheme();
 }
 
-// The mode the user last chose. Unlike the theme this needs no entitlement
-// check — dark is free, which is the point of the v1.13 decision.
+// The mode the user last chose.
 export function preferredMode() {
   try {
     const v = localStorage.getItem(MODE_KEY);
@@ -82,12 +80,12 @@ export function preferredMode() {
   }
 }
 
-// What mode should actually render. A paid theme carries its own lighting, so
-// mode collapses to light (= "no data-mode attribute") while one is active.
-// The PREFERENCE is untouched, so turning a paid theme off restores the dark
+// What mode should actually render. A character theme carries its own lighting,
+// so mode collapses to light (= "no data-mode attribute") while one is active.
+// The PREFERENCE is untouched, so turning a character theme off restores the dark
 // mode the user was in rather than dumping them onto a bright cream page.
 export function activeMode(theme = activeTheme()) {
-  if (isPaidTheme(theme)) return LIGHT_MODE;
+  if (isCharacterTheme(theme)) return LIGHT_MODE;
   return preferredMode();
 }
 
@@ -141,7 +139,7 @@ export function setPreferredMode(mode) {
 //
 // Only three palettes exist natively (WidgetSnapshot.Palette). The two
 // character themes map onto them by what they ARE: Stacks is card stock on a
-// light ground, Slate is a chalkboard. A supporter theme's own typography does
+// light ground, Slate is a chalkboard. A character theme's own typography does
 // not survive RemoteViews anyway, so a separate widget skin for each would
 // promise something the launcher cannot draw.
 export const WIDGET_PALETTE_AUTO = "auto";
@@ -182,17 +180,6 @@ export function resolveWidgetPalette(theme = activeTheme(), mode = activeMode(th
 
 function announceWidgetPalette() {
   try { window.dispatchEvent(new Event(WIDGET_PALETTE_EVENT)); } catch { /* no window */ }
-}
-
-// Self-wiring: entitlement.js announces every cache write, and a theme that
-// depends on entitlement should follow it without each caller remembering to.
-// Registered at module load — this module is imported by the app shell, so it
-// is live for the whole session, and `applyTheme` is idempotent so a spurious
-// event costs one attribute write.
-if (typeof window !== "undefined") {
-  window.addEventListener("studydesk-entitlement-change", () => {
-    try { applyTheme(); } catch { /* never let a theme refresh break a sign-in */ }
-  });
 }
 
 // ── Native chrome the stylesheet cannot reach ─────────────────────────────
