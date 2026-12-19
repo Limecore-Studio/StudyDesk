@@ -12,7 +12,8 @@
   "kinds": null,
   "diploma": null,
   "verification": {
-    "scale": "secondary"
+    "scale": "secondary",
+    "structure": "official"
   },
   "sources": [
     {
@@ -21,11 +22,27 @@
       "publisher": "International Baccalaureate Organization",
       "edition": "page not dated",
       "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
-      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand.",
+      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand. Still unconfirmed: the 24-point minimum, the failing conditions and the TOK/EE points matrix (see the final-result calculator).",
       "covers": [
         "scale"
       ],
       "sections": []
+    },
+    {
+      "id": "ib-dp-general-regulations",
+      "title": "General regulations: Diploma Programme (part B1 of Diploma Programme Assessment procedures 2026)",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Assessment procedures 2026",
+      "url": null,
+      "note": "Read from a copy of the IB's web version saved by the owner on 2026-12-19; no public address was recorded. It confirms the structure of the Diploma (subjects plus the core). It does not contain the 24-point minimum, the failing conditions or the TOK/EE points matrix: those are in another section of the same publication.",
+      "covers": [
+        "structure"
+      ],
+      "sections": [
+        "Article 2.3 (the subjects plus the core: EE and TOK assessed, CAS completed)",
+        "Article 8 (six subjects plus the core; HL, the core and one SL taught over two years; anticipated SL subjects)",
+        "Article 11 (form of the results; DP Course Results when the requirements are not met)"
+      ]
     }
   ]
 }

@@ -116,9 +116,11 @@ export function validateSystem(def) {
     need(typeof s.title === 'string' && s.title, `source ${s.id}: title`);
     need(typeof s.publisher === 'string' && s.publisher, `source ${s.id}: publisher`);
     need(typeof s.edition === 'string' && s.edition, `source ${s.id}: edition (which version of the document)`);
-    need(/^https:\/\//.test(s.url ?? ''), `source ${s.id}: url must be https`);
+    // A source read from a saved copy may have no public address; it then says so in `note`.
+    need(s.url == null ? typeof s.note === 'string' && s.note.length > 20 : /^https:\/\//.test(s.url), `source ${s.id}: url must be https (or null with a note saying why)`);
     need(Array.isArray(s.covers) && s.covers.length > 0, `source ${s.id}: covers`);
   }
+  for (const [k, val] of Object.entries(v ?? {})) need(VERIFICATION.includes(val), `verification.${k} must be one of ${VERIFICATION.join(', ')}`);
   const blocks = Object.values(v ?? {});
   if (blocks.some((b) => b !== 'convention')) need((sources ?? []).length > 0, 'a block that is not a convention must cite a source');
   if (blocks.includes('convention')) need(typeof def.conventionNote === 'string' && def.conventionNote.length > 20, 'a convention needs a conventionNote saying what it rests on');

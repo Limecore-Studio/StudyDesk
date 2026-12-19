@@ -25,8 +25,23 @@ describe('school system definitions', () => {
   it('every source names its edition and an https address', () => {
     for (const s of SYSTEMS) for (const src of s.sources) {
       expect(src.edition.length).toBeGreaterThan(3);
-      expect(src.url.startsWith('https://')).toBe(true);
+      if (src.url == null) expect(src.note.length).toBeGreaterThan(20); // a saved copy, no public address
+      else expect(src.url.startsWith('https://')).toBe(true);
     }
+  });
+
+  it('IB: the structure is read in the official regulations, the passing rules are not', () => {
+    const ib = getSystem('ib');
+    expect(ib.verification.structure).toBe('official');
+    expect(ib.verification.scale).toBe('secondary');
+    const reg = ib.sources.find((s) => s.id === 'ib-dp-general-regulations');
+    expect(reg.covers).toEqual(['structure']);
+    expect(reg.sections.join(' ')).toMatch(/2\.3/);
+    expect(reg.sections.join(' ')).toMatch(/Article 8/);
+    expect(reg.sections.join(' ')).toMatch(/Article 11/);
+    // The document must not be reproduced here: only short article references.
+    expect(JSON.stringify(reg).length).toBeLessThan(1500);
+    expect(validateSystem({ ...ib, verification: { scale: 'secondary', structure: 'rumour' } })).not.toEqual([]);
   });
 
   it('DIA carries exactly the 15-point steps and report rule the app already has', () => {
