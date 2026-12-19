@@ -8,7 +8,7 @@
 //
 // All times stored as ISO strings. Soft-delete via deleted_at (never hard DELETE).
 
-import { cleanKind, cleanKindWeights } from './gradeKinds.js';
+import { cleanKind, cleanKindWeights } from './courseAverage.js';
 import { supabase } from './supabase.js';
 import { selectAll } from './selectAll.js';
 import { pushStamp, recordPull } from './editStamp.js';

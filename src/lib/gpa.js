@@ -3,7 +3,7 @@
 // courses are handled here first; NCC follows in nexus-command-center#160.
 
 import { activeReport, overallReport, subjectReport } from './reportGrade.js';
-import { gradeByKind } from './gradeKinds.js';
+import { courseAverage } from './courseAverage.js';
 
 /**
  * US percentage → 4.0 grade points (standard letter-grade ladder).
@@ -58,28 +58,17 @@ export function calculateGPA(courses, mode = 'ib') {
 
 /**
  * Collapse a subject's multiple grade rows into one effective grade,
- * weighted by per-grade `weight`. If a subject has no grades, returns null.
+ * weighted by per-grade `weight`. If nothing in the subject counts (no
+ * grades, or every grade has weight 0), returns null.
  *
  * v2 (StudyDesk#412): with `kindWeights` (the course's weights by kind of
  * grade) the course grade is the kind-weighted mean of the kinds' means
- * (lib/gradeKinds.js); without them, or with no grade of a weighted kind, it
+ * (lib/courseAverage.js); without them, or with no grade of a weighted kind, it
  * is the plain weighted mean it always was.
  */
 export function subjectEffectiveGrade(grades, kindWeights = null) {
-  const live = (grades || []).filter((g) => !g.deletedAt);
-  if (live.length === 0) return null;
-  if (kindWeights) {
-    const k = gradeByKind(live, kindWeights);
-    if (k.used) return k.value;
-  }
-  const totalW = live.reduce((s, g) => s + (Number(g.weight) || 0), 0);
-  if (totalW === 0) {
-    // Equal-weight fallback: simple mean.
-    const sum = live.reduce((s, g) => s + (Number(g.grade) || 0), 0);
-    return sum / live.length;
-  }
-  const sum = live.reduce((s, g) => s + (Number(g.grade) || 0) * (Number(g.weight) || 0), 0);
-  return sum / totalW;
+  // The rules, including "weight 0 does not count", are courseAverage.js.
+  return courseAverage(grades, kindWeights);
 }
 
 /** Credits for the GPA weight. A course with no credits set counts as 1; a

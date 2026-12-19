@@ -1,11 +1,11 @@
 // StudyDesk#412 — a course's weights by kind of grade (exam 60 / test 30 /
 // oral 10, the "30% + 60% + 10%" of #261). Shown in the course detail. The
-// maths is lib/gradeKinds.js; this only edits the numbers and says what they
+// maths is lib/courseAverage.js; this only edits the numbers and says what they
 // do: each kind's share, and how many grades are left out because they have
 // no kind that counts.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gradeByKind, cleanKind, cleanKindWeights } from '../../lib/gradeKinds.js';
+import { gradeByKind, cleanKind, cleanKindWeights, countedGrades } from '../../lib/courseAverage.js';
 import '../../i18n/systemsStrings.js'; // sys.*
 
 export default function KindWeights({ course, grades, kindIds, onSave }) {
@@ -41,7 +41,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
   }
 
   const figures = gradeByKind(grades, weights);
-  const leftOut = weights ? (figures.used ? figures.uncounted : grades.filter((g) => !g.deletedAt).length) : 0;
+  const leftOut = weights ? (figures.used ? figures.noKind : countedGrades(grades).length) : 0;
   const total = weights ? Object.entries(weights).filter(([k]) => cleanKind(k)).reduce((s, [, w]) => s + w, 0) : 0;
   return (
     <div className="gv2-kw">
