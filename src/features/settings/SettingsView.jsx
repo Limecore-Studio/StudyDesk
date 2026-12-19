@@ -31,6 +31,8 @@ import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWh
 import '../../i18n/tickBgStrings.js'; // tickBg.* (StudyDesk#332, loaded on demand)
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
+import SchoolSystemList from '../systems/SchoolSystemList.jsx';
+import { getSystem, scaleMatchesSystem, chooseAction } from '../../systems/index.js';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { preferredDayStart, setPreferredDayStart, DAY_START_CHOICES } from '../../lib/studyDay.js';
 import { preferredDueWindow, setPreferredDueWindow, DUE_WINDOW_CHOICES } from '../../lib/dueWindow.js';
@@ -781,7 +783,10 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
 
   const weekStartName = weekStartPref === null ? autoDayName : dayNames[weekStartPref];
   const scaleNow = scaleFor(mode, state.customScale);
-  const scaleShort = mode === 'us' ? t('sv3.scaleUs') : mode === 'custom'
+  // v2 (StudyDesk#411): a chosen school system names the row; the scale only
+  // does when there is none.
+  const chosenSystem = getSystem(state.schoolSystem?.id);
+  const scaleShort = chosenSystem ? chosenSystem.name : mode === 'us' ? t('sv3.scaleUs') : mode === 'custom'
     ? t('sv3.scaleCustom', { min: scaleNow.min, max: scaleNow.max }) : t('sv3.scaleIb');
   const syncDot = outboxStatus.pending === 0 ? 'var(--success)' : outboxStatus.stuck > 0 ? 'var(--danger)' : 'var(--warning)';
   const TITLES = {
@@ -1429,6 +1434,18 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('grades') && (<>
         <div className="sv2-section" id="sv-grades">
           <div className="sv2-section-title">{t('settings.gradesLbl')}</div>
+          {/* v2 (StudyDesk#411) — the school system first: it sets the scale
+              below, which stays editable for anything it does not cover. */}
+          <div className="sv2-row-label">{t('sys.settingsLabel')}</div>
+          <SchoolSystemList
+            value={chosenSystem ? chosenSystem.id : null}
+            onChoose={(sys) => dispatch(chooseAction(sys))}
+            onChooseNone={() => dispatch({ type: 'CHOOSE_SCHOOL_SYSTEM', system: null })}
+          />
+          {chosenSystem && !scaleMatchesSystem(chosenSystem, mode, state.customScale) && (
+            <InfoNote>{t('sys.edited')}</InfoNote>
+          )}
+          {grades.length > 0 && <InfoNote>{t('sys.changeWarn')}</InfoNote>}
           <PickerField
             label={t('settings.gradeScale')}
             value={mode}

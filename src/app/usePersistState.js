@@ -42,6 +42,12 @@ export function usePersistState(state) {
   useEffect(() => {
     try { localStorage.setItem("studydesk-grade-scale", JSON.stringify(state.customScale)); } catch {}
   }, [state.customScale]);
+  useEffect(() => {
+    try {
+      if (state.schoolSystem) localStorage.setItem("studydesk-school-system", JSON.stringify(state.schoolSystem));
+      else localStorage.removeItem("studydesk-school-system");
+    } catch {}
+  }, [state.schoolSystem]);
   // Same treatment for the AI opt-in: device-level, not synced academic data.
   useEffect(() => {
     try { localStorage.setItem("studydesk-ai-enabled", state.aiEnabled ? "1" : "0"); } catch {}

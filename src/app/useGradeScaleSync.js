@@ -18,9 +18,9 @@ export function useGradeScaleSync(state, dispatch, userId, showFlash, t) {
     loadCloud().then((m) => m.onScaleRefused(() => showFlash(t("gv.scaleUnsaved"))), warnLoad);
   }, [showFlash, t]);
 
-  const latest = useRef({ mode: state.gradeMode, custom: state.customScale });
+  const latest = useRef({ mode: state.gradeMode, custom: state.customScale, system: state.schoolSystem });
   useEffect(() => {
-    latest.current = { mode: state.gradeMode, custom: state.customScale };
+    latest.current = { mode: state.gradeMode, custom: state.customScale, system: state.schoolSystem };
   });
 
   // Once per account (and once for "no account").
@@ -28,10 +28,11 @@ export function useGradeScaleSync(state, dispatch, userId, showFlash, t) {
     let cancelled = false;
     const local = latest.current;
     loadCloud().then((m) => {
-      void m.syncGradeScaleOnSignIn(userId ?? null, local, (mode, custom) => {
+      void m.syncGradeScaleOnSignIn(userId ?? null, local, (mode, custom, system) => {
         if (cancelled) return;
         if (mode === "custom" && custom) dispatch({ type: "SET_CUSTOM_SCALE", scale: custom });
         dispatch({ type: "SET_GRADE_MODE", mode });
+        dispatch({ type: "SET_SCHOOL_SYSTEM_REF", system: system ?? null });
       });
     }, warnLoad);
     return () => { cancelled = true; };
@@ -39,7 +40,7 @@ export function useGradeScaleSync(state, dispatch, userId, showFlash, t) {
 
   // Every change after that.
   useEffect(() => {
-    const gradeMode = state.gradeMode, customScale = state.customScale;
-    loadCloud().then((m) => m.onLocalScaleChange(gradeMode, customScale, userId ?? null), warnLoad);
-  }, [state.gradeMode, state.customScale, userId]);
+    const gradeMode = state.gradeMode, customScale = state.customScale, system = state.schoolSystem;
+    loadCloud().then((m) => m.onLocalScaleChange(gradeMode, customScale, userId ?? null, system), warnLoad);
+  }, [state.gradeMode, state.customScale, state.schoolSystem, userId]);
 }

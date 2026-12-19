@@ -1,0 +1,69 @@
+{
+  "id": "alevel",
+  "version": 1,
+  "order": 3,
+  "name": "A-levels",
+  "regions": [
+    "GB"
+  ],
+  "checkedOn": "2026-12-18",
+  "scale": {
+    "mode": "custom",
+    "custom": {
+      "min": 0,
+      "max": 6,
+      "passMark": 1,
+      "direction": "up",
+      "name": "A-levels",
+      "steps": [
+        {
+          "label": "A*",
+          "value": 6
+        },
+        {
+          "label": "A",
+          "value": 5
+        },
+        {
+          "label": "B",
+          "value": 4
+        },
+        {
+          "label": "C",
+          "value": 3
+        },
+        {
+          "label": "D",
+          "value": 2
+        },
+        {
+          "label": "E",
+          "value": 1
+        },
+        {
+          "label": "U",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "kinds": null,
+  "diploma": null,
+  "verification": {
+    "scale": "secondary"
+  },
+  "sources": [
+    {
+      "id": "ucas-tariff-2026",
+      "title": "UCAS Tariff tables 2026",
+      "publisher": "UCAS",
+      "edition": "2026 tables (spreadsheet), sheet TARIFF POINTS",
+      "url": "https://www.ucas.com/ucas-tariff-points",
+      "note": "A level A* 56, A 48, B 40, C 32, D 24, E 16 points. The grades A* to E and U (ungraded) are the A level grades used there; the 0-6 values this scale stores for them are StudyDesk's own, so that grades can be averaged.",
+      "covers": [
+        "scale"
+      ],
+      "sections": []
+    }
+  ]
+}

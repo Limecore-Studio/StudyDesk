@@ -1,0 +1,52 @@
+{
+  "id": "ib",
+  "version": 1,
+  "order": 2,
+  "name": "IB Diploma",
+  "regions": [],
+  "checkedOn": "2026-12-19",
+  "scale": {
+    "mode": "ib",
+    "custom": null
+  },
+  "kinds": null,
+  "diploma": null,
+  "verification": {
+    "scale": "official",
+    "structure": "official"
+  },
+  "sources": [
+    {
+      "id": "ib-dp-passing",
+      "title": "DP passing criteria",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "text supplied by the owner on 2026-12-19; page not dated",
+      "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
+      "note": "The page answers automated requests with a bot check, so it was read from text the owner copied from it on 2026-12-19. It gives the 1-7 grades, the 45-point maximum, the TOK/EE points matrix, CAS and the passing conditions (see the final-result calculator). Check the address is the page the owner copied.",
+      "covers": [
+        "scale",
+        "diploma",
+        "structure"
+      ],
+      "sections": [
+        "To achieve an IB Diploma, candidates must meet the DP passing criteria"
+      ]
+    },
+    {
+      "id": "ib-dp-general-regulations",
+      "title": "General regulations: Diploma Programme (part B1 of Diploma Programme Assessment procedures 2026)",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Assessment procedures 2026",
+      "url": null,
+      "note": "Read from a copy of the IB's web version saved by the owner on 2026-12-19; no public address was recorded. It confirms the structure of the Diploma (subjects plus the core) and the form of the results. The passing criteria are on the page above.",
+      "covers": [
+        "structure"
+      ],
+      "sections": [
+        "Article 2.3 (the subjects plus the core: EE and TOK assessed, CAS completed)",
+        "Article 8 (six subjects plus the core; HL, the core and one SL taught over two years; anticipated SL subjects)",
+        "Article 11 (form of the results; DP Course Results when the requirements are not met)"
+      ]
+    }
+  ]
+}

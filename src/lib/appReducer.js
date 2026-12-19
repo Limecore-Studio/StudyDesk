@@ -1,5 +1,5 @@
 // The app's state shape and reducer.
-import { isGradeMode, normalizeScale, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
+import { isGradeMode, normalizeScale, cleanSystemRef, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
 import { applyRemotePull } from "./merge.js";
 import { normalizeDueTime } from "./dueAt.js";
 import { toLocalISO } from "./dates.js";
@@ -37,6 +37,9 @@ export const INITIAL = {
   attendance:[],
   gradeMode:"ib",                  // 'ib' | 'us' | 'custom' — persisted locally
   customScale:DEFAULT_CUSTOM_SCALE, // bounds for gradeMode 'custom' (SD-F4)
+  // v2 (StudyDesk#411) — which school system was chosen ({ id, v } or null).
+  // Device-level like the scale it sets, and synced with it (gradeScaleCloud).
+  schoolSystem:null,
   aiEnabled:false,                 // AI debrief opt-in — device-level, persisted locally
   // v1.10 (Item 12) — Lock In's two native additions, independent on purpose.
   // The chip is harmless so it defaults on; screen pinning traps the user in
@@ -451,6 +454,21 @@ export function reducer(state, action) {
       return {...state, gradeMode: isGradeMode(action.mode) ? action.mode : state.gradeMode};
     case "SET_CUSTOM_SCALE":
       return {...state, customScale: normalizeScale(action.scale)};
+    // v2 (StudyDesk#411) — choose a school system: remember which one, and set
+    // the scale it defines. The caller resolves the definition (src/systems is
+    // loaded with the screens that use it, not at startup) and passes the
+    // scale in; `system: null` forgets the choice and leaves the scale alone.
+    case "CHOOSE_SCHOOL_SYSTEM": {
+      const next = {...state, schoolSystem: cleanSystemRef(action.system)};
+      if (next.schoolSystem && isGradeMode(action.mode)) {
+        next.gradeMode = action.mode;
+        if (action.mode === "custom") next.customScale = normalizeScale(action.custom);
+      }
+      return next;
+    }
+    // The choice alone, with no scale change: what another device saved.
+    case "SET_SCHOOL_SYSTEM_REF":
+      return {...state, schoolSystem: cleanSystemRef(action.system)};
     case "SET_AI_ENABLED": return {...state,aiEnabled:!!action.on};
     case "SET_FOCUS_CHIP": return {...state,focusChip:!!action.on};
     case "SET_FOCUS_PIN": return {...state,focusPin:!!action.on};
@@ -613,7 +631,7 @@ export function reducer(state, action) {
     // leak. The persist effect re-runs after this dispatch and writes the
     // INITIAL state to studydesk-v1, naturally clearing the previous user's
     // payload from localStorage.
-    // Preserve gradeMode and customScale: they are device-level display
+    // Preserve gradeMode, customScale and schoolSystem: they are device-level display
     // configuration (which scale the numbers are on), not per-user academic
     // data, so a user on the Finnish 4-10 scale shouldn't lose it every
     // sign-out. Everything else is wiped.
@@ -621,7 +639,7 @@ export function reducer(state, action) {
     // it records one person's consent to send their notes to Google. Carrying
     // it across a sign-out would opt the next person in on a device they just
     // signed into, having never been asked. It falls back to INITIAL's false.
-    case "RESET_AFTER_SIGNOUT": return { ...INITIAL, gradeMode: state.gradeMode, customScale: state.customScale };
+    case "RESET_AFTER_SIGNOUT": return { ...INITIAL, gradeMode: state.gradeMode, customScale: state.customScale, schoolSystem: state.schoolSystem };
 
     default: return state;
   }
