@@ -28,3 +28,14 @@ A definition holds:
 
 Never put a rule in a definition that cannot be traced to a source or marked
 as a convention.
+
+## The final-result calculator (StudyDesk#413)
+
+`diploma` in a definition is `{ engine, params }`. The engine is the arithmetic
+in `diploma/` (`dia900`, `ib45`, `gpa`, `tariff`); `params` are the rules as
+data. A system with one of those kinds of calculator needs a JSON file only;
+a new kind needs one engine file, its form in `features/systems/DiplomaSheet.jsx`
+and its strings in `i18n/diplomaStrings.json`. `validateSystem` checks the block
+and requires `verification.diploma` (and, unless it is a convention, a source
+whose `covers` includes `diploma`). What the student types is kept on the device
+only (`lib/diplomaStore.js`).

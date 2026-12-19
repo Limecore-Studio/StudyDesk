@@ -28,6 +28,7 @@ describe('wipeAccountLocalData', () => {
     expect(ACCOUNT_LOCAL_KEYS).toEqual(expect.arrayContaining(['studydesk-calendar-feeds', 'studydesk-calendar-feed-items', 'sd-timer']));
     // v1.24 (StudyDesk#352): the official GPA figures are the account's.
     expect(ACCOUNT_LOCAL_KEYS).toContain('sd-gpa-official');
+    expect(ACCOUNT_LOCAL_KEYS).toContain('sd-diploma');
     // v2 (StudyDesk#418): a cached entitlement from an older version goes too.
     expect(ACCOUNT_LOCAL_KEYS).toContain('studydesk.entitlement');
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');

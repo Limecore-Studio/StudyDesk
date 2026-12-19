@@ -1,0 +1,902 @@
+{
+  "en": {
+    "title": "Final result",
+    "local": "Kept on this device only.",
+    "vOfficial": "Rules read in the official text. The source is listed under School system in Settings.",
+    "vSecondary": "Not confirmed. These rules come from school handbooks, not the official text. Check them before relying on the result.",
+    "vConvention": "A convention, not an official rule: schools differ. Check your own school’s policy.",
+    "st": {
+      "ok": "met",
+      "fail": "not met",
+      "open": "still open"
+    },
+    "res": {
+      "passed": "Passed",
+      "failed": "Not passed",
+      "open": "Not decided yet"
+    },
+    "add": "Add",
+    "remove": "Remove",
+    "dia": {
+      "blockI": "Block I: the half-years",
+      "blockIBody": "Points (0–15) of every half-year that counts, grouped by course. 36 count in all.",
+      "course": "Course name",
+      "half": "Half-year {{n}}",
+      "addCourse": "Add a course",
+      "entered": "{{n}} of {{need}} entered",
+      "eI": "Block I: {{points}} of 600",
+      "eIProj": "About {{points}} of 600 if the rest goes like this",
+      "blockII": "Block II: the five exams",
+      "exam": "Exam subject {{n}}",
+      "written": "Written",
+      "oral": "Oral",
+      "core": "German, maths or continued foreign language",
+      "end": "End result: {{points}}",
+      "eII": "Block II: {{points}} of 300",
+      "total": "Total: {{points}} of 900",
+      "minTotal": "At least 300 are needed.",
+      "note": "Average grade {{note}}",
+      "ck": {
+        "noZero": "No half-year with 0 points",
+        "minCount": "At least {{need}} half-years with {{min}} points or more ({{have}})",
+        "minSumQ": "Block I sum of at least {{need}} ({{have}})",
+        "minExams": "At least {{need}} exam subjects with {{min}} points or more ({{have}})",
+        "coreExam": "One of them German, maths or the continued foreign language",
+        "minSumA": "Sum of the five end results at least {{need}} ({{have}})"
+      },
+      "targets": "What it takes",
+      "targetRow": "Grade {{note}}: {{total}} points in all, so {{sum}} across the five exams",
+      "targetOut": "Grade {{note}}: out of reach with this Block I",
+      "targetWait": "Enter all {{need}} half-years to see what the exams must reach."
+    },
+    "ib": {
+      "subject": "Subject {{n}}",
+      "level": "Level",
+      "grade": "Grade (1–7)",
+      "tok": "Theory of Knowledge",
+      "ee": "Extended Essay",
+      "cas": "CAS requirements met",
+      "core": "Core points: {{points}}",
+      "total": "Total: {{points}} of 45",
+      "rule": {
+        "cas": "CAS requirements met",
+        "minTotal": "At least 24 points",
+        "noGrade1": "No grade 1",
+        "max2s": "Fewer than 3 grades of 2",
+        "max3": "Fewer than 4 grades of 3 or below",
+        "coreE": "No E in Theory of Knowledge or the Extended Essay",
+        "hlMin": "At least 12 points at HL (best three)",
+        "slMin": "At least 9 points at SL (5 with two SL subjects)",
+        "allGraded": "A grade in every subject, Theory of Knowledge and the Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Worked out from your courses and their credits. Set each course’s level.",
+      "level": "Level",
+      "regular": "Regular",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "Unweighted GPA",
+      "weighted": "Weighted GPA",
+      "credits": "{{n}} credits",
+      "none": "Add courses with credits and grades to see your GPA."
+    },
+    "al": {
+      "intro": "Pick the grade of each A level (up to 6).",
+      "add": "Add an A level",
+      "total": "{{points}} UCAS Tariff points",
+      "note": "A levels only; AS and other qualifications are not counted."
+    },
+    "estimate": "This is an estimate. StudyDesk does not promise any grades."
+  },
+  "de": {
+    "title": "Endergebnis",
+    "local": "Nur auf diesem Gerät gespeichert.",
+    "vOfficial": "Regeln aus dem offiziellen Text. Die Quelle steht unter Schulsystem in den Einstellungen.",
+    "vSecondary": "Nicht bestätigt. Diese Regeln stammen aus Schulhandbüchern, nicht aus dem offiziellen Text. Prüfe sie, bevor du dich auf das Ergebnis verlässt.",
+    "vConvention": "Eine Konvention, keine offizielle Regel: Schulen handhaben es unterschiedlich. Prüfe die Regeln deiner Schule.",
+    "st": {
+      "ok": "erfüllt",
+      "fail": "nicht erfüllt",
+      "open": "noch offen"
+    },
+    "res": {
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "open": "Noch nicht entschieden"
+    },
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "dia": {
+      "blockI": "Block I: die Halbjahre",
+      "blockIBody": "Punkte (0–15) jedes zählenden Halbjahres, nach Kurs geordnet. Insgesamt zählen 36.",
+      "course": "Kursname",
+      "half": "Halbjahr {{n}}",
+      "addCourse": "Kurs hinzufügen",
+      "entered": "{{n}} von {{need}} eingetragen",
+      "eI": "Block I: {{points}} von 600",
+      "eIProj": "Etwa {{points}} von 600, wenn der Rest so weitergeht",
+      "blockII": "Block II: die fünf Prüfungen",
+      "exam": "Prüfungsfach {{n}}",
+      "written": "Schriftlich",
+      "oral": "Mündlich",
+      "core": "Deutsch, Mathematik oder fortgeführte Fremdsprache",
+      "end": "Endergebnis: {{points}}",
+      "eII": "Block II: {{points}} von 300",
+      "total": "Gesamt: {{points}} von 900",
+      "minTotal": "Mindestens 300 sind nötig.",
+      "note": "Durchschnittsnote {{note}}",
+      "ck": {
+        "noZero": "Kein Halbjahr mit 0 Punkten",
+        "minCount": "Mindestens {{need}} Halbjahre mit {{min}} Punkten oder mehr ({{have}})",
+        "minSumQ": "Summe Block I mindestens {{need}} ({{have}})",
+        "minExams": "Mindestens {{need}} Prüfungsfächer mit {{min}} Punkten oder mehr ({{have}})",
+        "coreExam": "Eines davon Deutsch, Mathematik oder die fortgeführte Fremdsprache",
+        "minSumA": "Summe der fünf Endergebnisse mindestens {{need}} ({{have}})"
+      },
+      "targets": "Was dafür nötig ist",
+      "targetRow": "Note {{note}}: {{total}} Punkte insgesamt, also {{sum}} über die fünf Prüfungen",
+      "targetOut": "Note {{note}}: mit diesem Block I nicht erreichbar",
+      "targetWait": "Trage alle {{need}} Halbjahre ein, um zu sehen, was die Prüfungen erreichen müssen."
+    },
+    "ib": {
+      "subject": "Fach {{n}}",
+      "level": "Niveau",
+      "grade": "Note (1–7)",
+      "tok": "Theory of Knowledge",
+      "ee": "Extended Essay",
+      "cas": "CAS-Anforderungen erfüllt",
+      "core": "Kernpunkte: {{points}}",
+      "total": "Gesamt: {{points}} von 45",
+      "rule": {
+        "cas": "CAS-Anforderungen erfüllt",
+        "minTotal": "Mindestens 24 Punkte",
+        "noGrade1": "Keine Note 1",
+        "max2s": "Weniger als 3 Noten 2",
+        "max3": "Weniger als 4 Noten von 3 oder darunter",
+        "coreE": "Kein E in Theory of Knowledge oder Extended Essay",
+        "hlMin": "Mindestens 12 Punkte im HL (die besten drei)",
+        "slMin": "Mindestens 9 Punkte im SL (5 bei zwei SL-Fächern)",
+        "allGraded": "Eine Note in jedem Fach, in Theory of Knowledge und im Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Aus deinen Kursen und ihren Credits berechnet. Lege das Niveau jedes Kurses fest.",
+      "level": "Niveau",
+      "regular": "Regulär",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "Ungewichteter GPA",
+      "weighted": "Gewichteter GPA",
+      "credits": "{{n}} Credits",
+      "none": "Füge Kurse mit Credits und Noten hinzu, um deinen GPA zu sehen."
+    },
+    "al": {
+      "intro": "Wähle die Note jedes A-Levels (bis zu 6).",
+      "add": "A-Level hinzufügen",
+      "total": "{{points}} UCAS-Tariff-Punkte",
+      "note": "Nur A-Levels; AS und andere Abschlüsse zählen nicht."
+    },
+    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten."
+  },
+  "fi": {
+    "title": "Loppitulos",
+    "local": "Tallennetaan vain tälle laitteelle.",
+    "vOfficial": "Säännöt luettu virallisesta tekstistä. Lähde on Asetuksissa kohdassa Koulujärjestelmä.",
+    "vSecondary": "Ei vahvistettu. Säännöt ovat koulujen oppaista, eivät virallisesta tekstistä. Tarkista ne ennen kuin luotat tulokseen.",
+    "vConvention": "Käytäntö, ei virallinen sääntö: koulut toimivat eri tavoin. Tarkista oman koulusi käytäntö.",
+    "st": {
+      "ok": "täyttyy",
+      "fail": "ei täyty",
+      "open": "vielä auki"
+    },
+    "res": {
+      "passed": "Läpi",
+      "failed": "Ei läpi",
+      "open": "Ei vielä ratkennut"
+    },
+    "add": "Lisää",
+    "remove": "Poista",
+    "dia": {
+      "blockI": "Lohko I: lukuvuosipuoliskot",
+      "blockIBody": "Jokaisen mukaan lasketun puoliskon pisteet (0–15) kursseittain. Yhteensä lasketaan 36.",
+      "course": "Kurssin nimi",
+      "half": "Puolisko {{n}}",
+      "addCourse": "Lisää kurssi",
+      "entered": "{{n}} / {{need}} syötetty",
+      "eI": "Lohko I: {{points}} / 600",
+      "eIProj": "Noin {{points}} / 600, jos loput menevät samoin",
+      "blockII": "Lohko II: viisi koetta",
+      "exam": "Koeaine {{n}}",
+      "written": "Kirjallinen",
+      "oral": "Suullinen",
+      "core": "Saksa, matematiikka tai jatkettu vieras kieli",
+      "end": "Loppupisteet: {{points}}",
+      "eII": "Lohko II: {{points}} / 300",
+      "total": "Yhteensä: {{points}} / 900",
+      "minTotal": "Vähintään 300 vaaditaan.",
+      "note": "Keskiarvo {{note}}",
+      "ck": {
+        "noZero": "Ei yhtään puoliskoa 0 pisteellä",
+        "minCount": "Vähintään {{need}} puoliskoa, joissa {{min}} pistettä tai enemmän ({{have}})",
+        "minSumQ": "Lohko I:n summa vähintään {{need}} ({{have}})",
+        "minExams": "Vähintään {{need}} koeainetta, joissa {{min}} pistettä tai enemmän ({{have}})",
+        "coreExam": "Yksi niistä saksa, matematiikka tai jatkettu vieras kieli",
+        "minSumA": "Viiden loppupistemäärän summa vähintään {{need}} ({{have}})"
+      },
+      "targets": "Mitä tarvitaan",
+      "targetRow": "Arvosana {{note}}: {{total}} pistettä yhteensä, eli {{sum}} viidestä kokeesta",
+      "targetOut": "Arvosana {{note}}: ei saavutettavissa tällä lohko I:llä",
+      "targetWait": "Syötä kaikki {{need}} puoliskoa nähdäksesi, mitä kokeilta vaaditaan."
+    },
+    "ib": {
+      "subject": "Aine {{n}}",
+      "level": "Taso",
+      "grade": "Arvosana (1–7)",
+      "tok": "Tiedon teoria",
+      "ee": "Laaja tutkielma",
+      "cas": "CAS-vaatimukset täytetty",
+      "core": "Ydinpisteet: {{points}}",
+      "total": "Yhteensä: {{points}} / 45",
+      "rule": {
+        "cas": "CAS-vaatimukset täytetty",
+        "minTotal": "Vähintään 24 pistettä",
+        "noGrade1": "Ei arvosanaa 1",
+        "max2s": "Alle 3 arvosanaa 2",
+        "max3": "Alle 4 arvosanaa 3 tai alle",
+        "coreE": "Ei E:tä tiedon teoriassa tai laajassa tutkielmassa",
+        "hlMin": "Vähintään 12 pistettä HL:ssä (kolme parasta)",
+        "slMin": "Vähintään 9 pistettä SL:ssä (5, jos SL-aineita on kaksi)",
+        "allGraded": "Arvosana jokaisessa aineessa, Theory of Knowledgessa ja Extended Essayssa"
+      }
+    },
+    "us": {
+      "intro": "Laskettu kursseistasi ja niiden opintopisteistä. Valitse kunkin kurssin taso.",
+      "level": "Taso",
+      "regular": "Tavallinen",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "Painottamaton GPA",
+      "weighted": "Painotettu GPA",
+      "credits": "{{n}} opintopistettä",
+      "none": "Lisää kursseja opintopisteineen ja arvosanoineen nähdäksesi GPA:si."
+    },
+    "al": {
+      "intro": "Valitse kunkin A-levelin arvosana (enintään 6).",
+      "add": "Lisää A-level",
+      "total": "{{points}} UCAS Tariff -pistettä",
+      "note": "Vain A-levelit; AS-kokeita ja muita tutkintoja ei lasketa."
+    },
+    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja."
+  },
+  "fr": {
+    "title": "Résultat final",
+    "local": "Conservé sur cet appareil uniquement.",
+    "vOfficial": "Règles lues dans le texte officiel. La source figure sous Système scolaire dans les réglages.",
+    "vSecondary": "Non confirmé. Ces règles viennent de guides d’établissements, pas du texte officiel. Vérifie-les avant de te fier au résultat.",
+    "vConvention": "Une convention, pas une règle officielle : les écoles diffèrent. Vérifie la politique de ton école.",
+    "st": {
+      "ok": "remplie",
+      "fail": "non remplie",
+      "open": "encore ouverte"
+    },
+    "res": {
+      "passed": "Réussi",
+      "failed": "Non réussi",
+      "open": "Pas encore décidé"
+    },
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "dia": {
+      "blockI": "Bloc I : les semestres",
+      "blockIBody": "Points (0–15) de chaque semestre compté, par cours. 36 comptent en tout.",
+      "course": "Nom du cours",
+      "half": "Semestre {{n}}",
+      "addCourse": "Ajouter un cours",
+      "entered": "{{n}} sur {{need}} saisis",
+      "eI": "Bloc I : {{points}} sur 600",
+      "eIProj": "Environ {{points}} sur 600 si la suite est du même niveau",
+      "blockII": "Bloc II : les cinq épreuves",
+      "exam": "Épreuve {{n}}",
+      "written": "Écrit",
+      "oral": "Oral",
+      "core": "Allemand, maths ou langue étrangère poursuivie",
+      "end": "Résultat final : {{points}}",
+      "eII": "Bloc II : {{points}} sur 300",
+      "total": "Total : {{points}} sur 900",
+      "minTotal": "Il en faut au moins 300.",
+      "note": "Note moyenne {{note}}",
+      "ck": {
+        "noZero": "Aucun semestre à 0 point",
+        "minCount": "Au moins {{need}} semestres avec {{min}} points ou plus ({{have}})",
+        "minSumQ": "Somme du bloc I d’au moins {{need}} ({{have}})",
+        "minExams": "Au moins {{need}} épreuves avec {{min}} points ou plus ({{have}})",
+        "coreExam": "L’une d’elles en allemand, maths ou langue étrangère poursuivie",
+        "minSumA": "Somme des cinq résultats finaux d’au moins {{need}} ({{have}})"
+      },
+      "targets": "Ce qu’il faut",
+      "targetRow": "Note {{note}} : {{total}} points au total, donc {{sum}} sur les cinq épreuves",
+      "targetOut": "Note {{note}} : hors d’atteinte avec ce bloc I",
+      "targetWait": "Saisis les {{need}} semestres pour voir ce que les épreuves doivent atteindre."
+    },
+    "ib": {
+      "subject": "Matière {{n}}",
+      "level": "Niveau",
+      "grade": "Note (1–7)",
+      "tok": "Théorie de la connaissance",
+      "ee": "Mémoire",
+      "cas": "Exigences CAS remplies",
+      "core": "Points du tronc : {{points}}",
+      "total": "Total : {{points}} sur 45",
+      "rule": {
+        "cas": "Exigences CAS remplies",
+        "minTotal": "Au moins 24 points",
+        "noGrade1": "Aucune note 1",
+        "max2s": "Moins de 3 notes de 2",
+        "max3": "Moins de 4 notes de 3 ou moins",
+        "coreE": "Pas de E en théorie de la connaissance ni au mémoire",
+        "hlMin": "Au moins 12 points en NS (les trois meilleurs)",
+        "slMin": "Au moins 9 points en NM (5 avec deux matières NM)",
+        "allGraded": "Une note dans chaque matière, en Theory of Knowledge et à l’Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Calculé à partir de tes cours et de leurs crédits. Choisis le niveau de chaque cours.",
+      "level": "Niveau",
+      "regular": "Standard",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "GPA non pondéré",
+      "weighted": "GPA pondéré",
+      "credits": "{{n}} crédits",
+      "none": "Ajoute des cours avec crédits et notes pour voir ton GPA."
+    },
+    "al": {
+      "intro": "Choisis la note de chaque A level (jusqu’à 6).",
+      "add": "Ajouter un A level",
+      "total": "{{points}} points du Tariff UCAS",
+      "note": "A levels uniquement ; les AS et autres qualifications ne sont pas comptés."
+    },
+    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note."
+  },
+  "es": {
+    "title": "Resultado final",
+    "local": "Se guarda solo en este dispositivo.",
+    "vOfficial": "Reglas leídas en el texto oficial. La fuente está en Sistema escolar, en Ajustes.",
+    "vSecondary": "Sin confirmar. Estas reglas vienen de guías de centros, no del texto oficial. Compruébalas antes de fiarte del resultado.",
+    "vConvention": "Una convención, no una regla oficial: los centros difieren. Consulta la política de tu centro.",
+    "st": {
+      "ok": "cumplida",
+      "fail": "no cumplida",
+      "open": "aún abierta"
+    },
+    "res": {
+      "passed": "Aprobado",
+      "failed": "No aprobado",
+      "open": "Aún sin decidir"
+    },
+    "add": "Añadir",
+    "remove": "Quitar",
+    "dia": {
+      "blockI": "Bloque I: los semestres",
+      "blockIBody": "Puntos (0–15) de cada semestre que cuenta, por asignatura. Cuentan 36 en total.",
+      "course": "Nombre de la asignatura",
+      "half": "Semestre {{n}}",
+      "addCourse": "Añadir una asignatura",
+      "entered": "{{n}} de {{need}} introducidos",
+      "eI": "Bloque I: {{points}} de 600",
+      "eIProj": "Unos {{points}} de 600 si el resto va igual",
+      "blockII": "Bloque II: los cinco exámenes",
+      "exam": "Examen {{n}}",
+      "written": "Escrito",
+      "oral": "Oral",
+      "core": "Alemán, matemáticas o lengua extranjera continuada",
+      "end": "Resultado final: {{points}}",
+      "eII": "Bloque II: {{points}} de 300",
+      "total": "Total: {{points}} de 900",
+      "minTotal": "Se necesitan al menos 300.",
+      "note": "Nota media {{note}}",
+      "ck": {
+        "noZero": "Ningún semestre con 0 puntos",
+        "minCount": "Al menos {{need}} semestres con {{min}} puntos o más ({{have}})",
+        "minSumQ": "Suma del bloque I de al menos {{need}} ({{have}})",
+        "minExams": "Al menos {{need}} exámenes con {{min}} puntos o más ({{have}})",
+        "coreExam": "Una de ellas en alemán, matemáticas o lengua extranjera continuada",
+        "minSumA": "Suma de los cinco resultados finales de al menos {{need}} ({{have}})"
+      },
+      "targets": "Lo que hace falta",
+      "targetRow": "Nota {{note}}: {{total}} puntos en total, es decir {{sum}} entre los cinco exámenes",
+      "targetOut": "Nota {{note}}: fuera de alcance con este bloque I",
+      "targetWait": "Introduce los {{need}} semestres para ver lo que deben alcanzar los exámenes."
+    },
+    "ib": {
+      "subject": "Asignatura {{n}}",
+      "level": "Nivel",
+      "grade": "Nota (1–7)",
+      "tok": "Teoría del Conocimiento",
+      "ee": "Monografía",
+      "cas": "Requisitos CAS cumplidos",
+      "core": "Puntos del núcleo: {{points}}",
+      "total": "Total: {{points}} de 45",
+      "rule": {
+        "cas": "Requisitos CAS cumplidos",
+        "minTotal": "Al menos 24 puntos",
+        "noGrade1": "Ninguna nota 1",
+        "max2s": "Menos de 3 notas de 2",
+        "max3": "Menos de 4 notas de 3 o menos",
+        "coreE": "Ninguna E en Teoría del Conocimiento ni en la monografía",
+        "hlMin": "Al menos 12 puntos en NS (los tres mejores)",
+        "slMin": "Al menos 9 puntos en NM (5 con dos asignaturas NM)",
+        "allGraded": "Una nota en cada asignatura, en Theory of Knowledge y en el Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Calculado con tus asignaturas y sus créditos. Elige el nivel de cada una.",
+      "level": "Nivel",
+      "regular": "Regular",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "GPA sin ponderar",
+      "weighted": "GPA ponderado",
+      "credits": "{{n}} créditos",
+      "none": "Añade asignaturas con créditos y notas para ver tu GPA."
+    },
+    "al": {
+      "intro": "Elige la nota de cada A level (hasta 6).",
+      "add": "Añadir un A level",
+      "total": "{{points}} puntos del Tariff UCAS",
+      "note": "Solo A levels; los AS y otras titulaciones no cuentan."
+    },
+    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota."
+  },
+  "pt": {
+    "title": "Resultado final",
+    "local": "Guardado apenas neste dispositivo.",
+    "vOfficial": "Regras lidas no texto oficial. A fonte está em Sistema escolar, nas Definições.",
+    "vSecondary": "Não confirmado. Estas regras vêm de guias de escolas, não do texto oficial. Confirma-as antes de confiares no resultado.",
+    "vConvention": "Uma convenção, não uma regra oficial: as escolas diferem. Confirma a política da tua escola.",
+    "st": {
+      "ok": "cumprida",
+      "fail": "não cumprida",
+      "open": "ainda em aberto"
+    },
+    "res": {
+      "passed": "Aprovado",
+      "failed": "Não aprovado",
+      "open": "Ainda não decidido"
+    },
+    "add": "Adicionar",
+    "remove": "Remover",
+    "dia": {
+      "blockI": "Bloco I: os semestres",
+      "blockIBody": "Pontos (0–15) de cada semestre que conta, por disciplina. Contam 36 no total.",
+      "course": "Nome da disciplina",
+      "half": "Semestre {{n}}",
+      "addCourse": "Adicionar uma disciplina",
+      "entered": "{{n}} de {{need}} introduzidos",
+      "eI": "Bloco I: {{points}} de 600",
+      "eIProj": "Cerca de {{points}} de 600 se o resto correr assim",
+      "blockII": "Bloco II: os cinco exames",
+      "exam": "Exame {{n}}",
+      "written": "Escrito",
+      "oral": "Oral",
+      "core": "Alemão, matemática ou língua estrangeira continuada",
+      "end": "Resultado final: {{points}}",
+      "eII": "Bloco II: {{points}} de 300",
+      "total": "Total: {{points}} de 900",
+      "minTotal": "São necessários pelo menos 300.",
+      "note": "Nota média {{note}}",
+      "ck": {
+        "noZero": "Nenhum semestre com 0 pontos",
+        "minCount": "Pelo menos {{need}} semestres com {{min}} pontos ou mais ({{have}})",
+        "minSumQ": "Soma do bloco I de pelo menos {{need}} ({{have}})",
+        "minExams": "Pelo menos {{need}} exames com {{min}} pontos ou mais ({{have}})",
+        "coreExam": "Uma delas em alemão, matemática ou língua estrangeira continuada",
+        "minSumA": "Soma dos cinco resultados finais de pelo menos {{need}} ({{have}})"
+      },
+      "targets": "O que é preciso",
+      "targetRow": "Nota {{note}}: {{total}} pontos no total, ou seja {{sum}} nos cinco exames",
+      "targetOut": "Nota {{note}}: fora de alcance com este bloco I",
+      "targetWait": "Introduz os {{need}} semestres para ver o que os exames têm de atingir."
+    },
+    "ib": {
+      "subject": "Disciplina {{n}}",
+      "level": "Nível",
+      "grade": "Nota (1–7)",
+      "tok": "Teoria do Conhecimento",
+      "ee": "Monografia",
+      "cas": "Requisitos CAS cumpridos",
+      "core": "Pontos do núcleo: {{points}}",
+      "total": "Total: {{points}} de 45",
+      "rule": {
+        "cas": "Requisitos CAS cumpridos",
+        "minTotal": "Pelo menos 24 pontos",
+        "noGrade1": "Nenhuma nota 1",
+        "max2s": "Menos de 3 notas 2",
+        "max3": "Menos de 4 notas de 3 ou menos",
+        "coreE": "Nenhum E em Teoria do Conhecimento nem na monografia",
+        "hlMin": "Pelo menos 12 pontos em NS (os três melhores)",
+        "slMin": "Pelo menos 9 pontos em NM (5 com duas disciplinas NM)",
+        "allGraded": "Uma nota em cada disciplina, em Theory of Knowledge e no Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Calculado a partir das tuas disciplinas e dos seus créditos. Escolhe o nível de cada uma.",
+      "level": "Nível",
+      "regular": "Regular",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "GPA não ponderado",
+      "weighted": "GPA ponderado",
+      "credits": "{{n}} créditos",
+      "none": "Adiciona disciplinas com créditos e notas para ver o teu GPA."
+    },
+    "al": {
+      "intro": "Escolhe a nota de cada A level (até 6).",
+      "add": "Adicionar um A level",
+      "total": "{{points}} pontos do Tariff UCAS",
+      "note": "Apenas A levels; AS e outras qualificações não contam."
+    },
+    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota."
+  },
+  "id": {
+    "title": "Hasil akhir",
+    "local": "Hanya disimpan di perangkat ini.",
+    "vOfficial": "Aturan dibaca dari teks resmi. Sumbernya ada di Sistem sekolah pada Pengaturan.",
+    "vSecondary": "Belum dikonfirmasi. Aturan ini berasal dari buku panduan sekolah, bukan teks resmi. Periksa dulu sebelum mengandalkan hasilnya.",
+    "vConvention": "Sebuah konvensi, bukan aturan resmi: tiap sekolah berbeda. Periksa kebijakan sekolahmu.",
+    "st": {
+      "ok": "terpenuhi",
+      "fail": "tidak terpenuhi",
+      "open": "masih terbuka"
+    },
+    "res": {
+      "passed": "Lulus",
+      "failed": "Tidak lulus",
+      "open": "Belum diputuskan"
+    },
+    "add": "Tambah",
+    "remove": "Hapus",
+    "dia": {
+      "blockI": "Blok I: semester",
+      "blockIBody": "Poin (0–15) tiap semester yang dihitung, per mata pelajaran. Totalnya 36.",
+      "course": "Nama mata pelajaran",
+      "half": "Semester {{n}}",
+      "addCourse": "Tambah mata pelajaran",
+      "entered": "{{n}} dari {{need}} terisi",
+      "eI": "Blok I: {{points}} dari 600",
+      "eIProj": "Sekitar {{points}} dari 600 jika sisanya serupa",
+      "blockII": "Blok II: lima ujian",
+      "exam": "Ujian {{n}}",
+      "written": "Tertulis",
+      "oral": "Lisan",
+      "core": "Jerman, matematika, atau bahasa asing lanjutan",
+      "end": "Hasil akhir: {{points}}",
+      "eII": "Blok II: {{points}} dari 300",
+      "total": "Total: {{points}} dari 900",
+      "minTotal": "Minimal 300 diperlukan.",
+      "note": "Nilai rata-rata {{note}}",
+      "ck": {
+        "noZero": "Tidak ada semester dengan 0 poin",
+        "minCount": "Minimal {{need}} semester dengan {{min}} poin atau lebih ({{have}})",
+        "minSumQ": "Jumlah Blok I minimal {{need}} ({{have}})",
+        "minExams": "Minimal {{need}} ujian dengan {{min}} poin atau lebih ({{have}})",
+        "coreExam": "Salah satunya Jerman, matematika, atau bahasa asing lanjutan",
+        "minSumA": "Jumlah lima hasil akhir minimal {{need}} ({{have}})"
+      },
+      "targets": "Yang dibutuhkan",
+      "targetRow": "Nilai {{note}}: {{total}} poin total, jadi {{sum}} dari lima ujian",
+      "targetOut": "Nilai {{note}}: tak terjangkau dengan Blok I ini",
+      "targetWait": "Isi semua {{need}} semester untuk melihat target ujian."
+    },
+    "ib": {
+      "subject": "Mata pelajaran {{n}}",
+      "level": "Tingkat",
+      "grade": "Nilai (1–7)",
+      "tok": "Teori Pengetahuan",
+      "ee": "Esai Panjang",
+      "cas": "Persyaratan CAS terpenuhi",
+      "core": "Poin inti: {{points}}",
+      "total": "Total: {{points}} dari 45",
+      "rule": {
+        "cas": "Persyaratan CAS terpenuhi",
+        "minTotal": "Minimal 24 poin",
+        "noGrade1": "Tidak ada nilai 1",
+        "max2s": "Kurang dari 3 nilai 2",
+        "max3": "Kurang dari 4 nilai 3 atau lebih rendah",
+        "coreE": "Tidak ada E pada Teori Pengetahuan atau Esai Panjang",
+        "hlMin": "Minimal 12 poin di HL (tiga terbaik)",
+        "slMin": "Minimal 9 poin di SL (5 dengan dua mata pelajaran SL)",
+        "allGraded": "Nilai di setiap mata pelajaran, Theory of Knowledge, dan Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "Dihitung dari mata pelajaran dan kreditnya. Atur tingkat tiap mata pelajaran.",
+      "level": "Tingkat",
+      "regular": "Reguler",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "GPA tanpa bobot",
+      "weighted": "GPA berbobot",
+      "credits": "{{n}} kredit",
+      "none": "Tambahkan mata pelajaran dengan kredit dan nilai untuk melihat GPA."
+    },
+    "al": {
+      "intro": "Pilih nilai tiap A level (maksimal 6).",
+      "add": "Tambah A level",
+      "total": "{{points}} poin UCAS Tariff",
+      "note": "Hanya A level; AS dan kualifikasi lain tidak dihitung."
+    },
+    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun."
+  },
+  "hi": {
+    "title": "अंतिम परिणाम",
+    "local": "केवल इसी डिवाइस पर सहेजा जाता है।",
+    "vOfficial": "नियम आधिकारिक पाठ से पढ़े गए हैं। स्रोत सेटिंग्स में स्कूल प्रणाली के अंतर्गत है।",
+    "vSecondary": "पुष्टि नहीं हुई। ये नियम स्कूल की पुस्तिकाओं से हैं, आधिकारिक पाठ से नहीं। नतीजे पर भरोसा करने से पहले जाँच लें।",
+    "vConvention": "यह एक परंपरा है, आधिकारिक नियम नहीं: स्कूल अलग-अलग होते हैं। अपने स्कूल की नीति देखें।",
+    "st": {
+      "ok": "पूरी",
+      "fail": "पूरी नहीं",
+      "open": "अभी बाकी"
+    },
+    "res": {
+      "passed": "उत्तीर्ण",
+      "failed": "अनुत्तीर्ण",
+      "open": "अभी तय नहीं"
+    },
+    "add": "जोड़ें",
+    "remove": "हटाएँ",
+    "dia": {
+      "blockI": "खंड I: अर्धवर्ष",
+      "blockIBody": "हर गिने जाने वाले अर्धवर्ष के अंक (0–15), विषय के अनुसार। कुल 36 गिने जाते हैं।",
+      "course": "विषय का नाम",
+      "half": "अर्धवर्ष {{n}}",
+      "addCourse": "विषय जोड़ें",
+      "entered": "{{need}} में से {{n}} भरे",
+      "eI": "खंड I: 600 में से {{points}}",
+      "eIProj": "लगभग 600 में से {{points}}, यदि बाकी ऐसे ही रहे",
+      "blockII": "खंड II: पाँच परीक्षाएँ",
+      "exam": "परीक्षा विषय {{n}}",
+      "written": "लिखित",
+      "oral": "मौखिक",
+      "core": "जर्मन, गणित या जारी विदेशी भाषा",
+      "end": "अंतिम परिणाम: {{points}}",
+      "eII": "खंड II: 300 में से {{points}}",
+      "total": "कुल: 900 में से {{points}}",
+      "minTotal": "कम से कम 300 चाहिए।",
+      "note": "औसत ग्रेड {{note}}",
+      "ck": {
+        "noZero": "कोई अर्धवर्ष 0 अंक का नहीं",
+        "minCount": "कम से कम {{need}} अर्धवर्ष {{min}} या अधिक अंक के ({{have}})",
+        "minSumQ": "खंड I का योग कम से कम {{need}} ({{have}})",
+        "minExams": "कम से कम {{need}} परीक्षाएँ {{min}} या अधिक अंक की ({{have}})",
+        "coreExam": "उनमें से एक जर्मन, गणित या जारी विदेशी भाषा",
+        "minSumA": "पाँचों अंतिम परिणामों का योग कम से कम {{need}} ({{have}})"
+      },
+      "targets": "इसके लिए क्या चाहिए",
+      "targetRow": "ग्रेड {{note}}: कुल {{total}} अंक, यानी पाँच परीक्षाओं में {{sum}}",
+      "targetOut": "ग्रेड {{note}}: इस खंड I के साथ पहुँच से बाहर",
+      "targetWait": "परीक्षाओं का लक्ष्य देखने के लिए सभी {{need}} अर्धवर्ष भरें।"
+    },
+    "ib": {
+      "subject": "विषय {{n}}",
+      "level": "स्तर",
+      "grade": "ग्रेड (1–7)",
+      "tok": "ज्ञान का सिद्धांत",
+      "ee": "विस्तृत निबंध",
+      "cas": "CAS की आवश्यकताएँ पूरी",
+      "core": "कोर अंक: {{points}}",
+      "total": "कुल: 45 में से {{points}}",
+      "rule": {
+        "cas": "CAS की आवश्यकताएँ पूरी",
+        "minTotal": "कम से कम 24 अंक",
+        "noGrade1": "कोई ग्रेड 1 नहीं",
+        "max2s": "3 से कम ग्रेड 2",
+        "max3": "3 या उससे कम के 4 से कम ग्रेड",
+        "coreE": "ज्ञान के सिद्धांत या विस्तृत निबंध में E नहीं",
+        "hlMin": "HL में कम से कम 12 अंक (सर्वश्रेष्ठ तीन)",
+        "slMin": "SL में कम से कम 9 अंक (दो SL विषयों पर 5)",
+        "allGraded": "हर विषय, Theory of Knowledge और Extended Essay में ग्रेड"
+      }
+    },
+    "us": {
+      "intro": "आपके विषयों और उनके क्रेडिट से निकाला गया। हर विषय का स्तर चुनें।",
+      "level": "स्तर",
+      "regular": "सामान्य",
+      "honors": "ऑनर्स",
+      "ap": "AP / IB",
+      "unweighted": "अभारित GPA",
+      "weighted": "भारित GPA",
+      "credits": "{{n}} क्रेडिट",
+      "none": "अपना GPA देखने के लिए क्रेडिट और ग्रेड वाले विषय जोड़ें।"
+    },
+    "al": {
+      "intro": "हर A level का ग्रेड चुनें (अधिकतम 6)।",
+      "add": "A level जोड़ें",
+      "total": "{{points}} UCAS टैरिफ़ अंक",
+      "note": "केवल A level; AS और अन्य योग्यताएँ नहीं गिनी जातीं।"
+    },
+    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।"
+  },
+  "ar": {
+    "title": "النتيجة النهائية",
+    "local": "يُحفظ على هذا الجهاز فقط.",
+    "vOfficial": "القواعد مقروءة من النص الرسمي. المصدر مذكور ضمن النظام المدرسي في الإعدادات.",
+    "vSecondary": "غير مؤكدة. هذه القواعد من أدلة المدارس وليست من النص الرسمي. تحقق منها قبل الاعتماد على النتيجة.",
+    "vConvention": "هذا عُرف وليس قاعدة رسمية: تختلف المدارس. راجع سياسة مدرستك.",
+    "st": {
+      "ok": "مستوفاة",
+      "fail": "غير مستوفاة",
+      "open": "لا تزال مفتوحة"
+    },
+    "res": {
+      "passed": "ناجح",
+      "failed": "غير ناجح",
+      "open": "لم يُحسم بعد"
+    },
+    "add": "إضافة",
+    "remove": "إزالة",
+    "dia": {
+      "blockI": "الكتلة الأولى: الفصول",
+      "blockIBody": "نقاط (0–15) لكل فصل يُحتسب، مجمعة حسب المادة. يُحتسب 36 فصلاً في المجموع.",
+      "course": "اسم المادة",
+      "half": "الفصل {{n}}",
+      "addCourse": "إضافة مادة",
+      "entered": "{{n}} من {{need}} مُدخلة",
+      "eI": "الكتلة الأولى: {{points}} من 600",
+      "eIProj": "نحو {{points}} من 600 إذا سار الباقي هكذا",
+      "blockII": "الكتلة الثانية: الامتحانات الخمسة",
+      "exam": "مادة الامتحان {{n}}",
+      "written": "كتابي",
+      "oral": "شفهي",
+      "core": "الألمانية أو الرياضيات أو اللغة الأجنبية المستمرة",
+      "end": "النتيجة النهائية: {{points}}",
+      "eII": "الكتلة الثانية: {{points}} من 300",
+      "total": "المجموع: {{points}} من 900",
+      "minTotal": "يلزم 300 على الأقل.",
+      "note": "المعدل {{note}}",
+      "ck": {
+        "noZero": "لا فصل بصفر نقطة",
+        "minCount": "ما لا يقل عن {{need}} فصلاً بـ {{min}} نقاط أو أكثر ({{have}})",
+        "minSumQ": "مجموع الكتلة الأولى {{need}} على الأقل ({{have}})",
+        "minExams": "ما لا يقل عن {{need}} امتحانات بـ {{min}} نقاط أو أكثر ({{have}})",
+        "coreExam": "واحد منها الألمانية أو الرياضيات أو اللغة الأجنبية المستمرة",
+        "minSumA": "مجموع النتائج النهائية الخمس {{need}} على الأقل ({{have}})"
+      },
+      "targets": "المطلوب",
+      "targetRow": "المعدل {{note}}: {{total}} نقطة إجمالاً، أي {{sum}} في الامتحانات الخمسة",
+      "targetOut": "المعدل {{note}}: بعيد المنال بهذه الكتلة الأولى",
+      "targetWait": "أدخل الفصول الـ {{need}} كلها لترى ما يجب أن تبلغه الامتحانات."
+    },
+    "ib": {
+      "subject": "المادة {{n}}",
+      "level": "المستوى",
+      "grade": "الدرجة (1–7)",
+      "tok": "نظرية المعرفة",
+      "ee": "المقال الموسع",
+      "cas": "متطلبات CAS مستوفاة",
+      "core": "نقاط النواة: {{points}}",
+      "total": "المجموع: {{points}} من 45",
+      "rule": {
+        "cas": "متطلبات CAS مستوفاة",
+        "minTotal": "24 نقطة على الأقل",
+        "noGrade1": "لا درجة 1",
+        "max2s": "أقل من 3 درجات 2",
+        "max3": "أقل من 4 درجات بـ 3 أو أقل",
+        "coreE": "لا E في نظرية المعرفة أو المقال الموسع",
+        "hlMin": "12 نقطة على الأقل في HL (أفضل ثلاث)",
+        "slMin": "9 نقاط على الأقل في SL (5 مع مادتين SL)",
+        "allGraded": "درجة في كل مادة وفي Theory of Knowledge وفي Extended Essay"
+      }
+    },
+    "us": {
+      "intro": "محسوب من موادك وساعاتها المعتمدة. حدد مستوى كل مادة.",
+      "level": "المستوى",
+      "regular": "عادي",
+      "honors": "Honors",
+      "ap": "AP / IB",
+      "unweighted": "المعدل غير الموزون",
+      "weighted": "المعدل الموزون",
+      "credits": "{{n}} ساعة معتمدة",
+      "none": "أضف مواد بساعاتها ودرجاتها لترى معدلك."
+    },
+    "al": {
+      "intro": "اختر درجة كل A level (حتى 6).",
+      "add": "إضافة A level",
+      "total": "{{points}} نقطة في تعرفة UCAS",
+      "note": "A levels فقط؛ لا تُحتسب AS والمؤهلات الأخرى."
+    },
+    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات."
+  },
+  "zh": {
+    "title": "最终成绩",
+    "local": "仅保存在此设备上。",
+    "vOfficial": "规则取自官方文本。来源列在“设置”的“学校体系”中。",
+    "vSecondary": "未经确认。这些规则来自学校手册，而非官方文本。依赖结果前请先核对。",
+    "vConvention": "这是惯例而非官方规定：各校不同。请查看你所在学校的政策。",
+    "st": {
+      "ok": "已满足",
+      "fail": "未满足",
+      "open": "待定"
+    },
+    "res": {
+      "passed": "通过",
+      "failed": "未通过",
+      "open": "尚未确定"
+    },
+    "add": "添加",
+    "remove": "移除",
+    "dia": {
+      "blockI": "第一部分：各学期",
+      "blockIBody": "每个计入学期的分数（0–15），按课程分组。共计入 36 个学期。",
+      "course": "课程名称",
+      "half": "第 {{n}} 学期",
+      "addCourse": "添加课程",
+      "entered": "已填 {{n}} / {{need}}",
+      "eI": "第一部分：{{points}} / 600",
+      "eIProj": "若其余学期相似，约 {{points}} / 600",
+      "blockII": "第二部分：五门考试",
+      "exam": "考试科目 {{n}}",
+      "written": "笔试",
+      "oral": "口试",
+      "core": "德语、数学或延续的外语",
+      "end": "最终得分：{{points}}",
+      "eII": "第二部分：{{points}} / 300",
+      "total": "总计：{{points}} / 900",
+      "minTotal": "至少需要 300 分。",
+      "note": "平均成绩 {{note}}",
+      "ck": {
+        "noZero": "没有 0 分的学期",
+        "minCount": "至少 {{need}} 个学期达到 {{min}} 分及以上（目前 {{have}}）",
+        "minSumQ": "第一部分总和至少 {{need}}（目前 {{have}}）",
+        "minExams": "至少 {{need}} 门考试达到 {{min}} 分及以上（目前 {{have}}）",
+        "coreExam": "其中一门为德语、数学或延续的外语",
+        "minSumA": "五门最终得分总和至少 {{need}}（目前 {{have}}）"
+      },
+      "targets": "需要什么",
+      "targetRow": "成绩 {{note}}：共 {{total}} 分，即五门考试合计 {{sum}}",
+      "targetOut": "成绩 {{note}}：以当前第一部分无法达到",
+      "targetWait": "填满全部 {{need}} 个学期，即可看到考试需要达到的分数。"
+    },
+    "ib": {
+      "subject": "科目 {{n}}",
+      "level": "级别",
+      "grade": "成绩 (1–7)",
+      "tok": "知识理论",
+      "ee": "拓展论文",
+      "cas": "已满足 CAS 要求",
+      "core": "核心分：{{points}}",
+      "total": "总计：{{points}} / 45",
+      "rule": {
+        "cas": "已满足 CAS 要求",
+        "minTotal": "至少 24 分",
+        "noGrade1": "没有 1 分",
+        "max2s": "2 分少于 3 个",
+        "max3": "3 分及以下少于 4 个",
+        "coreE": "知识理论和拓展论文均无 E",
+        "hlMin": "HL 至少 12 分（取最高三科）",
+        "slMin": "SL 至少 9 分（两门 SL 为 5 分）",
+        "allGraded": "每门科目、Theory of Knowledge 和 Extended Essay 都有成绩"
+      }
+    },
+    "us": {
+      "intro": "根据你的课程及学分计算。请设置每门课程的级别。",
+      "level": "级别",
+      "regular": "普通",
+      "honors": "荣誉课程",
+      "ap": "AP / IB",
+      "unweighted": "未加权 GPA",
+      "weighted": "加权 GPA",
+      "credits": "{{n}} 学分",
+      "none": "添加带有学分和成绩的课程，即可看到 GPA。"
+    },
+    "al": {
+      "intro": "选择每门 A level 的成绩（最多 6 门）。",
+      "add": "添加 A level",
+      "total": "{{points}} UCAS Tariff 分",
+      "note": "仅限 A level；AS 及其他资格不计入。"
+    },
+    "estimate": "这只是估算。StudyDesk 不保证任何成绩。"
+  }
+}

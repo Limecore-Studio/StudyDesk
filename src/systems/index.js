@@ -23,6 +23,7 @@
 // See ./README.md for how to add one.
 import { normalizeScale } from '../lib/gradeScale.js';
 import { KIND_IDS, cleanKindWeights } from '../lib/courseAverage.js';
+import { validateDiploma } from './diploma/index.js';
 
 const files = import.meta.glob('./definitions/*.json', { eager: true, import: 'default' });
 
@@ -131,6 +132,11 @@ export function validateSystem(def) {
     const w = cleanKindWeights(kinds.defaultWeights);
     need(w && Object.keys(w).every((k) => kinds.ids.includes(k)), 'kinds.defaultWeights must be positive weights for kinds the system offers');
     need(v?.kinds !== 'convention', 'default weights are a rule: they need a source, not a convention');
+  }
+  if (def.diploma != null) {
+    bad.push(...validateDiploma(def.diploma));
+    need(v && VERIFICATION.includes(v.diploma), 'verification.diploma must be one of ' + VERIFICATION.join(', '));
+    need((sources ?? []).some((src) => src.covers?.includes('diploma')) || v?.diploma === 'convention', 'a diploma calculator that is not a convention must cite a source that covers "diploma"');
   }
   for (const [k, val] of Object.entries(v ?? {})) need(VERIFICATION.includes(val), `verification.${k} must be one of ${VERIFICATION.join(', ')}`);
   const blocks = Object.entries(v ?? {});

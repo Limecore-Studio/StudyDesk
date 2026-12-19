@@ -20,11 +20,81 @@
     ],
     "defaultWeights": null
   },
-  "diploma": null,
+  "diploma": {
+    "engine": "ib45",
+    "params": {
+      "subjects": 6,
+      "totalMax": 45,
+      "coreMatrix": {
+        "A": {
+          "A": 3,
+          "B": 3,
+          "C": 2,
+          "D": 2,
+          "E": null
+        },
+        "B": {
+          "A": 3,
+          "B": 2,
+          "C": 2,
+          "D": 1,
+          "E": null
+        },
+        "C": {
+          "A": 2,
+          "B": 2,
+          "C": 1,
+          "D": 0,
+          "E": null
+        },
+        "D": {
+          "A": 2,
+          "B": 1,
+          "C": 0,
+          "D": 0,
+          "E": null
+        },
+        "E": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null
+        }
+      },
+      "rules": {
+        "minTotal": 24,
+        "maxTwos": 3,
+        "maxThreesOrBelow": 4,
+        "hlMin": 12,
+        "hlCounted": 3,
+        "slMin": 9,
+        "slMin2": 5
+      },
+      "structure": {
+        "note": "Hints for a future subject-group check; the calculator does not enforce them.",
+        "groups": [
+          "languageLiterature",
+          "languageAcquisition",
+          "individualsSocieties",
+          "sciences",
+          "mathematics"
+        ],
+        "atLeastOneOfEach": true,
+        "twoLanguageLiteratureMayReplaceAcquisition": true,
+        "interdisciplinaryCountsForTwoGroups": true
+      },
+      "bilingual": {
+        "note": "Not computed: needs the language of each subject.",
+        "minGrade": 3
+      }
+    }
+  },
   "verification": {
     "scale": "official",
     "structure": "official",
-    "kinds": "convention"
+    "kinds": "convention",
+    "diploma": "official"
   },
   "sources": [
     {
