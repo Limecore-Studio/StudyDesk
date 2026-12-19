@@ -19,7 +19,10 @@ describe('school system definitions', () => {
     expect(validateSystem({ ...base, sources: [{ ...base.sources[0], url: 'http://x' }] })).not.toEqual([]);
     expect(validateSystem({ ...base, verification: { scale: 'rumour' } })).not.toEqual([]);
     expect(validateSystem({ ...base, scale: { mode: 'custom', custom: { min: 5, max: 1 } } })).not.toEqual([]);
-    expect(validateSystem({ ...getSystem('us'), conventionNote: '' })).not.toEqual([]);
+    expect(validateSystem({ ...getSystem('us'), conventionNotes: {} })).not.toEqual([]);
+    expect(validateSystem({ ...base, kinds: { ids: ['exam', 'nonsense'], defaultWeights: null } })).not.toEqual([]);
+    // Default weights are a rule: a convention cannot carry them.
+    expect(validateSystem({ ...base, kinds: { ids: ['exam', 'test'], defaultWeights: { exam: 60, test: 40 } } })).not.toEqual([]);
   });
 
   it('every source names its edition and an https address', () => {

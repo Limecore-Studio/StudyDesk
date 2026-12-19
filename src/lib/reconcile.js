@@ -190,6 +190,7 @@ export function findUnsynced(state, remote, opts = {}) {
         subjectId: g.subjectId,
         grade: g.grade,
         weight: g.weight,
+        kind: g.kind ?? null,
         date: g.date,
         updatedAt: g.updatedAt,
       },

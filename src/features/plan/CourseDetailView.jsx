@@ -7,6 +7,7 @@ import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
 import { fmtDuration, fmtHours, fmtMins, fmtNum } from "../../lib/units.js";
+import { subjectEffectiveGrade } from "../../lib/gpa.js";
 import { COURSE_BACK } from "../../lib/backNav.js";
 import { SectionHeader, EmptyState } from "../../lib/kit/Layout.jsx";
 import { Menu } from "../../lib/kit/Menu.jsx";
@@ -52,10 +53,9 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
   // the honest number here — converting would need the GPA machinery and would
   // say something different from what the Grades screen already shows.
   const grades = (state.grades || []).filter(g => !g.deletedAt && g.subjectId === ac);
-  const wSum = grades.reduce((n, g) => n + (Number(g.weight) || 0), 0);
-  const mean = wSum > 0
-    ? grades.reduce((n, g) => n + Number(g.grade) * (Number(g.weight) || 0), 0) / wSum
-    : null;
+  // v2 (StudyDesk#412): with weights by kind of grade the same number the
+  // Grades screen shows; without, the plain weighted mean as before.
+  const mean = subjectEffectiveGrade(grades, state.courses?.[ac]?.kindWeights);
 
   // #381 (C2): no tile that says nothing. Three tiles, and Average as a
   // fourth only once the course has a grade; the grid takes as many columns

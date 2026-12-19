@@ -121,10 +121,21 @@
       }
     }
   },
-  "kinds": null,
+  "kinds": {
+    "ids": [
+      "exam",
+      "test",
+      "oral",
+      "project",
+      "homework",
+      "other"
+    ],
+    "defaultWeights": null
+  },
   "diploma": null,
   "verification": {
-    "scale": "official"
+    "scale": "official",
+    "kinds": "convention"
   },
   "sources": [
     {
@@ -143,5 +154,8 @@
         "Anlage 4 (Durchschnittsnote)"
       ]
     }
-  ]
+  ],
+  "conventionNotes": {
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind."
+  }
 }

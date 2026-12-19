@@ -241,8 +241,8 @@ export default function PeriodHistory({ courses, grades, mode = 'ib', scale = nu
                     <div className="ph-courses">
                       {term.courses.map((c) => {
                         const own = (grades || []).filter((g) => g.subjectId === c.id && !g.deletedAt);
-                        const eff = subjectEffectiveGrade(own);
-                        const rep = report ? subjectReport(own, report) : null;
+                        const eff = subjectEffectiveGrade(own, c.kindWeights);
+                        const rep = report ? subjectReport(own, report, c.kindWeights) : null;
                         return (
                           <div className="ph-course" key={c.id}>
                             <div className="ph-course-name">

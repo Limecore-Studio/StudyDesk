@@ -9,11 +9,22 @@
     "mode": "ib",
     "custom": null
   },
-  "kinds": null,
+  "kinds": {
+    "ids": [
+      "exam",
+      "test",
+      "oral",
+      "project",
+      "homework",
+      "other"
+    ],
+    "defaultWeights": null
+  },
   "diploma": null,
   "verification": {
     "scale": "official",
-    "structure": "official"
+    "structure": "official",
+    "kinds": "convention"
   },
   "sources": [
     {
@@ -48,5 +59,8 @@
         "Article 11 (form of the results; DP Course Results when the requirements are not met)"
       ]
     }
-  ]
+  ],
+  "conventionNotes": {
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind."
+  }
 }

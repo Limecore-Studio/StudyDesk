@@ -10,7 +10,9 @@
 //   scale     which grade scale it uses: { mode, custom } in the shape the app
 //             already stores (lib/gradeScale.js), so choosing a system is just
 //             "set the scale, remember which system it was".
-//   kinds     (#412) the kinds of grades and their default weights, or null.
+//   kinds     (#412) { ids, defaultWeights }: which kinds of grades the system
+//             offers (from the shared vocabulary in lib/courseAverage.js), and the
+//             default weights if a sourced rule exists (else null).
 //   diploma   (#413) the final-diploma calculator, or null.
 //   sources   where each rule comes from, citing the official document, its
 //             edition and the section. `verification` says per block how sure
@@ -20,6 +22,7 @@
 //
 // See ./README.md for how to add one.
 import { normalizeScale } from '../lib/gradeScale.js';
+import { KIND_IDS, cleanKindWeights } from '../lib/courseAverage.js';
 
 const files = import.meta.glob('./definitions/*.json', { eager: true, import: 'default' });
 
@@ -120,9 +123,20 @@ export function validateSystem(def) {
     need(s.url == null ? typeof s.note === 'string' && s.note.length > 20 : /^https:\/\//.test(s.url), `source ${s.id}: url must be https (or null with a note saying why)`);
     need(Array.isArray(s.covers) && s.covers.length > 0, `source ${s.id}: covers`);
   }
+  const kinds = def.kinds;
+  need(kinds && Array.isArray(kinds.ids) && kinds.ids.length > 0 && kinds.ids.every((k) => KIND_IDS.includes(k)) && new Set(kinds.ids).size === kinds.ids.length,
+    `kinds.ids must be unique ids from ${KIND_IDS.join(', ')}`);
+  need(v && VERIFICATION.includes(v.kinds), 'verification.kinds must be one of ' + VERIFICATION.join(', '));
+  if (kinds?.defaultWeights != null) {
+    const w = cleanKindWeights(kinds.defaultWeights);
+    need(w && Object.keys(w).every((k) => kinds.ids.includes(k)), 'kinds.defaultWeights must be positive weights for kinds the system offers');
+    need(v?.kinds !== 'convention', 'default weights are a rule: they need a source, not a convention');
+  }
   for (const [k, val] of Object.entries(v ?? {})) need(VERIFICATION.includes(val), `verification.${k} must be one of ${VERIFICATION.join(', ')}`);
-  const blocks = Object.values(v ?? {});
-  if (blocks.some((b) => b !== 'convention')) need((sources ?? []).length > 0, 'a block that is not a convention must cite a source');
-  if (blocks.includes('convention')) need(typeof def.conventionNote === 'string' && def.conventionNote.length > 20, 'a convention needs a conventionNote saying what it rests on');
+  const blocks = Object.entries(v ?? {});
+  if (blocks.some(([, b]) => b !== 'convention')) need((sources ?? []).length > 0, 'a block that is not a convention must cite a source');
+  for (const [block, b] of blocks) {
+    if (b === 'convention') need(typeof def.conventionNotes?.[block] === 'string' && def.conventionNotes[block].length > 20, `the convention for ${block} needs a conventionNotes.${block} saying what it rests on`);
+  }
   return bad;
 }

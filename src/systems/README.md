@@ -12,15 +12,17 @@ A definition holds:
 - `scale`: `{ mode, custom }`, the same shape the app stores for a grade scale
   (`mode` is `ib`, `us` or `custom`; `custom` is `{ min, max, passMark,
   direction, name, steps?, report? }`). Choosing a system sets the scale.
-- `kinds` and `diploma`: filled in by the grade-kinds and final-diploma work
-  (StudyDesk#412, #413); `null` until then.
+- `kinds`: `{ ids, defaultWeights }`, which kinds of grades the system offers
+  (ids from `lib/courseAverage.js`, translated as `sys.kind.<id>`) and default
+  weights **only if an official rule sets them** (else `null`).
+- `diploma`: the final-diploma calculator (StudyDesk#413); `null` until then.
 - `verification`: per block, `official`, `secondary` or `convention`.
   - `official`: read in the official document, cited in `sources`. A block may be named for a part of a system
     (IB has `structure`, read in the general regulations, next to `scale` and `diploma`).
   - `secondary`: only confirmed by non-official pages; check it by hand
     before relying on it.
   - `convention`: no official rule exists; say what it rests on in
-    `conventionNote`.
+    `conventionNotes.<block>`.
 - `sources`: for each, `title`, `publisher`, `edition` (which version of the
   document), `url` (https; `null` only with a `note` saying why, e.g. a copy the owner saved), `covers`, optionally `sections` and `note`.
 

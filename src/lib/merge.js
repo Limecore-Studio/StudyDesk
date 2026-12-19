@@ -6,6 +6,7 @@
 // These helpers translate one direction (DB → local) and reconcile via LWW
 // using updated_at / updatedAt timestamps.
 
+import { cleanKind, cleanKindWeights } from './courseAverage.js';
 import { normalizeDueTime } from './dueAt.js';
 
 function newer(remoteIso, localIso) {
@@ -52,6 +53,8 @@ function mergeSubject(localCourse, remoteRow) {
     // v1.5 — school_year groups periods for the history view (nullable).
     schoolYear: remoteRow.school_year ?? null,
     color: remoteRow.color || null,
+    // v2 (StudyDesk#412): weights by kind of grade; null = none.
+    kindWeights: cleanKindWeights(remoteRow.kind_weights),
     // v1.2 — Null means active; ISO string means archived at that moment.
     archivedAt: remoteRow.archived_at || null,
     // v1.18.1 (StudyDesk#163) — when it was last archived or restored.
@@ -105,6 +108,8 @@ function mergeGrade(localGrade, remoteRow) {
     subjectId: remoteRow.subject_id,
     grade: Number(remoteRow.grade),
     weight: remoteRow.weight != null ? Number(remoteRow.weight) : 1,
+    // v2 (StudyDesk#412): the kind of grade; null for every older row.
+    kind: cleanKind(remoteRow.kind),
     date: remoteRow.date || null,
     updatedAt: remoteRow.updated_at || null,
     deletedAt: remoteRow.deleted_at || null,
