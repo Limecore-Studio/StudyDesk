@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, KIND_IDS } from './gradeKinds.js';
+import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, courseAverage, gradeWeight, KIND_IDS } from './courseAverage.js';
 import { subjectEffectiveGrade, subjectsWithEffectiveGrades } from './gpa.js';
 import { subjectReport, DE15_REPORT } from './reportGrade.js';
+import { gradeSeries } from './analytics.js';
 import { reducer, INITIAL } from './appReducer.js';
 
 const g = (grade, kind, weight = 1, extra = {}) => ({ id: `${grade}${kind}`, subjectId: 'c', grade, weight, kind, ...extra });
@@ -54,11 +55,11 @@ describe('gradeByKind', () => {
   it('grades with no counted kind are left out and counted as such', () => {
     const r = gradeByKind([g(8, 'exam'), g(2, null), g(3, 'homework'), g(1, 'exam', 1, { deletedAt: 'x' })], W);
     expect(r.value).toBe(8);
-    expect(r.uncounted).toBe(2);
+    expect(r.noKind).toBe(2);
   });
 
   it('with no counted grade at all, it is not used (the caller falls back)', () => {
-    expect(gradeByKind([g(8, null)], W)).toMatchObject({ used: false, value: null, uncounted: 1 });
+    expect(gradeByKind([g(8, null)], W)).toMatchObject({ used: false, value: null, noKind: 1 });
     expect(gradeByKind([g(8, 'exam')], null).used).toBe(false);
   });
 });
@@ -121,10 +122,12 @@ describe('reducer', () => {
 });
 
 describe('effectiveWeights', () => {
-  it('is the grade’s own weight without kind weights', () => {
-    expect(effectiveWeights([g(8, 'exam', 2), g(6, null, 1)], null)).toEqual([
-      { id: '8exam', weight: 2 }, { id: '6null', weight: 1 },
-    ]);
+  it('is each grade’s share of the course without kind weights, and 0 for a grade that does not count', () => {
+    const w = effectiveWeights([g(8, 'exam', 2), g(6, null, 1), g(3, null, 0)], null);
+    expect(w.map((x) => x.id)).toEqual(['8exam', '6null', '3null']);
+    expect(w[0].weight).toBeCloseTo(2 / 3, 10);
+    expect(w[1].weight).toBeCloseTo(1 / 3, 10);
+    expect(w[2].weight).toBe(0);
   });
   it('splits a kind’s share over its grades, and gives left-out grades 0', () => {
     const w = effectiveWeights([g(8, 'exam', 3), g(10, 'exam', 1), g(6, 'test'), g(2, null)], { exam: 60, test: 40 });
@@ -134,5 +137,77 @@ describe('effectiveWeights', () => {
     expect(by['6test']).toBeCloseTo(0.4, 10);
     expect(by['2null']).toBe(0);
     expect(w.reduce((s, x) => s + x.weight, 0)).toBeCloseTo(1, 10);
+  });
+});
+
+// The owner's example (2026-12-19): a word test that does not count, an essay
+// worth 10%, and the rest. In percent entry, 0% and 10% mean exactly that.
+describe('grades that do not count, and grades that count a little', () => {
+  const wordTest = { id: 'w', grade: 1, weight: 0, kind: 'test' };       // 0%: must be ignored
+  const essay = { id: 'e', grade: 10, weight: 0.1, kind: 'project' };    // 10%
+  const exam = { id: 'x', grade: 6, weight: 0.5, kind: 'exam' };         // 50%
+  const tests = { id: 't', grade: 8, weight: 0.4, kind: 'test' };        // 40%
+  const all = [wordTest, essay, exam, tests];
+
+  it('without kind weights: the 0% word test is left out, the 10% essay counts at 10%', () => {
+    // (10 × .1 + 6 × .5 + 8 × .4) / 1.0 = 7.2; the word test's 1 changes nothing.
+    expect(courseAverage(all)).toBeCloseTo(7.2, 10);
+    expect(courseAverage([essay, exam, tests])).toBeCloseTo(7.2, 10);
+  });
+
+  it('with kind weights: the 0% word test is still left out, and not reported as "no kind"', () => {
+    const kw = { exam: 50, test: 40, project: 10 };
+    // test kind = just the 8 (the word test has weight 0), exam 6, project 10.
+    expect(courseAverage(all, kw)).toBeCloseTo(0.5 * 6 + 0.4 * 8 + 0.1 * 10, 10);
+    const r = gradeByKind(all, kw);
+    expect(r.zeroWeight).toBe(1);
+    expect(r.noKind).toBe(0);
+    expect(r.byKind.find((k) => k.kind === 'test').count).toBe(1);
+  });
+
+  it('a kind whose only grades have weight 0 shares its weight out like a kind with no grades', () => {
+    expect(courseAverage([wordTest, exam], { exam: 50, test: 50 })).toBe(6);
+  });
+
+  it('every shape agrees: GPA, report-card method, series and share readout', () => {
+    expect(subjectEffectiveGrade(all)).toBeCloseTo(7.2, 10);
+    const sh = effectiveWeights(all, null);
+    expect(sh.find((x) => x.id === 'w').weight).toBe(0);
+    expect(sh.find((x) => x.id === 'e').weight).toBeCloseTo(0.1, 10);
+    const dia = { ...DE15_REPORT };
+    const withWord = subjectReport([{ grade: 15, weight: 1 }, { grade: 3, weight: 0 }], dia);
+    const without = subjectReport([{ grade: 15, weight: 1 }], dia);
+    expect(withWord.value).toBe(without.value);
+    const series = gradeSeries({ courses: { c: { id: 'c', name: 'C', kindWeights: null } }, grades: all.map((x, i) => ({ ...x, subjectId: 'c', date: `2026-01-0${i + 1}` })) });
+    expect(series[0].points.at(-1).mean).toBeCloseTo(7.2, 10);
+  });
+
+  it('weight rules: missing is 1, zero and negative do not count, text numbers are read', () => {
+    expect(gradeWeight({})).toBe(1);
+    expect(gradeWeight({ weight: null })).toBe(1);
+    expect(gradeWeight({ weight: '' })).toBe(1);
+    expect(gradeWeight({ weight: 'abc' })).toBe(1);
+    expect(gradeWeight({ weight: 0 })).toBe(0);
+    expect(gradeWeight({ weight: -2 })).toBe(0);
+    expect(gradeWeight({ weight: '0.1' })).toBeCloseTo(0.1, 10);
+    expect(courseAverage([{ grade: 4, weight: 0 }, { grade: 6, weight: 0 }])).toBeNull();
+    expect(courseAverage([])).toBeNull();
+    expect(courseAverage([{ value: 4 }, { value: 8, weight: 3 }])).toBeCloseTo(7, 10);
+  });
+});
+
+describe('the same example through the overall GPA and percent entry', () => {
+  it('a 0% grade is stored as weight 0 and a 10% grade as 0.1', async () => {
+    const { toFactor } = await import('./gradeWeight.js');
+    expect(toFactor('percent', '0')).toBe(0);
+    expect(toFactor('percent', '10')).toBeCloseTo(0.1, 10);
+  });
+  it('overallAverage ignores the 0-weight grade in the course it belongs to', async () => {
+    const { overallAverage } = await import('./gpa.js');
+    const courses = { c: { id: 'c', name: 'C', credits: 1 } };
+    const base = [{ id: 'a', subjectId: 'c', grade: 6, weight: 0.5 }, { id: 'b', subjectId: 'c', grade: 10, weight: 0.1 }];
+    const withWord = overallAverage(courses, [...base, { id: 'w', subjectId: 'c', grade: 1, weight: 0 }], 'ib', { min: 1, max: 7 });
+    const without = overallAverage(courses, base, 'ib', { min: 1, max: 7 });
+    expect(withWord.value).toBe(without.value);
   });
 });

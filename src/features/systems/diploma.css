@@ -26,3 +26,4 @@
 .dip-verdict--open{color:var(--muted);}
 .dip-local{margin-top:12px;}
 .dip .dip-check input{width:auto;min-height:0;flex:none;}
+.dip .dip-estimate{font-size:13px;margin:0;padding:6px 12px;border-radius:8px;border:1px dashed var(--border,rgba(127,127,127,.4));}

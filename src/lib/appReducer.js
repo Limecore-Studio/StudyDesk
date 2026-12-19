@@ -1,6 +1,6 @@
 // The app's state shape and reducer.
 import { isGradeMode, normalizeScale, cleanSystemRef, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
-import { cleanKind, cleanKindWeights } from "./gradeKinds.js";
+import { cleanKind, cleanKindWeights } from "./courseAverage.js";
 import { applyRemotePull } from "./merge.js";
 import { normalizeDueTime } from "./dueAt.js";
 import { toLocalISO } from "./dates.js";

@@ -30,7 +30,7 @@
 // NCC shows these grades too (nexus-command-center#160), so this file is the
 // one definition; NCC ports it with the same tests.
 
-import { kindPairs } from './gradeKinds.js';
+import { averagePairs } from './courseAverage.js';
 
 export const REPORT_METHODS = ['convertThenAverage', 'averageThenConvert'];
 
@@ -154,8 +154,9 @@ export function subjectReport(grades, report, kindWeights = null) {
   if (!live.length || !report) return null;
   // v2 (StudyDesk#412): with kind weights, one pair per kind (that kind's mean,
   // at the kind's weight) replaces one pair per grade row.
-  const byKind = kindWeights ? kindPairs(live, kindWeights) : null;
-  const pairs = byKind ?? live.map((g) => [finite(g.grade), finite(g.weight) ?? 0]);
+  // Grades with weight 0 do not count (courseAverage.js).
+  const pairs = averagePairs(live, kindWeights);
+  if (!pairs) return null;
   const fine = weightedMean(pairs);
 
   let value;

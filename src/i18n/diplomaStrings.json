@@ -85,7 +85,8 @@
       "add": "Add an A level",
       "total": "{{points}} UCAS Tariff points",
       "note": "A levels only; AS and other qualifications are not counted."
-    }
+    },
+    "estimate": "This is an estimate. StudyDesk does not promise any grades."
   },
   "de": {
     "title": "Endergebnis",
@@ -173,7 +174,8 @@
       "add": "A-Level hinzufügen",
       "total": "{{points}} UCAS-Tariff-Punkte",
       "note": "Nur A-Levels; AS und andere Abschlüsse zählen nicht."
-    }
+    },
+    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten."
   },
   "fi": {
     "title": "Loppitulos",
@@ -261,7 +263,8 @@
       "add": "Lisää A-level",
       "total": "{{points}} UCAS Tariff -pistettä",
       "note": "Vain A-levelit; AS-kokeita ja muita tutkintoja ei lasketa."
-    }
+    },
+    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja."
   },
   "fr": {
     "title": "Résultat final",
@@ -349,7 +352,8 @@
       "add": "Ajouter un A level",
       "total": "{{points}} points du Tariff UCAS",
       "note": "A levels uniquement ; les AS et autres qualifications ne sont pas comptés."
-    }
+    },
+    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note."
   },
   "es": {
     "title": "Resultado final",
@@ -437,7 +441,8 @@
       "add": "Añadir un A level",
       "total": "{{points}} puntos del Tariff UCAS",
       "note": "Solo A levels; los AS y otras titulaciones no cuentan."
-    }
+    },
+    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota."
   },
   "pt": {
     "title": "Resultado final",
@@ -525,7 +530,8 @@
       "add": "Adicionar um A level",
       "total": "{{points}} pontos do Tariff UCAS",
       "note": "Apenas A levels; AS e outras qualificações não contam."
-    }
+    },
+    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota."
   },
   "id": {
     "title": "Hasil akhir",
@@ -613,7 +619,8 @@
       "add": "Tambah A level",
       "total": "{{points}} poin UCAS Tariff",
       "note": "Hanya A level; AS dan kualifikasi lain tidak dihitung."
-    }
+    },
+    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun."
   },
   "hi": {
     "title": "अंतिम परिणाम",
@@ -701,7 +708,8 @@
       "add": "A level जोड़ें",
       "total": "{{points}} UCAS टैरिफ़ अंक",
       "note": "केवल A level; AS और अन्य योग्यताएँ नहीं गिनी जातीं।"
-    }
+    },
+    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।"
   },
   "ar": {
     "title": "النتيجة النهائية",
@@ -789,7 +797,8 @@
       "add": "إضافة A level",
       "total": "{{points}} نقطة في تعرفة UCAS",
       "note": "A levels فقط؛ لا تُحتسب AS والمؤهلات الأخرى."
-    }
+    },
+    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات."
   },
   "zh": {
     "title": "最终成绩",
@@ -877,6 +886,7 @@
       "add": "添加 A level",
       "total": "{{points}} UCAS Tariff 分",
       "note": "仅限 A level；AS 及其他资格不计入。"
-    }
+    },
+    "estimate": "这只是估算。StudyDesk 不保证任何成绩。"
   }
 }

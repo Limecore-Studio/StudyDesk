@@ -233,6 +233,7 @@ export default function DiplomaSheet({ system, courses, onClose }) {
       actions={<button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.close')}</button>}>
       <div className="dip">
         <p className={`dip-basis dip-basis--${v}`}>{t(`dip.v${v[0].toUpperCase()}${v.slice(1)}`)}</p>
+        <p className="dip-estimate" role="note">{t('dip.estimate')}</p>
         <Body params={params} input={input} set={setInput} r={result} />
         <p className="dip-note dip-local">{t('dip.local')}</p>
       </div>

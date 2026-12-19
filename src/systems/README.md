@@ -13,7 +13,7 @@ A definition holds:
   (`mode` is `ib`, `us` or `custom`; `custom` is `{ min, max, passMark,
   direction, name, steps?, report? }`). Choosing a system sets the scale.
 - `kinds`: `{ ids, defaultWeights }`, which kinds of grades the system offers
-  (ids from `lib/gradeKinds.js`, translated as `sys.kind.<id>`) and default
+  (ids from `lib/courseAverage.js`, translated as `sys.kind.<id>`) and default
   weights **only if an official rule sets them** (else `null`).
 - `diploma`: the final-diploma calculator (StudyDesk#413); `null` until then.
 - `verification`: per block, `official`, `secondary` or `convention`.

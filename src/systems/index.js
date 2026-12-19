@@ -11,7 +11,7 @@
 //             already stores (lib/gradeScale.js), so choosing a system is just
 //             "set the scale, remember which system it was".
 //   kinds     (#412) { ids, defaultWeights }: which kinds of grades the system
-//             offers (from the shared vocabulary in lib/gradeKinds.js), and the
+//             offers (from the shared vocabulary in lib/courseAverage.js), and the
 //             default weights if a sourced rule exists (else null).
 //   diploma   (#413) the final-diploma calculator, or null.
 //   sources   where each rule comes from, citing the official document, its
@@ -22,7 +22,7 @@
 //
 // See ./README.md for how to add one.
 import { normalizeScale } from '../lib/gradeScale.js';
-import { KIND_IDS, cleanKindWeights } from '../lib/gradeKinds.js';
+import { KIND_IDS, cleanKindWeights } from '../lib/courseAverage.js';
 import { validateDiploma } from './diploma/index.js';
 
 const files = import.meta.glob('./definitions/*.json', { eager: true, import: 'default' });
