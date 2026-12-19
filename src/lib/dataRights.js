@@ -94,6 +94,7 @@ export const SERVER_TABLES = [
   { table: 'watchlist_items' },
   { table: 'recurring_rules' },
   { table: 'goals' },
+  { table: 'roadmaps' }, // v2 (NCC#450), applied 2026-12-19
   { table: 'tasks' },
   { table: 'task_shares', orderBy: ['user_id'] },
   { table: 'habits' },
