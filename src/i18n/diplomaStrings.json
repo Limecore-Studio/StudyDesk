@@ -66,7 +66,8 @@
         "max3": "Fewer than 4 grades of 3 or below",
         "coreE": "No E in Theory of Knowledge or the Extended Essay",
         "hlMin": "At least 12 points at HL (best three)",
-        "slMin": "At least 9 points at SL (5 with two SL subjects)"
+        "slMin": "At least 9 points at SL (5 with two SL subjects)",
+        "allGraded": "A grade in every subject, Theory of Knowledge and the Extended Essay"
       }
     },
     "us": {
@@ -86,8 +87,7 @@
       "total": "{{points}} UCAS Tariff points",
       "note": "A levels only; AS and other qualifications are not counted."
     },
-    "estimate": "This is an estimate. StudyDesk does not promise any grades.",
-    "vIbPartial": "Confirmed in the IB’s official regulations: six subjects plus the core (Extended Essay, Theory of Knowledge, CAS). Not confirmed yet: the 24-point minimum, the failing conditions and the Theory of Knowledge/Extended Essay points matrix. They come from school handbooks, so check them before relying on the result."
+    "estimate": "This is an estimate. StudyDesk does not promise any grades."
   },
   "de": {
     "title": "Endergebnis",
@@ -156,7 +156,8 @@
         "max3": "Weniger als 4 Noten von 3 oder darunter",
         "coreE": "Kein E in Theory of Knowledge oder Extended Essay",
         "hlMin": "Mindestens 12 Punkte im HL (die besten drei)",
-        "slMin": "Mindestens 9 Punkte im SL (5 bei zwei SL-Fächern)"
+        "slMin": "Mindestens 9 Punkte im SL (5 bei zwei SL-Fächern)",
+        "allGraded": "Eine Note in jedem Fach, in Theory of Knowledge und im Extended Essay"
       }
     },
     "us": {
@@ -176,8 +177,7 @@
       "total": "{{points}} UCAS-Tariff-Punkte",
       "note": "Nur A-Levels; AS und andere Abschlüsse zählen nicht."
     },
-    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten.",
-    "vIbPartial": "Bestätigt in den offiziellen IB-Regelungen: sechs Fächer plus Kern (Extended Essay, Theory of Knowledge, CAS). Noch nicht bestätigt: die Mindestpunktzahl von 24, die Bedingungen für Nichtbestehen und die Punktematrix für Theory of Knowledge/Extended Essay. Sie stammen aus Schulhandbüchern, prüfe sie also, bevor du dich auf das Ergebnis verlässt."
+    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten."
   },
   "fi": {
     "title": "Loppitulos",
@@ -246,7 +246,8 @@
         "max3": "Alle 4 arvosanaa 3 tai alle",
         "coreE": "Ei E:tä tiedon teoriassa tai laajassa tutkielmassa",
         "hlMin": "Vähintään 12 pistettä HL:ssä (kolme parasta)",
-        "slMin": "Vähintään 9 pistettä SL:ssä (5, jos SL-aineita on kaksi)"
+        "slMin": "Vähintään 9 pistettä SL:ssä (5, jos SL-aineita on kaksi)",
+        "allGraded": "Arvosana jokaisessa aineessa, Theory of Knowledgessa ja Extended Essayssa"
       }
     },
     "us": {
@@ -266,8 +267,7 @@
       "total": "{{points}} UCAS Tariff -pistettä",
       "note": "Vain A-levelit; AS-kokeita ja muita tutkintoja ei lasketa."
     },
-    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja.",
-    "vIbPartial": "Vahvistettu IB:n virallisissa säännöissä: kuusi ainetta ja ydin (Extended Essay, Theory of Knowledge, CAS). Ei vielä vahvistettu: 24 pisteen vähimmäisraja, hylkäysehdot ja Theory of Knowledge/Extended Essay -pistetaulukko. Ne ovat koulujen oppaista, joten tarkista ne ennen kuin luotat tulokseen."
+    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja."
   },
   "fr": {
     "title": "Résultat final",
@@ -336,7 +336,8 @@
         "max3": "Moins de 4 notes de 3 ou moins",
         "coreE": "Pas de E en théorie de la connaissance ni au mémoire",
         "hlMin": "Au moins 12 points en NS (les trois meilleurs)",
-        "slMin": "Au moins 9 points en NM (5 avec deux matières NM)"
+        "slMin": "Au moins 9 points en NM (5 avec deux matières NM)",
+        "allGraded": "Une note dans chaque matière, en Theory of Knowledge et à l’Extended Essay"
       }
     },
     "us": {
@@ -356,8 +357,7 @@
       "total": "{{points}} points du Tariff UCAS",
       "note": "A levels uniquement ; les AS et autres qualifications ne sont pas comptés."
     },
-    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note.",
-    "vIbPartial": "Confirmé dans les règlements officiels de l’IB : six matières plus le tronc commun (Extended Essay, Theory of Knowledge, CAS). Pas encore confirmé : le minimum de 24 points, les conditions d’échec et la grille de points Theory of Knowledge/Extended Essay. Elles viennent de guides d’établissements ; vérifie-les avant de te fier au résultat."
+    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note."
   },
   "es": {
     "title": "Resultado final",
@@ -426,7 +426,8 @@
         "max3": "Menos de 4 notas de 3 o menos",
         "coreE": "Ninguna E en Teoría del Conocimiento ni en la monografía",
         "hlMin": "Al menos 12 puntos en NS (los tres mejores)",
-        "slMin": "Al menos 9 puntos en NM (5 con dos asignaturas NM)"
+        "slMin": "Al menos 9 puntos en NM (5 con dos asignaturas NM)",
+        "allGraded": "Una nota en cada asignatura, en Theory of Knowledge y en el Extended Essay"
       }
     },
     "us": {
@@ -446,8 +447,7 @@
       "total": "{{points}} puntos del Tariff UCAS",
       "note": "Solo A levels; los AS y otras titulaciones no cuentan."
     },
-    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota.",
-    "vIbPartial": "Confirmado en el reglamento oficial del IB: seis asignaturas más el núcleo (Extended Essay, Theory of Knowledge, CAS). Aún sin confirmar: el mínimo de 24 puntos, las condiciones de suspenso y la matriz de puntos de Theory of Knowledge/Extended Essay. Proceden de guías de colegios, así que compruébalas antes de fiarte del resultado."
+    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota."
   },
   "pt": {
     "title": "Resultado final",
@@ -516,7 +516,8 @@
         "max3": "Menos de 4 notas de 3 ou menos",
         "coreE": "Nenhum E em Teoria do Conhecimento nem na monografia",
         "hlMin": "Pelo menos 12 pontos em NS (os três melhores)",
-        "slMin": "Pelo menos 9 pontos em NM (5 com duas disciplinas NM)"
+        "slMin": "Pelo menos 9 pontos em NM (5 com duas disciplinas NM)",
+        "allGraded": "Uma nota em cada disciplina, em Theory of Knowledge e no Extended Essay"
       }
     },
     "us": {
@@ -536,8 +537,7 @@
       "total": "{{points}} pontos do Tariff UCAS",
       "note": "Apenas A levels; AS e outras qualificações não contam."
     },
-    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota.",
-    "vIbPartial": "Confirmado nos regulamentos oficiais do IB: seis disciplinas mais o núcleo (Extended Essay, Theory of Knowledge, CAS). Ainda não confirmado: o mínimo de 24 pontos, as condições de reprovação e a matriz de pontos de Theory of Knowledge/Extended Essay. Vêm de manuais de escolas, por isso confirma-as antes de confiar no resultado."
+    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota."
   },
   "id": {
     "title": "Hasil akhir",
@@ -606,7 +606,8 @@
         "max3": "Kurang dari 4 nilai 3 atau lebih rendah",
         "coreE": "Tidak ada E pada Teori Pengetahuan atau Esai Panjang",
         "hlMin": "Minimal 12 poin di HL (tiga terbaik)",
-        "slMin": "Minimal 9 poin di SL (5 dengan dua mata pelajaran SL)"
+        "slMin": "Minimal 9 poin di SL (5 dengan dua mata pelajaran SL)",
+        "allGraded": "Nilai di setiap mata pelajaran, Theory of Knowledge, dan Extended Essay"
       }
     },
     "us": {
@@ -626,8 +627,7 @@
       "total": "{{points}} poin UCAS Tariff",
       "note": "Hanya A level; AS dan kualifikasi lain tidak dihitung."
     },
-    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun.",
-    "vIbPartial": "Dikonfirmasi dalam peraturan resmi IB: enam mata pelajaran ditambah inti (Extended Essay, Theory of Knowledge, CAS). Belum dikonfirmasi: batas minimum 24 poin, syarat tidak lulus, dan matriks poin Theory of Knowledge/Extended Essay. Semuanya berasal dari panduan sekolah, jadi periksa dulu sebelum mengandalkan hasilnya."
+    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun."
   },
   "hi": {
     "title": "अंतिम परिणाम",
@@ -696,7 +696,8 @@
         "max3": "3 या उससे कम के 4 से कम ग्रेड",
         "coreE": "ज्ञान के सिद्धांत या विस्तृत निबंध में E नहीं",
         "hlMin": "HL में कम से कम 12 अंक (सर्वश्रेष्ठ तीन)",
-        "slMin": "SL में कम से कम 9 अंक (दो SL विषयों पर 5)"
+        "slMin": "SL में कम से कम 9 अंक (दो SL विषयों पर 5)",
+        "allGraded": "हर विषय, Theory of Knowledge और Extended Essay में ग्रेड"
       }
     },
     "us": {
@@ -716,8 +717,7 @@
       "total": "{{points}} UCAS टैरिफ़ अंक",
       "note": "केवल A level; AS और अन्य योग्यताएँ नहीं गिनी जातीं।"
     },
-    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।",
-    "vIbPartial": "IB के आधिकारिक नियमों में पुष्टि हुई: छह विषय और कोर (Extended Essay, Theory of Knowledge, CAS)। अभी पुष्टि नहीं हुई: 24 अंकों की न्यूनतम सीमा, अनुत्तीर्ण होने की शर्तें और Theory of Knowledge/Extended Essay की अंक-तालिका। ये स्कूलों की पुस्तिकाओं से हैं, इसलिए नतीजे पर भरोसा करने से पहले इन्हें जाँच लें।"
+    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।"
   },
   "ar": {
     "title": "النتيجة النهائية",
@@ -786,7 +786,8 @@
         "max3": "أقل من 4 درجات بـ 3 أو أقل",
         "coreE": "لا E في نظرية المعرفة أو المقال الموسع",
         "hlMin": "12 نقطة على الأقل في HL (أفضل ثلاث)",
-        "slMin": "9 نقاط على الأقل في SL (5 مع مادتين SL)"
+        "slMin": "9 نقاط على الأقل في SL (5 مع مادتين SL)",
+        "allGraded": "درجة في كل مادة وفي Theory of Knowledge وفي Extended Essay"
       }
     },
     "us": {
@@ -806,8 +807,7 @@
       "total": "{{points}} نقطة في تعرفة UCAS",
       "note": "A levels فقط؛ لا تُحتسب AS والمؤهلات الأخرى."
     },
-    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات.",
-    "vIbPartial": "تأكد في لوائح IB الرسمية: ست مواد إضافة إلى النواة (Extended Essay وTheory of Knowledge وCAS). لم يتأكد بعد: الحد الأدنى 24 نقطة وشروط الرسوب ومصفوفة نقاط Theory of Knowledge/Extended Essay. مصدرها أدلة المدارس، فتحقق منها قبل الاعتماد على النتيجة."
+    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات."
   },
   "zh": {
     "title": "最终成绩",
@@ -876,7 +876,8 @@
         "max3": "3 分及以下少于 4 个",
         "coreE": "知识理论和拓展论文均无 E",
         "hlMin": "HL 至少 12 分（取最高三科）",
-        "slMin": "SL 至少 9 分（两门 SL 为 5 分）"
+        "slMin": "SL 至少 9 分（两门 SL 为 5 分）",
+        "allGraded": "每门科目、Theory of Knowledge 和 Extended Essay 都有成绩"
       }
     },
     "us": {
@@ -896,7 +897,6 @@
       "total": "{{points}} UCAS Tariff 分",
       "note": "仅限 A level；AS 及其他资格不计入。"
     },
-    "estimate": "这只是估算。StudyDesk 不保证任何成绩。",
-    "vIbPartial": "IB 官方规定已确认：六门科目加核心部分（Extended Essay、Theory of Knowledge、CAS）。尚未确认：24 分的最低要求、不合格条件，以及 Theory of Knowledge/Extended Essay 的得分矩阵。这些来自学校手册，请在依赖结果之前自行核对。"
+    "estimate": "这只是估算。StudyDesk 不保证任何成绩。"
   }
 }

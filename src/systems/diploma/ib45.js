@@ -1,13 +1,16 @@
 // IB Diploma: the 45-point total and the passing conditions (StudyDesk#413).
 //
-// All numbers live in definitions/ib.json (`diploma.params`). The definition
-// marks the passing criteria as NOT confirmed against the official IB text
-// (ibo.org could not be read automatically), so the UI says so; fixing a
-// rule is a data change.
+// All numbers live in definitions/ib.json (`diploma.params`), read from the
+// IB's DP passing criteria (text supplied by the owner 2026-12-19) and the
+// General regulations (Articles 2.3, 8, 11); fixing a rule is a data change.
 //
-//   6 subjects, 1-7 points each (max 42) + core (TOK and EE, A-E, 0-3 points
-//   by a matrix) = 45. Passing needs the total, CAS, and the failing
-//   conditions below not to apply.
+//   6 subjects, 1-7 points each (max 42, SL and HL count equally) + core
+//   (TOK and EE, A-E, 0-3 points by a matrix) = 45. CAS has no grade: the
+//   school says whether it is complete. The diploma needs ALL of:
+//     CAS met; at least 24 points; a grade in every subject, TOK and the EE;
+//     no subject below 2; at most two 2s; at most three grades of 3 or below;
+//     12 points at HL (the best three when four HL are taken); 9 points at SL
+//     (5 with only two SL subjects). An E in TOK or the EE fails (matrix).
 
 export function defaultInput() {
   return { subjects: Array.from({ length: 6 }, (_, i) => ({ level: i < 3 ? 'HL' : 'SL', grade: null })), tok: null, ee: null, cas: false };
@@ -45,13 +48,15 @@ export function compute(params, input) {
   const rule = (id, failing, pending = false) => ({ id, failing: Boolean(failing), pending: !failing && pending });
   const rules = [
     rule('cas', false, !input?.cas),
+    // A grade in every subject, TOK and the EE: not "failing" while it is being filled in.
+    rule('allGraded', false, !complete || !coreKnown),
     rule('minTotal', complete && coreKnown && total < r.minTotal, !complete || !coreKnown),
     rule('noGrade1', count(1) > 0),
     rule('max2s', count(2) >= r.maxTwos),
     rule('max3orBelow', graded.filter((s) => s.grade <= 3).length >= r.maxThreesOrBelow),
     rule('coreE', failingCore || tok === 'E' || ee === 'E', !coreKnown),
     rule('hlMin', complete && hlPoints < r.hlMin, !complete),
-    rule('slMin', complete && slPoints < (slCount <= 2 ? r.slMin2 : r.slMin), !complete),
+    rule('slMin', complete && slCount > 0 && slPoints < (slCount <= 2 ? r.slMin2 : r.slMin), !complete),
   ];
   // CAS is a yes/no the student confirms; unconfirmed is "pending", never a pass.
   const failing = rules.filter((x) => x.failing).length;

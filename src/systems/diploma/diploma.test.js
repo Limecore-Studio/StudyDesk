@@ -22,9 +22,11 @@ describe('diploma blocks', () => {
     expect(validateDiploma({ engine: 'nope', params: {} })).not.toEqual([]);
     expect(validateDiploma({ engine: 'tariff', params: { points: { A: 1 }, grades: ['A', 'B'] } })).not.toEqual([]);
   });
-  it('the unconfirmed IB rules say so', () => {
-    expect(getSystem('ib').verification.diploma).toBe('secondary');
+  it('IB and DIA rules are read in the official texts, and cited', () => {
+    expect(getSystem('ib').verification.diploma).toBe('official');
     expect(getSystem('dia').verification.diploma).toBe('official');
+    const src = getSystem('ib').sources.find((x) => x.id === 'ib-dp-passing');
+    expect(src.covers).toContain('diploma');
   });
 });
 
@@ -136,38 +138,98 @@ describe('DIA 900 points (DIA-PO §6-7, Anlage 3-4)', () => {
   });
 });
 
-describe('IB 45 points (rules NOT confirmed against the IB text)', () => {
+describe('IB 45 points (DP passing criteria, General regulations Art. 2.3, 8, 11)', () => {
   const p = P('ib');
   const subj = (grades, levels = ['HL', 'HL', 'HL', 'SL', 'SL', 'SL']) => grades.map((grade, i) => ({ level: levels[i], grade }));
+  const run = (grades, over = {}, levels) => ib.compute(p, { subjects: subj(grades, levels), tok: 'B', ee: 'B', cas: true, ...over });
+  const rule = (r, id) => r.rules.find((x) => x.id === id);
+  const failing = (r) => r.rules.filter((x) => x.failing).map((x) => x.id);
 
-  it('totals the six subjects and the TOK/EE points', () => {
-    const r = ib.compute(p, { subjects: subj([7, 7, 7, 7, 7, 7]), tok: 'A', ee: 'A', cas: true });
-    expect([r.subjectPoints, r.core, r.total, r.passed]).toEqual([42, 3, 45, true]);
+  it('totals six subjects (1-7, SL and HL equal) plus the core points: 45 at most', () => {
+    const r = run([7, 7, 7, 7, 7, 7], { tok: 'A', ee: 'A' });
+    expect([r.subjectPoints, r.core, r.total, r.max, r.passed]).toEqual([42, 3, 45, 45, true]);
+    // SL and HL count the same in the total
+    expect(run([5, 5, 5, 5, 5, 5], {}, ['SL', 'SL', 'SL', 'HL', 'HL', 'HL']).subjectPoints).toBe(30);
   });
-  it('matrix spot checks', () => {
-    expect(ib.corePoints(p, 'A', 'B')).toBe(3);
-    expect(ib.corePoints(p, 'B', 'B')).toBe(2);
-    expect(ib.corePoints(p, 'C', 'C')).toBe(1);
-    expect(ib.corePoints(p, 'E', 'A')).toBeNull();
+
+  it('the TOK/EE matrix, every cell (rows EE, columns TOK, A to E)', () => {
+    const M = { A: [3, 3, 2, 2, null], B: [3, 2, 2, 1, null], C: [2, 2, 1, 0, null], D: [2, 1, 0, 0, null], E: [null, null, null, null, null] };
+    const L = ['A', 'B', 'C', 'D', 'E'];
+    for (const ee of L) L.forEach((tok, i) => expect(ib.corePoints(p, tok, ee), `EE ${ee} / TOK ${tok}`).toBe(M[ee][i]));
+    expect(ib.corePoints(p, 'D', 'D')).toBe(0);
     expect(ib.corePoints(p, null, 'A')).toBeNull();
   });
-  it('fails below 24 points, on a 1, an E in the core, or three 2s', () => {
-    const base = { tok: 'C', ee: 'C', cas: true };
-    expect(ib.compute(p, { ...base, subjects: subj([4, 4, 4, 4, 4, 3]) }).rules.find((x) => x.id === 'minTotal').failing).toBe(false); // 23 + 1 = 24
-    expect(ib.compute(p, { ...base, subjects: subj([4, 4, 4, 4, 4, 2]) }).passed).toBe(false); // 22 + 1 = 23
-    expect(ib.compute(p, { ...base, subjects: subj([7, 7, 7, 7, 7, 1]) }).rules.find((x) => x.id === 'noGrade1').failing).toBe(true);
-    expect(ib.compute(p, { subjects: subj([6, 6, 6, 6, 6, 6]), tok: 'E', ee: 'A', cas: true }).passed).toBe(false);
-    expect(ib.compute(p, { ...base, subjects: subj([7, 7, 7, 2, 2, 2]) }).rules.find((x) => x.id === 'max2s').failing).toBe(true);
+
+  it('1. CAS: not met is pending, never a pass', () => {
+    const r = run([7, 7, 7, 7, 7, 7], { cas: false });
+    expect(rule(r, 'cas')).toMatchObject({ failing: false, pending: true });
+    expect(r.passed).toBeNull();
   });
-  it('HL minimum is 12 (the three best HL when four are taken); SL 9, or 5 with two', () => {
-    const hl = ib.compute(p, { tok: 'A', ee: 'A', cas: true, subjects: subj([3, 3, 5, 7, 7, 7]) });
-    expect(hl.rules.find((x) => x.id === 'hlMin').failing).toBe(true); // 11
-    const four = ib.compute(p, { tok: 'A', ee: 'A', cas: true, subjects: subj([2, 4, 4, 4, 7, 7], ['HL', 'HL', 'HL', 'HL', 'SL', 'SL']) });
-    expect(four.rules.find((x) => x.id === 'hlMin').failing).toBe(false); // top three: 12
-    expect(four.rules.find((x) => x.id === 'slMin').failing).toBe(false); // two SL: 14 ≥ 5
+
+  it('2. at least 24 points: 23 fails, 24 passes', () => {
+    const c = { tok: 'C', ee: 'C' };                     // core 1
+    expect(rule(run([4, 4, 4, 4, 4, 2], c), 'minTotal').failing).toBe(true);   // 22 + 1 = 23
+    expect(rule(run([4, 4, 4, 4, 4, 3], c), 'minTotal').failing).toBe(false);  // 23 + 1 = 24
   });
-  it('is undecided, not passed, until CAS is confirmed and everything is entered', () => {
-    expect(ib.compute(p, { subjects: subj([7, 7, 7, 7, 7, 7]), tok: 'A', ee: 'A', cas: false }).passed).toBeNull();
+
+  it('3. a grade in every subject, TOK and the EE: pending until entered', () => {
+    expect(rule(ib.compute(p, ib.defaultInput()), 'allGraded').pending).toBe(true);
+    expect(rule(run([7, 7, 7, 7, 7, null]), 'allGraded').pending).toBe(true);
+    expect(rule(run([7, 7, 7, 7, 7, 7], { ee: null }), 'allGraded').pending).toBe(true);
+    expect(rule(run([7, 7, 7, 7, 7, 7]), 'allGraded')).toMatchObject({ failing: false, pending: false });
+    expect(run([7, 7, 7, 7, 7, null]).passed).toBeNull();
+  });
+
+  it('4. at least a 2 in every subject (a 1 fails)', () => {
+    expect(rule(run([7, 7, 7, 7, 7, 1]), 'noGrade1').failing).toBe(true);
+    expect(run([7, 7, 7, 7, 7, 1]).passed).toBe(false);
+    expect(rule(run([7, 7, 7, 7, 7, 2]), 'noGrade1').failing).toBe(false);
+  });
+
+  it('5. no more than two grade 2s, SL or HL', () => {
+    expect(rule(run([7, 7, 7, 7, 2, 2]), 'max2s').failing).toBe(false);
+    expect(rule(run([7, 7, 7, 2, 2, 2]), 'max2s').failing).toBe(true);
+    expect(rule(run([2, 2, 2, 7, 7, 7]), 'max2s').failing).toBe(true);  // HL twos count too
+  });
+
+  it('6. no more than three grades of 3 or below, SL or HL', () => {
+    expect(rule(run([7, 7, 3, 3, 3, 7]), 'max3orBelow').failing).toBe(false);
+    expect(rule(run([7, 3, 3, 3, 2, 7]), 'max3orBelow').failing).toBe(true);
+    expect(rule(run([3, 3, 3, 3, 7, 7]), 'max3orBelow').failing).toBe(true);
+    expect(rule(run([2, 3, 3, 1, 7, 7]), 'max3orBelow').failing).toBe(true); // 1s and 2s are "3 or below"
+  });
+
+  it('an E in TOK or the EE fails, whatever the rest', () => {
+    for (const over of [{ tok: 'E', ee: 'A' }, { tok: 'A', ee: 'E' }, { tok: 'E', ee: 'E' }]) {
+      const r = run([7, 7, 7, 7, 7, 7], over);
+      expect(rule(r, 'coreE').failing).toBe(true);
+      expect(r.passed).toBe(false);
+    }
+  });
+
+  it('7. HL: at least 12 points, and the best three when four HL are taken', () => {
+    expect(rule(run([3, 3, 5, 7, 7, 7]), 'hlMin').failing).toBe(true);   // 11
+    expect(rule(run([3, 4, 5, 7, 7, 7]), 'hlMin').failing).toBe(false);  // 12
+    const four = ['HL', 'HL', 'HL', 'HL', 'SL', 'SL'];
+    expect(rule(run([2, 4, 4, 4, 7, 7], {}, four), 'hlMin').failing).toBe(false); // best three: 12 (the 2 does not count)
+    expect(rule(run([2, 3, 4, 4, 7, 7], {}, four), 'hlMin').failing).toBe(true);  // best three: 11
+  });
+
+  it('8. SL: at least 9 points, or 5 with only two SL subjects', () => {
+    expect(rule(run([7, 7, 7, 3, 3, 2]), 'slMin').failing).toBe(true);   // three SL: 8
+    expect(rule(run([7, 7, 7, 3, 3, 3]), 'slMin').failing).toBe(false);  // 9
+    const two = ['HL', 'HL', 'HL', 'HL', 'SL', 'SL'];
+    expect(rule(run([7, 7, 7, 7, 3, 2], {}, two), 'slMin').failing).toBe(false); // two SL: 5
+    expect(rule(run([7, 7, 7, 7, 2, 2], {}, two), 'slMin').failing).toBe(true);  // two SL: 4
+  });
+
+  it('a clean diploma passes and lists no failing condition', () => {
+    const r = run([6, 5, 5, 6, 5, 4], { tok: 'B', ee: 'B' });
+    expect(failing(r)).toEqual([]);
+    expect([r.total, r.passed]).toEqual([31 + 2, true]);
+  });
+
+  it('is undecided, not passed, until everything is entered', () => {
     expect(ib.compute(p, ib.defaultInput()).passed).toBeNull();
   });
 });
@@ -245,15 +307,5 @@ describe('the estimate line', () => {
     expect(sheet).toContain("t('dip.estimate')"); // above the body, so it applies to every engine
     const grades = readFileSync(new URL('../../features/grades/GradesView.jsx', import.meta.url), 'utf8');
     expect(grades).toContain("t('dip.estimate')");
-  });
-});
-
-describe('the IB banner says exactly which parts are unconfirmed', () => {
-  it('names the 24-point minimum, the failing conditions and the matrix, in all ten languages', async () => {
-    const { readFileSync } = await import('node:fs');
-    const all = JSON.parse(readFileSync(new URL('../../i18n/diplomaStrings.json', import.meta.url), 'utf8'));
-    for (const lng of Object.keys(all)) expect(all[lng].vIbPartial, lng).toMatch(/24/);
-    const ib = getSystem('ib');
-    expect(ib.verification).toMatchObject({ structure: 'official', diploma: 'secondary' });
   });
 });
