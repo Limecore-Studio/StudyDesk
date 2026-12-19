@@ -30,10 +30,13 @@ describe('school system definitions', () => {
     }
   });
 
-  it('IB: the structure is read in the official regulations, the passing rules are not', () => {
+  it('IB: the structure and the scale are read in the IB\'s own texts, and cited', () => {
     const ib = getSystem('ib');
     expect(ib.verification.structure).toBe('official');
-    expect(ib.verification.scale).toBe('secondary');
+    expect(ib.verification.scale).toBe('official');
+    const passing = ib.sources.find((s) => s.id === 'ib-dp-passing');
+    expect(passing.covers).toEqual(expect.arrayContaining(['scale', 'diploma', 'structure']));
+    expect(passing.edition).toMatch(/2026-12-19/);
     const reg = ib.sources.find((s) => s.id === 'ib-dp-general-regulations');
     expect(reg.covers).toEqual(['structure']);
     expect(reg.sections.join(' ')).toMatch(/2\.3/);
@@ -41,7 +44,7 @@ describe('school system definitions', () => {
     expect(reg.sections.join(' ')).toMatch(/Article 11/);
     // The document must not be reproduced here: only short article references.
     expect(JSON.stringify(reg).length).toBeLessThan(1500);
-    expect(validateSystem({ ...ib, verification: { scale: 'secondary', structure: 'rumour' } })).not.toEqual([]);
+    expect(validateSystem({ ...ib, verification: { scale: 'official', structure: 'rumour' } })).not.toEqual([]);
   });
 
   it('DIA carries exactly the 15-point steps and report rule the app already has', () => {
@@ -60,9 +63,9 @@ describe('school system definitions', () => {
     expect(al.custom.steps.map((s) => s.label)).toEqual(['A*', 'A', 'B', 'C', 'D', 'E', 'U']);
   });
 
-  it('a system whose rules are not read from an official text says so', () => {
+  it('a system whose rules are not an official text says so', () => {
     expect(getSystem('dia').verification.scale).toBe('official');
-    expect(getSystem('ib').verification.scale).toBe('secondary');
+    expect(getSystem('ib').verification.scale).toBe('official');
     expect(getSystem('us').verification.scale).toBe('convention');
   });
 

@@ -4,7 +4,7 @@
   "order": 2,
   "name": "IB Diploma",
   "regions": [],
-  "checkedOn": "2026-12-18",
+  "checkedOn": "2026-12-19",
   "scale": {
     "mode": "ib",
     "custom": null
@@ -12,7 +12,7 @@
   "kinds": null,
   "diploma": null,
   "verification": {
-    "scale": "secondary",
+    "scale": "official",
     "structure": "official"
   },
   "sources": [
@@ -20,13 +20,17 @@
       "id": "ib-dp-passing",
       "title": "DP passing criteria",
       "publisher": "International Baccalaureate Organization",
-      "edition": "page not dated",
+      "edition": "text supplied by the owner on 2026-12-19; page not dated",
       "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
-      "note": "The page answers automated requests with a bot check, so it could not be read directly. The 1-7 scale, the 24-point minimum and the CAS requirement are as quoted in search results of that page and agree with school handbooks; the official text still has to be checked by hand. Still unconfirmed: the 24-point minimum, the failing conditions and the TOK/EE points matrix (see the final-result calculator).",
+      "note": "The page answers automated requests with a bot check, so it was read from text the owner copied from it on 2026-12-19. It gives the 1-7 grades, the 45-point maximum, the TOK/EE points matrix, CAS and the passing conditions (see the final-result calculator). Check the address is the page the owner copied.",
       "covers": [
-        "scale"
+        "scale",
+        "diploma",
+        "structure"
       ],
-      "sections": []
+      "sections": [
+        "To achieve an IB Diploma, candidates must meet the DP passing criteria"
+      ]
     },
     {
       "id": "ib-dp-general-regulations",
@@ -34,7 +38,7 @@
       "publisher": "International Baccalaureate Organization",
       "edition": "Assessment procedures 2026",
       "url": null,
-      "note": "Read from a copy of the IB's web version saved by the owner on 2026-12-19; no public address was recorded. It confirms the structure of the Diploma (subjects plus the core). It does not contain the 24-point minimum, the failing conditions or the TOK/EE points matrix: those are in another section of the same publication.",
+      "note": "Read from a copy of the IB's web version saved by the owner on 2026-12-19; no public address was recorded. It confirms the structure of the Diploma (subjects plus the core) and the form of the results. The passing criteria are on the page above.",
       "covers": [
         "structure"
       ],
