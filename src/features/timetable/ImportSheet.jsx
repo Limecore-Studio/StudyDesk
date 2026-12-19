@@ -18,7 +18,12 @@ const MAX_FILE = 2 * 1024 * 1024;
 const ERROR_KEYS = { cors: 'cors', forbidden: 'forbidden', 'not-found': 'forbidden' };
 const errorKey = (code) => ERROR_KEYS[code] ?? 'failed';
 
-export default function ImportSheet({ term, termStart, courses, existingIds, userId, locale, onImport, onClose }) {
+// Why nothing was found, with the numbers (StudyDesk#428).
+const dated = (s) => s.events - s.cancelled - s.allDay - s.unusable - s.unsupported;
+const noneKey = (s) => (!s || s.events === 0 ? 'tti.noneEmpty' : s.outside > 0 && s.outside >= dated(s) ? 'tti.noneOutside' : 'tti.none');
+const noneValues = (s) => ({ events: s?.events ?? 0, outside: s?.outside ?? 0, oneOff: s?.oneOff ?? 0, other: (s?.cancelled ?? 0) + (s?.allDay ?? 0) + (s?.unusable ?? 0) + (s?.unsupported ?? 0) });
+
+export default function ImportSheet({ term, termStart, termEnd = null, courses, existingIds, userId, locale, onImport, onClose }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,7 +33,7 @@ export default function ImportSheet({ term, termStart, courses, existingIds, use
   const days = useMemo(() => weekdayLabels(0, locale), [locale]); // index 0 = Sunday, like timetable_entries.weekday
 
   const read = (text) => {
-    const r = lessonsFromIcs(text, { termStart });
+    const r = lessonsFromIcs(text, { termStart, termEnd });
     setFound(r);
     setError(r.lessons.length ? null : 'none');
   };
@@ -82,7 +87,7 @@ export default function ImportSheet({ term, termStart, courses, existingIds, use
           </span>
         </label>
         <p className="tti-note">{t('tti.privacy')}</p>
-        {error && <p className="tti-err" role="alert">{t(error === 'none' ? 'tti.none' : `tti.err.${error}`)}</p>}
+        {error && <p className="tti-err" role="alert">{error === 'none' ? t(noneKey(s), noneValues(s)) : t(`tti.err.${error}`)}</p>}
         {count > 0 && (
           <>
             <p className="tti-found">{t('tti.found', { count })} · {t('tti.into', { term: term.name })}</p>
@@ -96,7 +101,7 @@ export default function ImportSheet({ term, termStart, courses, existingIds, use
                 </li>
               ))}
             </ul>
-            <p className="tti-note">{t('tti.leftOut', { oneOff: s.oneOff, cancelled: s.cancelled, other: s.allDay + s.unusable + s.unsupported })}</p>
+            <p className="tti-note">{t('tti.leftOut', { outside: s.outside, oneOff: s.oneOff, cancelled: s.cancelled, other: s.allDay + s.unusable + s.unsupported })}</p>
           </>
         )}
       </div>

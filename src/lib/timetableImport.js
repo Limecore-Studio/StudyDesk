@@ -18,7 +18,9 @@
 // shows up in most weeks is weekly, one that shows up in every other week is
 // an alternating-week lesson (weekParity 1 or 2, counted from the term start
 // as the Timetable does), and one that shows up once in a multi-week feed is a
-// one-off (a substitution, an exam) that is counted and left out.
+// one-off (a substitution, an exam) that is counted and left out. Regularity
+// is judged over school weeks inside the term (StudyDesk#428), not over the
+// calendar span of a year-long feed.
 
 import { parseIcs } from './icsParse.js';
 import { weekParityOf } from './timetable.js';
@@ -51,20 +53,56 @@ function parseRrule(rule) {
 
 const sortKey = (l) => ((l.weekday + 6) % 7) * 10000 + Number(l.startsAt.slice(0, 2)) * 60 + Number(l.startsAt.slice(3, 5));
 
+// How many school weeks the "latest stretch" covers when the term has no dates
+// (about a jakso and a bit), and how long a gap of empty weeks ends a stretch
+// (a two-week holiday does not; a summer does).
+const STRETCH_WEEKS = 8;
+const STRETCH_GAP = 3;
+
+/** The latest run of school weeks in a sorted list of week numbers. */
+function latestStretch(weekNos) {
+  const out = [];
+  for (let i = weekNos.length - 1; i >= 0 && out.length < STRETCH_WEEKS; i--) {
+    if (out.length && out[out.length - 1] - weekNos[i] > STRETCH_GAP) break;
+    out.push(weekNos[i]);
+  }
+  return new Set(out);
+}
+
+const untilIso = (rrule) => {
+  const m = /(?:^|;)UNTIL=(\d{4})(\d{2})(\d{2})/.exec(String(rrule));
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+};
+
 /**
+ * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
+ *
+ *  1. Only occurrences INSIDE the term's dates are read (`termStart`/`termEnd`,
+ *     either may be missing). A term without dates uses the latest stretch of
+ *     school weeks in the feed. The rest is counted as `outside`.
+ *  2. Regularity is measured over SCHOOL WEEKS (weeks with any lesson), never
+ *     calendar weeks, so holidays and breaks do not dilute it.
+ *  3. A lesson (same weekday, times, title, room) is
+ *       - weekly when it is in at least 30% of the school weeks;
+ *       - alternating-week when all its weeks share one calendar parity, it
+ *         appears at least three times and in most weeks of that parity;
+ *       - a one-off otherwise (a substitution, an exam), left out and counted.
+ *     With a single school week every lesson is a weekly lesson.
+ *
  * @param {string} text  the .ics document
- * @param {{termStart?: string|null}} opts  the term the lessons go into: its start counts the alternating weeks
+ * @param {{termStart?: string|null, termEnd?: string|null}} opts  the term the lessons go into: its dates bound
+ *   what is read, and its start counts the alternating weeks
  * @returns {{lessons: Array<{key, title, room, weekday, startsAt, endsAt, weekParity, count}>,
- *            name: string|null, stats: {events, cancelled, allDay, oneOff, unsupported, unusable, errors, tooMany}}}
+ *            name: string|null, stats: {events, cancelled, allDay, outside, oneOff, unsupported, unusable, errors, tooMany, schoolWeeks}}}
  */
-export function lessonsFromIcs(text, { termStart = null } = {}) {
+export function lessonsFromIcs(text, { termStart = null, termEnd = null } = {}) {
   const { events, name, errors } = parseIcs(String(text ?? ''));
-  const stats = { events: events.length, cancelled: 0, allDay: 0, oneOff: 0, unsupported: 0, unusable: 0, errors, tooMany: false };
+  const stats = { events: events.length, cancelled: 0, allDay: 0, outside: 0, oneOff: 0, unsupported: 0, unusable: 0, errors, tooMany: false, schoolWeeks: 0 };
   const parityOf = (iso) => (termStart ? weekParityOf(iso, termStart) : null) ?? 1;
+  const inTerm = (iso) => (!termStart || iso >= termStart) && (!termEnd || iso <= termEnd);
 
   const lessons = new Map(); // key -> lesson
-  const groups = new Map();  // key -> { lesson, weeks:Set, firstIso }
-  const singles = [];
+  let singles = [];
 
   for (const e of events) {
     if (e.status === 'CANCELLED') { stats.cancelled++; continue; }
@@ -80,6 +118,9 @@ export function lessonsFromIcs(text, { termStart = null } = {}) {
     if (e.rrule) {
       const rule = parseRrule(e.rrule);
       if (!rule) { stats.unsupported++; continue; }
+      // A rule that ended before the term started, or starts after it ends, is not this term's.
+      const until = untilIso(e.rrule);
+      if ((termStart && until && until < termStart) || (termEnd && e.start.iso > termEnd)) { stats.outside++; continue; }
       const days = rule.days.length ? rule.days : [weekdayOf(e.start.iso)];
       const weekParity = rule.interval === 2 ? parityOf(e.start.iso) : null;
       for (const weekday of days) {
@@ -92,26 +133,42 @@ export function lessonsFromIcs(text, { termStart = null } = {}) {
     singles.push({ ...base, iso: e.start.iso });
   }
 
-  // Dated occurrences.
-  const allWeeks = new Set(singles.map((s) => weekNo(s.iso)));
-  const feedWeeks = allWeeks.size ? Math.max(...allWeeks) - Math.min(...allWeeks) + 1 : 0;
-  for (const s of singles) {
-    const weekday = weekdayOf(s.iso);
-    const gkey = [weekday, s.startsAt, s.endsAt, s.title, s.room].join('|');
-    if (!groups.has(gkey)) groups.set(gkey, { lesson: { ...s, weekday }, weeks: new Set(), firstIso: s.iso, count: 0 });
+  // 1. Which occurrences are read: the term's dates, else the latest stretch.
+  if (termStart || termEnd) {
+    const kept = singles.filter((x) => inTerm(x.iso));
+    stats.outside += singles.length - kept.length;
+    singles = kept;
+  } else if (singles.length) {
+    const stretch = latestStretch([...new Set(singles.map((x) => weekNo(x.iso)))].sort((a, b) => a - b));
+    const kept = singles.filter((x) => stretch.has(weekNo(x.iso)));
+    stats.outside += singles.length - kept.length;
+    singles = kept;
+  }
+
+  // 2. School weeks: the weeks that have any lesson.
+  const schoolWeeks = new Set(singles.map((x) => weekNo(x.iso)));
+  stats.schoolWeeks = schoolWeeks.size;
+
+  // 3. Group the dated occurrences into lessons.
+  const groups = new Map();
+  for (const x of singles) {
+    const weekday = weekdayOf(x.iso);
+    const gkey = [weekday, x.startsAt, x.endsAt, x.title, x.room].join('|');
+    if (!groups.has(gkey)) groups.set(gkey, { lesson: { ...x, weekday }, weeks: new Set(), firstIso: x.iso, count: 0 });
     const g = groups.get(gkey);
-    g.weeks.add(weekNo(s.iso));
+    g.weeks.add(weekNo(x.iso));
     g.count++;
-    if (s.iso < g.firstIso) g.firstIso = s.iso;
+    if (x.iso < g.firstIso) g.firstIso = x.iso;
   }
   for (const g of groups.values()) {
     const present = g.weeks.size;
     let weekParity = null;
-    if (feedWeeks > 1) {
+    if (schoolWeeks.size > 1) {
       if (present < 2) { stats.oneOff++; continue; }
       const parities = new Set([...g.weeks].map((w) => ((w % 2) + 2) % 2));
-      const ratio = present / feedWeeks;
-      if (feedWeeks >= 6 && present >= 3 && parities.size === 1 && ratio >= 0.35 && ratio <= 0.65) weekParity = parityOf(g.firstIso);
+      const sameParity = [...schoolWeeks].filter((w) => ((w % 2) + 2) % 2 === [...parities][0]).length;
+      const ratio = present / schoolWeeks.size;
+      if (schoolWeeks.size >= 5 && present >= 3 && parities.size === 1 && present / sameParity >= 0.6 && ratio <= 0.65) weekParity = parityOf(g.firstIso);
       else if (ratio < 0.3) { stats.oneOff++; continue; }
     }
     const { title, room, weekday, startsAt, endsAt } = g.lesson;

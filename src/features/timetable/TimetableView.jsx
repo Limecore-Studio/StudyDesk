@@ -794,6 +794,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
         <ImportSheet
           term={selected}
           termStart={range.from}
+          termEnd={range.to}
           courses={courses}
           existingIds={new Set((state.timetableEntries || []).map((e) => e.id))}
           userId={session?.user?.id || null}
