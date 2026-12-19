@@ -126,7 +126,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
       <TextField label={t(`gv.wMode_${wMode}`)} type="number" inputMode="decimal" step="0.05" min="0"
         placeholder={t(`gv.phWeight_${wMode}`)} value={v.weight}
         onChange={(x) => set('weight', x)} onBlur={() => blur('weight')} error={errors.weight}
-        helper={share === null ? t('gv.wShareUnknown') : t('gv.wShare', { pct: Math.round(share * 100) })} />
+        helper={factor === 0 ? t('gv2.weightZero') : share === null ? t('gv.wShareUnknown') : t('gv.wShare', { pct: Math.round(share * 100) })} />
       {wMode === 'points' && (
         <TextField label={t('gv.wPointsTotal')} type="number" inputMode="numeric" step="1" min="1"
           value={v.pointsTotal} onChange={(x) => set('pointsTotal', x)} />

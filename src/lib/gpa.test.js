@@ -86,11 +86,13 @@ describe('subjectEffectiveGrade', () => {
     expect(subjectEffectiveGrade([{ grade: 4, weight: 1 }, { grade: 6, weight: 3 }])).toBe(5.5);
   });
 
-  it('falls back to a simple mean when every weight is zero', () => {
-    expect(subjectEffectiveGrade([{ grade: 4, weight: 0 }, { grade: 6, weight: 0 }])).toBe(5);
+  // Changed in v2 (StudyDesk#412, owner): weight 0 means "does not count", so a
+  // course where nothing counts has no average (it used to mean "all equal").
+  it('has no average when every weight is zero', () => {
+    expect(subjectEffectiveGrade([{ grade: 4, weight: 0 }, { grade: 6, weight: 0 }])).toBeNull();
   });
 
-  it('treats a missing weight as zero, so an all-unweighted subject means equally', () => {
+  it('treats a missing weight as 1, so an all-unweighted subject means equally', () => {
     expect(subjectEffectiveGrade([{ grade: 4 }, { grade: 6 }])).toBe(5);
   });
 

@@ -6,7 +6,7 @@
 // These helpers translate one direction (DB → local) and reconcile via LWW
 // using updated_at / updatedAt timestamps.
 
-import { cleanKind, cleanKindWeights } from './gradeKinds.js';
+import { cleanKind, cleanKindWeights } from './courseAverage.js';
 import { normalizeDueTime } from './dueAt.js';
 
 function newer(remoteIso, localIso) {
