@@ -32,6 +32,8 @@ en.help = HELP.en;
 en.sys = JSON.parse(readFileSync(join(SRC, 'i18n/systemsStrings.json'), 'utf8')).en;
 // StudyDesk#413 — and the dip.* strings (i18n/diplomaStrings.js).
 en.dip = JSON.parse(readFileSync(join(SRC, 'i18n/diplomaStrings.json'), 'utf8')).en;
+// StudyDesk#414 — and the tti.* strings (i18n/ttImportStrings.js).
+en.tti = JSON.parse(readFileSync(join(SRC, 'i18n/ttImportStrings.json'), 'utf8')).en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
 // v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
