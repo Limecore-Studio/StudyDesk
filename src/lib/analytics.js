@@ -46,13 +46,11 @@ export function gradeSeries(state) {
     const acc = [];
     for (const g of points) {
       acc.push(g);
-      running.push({
-        date: g.date,
-        grade: Number(g.grade),
-        weight: Number(g.weight) || 1,
-        mean: courseMean(acc, c.kindWeights),
-      });
+      // No average yet (nothing so far counts): no point, not a zero.
+      const mean = courseMean(acc, c.kindWeights);
+      if (mean != null) running.push({ date: g.date, grade: Number(g.grade), weight: Number(g.weight) || 1, mean });
     }
+    if (!running.length) continue;
     out.push({
       courseId: id,
       name: c.name,

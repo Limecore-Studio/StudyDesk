@@ -50,6 +50,7 @@
  * @param {number} [opts.now]
  * @returns {Array<{kind: string, payload: object}>}
  */
+import { assignmentAttachmentOps } from './childDeletes.js';
 import { heldIds } from './autoSaveHold.js';
 
 // StudyDesk#243. `purge_soft_deleted()` hard-deletes the tombstones of
@@ -157,16 +158,28 @@ export function findUnsynced(state, remote, opts = {}) {
   // clear — the repair must not become a new source of the bug.
   const parentWillExist = (id) => !!id && (remoteSubjects.has(id) || pushedSubjects.has(id));
 
+  // NCC#471 — NCC deletes a course and leaves its assignments and exams to
+  // StudyDesk, their only writer. Tombstone the live ones (and their files),
+  // and push nothing new under such a course. `study_actions` stay, as in
+  // `deleteSubject`.
+  const goneSubjects = new Set((remote?.subjects || []).filter((r) => r.deleted_at).map((r) => r.id));
+  const orphaned = (rows) => (rows || []).filter((r) => !r.deleted_at && goneSubjects.has(r.subject_id) && !queued(r));
+  const orphanAssignments = orphaned(remote?.assignments);
+  for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id } });
+  for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id } });
+  const files = (remote?.attachments || []).map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
+  for (const [kind, payload] of assignmentAttachmentOps(files, orphanAssignments.map((r) => r.id))) out.push({ kind, payload });
+
   for (const e of state?.exams || []) {
     if (!e?.id || e.deletedAt || remoteExams.has(e.id) || queued(e) || maybePurged(e)) continue;
-    if (!parentWillExist(e.courseId)) continue;
+    if (!parentWillExist(e.courseId) || goneSubjects.has(e.courseId)) continue;
     // The exam itself: upsertExam (sync.js) picks the columns it sends (#389).
     out.push({ kind: 'upsert_exam', payload: e });
   }
 
   for (const a of state?.assignments || []) {
     if (!a?.id || a.deletedAt || remoteAssignments.has(a.id) || queued(a) || maybePurged(a)) continue;
-    if (!parentWillExist(a.courseId)) continue;
+    if (!parentWillExist(a.courseId) || goneSubjects.has(a.courseId)) continue;
     out.push({
       kind: 'upsert_assignment',
       payload: {

@@ -109,12 +109,19 @@ export function compute(params, input) {
   const tenths = total === null ? null : noteTenths(total, params);
 
   // What the five exams must reach for each target note, once Block I is known.
+  // StudyDesk#441: no compensation between the blocks (DIA-PO §7(3)), so once
+  // either has failed nothing is reachable; and results already entered count,
+  // so the exams still open must be able to make up the difference.
+  const stillOpen = (a.count - done.length) * POINTS_MAX;
   const targets = params.targets.map((t) => {
     const min = minTotalFor(t, params);
-    if (min === null || eI === null) return { tenths: t, minTotal: min, needSum: null, reachable: min !== null };
-    const needII = Math.max(params.minA, min - eI);
-    const needSum = Math.ceil(needII / a.factor);
-    return { tenths: t, minTotal: min, needSum, reachable: needSum <= a.count * POINTS_MAX };
+    const needSum = min === null || eI === null ? null : Math.ceil(Math.max(params.minA, min - eI) / a.factor);
+    // why it is out of reach: 'q' = Block I (failed, or too low for this note),
+    // 'exams' = the exam results entered so far.
+    let why = null;
+    if (qFailed || min === null || (needSum !== null && needSum > a.count * POINTS_MAX)) why = 'q';
+    else if (aFailed || (needSum !== null && needSum > aSum + stillOpen)) why = 'exams';
+    return { tenths: t, minTotal: min, needSum, reachable: why === null, why };
   });
 
   return {

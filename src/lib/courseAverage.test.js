@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, courseAverage, gradeWeight, KIND_IDS } from './courseAverage.js';
+import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, courseAverage, averagePairs, gradeWeight, KIND_IDS } from './courseAverage.js';
+import { getSystem, validateSystem } from '../systems/index.js';
 import { subjectEffectiveGrade, subjectsWithEffectiveGrades } from './gpa.js';
 import { subjectReport, DE15_REPORT } from './reportGrade.js';
 import { gradeSeries } from './analytics.js';
@@ -15,9 +16,10 @@ describe('cleanKind / cleanKindWeights', () => {
     expect(cleanKind(5)).toBeNull();
     expect(KIND_IDS).toContain('other');
   });
-  it('drops bad entries one by one, and everything when none is positive', () => {
+  it('drops bad entries one by one, keeps zeros, and is null when nothing is left', () => {
     expect(cleanKindWeights({ exam: 60, test: '30', oral: -1, 'Bad Id': 5, x: 'abc' })).toEqual({ exam: 60, test: 30 });
-    expect(cleanKindWeights({ exam: 0 })).toBeNull();
+    expect(cleanKindWeights({ exam: 0 })).toEqual({ exam: 0 });
+    expect(cleanKindWeights({ exam: -1 })).toBeNull();
     expect(cleanKindWeights(null)).toBeNull();
     expect(cleanKindWeights([1, 2])).toBeNull();
     expect(cleanKindWeights({ exam: 99999 }).exam).toBe(1000);
@@ -209,5 +211,42 @@ describe('the same example through the overall GPA and percent entry', () => {
     const withWord = overallAverage(courses, [...base, { id: 'w', subjectId: 'c', grade: 1, weight: 0 }], 'ib', { min: 1, max: 7 });
     const without = overallAverage(courses, base, 'ib', { min: 1, max: 7 });
     expect(withWord.value).toBe(without.value);
+  });
+});
+
+// StudyDesk#430 — NCC ports these cases with the module.
+describe('a kind listed with weight 0 never counts (#430)', () => {
+  const t = (grade, kind, weight = 1) => ({ id: `${grade}${kind}`, grade, kind, weight });
+  const W = { exam: 100, test: 0 };
+
+  it('a course with only such grades has no average', () => {
+    expect(courseAverage([t(4, 'test'), t(6, 'test')], W)).toBeNull();
+    expect(gradeByKind([t(4, 'test'), t(6, 'test')], W)).toMatchObject({ used: false, value: null, leftOut: 2 });
+    expect(averagePairs([t(4, 'test'), t(6, 'test')], W)).toBeNull();
+    expect(effectiveWeights([t(4, 'test')], W)).toEqual([{ id: '4test', weight: 0 }]);
+  });
+  it('every kind set to 0 counts none of them', () => {
+    expect(courseAverage([t(2, 'exam'), t(6, 'test')], { exam: 0, test: 0 })).toBeNull();
+  });
+  it('the fallback keeps only grades with no kind or an unlisted kind', () => {
+    expect(courseAverage([t(4, 'test'), t(8, null)], W)).toBe(8);
+    expect(courseAverage([t(4, 'test'), t(8, 'oral'), t(6, null)], W)).toBe(7);
+    expect(gradeByKind([t(4, 'test'), t(8, null)], W).leftOut).toBe(1);
+  });
+  it('once a weighted kind has a grade, only weighted kinds count (unchanged)', () => {
+    expect(courseAverage([t(4, 'test'), t(8, null), t(9, 'oral'), t(6, 'exam')], W)).toBe(6);
+  });
+  it('a report grade follows the same rule', () => {
+    expect(subjectReport([t(4, 'test')], DE15_REPORT, W)).toBeNull();
+    expect(subjectReport([t(4, 'test'), t(12, null)], DE15_REPORT, W).fine).toBe(12);
+  });
+  it('the trend has no point while nothing counts', () => {
+    const state = { courses: { c: { id: 'c', name: 'C', kindWeights: W } }, grades: [{ ...t(4, 'test'), subjectId: 'c', date: '2026-01-01' }, { ...t(8, 'exam'), subjectId: 'c', date: '2026-02-01' }] };
+    expect(gradeSeries(state)[0].points.map((p) => p.mean)).toEqual([8]);
+    expect(gradeSeries({ ...state, grades: [state.grades[0]] })).toEqual([]);
+  });
+  it('a system default must still have a positive weight', () => {
+    const ib = getSystem('ib');
+    expect(validateSystem({ ...ib, verification: { ...ib.verification, kinds: 'secondary' }, kinds: { ...ib.kinds, defaultWeights: { exam: 0 } } })).not.toEqual([]);
   });
 });

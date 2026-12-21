@@ -47,7 +47,8 @@
       "targets": "What it takes",
       "targetRow": "Grade {{note}}: {{total}} points in all, so {{sum}} across the five exams",
       "targetOut": "Grade {{note}}: out of reach with this Block I",
-      "targetWait": "Enter all {{need}} half-years to see what the exams must reach."
+      "targetWait": "Enter all {{need}} half-years to see what the exams must reach.",
+      "targetOutExams": "Grade {{note}}: out of reach with these exam results"
     },
     "ib": {
       "subject": "Subject {{n}}",
@@ -137,7 +138,8 @@
       "targets": "Was dafür nötig ist",
       "targetRow": "Note {{note}}: {{total}} Punkte insgesamt, also {{sum}} über die fünf Prüfungen",
       "targetOut": "Note {{note}}: mit diesem Block I nicht erreichbar",
-      "targetWait": "Trage alle {{need}} Halbjahre ein, um zu sehen, was die Prüfungen erreichen müssen."
+      "targetWait": "Trage alle {{need}} Halbjahre ein, um zu sehen, was die Prüfungen erreichen müssen.",
+      "targetOutExams": "Note {{note}}: mit diesen Prüfungsergebnissen nicht erreichbar"
     },
     "ib": {
       "subject": "Fach {{n}}",
@@ -227,7 +229,8 @@
       "targets": "Mitä tarvitaan",
       "targetRow": "Arvosana {{note}}: {{total}} pistettä yhteensä, eli {{sum}} viidestä kokeesta",
       "targetOut": "Arvosana {{note}}: ei saavutettavissa tällä lohko I:llä",
-      "targetWait": "Syötä kaikki {{need}} puoliskoa nähdäksesi, mitä kokeilta vaaditaan."
+      "targetWait": "Syötä kaikki {{need}} puoliskoa nähdäksesi, mitä kokeilta vaaditaan.",
+      "targetOutExams": "Arvosana {{note}}: ei saavutettavissa näillä koetuloksilla"
     },
     "ib": {
       "subject": "Aine {{n}}",
@@ -317,7 +320,8 @@
       "targets": "Ce qu’il faut",
       "targetRow": "Note {{note}} : {{total}} points au total, donc {{sum}} sur les cinq épreuves",
       "targetOut": "Note {{note}} : hors d’atteinte avec ce bloc I",
-      "targetWait": "Saisis les {{need}} semestres pour voir ce que les épreuves doivent atteindre."
+      "targetWait": "Saisis les {{need}} semestres pour voir ce que les épreuves doivent atteindre.",
+      "targetOutExams": "Note {{note}} : hors de portée avec ces résultats d’examen"
     },
     "ib": {
       "subject": "Matière {{n}}",
@@ -407,7 +411,8 @@
       "targets": "Lo que hace falta",
       "targetRow": "Nota {{note}}: {{total}} puntos en total, es decir {{sum}} entre los cinco exámenes",
       "targetOut": "Nota {{note}}: fuera de alcance con este bloque I",
-      "targetWait": "Introduce los {{need}} semestres para ver lo que deben alcanzar los exámenes."
+      "targetWait": "Introduce los {{need}} semestres para ver lo que deben alcanzar los exámenes.",
+      "targetOutExams": "Nota {{note}}: fuera de alcance con estos resultados de examen"
     },
     "ib": {
       "subject": "Asignatura {{n}}",
@@ -497,7 +502,8 @@
       "targets": "O que é preciso",
       "targetRow": "Nota {{note}}: {{total}} pontos no total, ou seja {{sum}} nos cinco exames",
       "targetOut": "Nota {{note}}: fora de alcance com este bloco I",
-      "targetWait": "Introduz os {{need}} semestres para ver o que os exames têm de atingir."
+      "targetWait": "Introduz os {{need}} semestres para ver o que os exames têm de atingir.",
+      "targetOutExams": "Nota {{note}}: fora de alcance com estes resultados de exame"
     },
     "ib": {
       "subject": "Disciplina {{n}}",
@@ -587,7 +593,8 @@
       "targets": "Yang dibutuhkan",
       "targetRow": "Nilai {{note}}: {{total}} poin total, jadi {{sum}} dari lima ujian",
       "targetOut": "Nilai {{note}}: tak terjangkau dengan Blok I ini",
-      "targetWait": "Isi semua {{need}} semester untuk melihat target ujian."
+      "targetWait": "Isi semua {{need}} semester untuk melihat target ujian.",
+      "targetOutExams": "Nilai {{note}}: tidak terjangkau dengan hasil ujian ini"
     },
     "ib": {
       "subject": "Mata pelajaran {{n}}",
@@ -677,7 +684,8 @@
       "targets": "इसके लिए क्या चाहिए",
       "targetRow": "ग्रेड {{note}}: कुल {{total}} अंक, यानी पाँच परीक्षाओं में {{sum}}",
       "targetOut": "ग्रेड {{note}}: इस खंड I के साथ पहुँच से बाहर",
-      "targetWait": "परीक्षाओं का लक्ष्य देखने के लिए सभी {{need}} अर्धवर्ष भरें।"
+      "targetWait": "परीक्षाओं का लक्ष्य देखने के लिए सभी {{need}} अर्धवर्ष भरें।",
+      "targetOutExams": "ग्रेड {{note}}: इन परीक्षा परिणामों के साथ पहुँच से बाहर"
     },
     "ib": {
       "subject": "विषय {{n}}",
@@ -767,7 +775,8 @@
       "targets": "المطلوب",
       "targetRow": "المعدل {{note}}: {{total}} نقطة إجمالاً، أي {{sum}} في الامتحانات الخمسة",
       "targetOut": "المعدل {{note}}: بعيد المنال بهذه الكتلة الأولى",
-      "targetWait": "أدخل الفصول الـ {{need}} كلها لترى ما يجب أن تبلغه الامتحانات."
+      "targetWait": "أدخل الفصول الـ {{need}} كلها لترى ما يجب أن تبلغه الامتحانات.",
+      "targetOutExams": "المعدل {{note}}: غير ممكن بنتائج الامتحانات هذه"
     },
     "ib": {
       "subject": "المادة {{n}}",
@@ -857,7 +866,8 @@
       "targets": "需要什么",
       "targetRow": "成绩 {{note}}：共 {{total}} 分，即五门考试合计 {{sum}}",
       "targetOut": "成绩 {{note}}：以当前第一部分无法达到",
-      "targetWait": "填满全部 {{need}} 个学期，即可看到考试需要达到的分数。"
+      "targetWait": "填满全部 {{need}} 个学期，即可看到考试需要达到的分数。",
+      "targetOutExams": "成绩 {{note}}：以当前考试结果无法达到"
     },
     "ib": {
       "subject": "科目 {{n}}",
