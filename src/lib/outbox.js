@@ -41,7 +41,6 @@
 // error (the Settings panel shows the lastError; user can manually retry or
 // the next mutation triggers another drain). We never silently drop.
 
-import * as sync from './sync.js';
 import { readConsent } from './consent.js';
 import { writeJson } from './localStore.js';
 import { editStamp } from './editStamp.js';
@@ -600,6 +599,13 @@ export async function drain(opts = {}) {
   draining = true;
   const pushed = new Set();
   try {
+    // The push code loads on demand (startup budget). Loaded before any item
+    // is attempted: a load that fails (the web, after a deploy) leaves the
+    // queue as it was, with no attempt used up and nothing quarantined.
+    if (!sync && loadItems().length) {
+      try { sync = await import('./sync.js'); }
+      catch (e) { console.warn('[outbox] sync failed to load:', e); return loadItems().length; }
+    }
     if (opts.force) {
       saveItems(loadItems().map((i) => ({ ...i, attempts: 0, quarantined: false })));
     }
@@ -821,6 +827,9 @@ export function subscribe(listener) {
 // means version downgrades are non-destructive (old kinds disappear) but
 // re-installs that wipe localStorage lose any pending items, which is the
 // only path to true data loss in this design.
+
+// sync.js, once `drain` has loaded it.
+let sync = null;
 
 // A handler whose push code loads on demand: one import call per module
 // instead of one per kind keeps the startup bundle small (check:bundle-size).

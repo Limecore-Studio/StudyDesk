@@ -15,7 +15,6 @@ import TimerPill from "./features/timer/TimerPill.jsx";
 import { useAccountAvatar } from "./lib/useAccountAvatar.js";
 import { setReportScreen } from "./lib/errorReports.js";
 import { hydrateOnboardedFromCloud, markOnboardedCloud } from "./lib/onboardingCloud.js";
-import * as sync from "./lib/sync.js";
 import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
@@ -565,6 +564,7 @@ export default function App() {
       try {
         // StudyDesk#232: a row deleted here whose delete is still queued must
         // not come back with the server's live copy.
+        const sync = await import("./lib/sync.js");
         const remote = withoutQueuedDeletes(await sync.pullAllStudyData(), [...outbox.queuedItems(), ...heldDeleteItems()]);
         const reconcile = await reconcileLoad;
         // StudyDesk#72 — stamps first, merge second. The merge re-runs the
@@ -628,6 +628,7 @@ export default function App() {
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
       try {
+        const sync = await import("./lib/sync.js");
         const remote = withoutQueuedDeletes(await sync.pullStudyTables(tables), [...outbox.queuedItems(), ...heldDeleteItems()]);
         if (cancelled) return;
         remoteStampsRef.current = mergeStamps(remoteStampsRef.current, remote);

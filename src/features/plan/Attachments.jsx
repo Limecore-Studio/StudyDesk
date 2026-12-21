@@ -19,7 +19,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Paperclip, Trash2, Download, Loader } from 'lucide-react';
-import * as sync from '../../lib/sync.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/attachments.css';
 import { fmtBytes } from '../../lib/units.js';
@@ -40,7 +39,7 @@ export default function AttachmentList({ attachments, dispatch, session, showFla
     if (!session) { showFlash?.(t('at.needAccount')); return; }
     setOpening(a.id);
     try {
-      const url = await sync.signedAttachmentUrl(a.storagePath);
+      const url = await (await import('../../lib/sync.js')).signedAttachmentUrl(a.storagePath);
       // `noopener` is not optional here: the URL is signed and short-lived,
       // and a window opened without it keeps a handle on this one.
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
