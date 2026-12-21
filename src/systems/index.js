@@ -130,7 +130,7 @@ export function validateSystem(def) {
   need(v && VERIFICATION.includes(v.kinds), 'verification.kinds must be one of ' + VERIFICATION.join(', '));
   if (kinds?.defaultWeights != null) {
     const w = cleanKindWeights(kinds.defaultWeights);
-    need(w && Object.keys(w).every((k) => kinds.ids.includes(k)), 'kinds.defaultWeights must be positive weights for kinds the system offers');
+    need(w && Object.values(w).some((n) => n > 0) && Object.keys(w).every((k) => kinds.ids.includes(k)), 'kinds.defaultWeights must be positive weights for kinds the system offers');
     need(v?.kinds !== 'convention', 'default weights are a rule: they need a source, not a convention');
   }
   if (def.diploma != null) {
