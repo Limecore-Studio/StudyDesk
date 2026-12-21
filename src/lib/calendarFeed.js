@@ -39,7 +39,7 @@
 // decision, and it is the right way round.
 
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import { parseIcs, toFeedItems, mergeFeedItems } from './icsParse.js';
+import { parseIcs, decodeIcs, toFeedItems, mergeFeedItems } from './icsParse.js';
 import { readJson, writeJson } from './localStore.js';
 
 const FEEDS_KEY = 'studydesk-calendar-feeds';
@@ -152,7 +152,8 @@ export async function fetchText(url) {
       // servers return 406 for a strict Accept on a file they will happily
       // serve.
       headers: { Accept: 'text/calendar, text/plain, */*' },
-      responseType: 'text',
+      // Bytes (base64 over the bridge), so folds are undone before decoding.
+      responseType: 'arraybuffer',
       connectTimeout: 15000,
       readTimeout: 20000,
     });
@@ -162,7 +163,7 @@ export async function fetchText(url) {
       err.status = res.status;
       throw err;
     }
-    return String(res.data ?? '');
+    return decodeIcs(Uint8Array.from(atob(String(res.data ?? '')), (c) => c.charCodeAt(0)));
   }
 
   let res;
@@ -182,7 +183,7 @@ export async function fetchText(url) {
     err.status = res.status;
     throw err;
   }
-  return res.text();
+  return decodeIcs(await res.arrayBuffer());
 }
 
 /**
