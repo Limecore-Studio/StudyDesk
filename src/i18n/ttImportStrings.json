@@ -29,11 +29,11 @@
     "tagSame": "already there",
     "upToDate": "Your timetable already has these lessons.",
     "goneTitle": "No longer in the file",
+    "tooMany": "Only the first {{count}} lessons are shown; the file has more.",
     "goneNote": "These were imported earlier. Tick the ones to remove; the rest stay.",
     "doRemove": "Remove {{count}} lessons",
     "removed": "Removed {{count}} lessons.",
-    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them.",
-    "tooMany": "Only the first {{count}} lessons are shown; the file has more."
+    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them."
   },
   "de": {
     "open": "Stundenplan importieren",
@@ -65,11 +65,11 @@
     "tagSame": "schon vorhanden",
     "upToDate": "Dein Stundenplan enthält diese Stunden bereits.",
     "goneTitle": "Nicht mehr in der Datei",
+    "tooMany": "Nur die ersten {{count}} Stunden werden gezeigt; die Datei enthält mehr.",
     "goneNote": "Diese wurden früher importiert. Hake an, welche entfernt werden sollen; der Rest bleibt.",
     "doRemove": "{{count}} Stunden entfernen",
     "removed": "{{count}} Stunden entfernt.",
-    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind.",
-    "tooMany": "Nur die ersten {{count}} Stunden werden gezeigt; die Datei enthält mehr."
+    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind."
   },
   "fi": {
     "open": "Tuo lukujärjestys",
@@ -101,11 +101,11 @@
     "tagSame": "jo olemassa",
     "upToDate": "Lukujärjestyksessäsi on jo nämä oppitunnit.",
     "goneTitle": "Ei enää tiedostossa",
+    "tooMany": "Vain ensimmäiset {{count}} oppituntia näytetään; tiedostossa on enemmän.",
     "goneNote": "Nämä tuotiin aiemmin. Rastita poistettavat; muut säilyvät.",
     "doRemove": "Poista {{count}} oppituntia",
     "removed": "{{count}} oppituntia poistettu.",
-    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne.",
-    "tooMany": "Vain ensimmäiset {{count}} oppituntia näytetään; tiedostossa on enemmän."
+    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne."
   },
   "fr": {
     "open": "Importer l’emploi du temps",
@@ -137,11 +137,11 @@
     "tagSame": "déjà présent",
     "upToDate": "Ton emploi du temps contient déjà ces cours.",
     "goneTitle": "Plus dans le fichier",
+    "tooMany": "Seuls les {{count}} premiers cours sont affichés ; le fichier en contient davantage.",
     "goneNote": "Ces cours ont été importés auparavant. Coche ceux à supprimer ; les autres restent.",
     "doRemove": "Supprimer {{count}} cours",
     "removed": "{{count}} cours supprimés.",
-    "parityNote": "Cette période n’a pas de dates : vérifie les semaines paires et impaires après les avoir saisies.",
-    "tooMany": "Seuls les {{count}} premiers cours sont affichés ; le fichier en contient davantage."
+    "parityNote": "Cette période n’a pas de dates : vérifie les semaines paires et impaires après les avoir saisies."
   },
   "es": {
     "open": "Importar horario",
@@ -173,11 +173,11 @@
     "tagSame": "ya está",
     "upToDate": "Tu horario ya tiene estas clases.",
     "goneTitle": "Ya no están en el archivo",
+    "tooMany": "Solo se muestran las primeras {{count}} clases; el archivo tiene más.",
     "goneNote": "Se importaron antes. Marca las que quieras quitar; el resto se queda.",
     "doRemove": "Quitar {{count}} clases",
     "removed": "{{count}} clases quitadas.",
-    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas.",
-    "tooMany": "Solo se muestran las primeras {{count}} clases; el archivo tiene más."
+    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas."
   },
   "pt": {
     "open": "Importar horário",
@@ -209,11 +209,11 @@
     "tagSame": "já existe",
     "upToDate": "O teu horário já tem estas aulas.",
     "goneTitle": "Já não estão no ficheiro",
+    "tooMany": "Só as primeiras {{count}} aulas são mostradas; o ficheiro tem mais.",
     "goneNote": "Foram importadas antes. Marca as que queres remover; as outras ficam.",
     "doRemove": "Remover {{count}} aulas",
     "removed": "{{count}} aulas removidas.",
-    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires.",
-    "tooMany": "Só as primeiras {{count}} aulas são mostradas; o ficheiro tem mais."
+    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires."
   },
   "id": {
     "open": "Impor jadwal",
@@ -245,11 +245,11 @@
     "tagSame": "sudah ada",
     "upToDate": "Jadwalmu sudah berisi pelajaran ini.",
     "goneTitle": "Tidak ada lagi di berkas",
+    "tooMany": "Hanya {{count}} pelajaran pertama yang ditampilkan; berkasnya berisi lebih banyak.",
     "goneNote": "Ini diimpor sebelumnya. Centang yang ingin dihapus; sisanya tetap.",
     "doRemove": "Hapus {{count}} pelajaran",
     "removed": "{{count}} pelajaran dihapus.",
-    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi.",
-    "tooMany": "Hanya {{count}} pelajaran pertama yang ditampilkan; berkasnya berisi lebih banyak."
+    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi."
   },
   "hi": {
     "open": "टाइमटेबल आयात करें",
@@ -281,11 +281,11 @@
     "tagSame": "पहले से है",
     "upToDate": "आपकी समय-सारणी में ये पाठ पहले से हैं।",
     "goneTitle": "अब फ़ाइल में नहीं",
+    "tooMany": "केवल पहले {{count}} पाठ दिखाए गए हैं; फ़ाइल में और भी हैं।",
     "goneNote": "ये पहले आयात हुए थे। हटाने वालों पर निशान लगाएँ; बाकी रहेंगे।",
     "doRemove": "{{count}} पाठ हटाएँ",
     "removed": "{{count}} पाठ हटाए गए।",
-    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।",
-    "tooMany": "केवल पहले {{count}} पाठ दिखाए गए हैं; फ़ाइल में और भी हैं।"
+    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।"
   },
   "ar": {
     "open": "استيراد الجدول",
@@ -317,11 +317,11 @@
     "tagSame": "موجودة",
     "upToDate": "جدولك يحتوي على هذه الحصص بالفعل.",
     "goneTitle": "لم تعد في الملف",
+    "tooMany": "تُعرض أول {{count}} حصة فقط، والملف يحتوي على المزيد.",
     "goneNote": "استُوردت سابقًا. حدّد ما تريد حذفه، ويبقى الباقي.",
     "doRemove": "حذف {{count}} حصص",
     "removed": "حُذفت {{count}} حصص.",
-    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها.",
-    "tooMany": "تُعرض أول {{count}} حصة فقط، والملف يحتوي على المزيد."
+    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها."
   },
   "zh": {
     "open": "导入课程表",
@@ -353,10 +353,10 @@
     "tagSame": "已存在",
     "upToDate": "课表中已有这些课程。",
     "goneTitle": "文件中已没有",
+    "tooMany": "仅显示前 {{count}} 节课，文件中还有更多。",
     "goneNote": "这些是之前导入的。勾选要删除的课程，其余保留。",
     "doRemove": "删除 {{count}} 节课",
     "removed": "已删除 {{count}} 节课。",
-    "parityNote": "本学段没有日期，请在设置日期后核对单双周。",
-    "tooMany": "仅显示前 {{count}} 节课，文件中还有更多。"
+    "parityNote": "本学段没有日期，请在设置日期后核对单双周。"
   }
 }
