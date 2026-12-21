@@ -222,6 +222,9 @@ async function buildExport(state, session) {
   // v1.24 (StudyDesk#352): the official GPA figures this device holds.
   let gpaOfficial = null;
   try { gpaOfficial = JSON.parse(localStorage.getItem('sd-gpa-official') || 'null')?.entries ?? null; } catch { gpaOfficial = null; }
+  // StudyDesk#443: what was typed into the final-result calculator.
+  let diploma = null;
+  try { diploma = JSON.parse(localStorage.getItem('sd-diploma') || 'null'); } catch { diploma = null; }
   return {
     schemaVersion: EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
@@ -258,11 +261,14 @@ async function buildExport(state, session) {
     commitments: state.commitments || [],
     counters,
     gpaOfficial,
+    diploma,
     ...(server ? { server } : {}),
     ...(files ? { files } : {}),
     settings: {
       gradeMode: state.gradeMode ?? null,
       customScale: state.customScale ?? null,
+      // StudyDesk#443: a guest's has no other place to be read from.
+      schoolSystem: state.schoolSystem ?? null,
       language: (() => {
         try { return localStorage.getItem('limecore_lang'); } catch { return null; }
       })(),
