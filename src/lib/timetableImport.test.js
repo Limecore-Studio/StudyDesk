@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { lessonsFromIcs, planImport } from './timetableImport.js';
+import { weekParityOf } from './timetable.js';
 
 // A school export: one VEVENT per dated lesson, floating local times.
 const ev = (uid, date, from, to, summary, loc = '', extra = '') => [
@@ -191,23 +192,142 @@ describe('planImport', () => {
   const lessons = [{ key: 'k1', title: 'maths', room: 'R1', weekday: 1, startsAt: '08:15', endsAt: '09:00', weekParity: null }];
 
   it('links a lesson to a course of the same name and never writes study sessions', async () => {
-    const rows = await planImport({ lessons, termId: 't1', userId: 'u1', courses: [{ id: 'c1', name: 'Maths' }] });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ termId: 't1', subjectId: 'c1', weekday: 1, startsAt: '08:15', endsAt: '09:00', room: 'R1', weekParity: null });
-    expect(Object.keys(rows[0])).not.toContain('studySessions');
+    const { add } = await planImport({ lessons, termId: 't1', userId: 'u1', courses: [{ id: 'c1', name: 'Maths' }] });
+    expect(add).toHaveLength(1);
+    expect(add[0]).toMatchObject({ termId: 't1', subjectId: 'c1', weekday: 1, startsAt: '08:15', endsAt: '09:00', room: 'R1', weekParity: null });
+    expect(Object.keys(add[0])).not.toContain('studySessions');
   });
 
-  it('ids are stable per account and term, so importing again updates instead of duplicating', async () => {
+  it('ids are stable per account and term, and a second import writes nothing', async () => {
     const a = await planImport({ lessons, termId: 't1', userId: 'u1' });
     const b = await planImport({ lessons, termId: 't1', userId: 'u1' });
     const otherTerm = await planImport({ lessons, termId: 't2', userId: 'u1' });
     const otherUser = await planImport({ lessons, termId: 't1', userId: 'u2' });
-    expect(a[0].id).toBe(b[0].id);
-    expect(a[0].id).not.toBe(otherTerm[0].id);
-    expect(a[0].id).not.toBe(otherUser[0].id);
-    expect(a[0].id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-/);
-    const again = await planImport({ lessons, termId: 't1', userId: 'u1', existingIds: new Set([a[0].id]) });
-    expect(again[0].known).toBe(true);
+    expect(a.add[0].id).toBe(b.add[0].id);
+    expect(a.add[0].id).not.toBe(otherTerm.add[0].id);
+    expect(a.add[0].id).not.toBe(otherUser.add[0].id);
+    expect(a.add[0].id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-/);
+    const again = await planImport({ lessons, termId: 't1', userId: 'u1', existing: a.add });
+    expect([again.add, again.update, again.gone]).toEqual([[], [], []]);
+    expect(again.unchanged).toHaveLength(1);
+  });
+});
+
+// StudyDesk#432-#437: importing again, and what a feed really means.
+describe('re-import', () => {
+  const weekly = (from, to, room = 'R101', weeks = [0, 1, 2, 3, 4, 5], title = 'Maths') => weeks.map((w) => ev(`${title}${from}${w}`, monday(w), from, to, title, room));
+  const read = (events, opts = {}) => lessonsFromIcs(cal(...events), { termStart: monday(0), ...opts }).lessons;
+  const plan = (lessons, existing = [], extra = {}) => planImport({ lessons, termId: 't1', userId: 'u1', existing, ...extra });
+  const first = async (events, opts = {}) => (await plan(read(events), [], opts)).add;
+
+  it('keeps the colour, course link and series the user set (#432)', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    const mine = { ...made, color: '#ff0000', subjectId: 'c9', seriesId: 's1' };
+    const same = await plan(read(weekly('08:15', '09:00')), [mine]);
+    expect([same.add, same.update]).toEqual([[], []]);
+    const moved = await plan(read(weekly('08:15', '09:00', 'R205')), [mine]);
+    expect(moved.add).toEqual([]);
+    expect(moved.update).toHaveLength(1);
+    expect(moved.update[0]).toMatchObject({ id: made.id, room: 'R205', color: '#ff0000', subjectId: 'c9', seriesId: 's1' });
+  });
+
+  it('brings a deleted lesson back with an explicit revival (#433)', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    expect(made.deletedAt).toBeNull();
+    const again = await plan(read(weekly('08:15', '09:00')), []);
+    expect(again.add[0]).toMatchObject({ id: made.id, deletedAt: null });
+  });
+
+  it('a new time is the same lesson, not a second one (#434)', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    const next = await plan(read(weekly('08:30', '09:15')), [made]);
+    expect(next.add).toEqual([]);
+    expect(next.update.map((r) => [r.id, r.startsAt])).toEqual([[made.id, '08:30']]);
+    expect(next.gone).toEqual([]);
+  });
+
+  it('a guest import is recognised after signing in (#434)', async () => {
+    const lessons = read(weekly('08:15', '09:00'));
+    const guest = (await planImport({ lessons, termId: 't1', userId: null })).add;
+    const signedIn = await plan(lessons, guest);
+    expect([signedIn.add, signedIn.update, signedIn.gone]).toEqual([[], [], []]);
+  });
+
+  it('reports lessons the file no longer has, and never touches ones made by hand', async () => {
+    const [made] = await first([...weekly('08:15', '09:00')]);
+    const hand = { id: 'hand-1', termId: 't1', title: 'Choir', weekday: 2, startsAt: '16:00', endsAt: '17:00', room: '', weekParity: null };
+    const handMaths = { ...hand, id: 'hand-2', title: 'art', weekday: 3, startsAt: '10:00', endsAt: '10:45', color: '#0f0' };
+    const art = [0, 1, 2].map((w) => ev(`art${w}`, addDays(monday(w), 2), '10:00', '10:45', 'Art', 'A1'));
+    const next = await plan(read(art), [made, hand, handMaths]);
+    expect(next.gone.map((e) => e.id)).toEqual([made.id]);
+    expect([next.add, next.update]).toEqual([[], []]);
+    expect(next.mine.map((e) => e.id)).toEqual(['hand-2']);
+  });
+
+  it('remembers an imported lesson that was changed by an earlier re-import', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    const changed = { ...made, startsAt: '08:30', endsAt: '09:15' }; // its id no longer matches its fields
+    const next = await plan(read(weekly('09:00', '09:45')), [changed], { imported: new Set([made.id]) });
+    expect(next.update.map((r) => r.id)).toEqual([made.id]);
+    expect(next.add).toEqual([]);
+  });
+
+  it('a room change during the term is one lesson with the latest room (#437)', () => {
+    const lessons = read([...weekly('08:15', '09:00', 'R101', [0, 1, 2, 3]), ...weekly('08:15', '09:00', 'R102', [4, 5, 6, 7])]);
+    expect(lessons.map((l) => [l.title, l.room, l.weekParity])).toEqual([['Maths', 'R102', null]]);
+  });
+
+  it('rooms used at the same time, or taking turns by week, stay apart', () => {
+    const both = read([...weekly('08:15', '09:00', 'R1'), ...weekly('08:15', '09:00', 'R2').map((e) => e.replace('UID:', 'UID:b'))]);
+    expect(both.map((l) => l.room).sort()).toEqual(['R1', 'R2']);
+    const turns = read([...weekly('08:15', '09:00', 'R1', [0, 2, 4]), ...weekly('08:15', '09:00', 'R2', [1, 3, 5])]);
+    expect(turns.map((l) => [l.room, l.weekParity]).sort()).toEqual([['R1', 1], ['R2', 2]]);
+  });
+});
+
+describe('what a feed really means', () => {
+  const rule = (uid, date, rrule, summary, extra = '') => ev(uid, date, '08:15', '09:00', summary, '', `RRULE:${rrule}${extra}`);
+
+  it('a moved single week is not a second weekly lesson (#435)', () => {
+    const moved = ev('a', addDays(monday(2), 2), '13:00', '13:45', 'Maths', '', `RECURRENCE-ID:${monday(2).replace(/-/g, '')}T081500`);
+    const r = lessonsFromIcs(cal(rule('a', monday(0), 'FREQ=WEEKLY;BYDAY=MO', 'Maths'), moved), { termStart: monday(0) });
+    expect(r.lessons.map((l) => [l.weekday, l.startsAt])).toEqual([[1, '08:15']]);
+  });
+
+  it('honours COUNT, and UNTIL in a term without dates (#435)', () => {
+    const counted = lessonsFromIcs(cal(rule('a', '2026-09-07', 'FREQ=WEEKLY;COUNT=10', 'Old')), { termStart: '2027-01-04', termEnd: '2027-03-28' });
+    expect(counted.lessons).toEqual([]);
+    const ended = lessonsFromIcs(cal(rule('b', '2025-09-01', 'FREQ=WEEKLY;UNTIL=20251201', 'Older')), { today: '2026-12-21' });
+    expect(ended.lessons).toEqual([]);
+    const running = lessonsFromIcs(cal(rule('c', '2026-09-07', 'FREQ=WEEKLY;COUNT=40', 'Now')), { termStart: '2027-01-04' });
+    expect(running.lessons.map((l) => l.title)).toEqual(['Now']);
+  });
+
+  it('counts A/B weeks with the Timetable’s week start (#436)', () => {
+    // Term starting Sunday 2027-01-03; Chem on Mondays 01-04, 01-18, 02-01.
+    const events = [0, 1, 2, 3, 4].map((w) => ev(`m${w}`, addDays(monday(w), 1), '08:15', '09:00', 'Maths'));
+    for (const w of [0, 2, 4]) events.push(ev(`c${w}`, monday(w), '10:00', '10:45', 'Chem'));
+    const r = lessonsFromIcs(cal(...events), { termStart: '2027-01-03', weekStart: 0 });
+    const chem = r.lessons.find((l) => l.title === 'Chem');
+    for (const w of [0, 2, 4]) expect(weekParityOf(monday(w), '2027-01-03', 0)).toBe(chem.weekParity);
+    expect(chem.weekParity).not.toBeNull();
+  });
+
+  it('keeps A and B apart in a term without dates (#436)', () => {
+    const events = [0, 1, 2, 3, 4, 5].map((w) => ev(`m${w}`, monday(w), '08:15', '09:00', 'Maths'));
+    for (const w of [0, 2, 4]) events.push(ev(`c${w}`, addDays(monday(w), 4), '13:00', '14:30', 'Chem'));
+    for (const w of [1, 3, 5]) events.push(ev(`p${w}`, addDays(monday(w), 4), '13:00', '14:30', 'Phys'));
+    const by = Object.fromEntries(lessonsFromIcs(cal(...events), {}).lessons.map((l) => [l.title, l.weekParity]));
+    expect([by.Chem, by.Phys].sort()).toEqual([1, 2]);
+  });
+
+  it('sees alternation in short terms (#436)', () => {
+    for (const weeks of [4, 5]) {
+      const events = [];
+      for (let w = 0; w < weeks; w++) events.push(ev(`x${w}`, monday(w), '13:00', '14:30', w % 2 ? 'Phys' : 'Chem'));
+      const r = lessonsFromIcs(cal(...events), { termStart: monday(0) });
+      expect(Object.fromEntries(r.lessons.map((l) => [l.title, l.weekParity])), `${weeks} weeks`).toEqual({ Chem: 1, Phys: 2 });
+    }
   });
 });
 

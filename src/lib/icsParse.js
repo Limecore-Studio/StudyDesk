@@ -218,6 +218,8 @@ export function parseIcs(text) {
       // Recorded, not expanded. See `toFeedItems` for why the count matters
       // more than the value does right now.
       case 'RRULE': current.rrule = value.trim(); break;
+      // Marks one occurrence of a repeating event that was moved or changed.
+      case 'RECURRENCE-ID': current.recurrenceId = value.trim(); break;
       case 'LAST-MODIFIED': current.lastModified = value.trim(); break;
       default: break;
     }

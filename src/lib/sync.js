@@ -608,7 +608,7 @@ export async function deleteTerm({ id, descendantIds = [] }) {
   if (error) throw error;
 }
 
-export async function upsertTimetableEntry({ id, termId, subjectId, title, weekday, startsAt, endsAt, room, color, weekParity, seriesId, updatedAt }) {
+export async function upsertTimetableEntry({ id, termId, subjectId, title, weekday, startsAt, endsAt, room, color, weekParity, seriesId, updatedAt, deletedAt }) {
   if (!termId) throw new Error('termId is required (a lesson must belong to a term)');
   const userId = await currentUserId();
   await upsertTolerant('timetable_entries', {
@@ -632,6 +632,9 @@ export async function upsertTimetableEntry({ id, termId, subjectId, title, weekd
     // for a lesson that meets on one day. Optional below; from
     // 20260913_timetable_series_id.sql (applied).
     series_id: seriesId || null,
+    // StudyDesk#433 — an import that brings a deleted lesson back says so: the
+    // server's guard keeps a tombstone unless a newer write clears it.
+    ...(deletedAt === null ? { deleted_at: null } : {}),
     updated_at: pushStamp(updatedAt),
   }, ['series_id']);
   return id;

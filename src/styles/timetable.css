@@ -419,3 +419,5 @@
 .tti-day{font-family:var(--font-mono);font-size:12px;width:36px;color:var(--muted);}
 .tti-time{font-family:var(--font-mono);font-size:12px;white-space:nowrap;}
 .tti-tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.tti-gone{border:1px solid var(--border,rgba(127,127,127,.4));border-radius:8px;margin:0;padding:8px 12px;display:flex;flex-direction:column;gap:6px;}
+.tti-gone-row{display:flex;gap:8px;align-items:center;font-size:14px;flex-wrap:wrap;min-height:32px;}

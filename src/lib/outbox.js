@@ -262,7 +262,9 @@ function payloadChanged(prev, next) {
 // the newer payload leaves out, or that edit is lost without any error.
 // `undefined` = keep the queued value; an explicit null still clears. Every
 // other kind carries the whole row and is replaced as before.
-const KEEPS_OMITTED = new Set(['upsert_subject', 'upsert_grade', 'update_session']);
+// upsert_timetable only omits `deletedAt` (a revival, #433): an edit queued
+// after it must not drop that.
+const KEEPS_OMITTED = new Set(['upsert_subject', 'upsert_grade', 'update_session', 'upsert_timetable']);
 
 function ontoQueued(kind, prev, next) {
   if (!KEEPS_OMITTED.has(kind)) return next;
@@ -332,6 +334,13 @@ function addItem(items, kind, payload) {
   const stamp = editStamp(kind, payload);
   if (stamp) payload = { ...payload, updatedAt: stamp };
   if (kind === 'delete_attendance') dropSupersededMarks(items, payload);
+  // StudyDesk#433: a lesson brought back supersedes its delete that has not
+  // been sent yet. Sent after it, the delete (stamped at send) would win.
+  if (kind === 'upsert_timetable' && payload?.deletedAt === null) {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (items[i].kind === 'delete_timetable' && items[i].payload?.id === payload.id && items[i].id !== inFlightId) items.splice(i, 1);
+    }
+  }
   const key = identityOf(kind, payload);
   const rowId = payload?.id;
   if (key && typeof rowId === 'string' && rowId) {
