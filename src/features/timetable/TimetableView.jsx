@@ -31,6 +31,7 @@ import '../../styles/timetable.css';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { attendanceOps } from '../../lib/childDeletes.js';
+import { rememberImported } from '../../lib/timetableImport.js';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { EmptyState } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
@@ -560,14 +561,26 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   // StudyDesk#414 — rows from lib/timetableImport.js planImport. Lessons only:
   // `timetable_entries` through the same reducer actions and outbox kind as a
   // lesson typed in by hand, nothing into study sessions.
-  const importLessons = (rows) => {
-    for (const row of rows) {
-      const { id, known, ...rest } = row;
-      dispatch({ type: known ? 'EDIT_TT_ENTRY' : 'ADD_TT_ENTRY', id, ...rest });
+  // `plan` is planImport's: rows to add and to update; `removeIds` are the
+  // lessons the user ticked as gone from the file.
+  const importLessons = (plan, removeIds) => {
+    const write = (type, row) => {
+      const { id, ...rest } = row;
+      dispatch({ type, id, ...rest });
       if (session) outbox.enqueue('upsert_timetable', { id, ...rest });
+    };
+    for (const row of plan.add) write('ADD_TT_ENTRY', row);
+    for (const row of plan.update) write('EDIT_TT_ENTRY', row);
+    for (const id of removeIds) {
+      const markOps = attendanceOps(state.attendance, [id]);
+      dispatch({ type: 'DELETE_TT_ENTRY', id });
+      if (session) outbox.enqueue('delete_timetable', { id });
+      if (session) for (const [kind, payload] of markOps) outbox.enqueue(kind, payload);
     }
+    rememberImported([...plan.add, ...plan.update, ...plan.unchanged].map((r) => r.id));
     setImporting(false);
-    showFlash?.(t('tti.done', { count: rows.length }));
+    const written = plan.add.length + plan.update.length;
+    showFlash?.(written ? t('tti.done', { count: written }) : t('tti.removed', { count: removeIds.length }));
   };
 
   const saveLesson = (form) => {
@@ -795,8 +808,9 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
           term={selected}
           termStart={range.from}
           termEnd={range.to}
+          weekStart={weekStart}
           courses={courses}
-          existingIds={new Set((state.timetableEntries || []).map((e) => e.id))}
+          entries={state.timetableEntries || []}
           userId={session?.user?.id || null}
           locale={locale}
           onImport={importLessons}

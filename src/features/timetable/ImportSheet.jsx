@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
-import { lessonsFromIcs, planImport } from '../../lib/timetableImport.js';
+import { lessonsFromIcs, planImport, importedIds } from '../../lib/timetableImport.js';
 import { fetchText, normaliseFeedUrl } from '../../lib/calendarFeed.js';
 import { weekdayLabels } from '../../lib/calendar.js';
 import '../../i18n/ttImportStrings.js'; // tti.*
@@ -23,18 +23,24 @@ const dated = (s) => s.events - s.cancelled - s.allDay - s.unusable - s.unsuppor
 const noneKey = (s) => (!s || s.events === 0 ? 'tti.noneEmpty' : s.outside > 0 && s.outside >= dated(s) ? 'tti.noneOutside' : 'tti.none');
 const noneValues = (s) => ({ events: s?.events ?? 0, outside: s?.outside ?? 0, oneOff: s?.oneOff ?? 0, other: (s?.cancelled ?? 0) + (s?.allDay ?? 0) + (s?.unusable ?? 0) + (s?.unsupported ?? 0) });
 
-export default function ImportSheet({ term, termStart, termEnd = null, courses, existingIds, userId, locale, onImport, onClose }) {
+export default function ImportSheet({ term, termStart, termEnd = null, weekStart = 1, courses, entries, userId, locale, onImport, onClose }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [found, setFound] = useState(null); // lessonsFromIcs result
+  const [found, setFound] = useState(null); // lessonsFromIcs result + the plan
+  const [remove, setRemove] = useState(() => new Set()); // lessons gone from the file, ticked by the user
 
   const days = useMemo(() => weekdayLabels(0, locale), [locale]); // index 0 = Sunday, like timetable_entries.weekday
 
-  const read = (text) => {
-    const r = lessonsFromIcs(text, { termStart, termEnd });
-    setFound(r);
+  const read = async (text) => {
+    const r = lessonsFromIcs(text, { termStart, termEnd, weekStart });
+    // Nothing is planned (or offered for removal) from a file with no lessons.
+    const plan = r.lessons.length
+      ? await planImport({ lessons: r.lessons, termId: term.id, userId, courses, existing: entries, imported: importedIds() })
+      : null;
+    setRemove(new Set());
+    setFound({ ...r, plan });
     setError(r.lessons.length ? null : 'none');
   };
 
@@ -43,7 +49,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, courses, 
     e.target.value = '';
     if (!file) return;
     if (file.size > MAX_FILE) { setFound(null); setError('failed'); return; }
-    try { read(await file.text()); } catch { setFound(null); setError('failed'); }
+    try { await read(await file.text()); } catch { setFound(null); setError('failed'); }
   };
 
   const onUrl = async () => {
@@ -51,7 +57,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, courses, 
     if (!clean) { setFound(null); setError('invalid'); return; }
     setBusy(true);
     try {
-      read(await fetchText(clean));
+      await read(await fetchText(clean));
     } catch (e) {
       setFound(null);
       setError(errorKey(e?.code));
@@ -61,17 +67,21 @@ export default function ImportSheet({ term, termStart, termEnd = null, courses, 
     }
   };
 
-  const importNow = async () => {
-    const rows = await planImport({ lessons: found.lessons, termId: term.id, userId, courses, existingIds });
-    onImport(rows);
-  };
+  const toggle = (id) => setRemove((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
   const count = found?.lessons.length ?? 0;
   const s = found?.stats;
+  const plan = found?.plan;
+  const changes = plan ? plan.add.length + plan.update.length : 0;
+  const acts = changes + remove.size;
   return (
     <Sheet title={t('tti.title')} onClose={onClose}
-      actions={count > 0
-        ? <button type="button" className="kit-btn" onClick={importNow}>{t('tti.do', { count })}</button>
+      actions={acts > 0
+        ? <button type="button" className="kit-btn" onClick={() => onImport(plan, [...remove])}>{changes ? t('tti.do', { count: changes }) : t('tti.doRemove', { count: remove.size })}</button>
         : <button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.close')}</button>}>
       <div className="tti">
         <p className="tti-note">{t('tti.intro')}</p>
@@ -98,9 +108,28 @@ export default function ImportSheet({ term, termStart, termEnd = null, courses, 
                   <span className="tti-time">{l.startsAt}–{l.endsAt}</span>
                   <span className="tti-title">{l.title}{l.room ? ` · ${l.room}` : ''}</span>
                   {l.weekParity ? <span className="tti-tag">{t(l.weekParity === 1 ? 'tti.odd' : 'tti.even')}</span> : null}
+                  {plan?.byKey.get(l.key) === 'new' && <span className="tti-tag">{t('tti.tagNew')}</span>}
+                  {plan?.byKey.get(l.key) === 'updated' && <span className="tti-tag">{t('tti.tagUpdated')}</span>}
+                  {plan?.byKey.get(l.key) === 'same' && <span className="tti-tag">{t('tti.tagSame')}</span>}
                 </li>
               ))}
             </ul>
+            {changes === 0 && <p className="tti-note">{t('tti.upToDate')}</p>}
+            {!termStart && found.lessons.some((l) => l.weekParity) && <p className="tti-note">{t('tti.parityNote')}</p>}
+            {plan?.gone.length > 0 && (
+              <fieldset className="tti-gone">
+                <legend>{t('tti.goneTitle')}</legend>
+                <p className="tti-note">{t('tti.goneNote')}</p>
+                {plan.gone.map((e) => (
+                  <label key={e.id} className="tti-gone-row">
+                    <input type="checkbox" checked={remove.has(e.id)} onChange={() => toggle(e.id)} />
+                    <span className="tti-day">{days[e.weekday]}</span>
+                    <span className="tti-time">{String(e.startsAt).slice(0, 5)}–{String(e.endsAt).slice(0, 5)}</span>
+                    <span className="tti-title">{e.title}{e.room ? ` · ${e.room}` : ''}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <p className="tti-note">{t('tti.leftOut', { outside: s.outside, oneOff: s.oneOff, cancelled: s.cancelled, other: s.allDay + s.unusable + s.unsupported })}</p>
           </>
         )}

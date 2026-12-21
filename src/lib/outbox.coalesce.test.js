@@ -78,3 +78,22 @@ describe('reconcile re-pushes a course with its weights (#440)', () => {
     expect(subject(state(null)).kindWeights).toBeUndefined();
   });
 });
+
+// StudyDesk#433 — a lesson deleted and imported again must reach the server alive.
+describe('a timetable lesson brought back (#433)', () => {
+  const lesson = { id: 't-1', termId: 'term', title: 'Maths', weekday: 1, startsAt: '08:15', endsAt: '09:00', room: '' };
+  it('drops the unsent delete and clears the tombstone', async () => {
+    outbox.enqueue('upsert_timetable', lesson);
+    outbox.enqueue('delete_timetable', { id: 't-1' });
+    outbox.enqueue('upsert_timetable', { ...lesson, deletedAt: null });
+    outbox.enqueue('upsert_timetable', { ...lesson, room: 'R2' }); // a later edit keeps the revival
+    await drain();
+    expect(sent.rows).toHaveLength(1);
+    expect(sent.rows[0].row).toMatchObject({ room: 'R2', deleted_at: null });
+  });
+  it('an ordinary edit never mentions deleted_at', async () => {
+    outbox.enqueue('upsert_timetable', lesson);
+    await drain();
+    expect(sent.rows[0].row).not.toHaveProperty('deleted_at');
+  });
+});

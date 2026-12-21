@@ -20,6 +20,8 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-gpa-official',
   // v2 (StudyDesk#413): the final-result calculator's typed input.
   'sd-diploma',
+  // v2 (StudyDesk#432): which timetable lessons came from an import.
+  'sd-tt-imported',
   // v1.22 (limecore#113): the once-a-day app_opens guard is this account's;
   // left behind, the next account's first open that day was never recorded.
   'studydesk.lastAppOpen',
