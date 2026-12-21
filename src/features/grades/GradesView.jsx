@@ -342,7 +342,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
               <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>
                 {(weighed.find((w) => w.id === g.id)?.weight ?? 0) > 0
                   ? <WeightBlocks items={weighed} activeId={g.id} compact />
-                  : (Number(g.weight) === 0 && <span className="gv2-nc">{t('gv2.notCounted')}</span>)}
+                  : ((Number(g.weight) === 0 || s.kindWeights?.[g.kind] === 0) && <span className="gv2-nc">{t('gv2.notCounted')}</span>)}
               </span>
               <span className="gv2-kind">{g.kind ? t(`sys.kind.${g.kind}`, { defaultValue: g.kind }) : ''}</span>
               <span className="gv2-date">{date}</span>

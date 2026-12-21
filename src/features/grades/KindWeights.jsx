@@ -15,7 +15,8 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
 
   const edit = () => setDraft(Object.fromEntries(kindIds.map((k) => [k, weights?.[k] != null ? String(weights[k]) : ''])));
   const save = () => {
-    onSave(cleanKindWeights(Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v === '' ? 0 : v]))));
+    // A blank field is not listed; a typed 0 is, and means "never counts" (StudyDesk#430).
+    onSave(cleanKindWeights(Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== ''))));
     setDraft(null);
   };
 
@@ -41,8 +42,17 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
   }
 
   const figures = gradeByKind(grades, weights);
-  const leftOut = weights ? (figures.used ? figures.noKind : countedGrades(grades).length) : 0;
-  const total = weights ? Object.entries(weights).filter(([k]) => cleanKind(k)).reduce((s, [, w]) => s + w, 0) : 0;
+  // StudyDesk#444: show the shares the average uses. A kind with no grade yet
+  // is not in it. A course with no grades at all shows the split as set up.
+  const listed = weights ? Object.entries(weights).filter(([k]) => cleanKind(k)) : [];
+  const total = listed.reduce((s, [, w]) => s + w, 0);
+  const inUse = new Map(figures.byKind.map((r) => [r.kind, r.share]));
+  const empty = countedGrades(grades).length === 0;
+  const shareText = (k, w) => {
+    if (w === 0) return t('sys.wkNever');
+    const share = figures.used ? inUse.get(k) : empty ? w / total : undefined;
+    return share === undefined ? t('sys.wkNotYet') : t('sys.wkShare', { pct: Math.round(share * 100) });
+  };
   return (
     <div className="gv2-kw">
       <div className="gv2-ghead">
@@ -53,12 +63,12 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
       {!weights && <p className="gv2-kw-note">{t('sys.wkOff')}</p>}
       {weights && (
         <ul className="gv2-kw-list">
-          {Object.entries(weights).filter(([, w]) => w > 0).map(([k, w]) => (
-            <li key={k}><span>{t(`sys.kind.${k}`, { defaultValue: k })}</span><span>{t('sys.wkShare', { pct: Math.round((w / total) * 100) })}</span></li>
+          {listed.map(([k, w]) => (
+            <li key={k}><span>{t(`sys.kind.${k}`, { defaultValue: k })}</span><span>{shareText(k, w)}</span></li>
           ))}
         </ul>
       )}
-      {leftOut > 0 && <p className="gv2-kw-note">{t('sys.wkLeftOut', { count: leftOut })}</p>}
+      {figures.leftOut > 0 && <p className="gv2-kw-note">{t('sys.wkLeftOut', { count: figures.leftOut })}</p>}
     </div>
   );
 }
