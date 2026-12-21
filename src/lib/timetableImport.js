@@ -95,13 +95,6 @@ function latestStretch(weekNos) {
   return new Set(out);
 }
 
-/** Why this text can't be a timetable, as a `tti.err.*` key, or null. A wrong
- *  link usually answers with an HTML login page and a 200 (StudyDesk#439). */
-export function calendarProblem(text, maxLength = 2 * 1024 * 1024) {
-  if (String(text ?? '').length > maxLength) return 'failed';
-  return /BEGIN:VCALENDAR/i.test(text) ? null : 'notCalendar';
-}
-
 /**
  * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
  *
@@ -378,4 +371,11 @@ export async function planImport({ lessons, termId, userId = null, courses = [],
   // A file cut at the lesson cap says nothing about what is no longer in it.
   if (!partial) plan.gone = entries.filter((x) => x.imported && !taken.has(x.e.id)).map((x) => x.e);
   return plan;
+}
+
+/** Why this text can't be a timetable, as a `tti.err.*` key, or null. A wrong
+ *  link usually answers with an HTML login page and a 200 (StudyDesk#439). */
+export function calendarProblem(text, maxLength = 2 * 1024 * 1024) {
+  if (String(text ?? '').length > maxLength) return 'failed';
+  return /BEGIN:VCALENDAR/i.test(text) ? null : 'notCalendar';
 }
