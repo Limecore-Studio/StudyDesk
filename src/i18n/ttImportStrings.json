@@ -11,7 +11,8 @@
       "invalid": "That does not look like a link.",
       "cors": "Your browser does not allow reading this link here. Save the .ics file and choose it instead, or use the Android app.",
       "forbidden": "The school’s server refused the link. Publish the calendar again and copy the new link.",
-      "failed": "The timetable could not be read."
+      "failed": "The timetable could not be read.",
+      "notCalendar": "That is not a calendar file. Copy the iCal link or choose the .ics file again."
     },
     "none": "No weekly lessons were found. {{events}} events read: {{outside}} outside this term’s dates, {{oneOff}} one-off, {{other}} cancelled, all-day or unreadable.",
     "found": "{{count}} weekly lessons found",
@@ -31,7 +32,8 @@
     "goneNote": "These were imported earlier. Tick the ones to remove; the rest stay.",
     "doRemove": "Remove {{count}} lessons",
     "removed": "Removed {{count}} lessons.",
-    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them."
+    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them.",
+    "tooMany": "Only the first {{count}} lessons are shown; the file has more."
   },
   "de": {
     "open": "Stundenplan importieren",
@@ -45,7 +47,8 @@
       "invalid": "Das sieht nicht wie ein Link aus.",
       "cors": "Dein Browser erlaubt das Lesen dieses Links hier nicht. Speichere die .ics-Datei und wähle sie aus, oder nutze die Android-App.",
       "forbidden": "Der Server der Schule hat den Link abgelehnt. Veröffentliche den Kalender erneut und kopiere den neuen Link.",
-      "failed": "Der Stundenplan konnte nicht gelesen werden."
+      "failed": "Der Stundenplan konnte nicht gelesen werden.",
+      "notCalendar": "Das ist keine Kalenderdatei. Kopiere den iCal-Link oder wähle die .ics-Datei erneut."
     },
     "none": "Keine wöchentlichen Stunden gefunden. {{events}} Termine gelesen: {{outside}} außerhalb der Zeiträume dieses Abschnitts, {{oneOff}} Einzeltermine, {{other}} entfallen, ganztägig oder unlesbar.",
     "found": "{{count}} wöchentliche Stunden gefunden",
@@ -65,7 +68,8 @@
     "goneNote": "Diese wurden früher importiert. Hake an, welche entfernt werden sollen; der Rest bleibt.",
     "doRemove": "{{count}} Stunden entfernen",
     "removed": "{{count}} Stunden entfernt.",
-    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind."
+    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind.",
+    "tooMany": "Nur die ersten {{count}} Stunden werden gezeigt; die Datei enthält mehr."
   },
   "fi": {
     "open": "Tuo lukujärjestys",
@@ -79,7 +83,8 @@
       "invalid": "Tämä ei näytä linkiltä.",
       "cors": "Selaimesi ei salli tämän linkin lukemista täällä. Tallenna .ics-tiedosto ja valitse se, tai käytä Android-sovellusta.",
       "forbidden": "Koulun palvelin hylkäsi linkin. Julkaise kalenteri uudelleen ja kopioi uusi linkki.",
-      "failed": "Lukujärjestystä ei voitu lukea."
+      "failed": "Lukujärjestystä ei voitu lukea.",
+      "notCalendar": "Tämä ei ole kalenteritiedosto. Kopioi iCal-linkki tai valitse .ics-tiedosto uudelleen."
     },
     "none": "Viikoittaisia oppitunteja ei löytynyt. Luettiin {{events}} tapahtumaa: {{outside}} tämän jakson päivämäärien ulkopuolella, {{oneOff}} kertaluonteista, {{other}} peruttua, koko päivän tai lukukelvotonta.",
     "found": "{{count}} viikoittaista oppituntia löytyi",
@@ -99,7 +104,8 @@
     "goneNote": "Nämä tuotiin aiemmin. Rastita poistettavat; muut säilyvät.",
     "doRemove": "Poista {{count}} oppituntia",
     "removed": "{{count}} oppituntia poistettu.",
-    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne."
+    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne.",
+    "tooMany": "Vain ensimmäiset {{count}} oppituntia näytetään; tiedostossa on enemmän."
   },
   "fr": {
     "open": "Importer l’emploi du temps",
@@ -113,7 +119,8 @@
       "invalid": "Ceci ne ressemble pas à un lien.",
       "cors": "Ton navigateur ne permet pas de lire ce lien ici. Enregistre le fichier .ics et choisis-le, ou utilise l’appli Android.",
       "forbidden": "Le serveur de l’école a refusé le lien. Publie à nouveau le calendrier et copie le nouveau lien.",
-      "failed": "L’emploi du temps n’a pas pu être lu."
+      "failed": "L’emploi du temps n’a pas pu être lu.",
+      "notCalendar": "Ce n’est pas un fichier de calendrier. Copie le lien iCal ou choisis de nouveau le fichier .ics."
     },
     "none": "Aucun cours hebdomadaire trouvé. {{events}} événements lus : {{outside}} hors des dates de cette période, {{oneOff}} ponctuels, {{other}} annulés, sur la journée ou illisibles.",
     "found": "{{count}} cours hebdomadaires trouvés",
@@ -133,7 +140,8 @@
     "goneNote": "Ces cours ont été importés auparavant. Coche ceux à supprimer ; les autres restent.",
     "doRemove": "Supprimer {{count}} cours",
     "removed": "{{count}} cours supprimés.",
-    "parityNote": "Cette période n’a pas de dates : vérifie les semaines paires et impaires après les avoir saisies."
+    "parityNote": "Cette période n’a pas de dates : vérifie les semaines paires et impaires après les avoir saisies.",
+    "tooMany": "Seuls les {{count}} premiers cours sont affichés ; le fichier en contient davantage."
   },
   "es": {
     "open": "Importar horario",
@@ -147,7 +155,8 @@
       "invalid": "Eso no parece un enlace.",
       "cors": "Tu navegador no permite leer este enlace aquí. Guarda el archivo .ics y elígelo, o usa la app de Android.",
       "forbidden": "El servidor del centro rechazó el enlace. Vuelve a publicar el calendario y copia el nuevo enlace.",
-      "failed": "No se pudo leer el horario."
+      "failed": "No se pudo leer el horario.",
+      "notCalendar": "No es un archivo de calendario. Copia el enlace iCal o vuelve a elegir el archivo .ics."
     },
     "none": "No se encontraron clases semanales. Se leyeron {{events}} eventos: {{outside}} fuera de las fechas de este periodo, {{oneOff}} puntuales, {{other}} cancelados, de todo el día o ilegibles.",
     "found": "{{count}} clases semanales encontradas",
@@ -167,7 +176,8 @@
     "goneNote": "Se importaron antes. Marca las que quieras quitar; el resto se queda.",
     "doRemove": "Quitar {{count}} clases",
     "removed": "{{count}} clases quitadas.",
-    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas."
+    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas.",
+    "tooMany": "Solo se muestran las primeras {{count}} clases; el archivo tiene más."
   },
   "pt": {
     "open": "Importar horário",
@@ -181,7 +191,8 @@
       "invalid": "Isto não parece uma ligação.",
       "cors": "O teu navegador não permite ler esta ligação aqui. Guarda o ficheiro .ics e escolhe-o, ou usa a app Android.",
       "forbidden": "O servidor da escola recusou a ligação. Publica o calendário de novo e copia a nova ligação.",
-      "failed": "Não foi possível ler o horário."
+      "failed": "Não foi possível ler o horário.",
+      "notCalendar": "Isto não é um ficheiro de calendário. Copia a ligação iCal ou escolhe o ficheiro .ics novamente."
     },
     "none": "Não foram encontradas aulas semanais. Foram lidos {{events}} eventos: {{outside}} fora das datas deste período, {{oneOff}} pontuais, {{other}} cancelados, de dia inteiro ou ilegíveis.",
     "found": "{{count}} aulas semanais encontradas",
@@ -201,7 +212,8 @@
     "goneNote": "Foram importadas antes. Marca as que queres remover; as outras ficam.",
     "doRemove": "Remover {{count}} aulas",
     "removed": "{{count}} aulas removidas.",
-    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires."
+    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires.",
+    "tooMany": "Só as primeiras {{count}} aulas são mostradas; o ficheiro tem mais."
   },
   "id": {
     "open": "Impor jadwal",
@@ -215,7 +227,8 @@
       "invalid": "Ini tidak tampak seperti tautan.",
       "cors": "Peramban tidak mengizinkan membaca tautan ini di sini. Simpan berkas .ics lalu pilih, atau gunakan aplikasi Android.",
       "forbidden": "Server sekolah menolak tautan. Publikasikan kalender lagi dan salin tautan baru.",
-      "failed": "Jadwal tidak dapat dibaca."
+      "failed": "Jadwal tidak dapat dibaca.",
+      "notCalendar": "Itu bukan berkas kalender. Salin tautan iCal atau pilih lagi berkas .ics."
     },
     "none": "Tidak ada pelajaran mingguan. {{events}} acara dibaca: {{outside}} di luar tanggal periode ini, {{oneOff}} sekali saja, {{other}} dibatalkan, sehari penuh atau tak terbaca.",
     "found": "{{count}} pelajaran mingguan ditemukan",
@@ -235,7 +248,8 @@
     "goneNote": "Ini diimpor sebelumnya. Centang yang ingin dihapus; sisanya tetap.",
     "doRemove": "Hapus {{count}} pelajaran",
     "removed": "{{count}} pelajaran dihapus.",
-    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi."
+    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi.",
+    "tooMany": "Hanya {{count}} pelajaran pertama yang ditampilkan; berkasnya berisi lebih banyak."
   },
   "hi": {
     "open": "टाइमटेबल आयात करें",
@@ -249,7 +263,8 @@
       "invalid": "यह लिंक जैसा नहीं दिखता।",
       "cors": "आपका ब्राउज़र यहाँ यह लिंक पढ़ने नहीं देता। .ics फ़ाइल सहेजकर चुनें, या Android ऐप इस्तेमाल करें।",
       "forbidden": "स्कूल के सर्वर ने लिंक अस्वीकार कर दिया। कैलेंडर फिर से प्रकाशित करें और नया लिंक कॉपी करें।",
-      "failed": "टाइमटेबल पढ़ा नहीं जा सका।"
+      "failed": "टाइमटेबल पढ़ा नहीं जा सका।",
+      "notCalendar": "यह कैलेंडर फ़ाइल नहीं है। iCal लिंक कॉपी करें या .ics फ़ाइल फिर से चुनें।"
     },
     "none": "साप्ताहिक पाठ नहीं मिले। {{events}} कार्यक्रम पढ़े गए: {{outside}} इस अवधि की तारीख़ों से बाहर, {{oneOff}} एकबारगी, {{other}} रद्द, पूरे दिन के या अपठनीय।",
     "found": "{{count}} साप्ताहिक पाठ मिले",
@@ -269,7 +284,8 @@
     "goneNote": "ये पहले आयात हुए थे। हटाने वालों पर निशान लगाएँ; बाकी रहेंगे।",
     "doRemove": "{{count}} पाठ हटाएँ",
     "removed": "{{count}} पाठ हटाए गए।",
-    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।"
+    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।",
+    "tooMany": "केवल पहले {{count}} पाठ दिखाए गए हैं; फ़ाइल में और भी हैं।"
   },
   "ar": {
     "open": "استيراد الجدول",
@@ -283,7 +299,8 @@
       "invalid": "لا يبدو هذا رابطاً.",
       "cors": "لا يسمح متصفحك بقراءة هذا الرابط هنا. احفظ ملف .ics واختره، أو استخدم تطبيق أندرويد.",
       "forbidden": "رفض خادم المدرسة الرابط. انشر التقويم مجدداً وانسخ الرابط الجديد.",
-      "failed": "تعذرت قراءة الجدول."
+      "failed": "تعذرت قراءة الجدول.",
+      "notCalendar": "هذا ليس ملف تقويم. انسخ رابط iCal أو اختر ملف ‎.ics مرة أخرى."
     },
     "none": "لم يُعثر على حصص أسبوعية. قُرئت {{events}} فعالية: {{outside}} خارج تواريخ هذه الفترة، و{{oneOff}} لمرة واحدة، و{{other}} ملغاة أو طوال اليوم أو غير مقروءة.",
     "found": "عُثر على {{count}} حصة أسبوعية",
@@ -303,7 +320,8 @@
     "goneNote": "استُوردت سابقًا. حدّد ما تريد حذفه، ويبقى الباقي.",
     "doRemove": "حذف {{count}} حصص",
     "removed": "حُذفت {{count}} حصص.",
-    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها."
+    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها.",
+    "tooMany": "تُعرض أول {{count}} حصة فقط، والملف يحتوي على المزيد."
   },
   "zh": {
     "open": "导入课程表",
@@ -317,7 +335,8 @@
       "invalid": "这看起来不是链接。",
       "cors": "你的浏览器不允许在此读取该链接。请保存 .ics 文件后选择它，或使用 Android 应用。",
       "forbidden": "学校服务器拒绝了该链接。请重新发布日历并复制新链接。",
-      "failed": "无法读取课表。"
+      "failed": "无法读取课表。",
+      "notCalendar": "这不是日历文件。请复制 iCal 链接或重新选择 .ics 文件。"
     },
     "none": "没有找到每周课程。读取了 {{events}} 个事件：{{outside}} 个在本学段日期之外，{{oneOff}} 个一次性，{{other}} 个已取消、全天或无法读取。",
     "found": "找到 {{count}} 节每周课程",
@@ -337,6 +356,7 @@
     "goneNote": "这些是之前导入的。勾选要删除的课程，其余保留。",
     "doRemove": "删除 {{count}} 节课",
     "removed": "已删除 {{count}} 节课。",
-    "parityNote": "本学段没有日期，请在设置日期后核对单双周。"
+    "parityNote": "本学段没有日期，请在设置日期后核对单双周。",
+    "tooMany": "仅显示前 {{count}} 节课，文件中还有更多。"
   }
 }

@@ -95,6 +95,13 @@ function latestStretch(weekNos) {
   return new Set(out);
 }
 
+/** Why this text can't be a timetable, as a `tti.err.*` key, or null. A wrong
+ *  link usually answers with an HTML login page and a 200 (StudyDesk#439). */
+export function calendarProblem(text, maxLength = 2 * 1024 * 1024) {
+  if (String(text ?? '').length > maxLength) return 'failed';
+  return /BEGIN:VCALENDAR/i.test(text) ? null : 'notCalendar';
+}
+
 /**
  * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
  *
@@ -293,11 +300,15 @@ const minutes = (t) => Number(hm(t).slice(0, 2)) * 60 + Number(hm(t).slice(3, 5)
  *   hand-made lessons already in the slot; `gone` are imported entries the
  *   file no longer has (nothing removes them unless the user says so).
  */
-export async function planImport({ lessons, termId, userId = null, courses = [], existing = [], imported = new Set() }) {
+export async function planImport({ lessons, termId, userId = null, courses = [], existing = [], imported = new Set(), partial = false }) {
   const feedUrl = `timetable-import:${termId}`;
   const byName = new Map();
   const courseName = new Map();
-  for (const c of courses) if (c?.name && !c.deletedAt) { byName.set(lower(c.name), c.id); courseName.set(c.id, c.name); }
+  // Archived courses are last year's: a lesson links to a current one only.
+  for (const c of courses) if (c?.name && !c.deletedAt) {
+    courseName.set(c.id, c.name);
+    if (!c.archivedAt) byName.set(lower(c.name), c.id);
+  }
 
   const entries = [];
   for (const e of existing) {
@@ -364,6 +375,7 @@ export async function planImport({ lessons, termId, userId = null, courses = [],
     plan.update.push({ id: e.id, termId, seriesId: e.seriesId ?? null, subjectId: e.subjectId ?? null, ...fields, color: e.color ?? null });
     plan.byKey.set(l.key, 'updated');
   }
-  plan.gone = entries.filter((x) => x.imported && !taken.has(x.e.id)).map((x) => x.e);
+  // A file cut at the lesson cap says nothing about what is no longer in it.
+  if (!partial) plan.gone = entries.filter((x) => x.imported && !taken.has(x.e.id)).map((x) => x.e);
   return plan;
 }

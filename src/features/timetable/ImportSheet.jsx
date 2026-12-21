@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
-import { lessonsFromIcs, planImport, importedIds } from '../../lib/timetableImport.js';
+import { lessonsFromIcs, planImport, importedIds, calendarProblem } from '../../lib/timetableImport.js';
 import { fetchText, normaliseFeedUrl } from '../../lib/calendarFeed.js';
 import { weekdayLabels } from '../../lib/calendar.js';
 import '../../i18n/ttImportStrings.js'; // tti.*
@@ -34,10 +34,12 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
   const days = useMemo(() => weekdayLabels(0, locale), [locale]); // index 0 = Sunday, like timetable_entries.weekday
 
   const read = async (text) => {
+    const problem = calendarProblem(text, MAX_FILE);
+    if (problem) { setFound(null); setError(problem); return; }
     const r = lessonsFromIcs(text, { termStart, termEnd, weekStart });
     // Nothing is planned (or offered for removal) from a file with no lessons.
     const plan = r.lessons.length
-      ? await planImport({ lessons: r.lessons, termId: term.id, userId, courses, existing: entries, imported: importedIds() })
+      ? await planImport({ lessons: r.lessons, termId: term.id, userId, courses, existing: entries, imported: importedIds(), partial: r.stats.tooMany })
       : null;
     setRemove(new Set());
     setFound({ ...r, plan });
@@ -114,6 +116,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
                 </li>
               ))}
             </ul>
+            {s.tooMany && <p className="tti-note">{t('tti.tooMany', { count })}</p>}
             {changes === 0 && <p className="tti-note">{t('tti.upToDate')}</p>}
             {!termStart && found.lessons.some((l) => l.weekParity) && <p className="tti-note">{t('tti.parityNote')}</p>}
             {plan?.gone.length > 0 && (
