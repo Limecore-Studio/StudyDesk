@@ -503,8 +503,11 @@ export function applyRemotePull(state, remote) {
     return Array.from(byId.values());
   };
 
-  const assignments = mergeList(state.assignments, remote.assignments, mergeAssignment);
-  const exams = mergeList(state.exams, remote.exams, mergeExam);
+  // NCC#471: a course deleted elsewhere takes its homework and exams with it
+  // (the push diff and the reconciler queue their tombstones).
+  const kept = (x) => !courses[x.courseId]?.deletedAt;
+  const assignments = mergeList(state.assignments, remote.assignments, mergeAssignment).filter(kept);
+  const exams = mergeList(state.exams, remote.exams, mergeExam).filter(kept);
   // Only manual to-dos live in state.actions; the Actions view derives its
   // suggestions from assignments/exams at render time and never persists them,
   // so there is nothing extra to filter out here.
