@@ -344,7 +344,8 @@ describe('import sheet strings', () => {
     const en = Object.keys(all);
     expect(en).toHaveLength(10);
     for (const lng of en) for (const k of keys) {
-      expect(k.split('.').reduce((o, p) => o?.[p], all[lng]), `${lng}: ${k}`).toBeTypeOf('string');
+      const at = (key) => key.split('.').reduce((o, p) => o?.[p], all[lng]);
+      expect(at(k) ?? at(`${k}_other`), `${lng}: ${k}`).toBeTypeOf('string');
     }
   });
 });
