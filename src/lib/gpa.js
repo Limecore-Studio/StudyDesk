@@ -74,7 +74,7 @@ export function subjectEffectiveGrade(grades, kindWeights = null) {
 /** Credits for the GPA weight. A course with no credits set counts as 1; a
  *  course set to 0 (a pass/fail seminar, PastCourseModal) counts for nothing.
  *  v1.18.1 (StudyDesk#147): `Number(c) || 1` turned that 0 into 1. */
-function gpaCredits(credits) {
+export function gpaCredits(credits) {
   if (credits == null || credits === '') return 1;
   const n = Number(credits);
   return Number.isFinite(n) && n >= 0 ? n : 1;
@@ -91,8 +91,10 @@ function gpaCredits(credits) {
  */
 export function overallAverage(subjects, grades, mode, scale) {
   const report = mode === 'custom' ? activeReport(scale) : null;
+  // StudyDesk#442: `value` is null when no grade counts — 0.00 is not an average.
   if (!report) {
-    return { value: calculateGPA(subjectsWithEffectiveGrades(subjects, grades), mode), projection: false, report: false };
+    const counted = subjectsWithEffectiveGrades(subjects, grades);
+    return { value: counted.length ? calculateGPA(counted, mode) : null, projection: false, report: false };
   }
   const rows = Object.values(subjects)
     .filter((s) => !s.deletedAt)
@@ -100,7 +102,7 @@ export function overallAverage(subjects, grades, mode, scale) {
       report: subjectReport((grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt), report, s.kindWeights),
       credits: gpaCredits(s.credits),
     }));
-  return { ...overallReport(rows), report: true };
+  return { ...overallReport(rows), ...(rows.some((r) => r.report) ? null : { value: null }), report: true };
 }
 
 /**

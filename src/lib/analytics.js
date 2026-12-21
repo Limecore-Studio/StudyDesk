@@ -11,6 +11,7 @@
 // support. A dashboard that says "your study time strongly predicts your
 // grades" off five points is not a feature, it is a lie with a chart on it.
 
+import { gpaCredits } from './gpa.js';
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
 import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
@@ -221,15 +222,19 @@ export function overallSeries(state) {
       if (!seen.has(g.subjectId)) seen.set(g.subjectId, []);
       seen.get(g.subjectId).push(g);
       if (sorted[i + 1]?.date === g.date) continue; // one point per day
-      let sum = 0, w = 0;
+      // Credits as the headline counts them (StudyDesk#442): 0 is nothing,
+      // and when every course has 0, the plain mean.
+      let sum = 0, w = 0, plain = 0, n = 0;
       for (const [id, list] of seen) {
         const m = courseMean(list, courses[id]?.kindWeights);
         if (m == null) continue;
-        const cw = Number(courses[id]?.credits) > 0 ? Number(courses[id].credits) : 1;
+        const cw = gpaCredits(courses[id]?.credits);
         sum += m * cw;
         w += cw;
+        plain += m;
+        n += 1;
       }
-      if (w > 0) points.push({ date: g.date, mean: sum / w });
+      if (n > 0) points.push({ date: g.date, mean: w > 0 ? sum / w : plain / n });
     }
     if (points.length) out.push({ key: term.key, label: term.label, current: term.current, points });
   }

@@ -13,7 +13,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
+import { overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
 import { scaleFor } from '../../lib/gradeScale.js';
 import { activeReport, reportBasis, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
 import * as outbox from '../../lib/outbox.js';
@@ -109,15 +109,11 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     for (const s of activeSubjects) map[s.id] = s;
     return map;
   }, [activeSubjects]);
-  const subjectAggregates = useMemo(
-    () => subjectsWithEffectiveGrades(activeCoursesMap, state.grades || []),
-    [activeCoursesMap, state.grades],
-  );
   const report = mode === 'custom' ? activeReport(scale) : null;
   const overall = useMemo(
-    () => (report ? overallAverage(activeCoursesMap, state.grades || [], mode, scale) : { value: calculateGPA(subjectAggregates, mode), projection: false }),
+    () => overallAverage(activeCoursesMap, state.grades || [], mode, scale),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeCoursesMap, state.grades, mode, state.customScale, subjectAggregates],
+    [activeCoursesMap, state.grades, mode, state.customScale],
   );
   const gpa = overall.value;
 
@@ -129,7 +125,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   );
   const direction = mode === 'custom' ? (scale.direction || 'up') : 'up';
   const hasGrades = grades.some((g) => activeCoursesMap[g.subjectId]);
-  const delta = hasGrades ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
+  const hasAverage = hasGrades && gpa !== null; // StudyDesk#442
+  const delta = hasAverage ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
   const spark = delta ? sparkPoints([...archivedAvgs.map((a) => a.value), gpa], direction) : null;
   const term = currentTerm(state.academicTerms, toLocalISO(new Date()));
 
@@ -428,9 +425,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
       <section className="gv2-avg" aria-label={t('gv2.average')}>
         <div className="gv2-avg-label">{t('gv2.average')}</div>
         <div className="gv2-avg-row">
-          <div className={'gv2-avg-val' + (hasGrades ? '' : ' is-empty')} title={overall.projection ? t('gv.reportProjection') : undefined}>
+          <div className={'gv2-avg-val' + (hasAverage ? '' : ' is-empty')} title={overall.projection ? t('gv.reportProjection') : undefined}>
             {/* StudyDesk#276: 0.00 is not an average. */}
-            {hasGrades ? <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</> : '–'}
+            {hasAverage ? <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</> : '–'}
           </div>
           {delta && (
             <div className="gv2-delta">
@@ -446,7 +443,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
             </div>
           )}
         </div>
-        {hasGrades && <p className="gv2-estimate">{t('dip.estimate')}</p>}
+        {hasAverage && <p className="gv2-estimate">{t('dip.estimate')}</p>}
         <div className="gv2-summary-row">
           <button type="button" className="gv2-summary" aria-label={t('gv2.summaryAria', { summary })}
             onClick={() => openSettingsPage(dispatch, 'grades')}>

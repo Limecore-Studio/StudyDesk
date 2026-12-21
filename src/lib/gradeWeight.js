@@ -31,6 +31,8 @@
 // changes how a number is typed, not what is stored, so it needs no column and
 // no sync.
 
+import { effectiveWeights } from './courseAverage.js';
+
 const KEY = 'studydesk-weight-mode';
 
 export const WEIGHT_MODES = ['factor', 'percent', 'points'];
@@ -101,6 +103,15 @@ export function fromFactor(mode, factor, total = DEFAULT_POINTS_TOTAL) {
     return tidy(f * t);
   }
   return tidy(f);
+}
+
+/** The share, 0–1, the grade being typed would have in its course, counted as
+ *  the average counts it: weights by kind included (StudyDesk#442). */
+export function draftShare(factor, siblings, kind, kindWeights) {
+  if (factor === null) return null;
+  const rows = [...siblings, { id: 'draft', grade: 1, weight: factor, kind }];
+  if (!rows.some((g) => Number(g.weight) > 0)) return null;
+  return tidy(effectiveWeights(rows, kindWeights).find((r) => r.id === 'draft').weight);
 }
 
 /**
