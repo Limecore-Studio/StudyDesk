@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SYSTEMS, scaleOfSystem } from '../../systems/index.js';
 import { scaleFor, describeScale } from '../../lib/gradeScale.js';
-import '../../i18n/systemsStrings.js'; // sys.*
+import { systemName, systemNote } from './systemText.js'; // and sys.*
 import './systems.css';
 
 function regionNames(system, lng) {
@@ -28,7 +28,7 @@ function Details({ system, lng }) {
     <div className="sys-detail">
       <div className={`sys-verif is-${v}`}>{t(`sys.verif_${v}`)}</div>
       <div className="sys-checked">{t('sys.checkedOn', { date: new Date(`${system.checkedOn}T12:00:00`).toLocaleDateString(lng, { dateStyle: 'medium' }) })}</div>
-      {Object.entries(system.conventionNotes ?? {}).map(([block, note]) => <p key={block} className="sys-note">{note}</p>)}
+      {Object.entries(system.conventionNotes ?? {}).map(([block, note]) => <p key={block} className="sys-note">{systemNote(t, system, block, note)}</p>)}
       {system.sources.length > 0 && (
         <details className="sys-sources">
           <summary>{t('sys.sources')}</summary>
@@ -69,7 +69,7 @@ export default function SchoolSystemList({ value, onChoose, onChooseNone, withDe
         return (
           <div key={s.id} className={`sys-opt${on ? ' on' : ''}`}>
             <button type="button" role="radio" aria-checked={on} className="sys-opt-btn" onClick={() => { setPickedNone(false); onChoose(s); }}>
-              <span className="sys-opt-name">{s.name}</span>
+              <span className="sys-opt-name">{systemName(t, s)}</span>
               <span className="sys-opt-sub">
                 {[regionNames(s, lng), describeScale(scaleFor(mode, custom), t)].filter(Boolean).join(' · ')}
               </span>
