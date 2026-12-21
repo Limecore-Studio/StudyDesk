@@ -103,13 +103,13 @@ function Dia({ params, input, set, r }) {
       <Verdict passed={r.passed} />
 
       <h3 className="dip-h">{t('dip.dia.targets')}</h3>
-      {r.q.eI == null
+      {r.q.eI == null && r.q.fulfilled !== false
         ? <p className="dip-note">{t('dip.dia.targetWait', { need: r.q.need })}</p>
         : <ul className="dip-cks">{r.targets.map((x) => (
           <li key={x.tenths} className="dip-ck">
             <span>{x.reachable
               ? t('dip.dia.targetRow', { note: noteText(x.tenths), total: x.minTotal, sum: x.needSum })
-              : t('dip.dia.targetOut', { note: noteText(x.tenths) })}</span>
+              : t(x.why === 'exams' ? 'dip.dia.targetOutExams' : 'dip.dia.targetOut', { note: noteText(x.tenths) })}</span>
           </li>
         ))}</ul>}
     </>

@@ -309,3 +309,41 @@ describe('the estimate line', () => {
     expect(grades).toContain("t('dip.estimate')");
   });
 });
+
+// StudyDesk#441 — no compensation between the blocks (DIA-PO §7(3)).
+describe('DIA targets once something has failed (#441)', () => {
+  const p = P('dia');
+  const halves = (vals) => ({ courses: [{ halves: vals }] });
+  const exams = (vals) => vals.map((w, i) => ({ written: w, core: i < 3 }));
+  const none = (r) => r.targets.every((t) => !t.reachable);
+
+  it('a half-year with 0 points: no target, even with 35 full ones', () => {
+    const r = dia.compute(p, { ...halves([0, ...Array(35).fill(15)]), exams: [] });
+    expect(r.q.fulfilled).toBe(false);
+    expect(none(r)).toBe(true);
+    expect(r.targets[0].why).toBe('q');
+  });
+  it('a Block I sum of 179 (E I 199): no target', () => {
+    const r = dia.compute(p, { ...halves([...Array(35).fill(5), 4]), exams: [] });
+    expect([r.q.sum, r.q.eI]).toEqual([179, 199]);
+    expect(none(r)).toBe(true);
+  });
+  it('already failed before all half-years are in: no target either', () => {
+    expect(none(dia.compute(p, { ...halves([0, 15, 15]), exams: [] }))).toBe(true);
+  });
+  it('exams failed beyond repair (three under 5): no target', () => {
+    const r = dia.compute(p, { ...halves(Array(36).fill(12)), exams: exams([2, 2, 2]) });
+    expect(r.a.fulfilled).toBe(false);
+    expect(none(r)).toBe(true);
+    expect(r.targets.at(-1).why).toBe('exams');
+  });
+  it('results already entered bound what is left', () => {
+    // E I 400: grade 2.0 (643) needs 243 in Block II = sum 61. Three exams at 6 leave 18 + 30 = 48.
+    const r = dia.compute(p, { ...halves(Array(36).fill(10)), exams: exams([6, 6, 6]) });
+    const by = Object.fromEntries(r.targets.map((t) => [t.tenths, t]));
+    expect([by[20].needSum, by[20].reachable, by[20].why]).toEqual([61, false, 'exams']);
+    expect(by[30].reachable).toBe(true);
+    // Nothing entered: the same target is reachable.
+    expect(dia.compute(p, { ...halves(Array(36).fill(10)), exams: [] }).targets.find((t) => t.tenths === 20).reachable).toBe(true);
+  });
+});
