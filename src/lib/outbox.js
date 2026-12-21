@@ -255,8 +255,25 @@ function payloadChanged(prev, next) {
   }
 }
 
+// StudyDesk#440 — kinds whose push treats a field that is NOT there as "keep
+// what the server has" (sync.js upsertSubject: kindWeights, archivedAt,
+// archivedEditedAt, schoolYear; upsertGrade: kind; updateStudySession: a
+// patch). Their payloads are partial, so coalescing must keep a queued field
+// the newer payload leaves out, or that edit is lost without any error.
+// `undefined` = keep the queued value; an explicit null still clears. Every
+// other kind carries the whole row and is replaced as before.
+const KEEPS_OMITTED = new Set(['upsert_subject', 'upsert_grade', 'update_session']);
+
+function ontoQueued(kind, prev, next) {
+  if (!KEEPS_OMITTED.has(kind)) return next;
+  const out = { ...prev };
+  for (const [k, v] of Object.entries(next)) if (v !== undefined) out[k] = v;
+  return out;
+}
+
 /** Merge a new payload onto a queued item, deciding its failure budget. */
-function coalesceOnto(item, payload) {
+function coalesceOnto(item, next) {
+  const payload = ontoQueued(item.kind, item.payload, next);
   if (!payloadChanged(item.payload, payload)) {
     // Same work, already failed. Keep the budget and the quarantine.
     return { ...item, payload };

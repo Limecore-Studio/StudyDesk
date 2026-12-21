@@ -143,6 +143,9 @@ export function findUnsynced(state, remote, opts = {}) {
         // now, which the next pull's archive merge took over the local archive.
         archivedAt: c.archivedAt ?? null,
         archivedEditedAt: c.archivedEditedAt ?? undefined,
+        // StudyDesk#440: a course repaired this way used to arrive without its
+        // weights by kind. Null here would clear the server's, so only send them.
+        kindWeights: c.kindWeights ?? undefined,
         updatedAt: c.updatedAt,
       },
     });
