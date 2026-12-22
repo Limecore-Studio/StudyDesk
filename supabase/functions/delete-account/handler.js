@@ -29,6 +29,9 @@ export const GRACE_DAYS = 7;
 // stays well inside an Edge Function's wall-clock limit. Any rest is erased on
 // the next run (the response says how many are left).
 export const WORKER_BATCH = 25;
+// limecore#150: asking and cancelling in a loop made a new row, and so a new
+// email, every round, and used up the sending quota that sign-up mail shares.
+export const NOTICES_PER_DAY = 3;
 
 export const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -51,6 +54,7 @@ function json(body, status = 200) {
  *   getUser: (token: string) => Promise<{ id: string, email: string|null } | null>,
  *   schedule: (userId: string, eraseAfter: string) =>
  *     Promise<{ erase_after: string, created: boolean } | null>,
+ *   noticeAllowed: (userId: string, limit: number) => Promise<boolean>,
  *   sendNotice: (to: string, requestedAt: Date, eraseAfter: Date) => Promise<boolean>,
  *   workerSecretOk: (secret: string) => Promise<boolean>,
  *   dueUserIds: (nowIso: string, limit: number) => Promise<string[] | null>,
@@ -90,9 +94,15 @@ export async function handle(req, deps) {
   // Only a new request is announced; a repeat keeps the first date and the
   // first email. A failed send does not undo the request: it is logged (no
   // address in the log) and the deletion stays cancellable in every app.
+  // Past the daily limit the request still stands, only the email is skipped:
+  // the address has had NOTICES_PER_DAY of them today.
   if (row.created && user.email) {
-    const sent = await deps.sendNotice(user.email, requestedAt, new Date(row.erase_after));
-    if (!sent) log.error('delete-account: notice email failed', { userId: user.id });
+    if (await deps.noticeAllowed(user.id, NOTICES_PER_DAY)) {
+      const sent = await deps.sendNotice(user.email, requestedAt, new Date(row.erase_after));
+      if (!sent) log.error('delete-account: notice email failed', { userId: user.id });
+    } else {
+      log.error('delete-account: notice skipped, daily limit reached', { userId: user.id });
+    }
   }
   log.log('account deletion scheduled', { userId: user.id, eraseAfter: row.erase_after, repeat: !row.created });
   return json({ scheduled: true, erase_after: row.erase_after });
