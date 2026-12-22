@@ -19,7 +19,6 @@ import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
-import { quietly } from "./lib/staleChunkReload.js";
 import { assignmentAttachmentOps } from "./lib/childDeletes.js";
 import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
 import { pastSessionDraft } from "./lib/pastSession.js";
@@ -64,6 +63,7 @@ import { useWidgets } from "./app/useWidgets.js";
 import { useOutboxTriggers, useReminderActions, useFocusEndAlarm, useDeepLinks } from "./app/useAppEvents.js";
 import { useNoteSync } from "./app/useNoteSync.js";
 import { useCloudPushers } from "./app/useCloudPushers.js";
+import { quietly } from "./lib/staleChunkReload.js";
 
 // v1.17 (limecore#13): every feature view is its own chunk, loaded the first
 // time its tab is opened. Every launch opens on Today (`rehydrateState` resets
