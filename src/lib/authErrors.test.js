@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { callbackErrorMessage } from './authErrors.js';
+import { readFileSync } from 'node:fs';
+import { callbackErrorMessage, translateAuthError } from './authErrors.js';
 
 const t = (key) => `<${key}>`;
 const msg = (qs) => callbackErrorMessage(new URLSearchParams(qs), t);
@@ -25,5 +26,18 @@ describe('callbackErrorMessage (limecore#37)', () => {
     expect(msg('error=access_denied')).toBe('<auth.errSignInFailed>');
     expect(msg('error_description=anything')).toBe('<auth.errSignInFailed>');
     expect(msg('error=x&error_code=__proto__')).toBe('<auth.errSignInFailed>');
+  });
+});
+
+// StudyDesk#524 — these two came through as the server's English.
+describe('translateAuthError', () => {
+  it.each([
+    ['same_password', 'New password should be different from the old password.', 'auth.pwSame'],
+    ['captcha_failed', 'captcha protection: request disallowed', 'auth.errCaptcha'],
+  ])('%s is translated, in every language', (code, message, key) => {
+    expect(translateAuthError({ code, message }, (k) => k)).toBe(key);
+    const all = JSON.parse(readFileSync(new URL('../i18n/passwordStrings.json', import.meta.url), 'utf8'));
+    expect(Object.keys(all)).toHaveLength(10);
+    for (const strings of Object.values(all)) expect(strings[key.split('.')[1]]).toBeTruthy();
   });
 });

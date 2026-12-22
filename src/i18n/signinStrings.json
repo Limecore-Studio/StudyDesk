@@ -41,7 +41,7 @@
     "show": "Show password",
     "hide": "Hide password",
     "line": "Plan your work, study and track your grades.",
-    "addsLine": "Your subjects, grades and study time on all your devices."
+    "addsLine": "Your courses, grades and study time on all your devices."
   },
   "fi": {
     "back": "Takaisin",
@@ -85,7 +85,7 @@
     "show": "Näytä salasana",
     "hide": "Piilota salasana",
     "line": "Suunnittele työsi, opiskele ja seuraa arvosanojasi.",
-    "addsLine": "Aineesi, arvosanasi ja opiskeluaikasi kaikilla laitteillasi."
+    "addsLine": "Kurssisi, arvosanasi ja opiskeluaikasi kaikilla laitteillasi."
   },
   "de": {
     "back": "Zurück",
@@ -129,7 +129,7 @@
     "show": "Passwort anzeigen",
     "hide": "Passwort verbergen",
     "line": "Plane deine Aufgaben, lerne und behalte deine Noten im Blick.",
-    "addsLine": "Deine Fächer, Noten und Lernzeit auf allen deinen Geräten."
+    "addsLine": "Deine Kurse, Noten und Lernzeit auf allen deinen Geräten."
   },
   "es": {
     "back": "Atrás",
@@ -217,7 +217,7 @@
     "show": "Afficher le mot de passe",
     "hide": "Masquer le mot de passe",
     "line": "Planifiez votre travail, étudiez et suivez vos notes.",
-    "addsLine": "Vos matières, vos notes et votre temps d’étude sur tous vos appareils."
+    "addsLine": "Vos cours, vos notes et votre temps d’étude sur tous vos appareils."
   },
   "pt": {
     "back": "Voltar",
@@ -261,7 +261,7 @@
     "show": "Mostrar senha",
     "hide": "Ocultar senha",
     "line": "Planeje suas tarefas, estude e acompanhe suas notas.",
-    "addsLine": "Suas matérias, notas e tempo de estudo em todos os seus aparelhos."
+    "addsLine": "Suas disciplinas, notas e tempo de estudo em todos os seus aparelhos."
   },
   "id": {
     "back": "Kembali",
@@ -393,7 +393,7 @@
     "show": "显示密码",
     "hide": "隐藏密码",
     "line": "规划任务、学习并跟踪成绩。",
-    "addsLine": "你的科目、成绩和学习时间同步到所有设备。"
+    "addsLine": "你的课程、成绩和学习时间同步到所有设备。"
   },
   "ar": {
     "back": "رجوع",

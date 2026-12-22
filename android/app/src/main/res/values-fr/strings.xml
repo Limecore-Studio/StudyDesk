@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Ajouter un devoir</string>
     <string name="shortcut_today_short">Aujourd\'hui</string>
     <string name="shortcut_today_long">Ouvrir À suivre</string>
+    <string name="widget_next_up_label">À suivre</string>
+    <string name="widget_upcoming_label">À venir</string>
+    <string name="widget_nothing_due">Rien à rendre. Profitez-en.</string>
+    <string name="widget_next_up_description">La prochaine chose à étudier.</string>
+    <string name="widget_upcoming_description">Devoirs et examens, dans l’ordre.</string>
 </resources>

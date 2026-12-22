@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">أضف واجبًا</string>
     <string name="shortcut_today_short">اليوم</string>
     <string name="shortcut_today_long">افتح «التالي»</string>
+    <string name="widget_next_up_label">التالي</string>
+    <string name="widget_upcoming_label">القادم</string>
+    <string name="widget_nothing_due">لا شيء مستحق. استمتع بوقتك.</string>
+    <string name="widget_next_up_description">الشيء التالي للدراسة.</string>
+    <string name="widget_upcoming_description">الواجبات والاختبارات بالترتيب.</string>
 </resources>

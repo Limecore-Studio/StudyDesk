@@ -51,6 +51,7 @@ const http = require('node:http');
 const { pathToFileURL } = require('node:url');
 const { setupUpdates } = require('./updater.cjs');
 const { createAuthState } = require('./authState.cjs');
+const { labels, setLabels, callbackPage } = require('./labels.cjs');
 
 const DIST_DIR = path.join(__dirname, '..', 'dist');
 // Linux's nativeImage cannot read .ico, so the window and tray icon use a PNG there.
@@ -242,19 +243,6 @@ let authRedirectUri = null;
 // See authState.cjs.
 const authState = createAuthState();
 
-const CALLBACK_PAGE = (ok) => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StudyDesk</title>
-<style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:#f5f2ed;color:#1a1814;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:24px;}
-  h1{font-size:20px;margin:0 0 8px;} p{margin:0;color:#6b6560;font-size:14px;}
-</style></head><body><div>
-  <h1>${ok ? 'Signed in' : 'Sign-in failed'}</h1>
-  <p>${ok ? 'You can close this tab and go back to StudyDesk.' : 'Close this tab and try again from StudyDesk.'}</p>
-</div></body></html>`;
-
 // The provider's error text is deliberately NOT echoed into the page — it is
 // attacker-influenceable and this response is HTML. It goes to the renderer,
 // which renders it as text through React.
@@ -286,12 +274,12 @@ function handleAuthCallback(req, res) {
     // Either way nothing reaches the renderer. The nonce is never logged.
     log(`discarded an auth callback: state ${verdict}`);
     res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(CALLBACK_PAGE(false));
+    res.end(callbackPage(false));
     return;
   }
 
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.end(CALLBACK_PAGE(Boolean(code) && !error));
+  res.end(callbackPage(Boolean(code) && !error));
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     // The renderer holds the PKCE code verifier, so it — not this process —
@@ -503,22 +491,19 @@ function openMainWindow(view) {
   createWindow(target);
 }
 
-// NOTE: these labels are English-only. The renderer is fully localised in ten
-// languages via i18next, but that lives in the renderer and the tray menu is
-// built in the main process, which has no translator. Logged as a known gap
-// rather than left to look intentional.
+// The labels are English until the renderer sends its own (./labels.cjs).
 function refreshTrayMenu() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
     {
-      label: 'Glance widget',
+      label: labels().widget,
       type: 'checkbox',
       checked: Boolean(widgetWindow && !widgetWindow.isDestroyed()),
       click: toggleWidget,
     },
-    { label: 'Open StudyDesk', click: () => openMainWindow() },
+    { label: labels().open, click: () => openMainWindow() },
     { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() },
+    { label: labels().quit, click: () => app.quit() },
   ]));
 }
 
@@ -534,6 +519,13 @@ function createTray() {
     log(`createTray failed: ${err && err.stack}`);
   }
 }
+
+// StudyDesk#524: the app's language, for the tray and the sign-in page.
+ipcMain.on('desktop:labels', (event, next) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return;
+  setLabels(next);
+  refreshTrayMenu();
+});
 
 ipcMain.on('widget:close', () => {
   if (widgetWindow && !widgetWindow.isDestroyed()) widgetWindow.close();
