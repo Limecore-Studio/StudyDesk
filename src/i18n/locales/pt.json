@@ -1197,6 +1197,7 @@
       "not-found": "O endereço não devolveu nada (404). Verifica se é o link completo.",
       "forbidden": "O servidor recusou o pedido. O endereço pode ter sido reposto — copia-o de novo.",
       "not-a-calendar": "Esse endereço devolveu uma página, não um calendário. Pode ser a página web do calendário em vez do link do feed.",
+      "incomplete": "O calendário chegou incompleto, então nada foi alterado. Uma nova tentativa será feita.",
       "too-large": "Esse feed é demasiado grande para importar.",
       "cors": "Um browser não consegue obter um calendário de outro site. Usa a app Android para isto.",
       "http": "O servidor devolveu um erro.",

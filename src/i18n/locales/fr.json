@@ -1197,6 +1197,7 @@
       "not-found": "L'adresse n'a rien renvoyé (404). Vérifiez qu'il s'agit du lien complet.",
       "forbidden": "Le serveur a refusé la requête. L'adresse a peut-être été réinitialisée — copiez-la à nouveau.",
       "not-a-calendar": "Cette adresse a renvoyé une page, pas un calendrier. C'est peut-être la page web du calendrier plutôt que son lien de flux.",
+      "incomplete": "Le calendrier est arrivé incomplet ; rien n’a été modifié. Une nouvelle tentative aura lieu.",
       "too-large": "Ce flux est trop volumineux à importer.",
       "cors": "Un navigateur ne peut pas récupérer un calendrier depuis un autre site. Utilisez l'application Android.",
       "http": "Le serveur a renvoyé une erreur.",

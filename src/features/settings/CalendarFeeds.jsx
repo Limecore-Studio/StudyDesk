@@ -31,6 +31,9 @@ import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent,
 import { readJson, writeJson } from '../../lib/localStore.js';
 import * as outbox from '../../lib/outbox.js';
 import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
+import { withdrawnRows } from '../../lib/feedWithdraw.js';
+import { studyDayKey } from '../../lib/studyDay.js';
+import { quietly } from '../../lib/staleChunkReload.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
@@ -126,19 +129,31 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
 
     // A UID that vanished from the feed is withdrawn upstream, so its row goes
     // too. Only reachable on a SUCCESSFUL fetch — see refreshFeed's contract.
+    // StudyDesk#490: except one that is past, done, or has a file.
+    let deleted = [];
+    let kept = [];
     if (removed > 0) {
-      const goneUids = previous.filter((p) => !merged.some((m) => m.uid === p.uid));
-      const gone = await existingIds(goneUids, scope);
-      for (const id of gone) {
+      const gone = [];
+      for (const item of previous.filter((p) => !merged.some((m) => m.uid === p.uid))) {
+        gone.push({ item, ids: await existingIds([item], scope) });
+      }
+      ({ remove: deleted, keep: kept } = await withdrawnRows(gone, {
+        assignments: stateRef.current.assignments,
+        attachments: stateRef.current.attachments,
+        today: studyDayKey(new Date(), 0),
+        serverTouched: session && (async (ids, today) => (
+          await quietly(() => import('../../lib/sync.js'))).touchedAssignments(ids, today)),
+      }));
+      for (const id of deleted) {
         dispatch({ type: 'DELETE_ASSIGNMENT', id });
         if (session) outbox.enqueue('delete_assignment', { id });
       }
-      // StudyDesk#244: an imported row can carry files; they go with it.
-      if (session) for (const [k, p] of assignmentAttachmentOps(before.attachments, gone)) outbox.enqueue(k, p);
     }
 
-    writeJson(ITEMS_KEY, { ...store, [feed.id]: merged });
-    return { added, updated, removed, total: merged.length };
+    // Kept items stay listed, so unsubscribing still removes their rows.
+    const listed = [...merged, ...kept];
+    writeJson(ITEMS_KEY, { ...store, [feed.id]: listed });
+    return { added, updated, removed: deleted.length, total: listed.length };
   }, [dispatch, session, resolverFor, withDone, scopeFor, existingIds]);
 
   const doRefresh = useCallback(async (feed, { quiet = false } = {}) => {
