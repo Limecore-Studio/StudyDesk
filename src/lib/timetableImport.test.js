@@ -376,3 +376,14 @@ describe('the import sheet’s checks', () => {
     expect((await planImport({ lessons: [other], termId: 't1', existing: [made], imported: new Set([made.id]), partial: true })).gone).toEqual([]);
   });
 });
+
+describe('a rule that repeats a weekday', () => {
+  it('is one lesson, and does not multiply its dates', () => {
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:r1', 'SUMMARY:Maths',
+      'DTSTART:20260907T080000', 'DTEND:20260907T090000',
+      `RRULE:FREQ=WEEKLY;BYDAY=${Array(2000).fill('MO').join(',')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const { lessons } = lessonsFromIcs(ics, { termStart: '2026-09-01', termEnd: '2026-12-18' });
+    expect(lessons).toHaveLength(1);
+    expect(lessons[0].count).toBe(1);
+  });
+});

@@ -9,8 +9,11 @@
 // from the paper behind it.
 //
 // Adaptive icons are a 108dp canvas of which a launcher shows the middle 72dp;
-// the foreground SVG already places the book inside the safe zone. The
-// monochrome layer (Android 13 themed icons) uses the favicon drawing, which has
+// the foreground SVG already places the book inside the safe zone.
+// The two launcher drawings (adaptive-foreground, launcher-square) have flat pages:
+// dark icon packs raise the contrast, which turned the soft fold shade of the
+// logo into a dark line down the middle of the book.
+// The monochrome layer (Android 13 themed icons) uses the favicon drawing, which has
 // fewer, heavier lines and stays readable at launcher size.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -62,7 +65,7 @@ const mipmap = (dpi, name) => `android/app/src/main/res/mipmap-${dpi}/${name}.pn
 for (const [dpi, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
   const legacy = 48 * k;
   const adaptive = 108 * k;
-  const square = await draw('app-icon-light-square', legacy);
+  const square = await draw('launcher-square', legacy);
   save(mipmap(dpi, 'ic_launcher'), await png(square));
   const circle = Buffer.from(`<svg width="${legacy}" height="${legacy}"><circle cx="${legacy / 2}" cy="${legacy / 2}" r="${legacy / 2}"/></svg>`);
   save(mipmap(dpi, 'ic_launcher_round'), await sharp(square).composite([{ input: circle, blend: 'dest-in' }]).png({ compressionLevel: 9 }).toBuffer());

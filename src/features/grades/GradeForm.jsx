@@ -16,7 +16,7 @@ import NumberInput from '../../lib/NumberInput.jsx';
 import { parseDecimal } from '../../lib/numberText.js';
 import {
   WEIGHT_MODES, DEFAULT_POINTS_TOTAL, preferredWeightMode, setPreferredWeightMode,
-  toFactor, fromFactor, draftShare,
+  toFactor, fromFactor, draftShare, keepUnknown,
 } from '../../lib/gradeWeight.js';
 import { toLocalISO } from '../../lib/dates.js';
 import '../../i18n/gradesStrings.js';
@@ -86,7 +86,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
       subjectId: v.subjectId,
       grade: parseDecimal(v.grade),
       weight: factor === null ? 1 : factor,
-      kind: v.kind || null,
+      kind: keepUnknown(v.kind, initial.kind),
       date: v.date || null,
     });
     return true;

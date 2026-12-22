@@ -27,7 +27,7 @@
 @keyframes obPage{from{opacity:0;transform:translateX(8px);}to{opacity:1;transform:none;}}
 .ob-step-title{font-family:var(--font-display);font-size:23px;font-weight:600;line-height:1.18;margin-bottom:10px;}
 .ob-step-desc{font-size:13.5px;color:var(--muted);margin-bottom:22px;line-height:1.62;}
-.ob-skip{font-family:var(--font-mono);font-size:10px;color:var(--muted2);cursor:pointer;text-align:center;margin-top:16px;letter-spacing:0.08em;text-transform:uppercase;}
+.ob-skip{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;font-family:var(--font-mono);font-size:12px;color:var(--muted);cursor:pointer;text-align:center;margin-top:4px;letter-spacing:0.08em;text-transform:uppercase;}
 .ob-skip:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px;}
 /* language step — paper chips */
 .ob-langs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:4px;max-height:184px;overflow-y:auto;overscroll-behavior:contain;}/* v1.8 — capped at ~3.5 rows so a 10-language list can't push this step's

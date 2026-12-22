@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Capacitor } from '@capacitor/core';
-import { App as CapApp } from '@capacitor/app';
+import { pushBackLayer } from '../../lib/backNav.js';
 import '../../i18n/signinStrings.js'; // the si.* strings (loaded on demand)
 import logo from './studydesk-tile.svg';
 import nexusTile from './nexus-tile.svg';
@@ -204,10 +203,11 @@ export function SignInPage({ screen, welcome = false, returning = false, onBack,
   const back = useRef(onBack);
   useEffect(() => { back.current = onBack; });
   const hasBack = !!onBack;
+  // A back layer, not an own listener: App's `backButton` listener stays
+  // registered behind the gate, and with no layer it would exit the app.
   useEffect(() => {
-    if (!hasBack || !Capacitor.isNativePlatform()) return;
-    const sub = CapApp.addListener('backButton', () => back.current?.());
-    return () => { void sub.then((s) => s.remove()).catch(() => {}); };
+    if (!hasBack) return;
+    return pushBackLayer(() => back.current?.());
   }, [hasBack]);
 
   const id = (title, line, cls, heading) => (

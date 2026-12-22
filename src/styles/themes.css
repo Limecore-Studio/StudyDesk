@@ -588,10 +588,10 @@ html[data-theme="slate"] .asgn-item > .kit-row-more { align-self: center; }
 /* #381: the course's colour dot, suppressed like the swatch it replaced. */
 html[data-theme="stacks"] .plan-row-dot { display: none; }
 
-/* The stamp carries the date, so the free theme's due text would say it
-   twice. Course colour is suppressed for the same reason the spine exists:
+/* A row with a stamp carries the date, so the free theme's due text would say
+   it twice. Without one (StudyDesk#101) the due text stays. Course colour is suppressed for the same reason the spine exists:
    under Stacks a course is identified by its code, not by a swatch. */
-html[data-theme="stacks"] .asgn-due { display: none; }
+html[data-theme="stacks"] .asgn-item[data-stamp] .asgn-due { display: none; }
 html[data-theme="stacks"] .asgn-course {
   background: transparent !important;
   color: var(--muted) !important;
