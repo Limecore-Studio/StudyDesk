@@ -120,9 +120,13 @@
 .tt-main-head {
   display: flex;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 14px;
 }
+/* StudyDesk#445: on a narrow phone the buttons move under the term name. */
+.tt-main-head > div:first-child { flex: 1 1 150px; min-width: 0; }
+.tt-main-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-inline-start: auto; }
 .tt-main-title { font-family: var(--font-display); font-size: 21px; line-height: 1.15; }
 .tt-main-sub {
   font-family: var(--font-mono);
@@ -132,7 +136,6 @@
   color: var(--muted);
   margin-top: 4px;
 }
-.tt-main-head .btn { margin-inline-start: auto; flex-shrink: 0; }
 
 .tt-warn {
   font-size: 12px;

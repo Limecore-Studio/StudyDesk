@@ -726,13 +726,15 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                     {range.from && <span> · {range.to ? fmtDateRange(range.from, range.to) : `${fmtDateRange(range.from)} → ${t('tt.openEnded')}`}</span>}
                   </div>
                 </div>
-                <button className="btn btn-sm btn-ghost" onClick={() => setImporting(true)}>{t('tti.open')}</button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() => setLessonDraft({ weekday: weekStart, startMin: 9 * 60, endMin: 9 * 60 + DEFAULT_LESSON_MIN })}
-                >
-                  {t('tt.addLesson')}
-                </button>
+                <div className="tt-main-actions">
+                  <button className="btn btn-sm btn-outline" onClick={() => setImporting(true)}>{t('tti.open')}</button>
+                  <button
+                    className="btn btn-sm"
+                    onClick={() => setLessonDraft({ weekday: weekStart, startMin: 9 * 60, endMin: 9 * 60 + DEFAULT_LESSON_MIN })}
+                  >
+                    {t('tt.addLesson')}
+                  </button>
+                </div>
               </div>
 
               {/* Stated rather than silently tolerated. A term with no start
