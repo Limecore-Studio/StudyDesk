@@ -13,6 +13,8 @@ const AssignmentForm = lazy(() => import("./PlanForms.jsx").then((m) => ({ defau
 import { offerUndo } from "../../lib/doneList.js";
 import { holdDelete } from "../../lib/heldDelete.js";
 import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
+import { rememberDeleted } from "../../lib/feedRevive.js";
+import { serverNow } from "../../lib/serverClock.js";
 import { haptic } from "../../lib/haptic.js";
 
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
@@ -37,7 +39,10 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
   const del=async()=>{
     if(!(await confirm(t('pf.deleteAsgnBody'),{title:t('pf.deleteAsgnTitle'),confirmLabel:t('common.delete'),danger:true}))) return;
     dispatch({type:"DELETE_ASSIGNMENT",id:asgn.id});
-    holdDelete({title:t('done.deleted',{title:asgn.title}),ops:[["delete_assignment",{id:asgn.id}],...assignmentAttachmentOps(mine,[asgn.id])],restore:{type:"RESTORE_DELETED",list:"assignments",row:asgn}});
+    // StudyDesk#510: a feed must not bring back what was deleted by hand.
+    const at=serverNow();
+    if(asgn.type==="imported") rememberDeleted([asgn.id],"user",at);
+    holdDelete({title:t('done.deleted',{title:asgn.title}),ops:[["delete_assignment",{id:asgn.id,at}],...assignmentAttachmentOps(mine,[asgn.id])],restore:{type:"RESTORE_DELETED",list:"assignments",row:asgn}});
   };
   const edit=()=>setEditing(true);
   const editForm=editing&&<Suspense fallback={null}><AssignmentForm initial={asgn} courses={[]} onSave={save} onClose={()=>setEditing(false)}/></Suspense>;

@@ -34,7 +34,9 @@ import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
 import { withdrawnRows } from '../../lib/feedWithdraw.js';
 import { studyDayKey } from '../../lib/studyDay.js';
 import { quietly } from '../../lib/staleChunkReload.js';
-import { firstImportRows, forgetRemoved, rememberRemoved, removedIds } from '../../lib/feedRevive.js';
+import { deletions, forgetDeleted, importRows, rememberDeleted, serverView } from '../../lib/feedRevive.js';
+import { applyRemotePull } from '../../lib/merge.js';
+import { heldDeleteItems } from '../../lib/heldDelete.js';
 import { serverNow } from '../../lib/serverClock.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 
@@ -77,6 +79,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   // send the server done = false on every poll until the next diff push
   // corrected it.
   const withDone = useCallback((row) => {
+    if (row.revive) return row;
     const cur = stateRef.current.assignments.find((a) => a.id === row.id);
     return cur ? { ...row, done: !!cur.done } : row;
   }, []);
@@ -108,8 +111,6 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // Read from one snapshot: dispatches below apply in order, after it.
     const before = stateRef.current;
     const moves = await rekeyPlan(merged, scope, before.assignments, before.attachments);
-    if (isRemoved(feed)) return null;
-    for (const move of moves) dispatch({ type: 'REKEY_ASSIGNMENT', ...move });
     // A row that could not move (it has attachments) keeps being updated under
     // its older id, rather than gaining a duplicate under the new one.
     const stays = new Map();
@@ -124,39 +125,79 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     }
     const candidates = (await toAssignments(merged, resolverFor(feed), scope))
       .map((row) => (stays.has(row.id) ? { ...row, id: stays.get(row.id) } : row));
-    // StudyDesk#235: only what the feed changed, onto the user's own row.
-    const byId = new Map(before.assignments.map((a) => [a.id, a]));
     const fromOf = new Map(moves.map((m) => [m.to, m.from]));
-    let rows = applyFeedChanges(candidates, changes, (id) => byId.get(id) || byId.get(fromOf.get(id)));
-    // StudyDesk#506: added again, its rows may be deleted on the server.
+    // StudyDesk#235: only what the feed changed, onto the user's own row.
+    const changed = (list) => {
+      const byId = new Map(list.map((a) => [a.id, a]));
+      return applyFeedChanges(candidates, changes, (id) => byId.get(id) || byId.get(fromOf.get(id)));
+    };
+
+    // Signed in, the server's copies are looked at before anything is written
+    // (lib/feedRevive.js). A new subscription asks about every row.
     const first = Boolean(session) && isFirstImport(feed);
-    let dropped = 0;
-    if (first) {
-      let server;
-      try {
-        server = await (await quietly(() => import('../../lib/sync.js'))).assignmentStates(candidates.map((c) => c.id));
-      } catch {
-        return { unchecked: true };
+    let view = null;
+    let queued = [];
+    if (session) {
+      const ids = candidates
+        .filter((c) => first || moves.length || changes.has(c.uid))
+        .map((c) => c.id);
+      if (ids.length) {
+        let server;
+        try {
+          server = await (await quietly(() => import('../../lib/sync.js'))).assignmentStates(ids);
+        } catch {
+          return isRemoved(feed) ? null : { unchecked: true };
+        }
+        // Another run of this import may have finished during the wait.
+        if (first && !isFirstImport(feed)) return null;
+        queued = [...outbox.queuedItems(), ...heldDeleteItems()];
+        view = serverView(server, queued);
       }
-      // Another run of this import may have finished during the wait.
-      if (!isFirstImport(feed)) return null;
-      const courses = stateRef.current.courses || {};
-      const all = firstImportRows(candidates, rows, {
-        server,
-        queued: outbox.queuedItems(),
-        removed: removedIds(),
-        local: new Map(stateRef.current.assignments.map((a) => [a.id, a])),
+    }
+    if (isRemoved(feed)) return null;
+
+    const now = stateRef.current;
+    const here = new Set(now.assignments.map((a) => a.id));
+    const gone = new Set([...had].filter((id) => !here.has(id)));
+    let local = now.assignments;
+    if (view) {
+      // The server's live copies first, as a pull would: the newer one wins.
+      const pulled = view.alive.filter((r) => !gone.has(r.id));
+      if (pulled.length) {
+        local = applyRemotePull(now, { assignments: pulled }).assignments;
+        dispatch({ type: 'MERGE_REMOTE', remote: { assignments: pulled } });
+      }
+    }
+    const fresh = changed(local);
+    let rows = fresh;
+    if (view) {
+      const courses = now.courses || {};
+      rows = importRows(candidates, fresh, {
+        view,
+        queued,
+        ledger: deletions(),
+        adding: (c) => changes.get(c.uid) === 'added' || moved.has(c.id),
+        first: first || moves.length > 0,
+        gone,
+        // A row about to move is found under its new id.
+        local: new Map(local.map((a) => [a.id, a])
+          .concat(moves.map((m) => [m.to, local.find((a) => a.id === m.from)]).filter(([, a]) => a))),
         live: (id) => Boolean(courses[id] && !courses[id].deletedAt),
         now: serverNow(),
       });
-      dropped = Math.max(0, rows.length - all.length);
-      rows = all;
     }
-    if (isRemoved(feed)) return null;
-    if (first) {
-      updateFeed(feed.id, { firstImport: false });
-      forgetRemoved(rows.map((r) => r.id));
+    const written = new Set(rows.map((r) => r.id));
+    for (const move of moves) {
+      // The account already has this row, or a user deleted it there: the row
+      // under the older id goes, and nothing is moved over the server's.
+      if (view && view.rows.has(move.to) && !(view.dead(move.to) && written.has(move.to))) {
+        dispatch({ type: 'DELETE_ASSIGNMENT', id: move.from });
+      } else {
+        dispatch({ type: 'REKEY_ASSIGNMENT', ...move });
+      }
     }
+    if (first) updateFeed(feed.id, { firstImport: false });
+    forgetDeleted(rows.filter((r) => r.revive).map((r) => r.id));
     for (const row of rows) {
       // `row` is passed as a field, NOT spread: it carries a `type` of its
       // own and spreading it would overwrite the action's discriminator.
@@ -185,9 +226,12 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
           await quietly(() => import('../../lib/sync.js'))).touchedAssignments(ids, today)),
       }));
       if (isRemoved(feed)) return null;
+      // StudyDesk#508: recorded, so the event's return brings the row back.
+      const at = serverNow();
+      if (session) rememberDeleted(deleted, 'app', at);
       for (const id of deleted) {
         dispatch({ type: 'DELETE_ASSIGNMENT', id });
-        if (session) outbox.enqueue('delete_assignment', { id });
+        if (session) outbox.enqueue('delete_assignment', { id, at });
       }
     }
 
@@ -195,7 +239,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const listed = [...merged, ...kept];
     // Read again: another feed may have been saved during the awaits above.
     writeJson(ITEMS_KEY, { ...loadItems(), [feed.id]: listed });
-    return { added: added - dropped, updated, removed: deleted.length, total: listed.length };
+    return { added: added - Math.max(0, fresh.length - rows.length), updated, removed: deleted.length, total: listed.length };
   }, [dispatch, session, resolverFor, withDone, scopeFor, existingIds]);
 
   const doRefresh = useCallback(async (feed, { quiet = false } = {}) => {
@@ -225,7 +269,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
       updateFeed(feed.id, {
         lastFetchedAt: new Date().toISOString(),
         lastError: null,
-        firstImport: false,
+        // StudyDesk#511: a guest's feed stays new to the account it signs in to.
+        ...(session ? { firstImport: false } : {}),
         itemCount: counts.total,
         repeating: res.repeating || 0,
         label: feed.label || res.name || null,
@@ -235,7 +280,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     } finally {
       setBusy(null);
     }
-  }, [applyItems, showFlash, t]);
+  }, [applyItems, session, showFlash, t]);
 
   // Poll on mount, quietly, for anything past its cadence. Quiet because this
   // runs without the user asking: a flash saying "0 added" every time they
@@ -296,11 +341,12 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     removeFeed(feed.id);
     // limecore#96: whichever id each row has, scoped or older.
     const ids = await existingIds(mine, scopeFor(feed));
-    // StudyDesk#506: adding this address again brings exactly these back.
-    if (session) rememberRemoved(ids);
+    // StudyDesk#506: adding this address again brings these back.
+    const at = serverNow();
+    if (session) rememberDeleted(ids, 'app', at);
     for (const id of ids) {
       dispatch({ type: 'DELETE_ASSIGNMENT', id });
-      if (session) outbox.enqueue('delete_assignment', { id });
+      if (session) outbox.enqueue('delete_assignment', { id, at });
     }
     // StudyDesk#244: and their attachments, rows and files.
     if (session) for (const [k, p] of assignmentAttachmentOps(stateRef.current.attachments, ids)) {
