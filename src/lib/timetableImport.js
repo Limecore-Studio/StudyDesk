@@ -95,6 +95,21 @@ function latestStretch(weekNos) {
   return new Set(out);
 }
 
+/** `(date) => date` moving a UTC time to `zone`'s wall clock, or null when the
+ *  calendar names no zone this device knows. */
+function zoneClock(zone) {
+  if (!zone) return null;
+  let fmt;
+  try {
+    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  } catch { return null; }
+  return (date) => {
+    if (date?.utc === undefined) return date;
+    const p = Object.fromEntries(fmt.formatToParts(date.utc).map((x) => [x.type, x.value]));
+    return { ...date, iso: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+  };
+}
+
 /**
  * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
  *
@@ -126,7 +141,10 @@ function latestStretch(weekNos) {
  *            name: string|null, stats: {events, cancelled, allDay, outside, oneOff, unsupported, unusable, errors, tooMany, schoolWeeks}}}
  */
 export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekStart = 1, today = isoOf(new Date()) } = {}) {
-  const { events, name, errors } = parseIcs(String(text ?? ''));
+  const { events, name, timezone, errors } = parseIcs(String(text ?? ''));
+  // Times exported in UTC are read in the school's zone when the calendar names
+  // it, not the device's (StudyDesk#438).
+  const inZone = zoneClock(timezone);
   const stats = { events: events.length, cancelled: 0, allDay: 0, outside: 0, oneOff: 0, unsupported: 0, unusable: 0, errors, tooMany: false, schoolWeeks: 0 };
   const inTerm = (iso) => (!termStart || iso >= termStart) && (!termEnd || iso <= termEnd);
   const repeating = new Set(events.filter((e) => e.rrule).map((e) => e.uid));
@@ -135,7 +153,8 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   let singles = [];
   const rules = [];
 
-  for (const e of events) {
+  for (const raw of events) {
+    const e = inZone ? { ...raw, start: inZone(raw.start), end: inZone(raw.end) } : raw;
     if (e.status === 'CANCELLED') { stats.cancelled++; continue; }
     if (!e.start || e.start.allDay) { stats.allDay++; continue; }
     const start = e.start.time;

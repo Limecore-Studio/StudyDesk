@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { lessonsFromIcs, planImport, importedIds } from '../../lib/timetableImport.js';
 import { fetchText, normaliseFeedUrl } from '../../lib/calendarFeed.js';
+import { decodeIcs } from '../../lib/icsParse.js';
 import { weekdayLabels } from '../../lib/calendar.js';
 import '../../i18n/ttImportStrings.js'; // tti.*
 
@@ -49,7 +50,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
     e.target.value = '';
     if (!file) return;
     if (file.size > MAX_FILE) { setFound(null); setError('failed'); return; }
-    try { await read(await file.text()); } catch { setFound(null); setError('failed'); }
+    try { await read(decodeIcs(await file.arrayBuffer())); } catch { setFound(null); setError('failed'); }
   };
 
   const onUrl = async () => {
