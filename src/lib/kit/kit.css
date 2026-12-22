@@ -16,7 +16,6 @@
 .kit-btn:hover{background:var(--press);}
 .kit-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
 .kit-btn--primary:hover{background:color-mix(in srgb,var(--accent),var(--text) 12%);color:var(--accent-on);}
-.kit-btn--danger{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .kit-btn--text{border-color:transparent;}
 .kit-btn--quiet-danger{border-color:transparent;color:var(--danger);padding:0 4px;}
 

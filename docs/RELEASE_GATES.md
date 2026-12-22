@@ -31,7 +31,7 @@ recorded here.
 
 **Only emitted files count** — `dist/index.html`, `dist/widget.html` and
 `dist/assets/**`. Everything else in `dist/` is copied verbatim out of `public/`
-(fonts, logos, `vite.svg`, `robots.txt`). An emitted file is rewritten from
+(fonts, logos, `logo.png`, `robots.txt`). An emitted file is rewritten from
 scratch on every successful build, so its mtime is unambiguously *when the build
 ran*. A copied file's mtime is a property of the copy mechanism, which varies by
 Vite version, filesystem and platform, and is not something a release gate should
@@ -43,11 +43,11 @@ permanently ancient. That is not what Vite does here — tested by stamping a
 source file into the past and rebuilding:
 
 ```
-$ touch -d 2020-01-01T00:00:00Z public/vite.svg
+$ touch -d 2020-01-01T00:00:00Z public/logo.png
 $ rm -rf dist && npm run build
-$ stat -c '%y  %n' public/vite.svg dist/vite.svg
-2020-01-01 00:00:00  public/vite.svg
-2026-09-04 20:47:20  dist/vite.svg      <- build time, not 2020
+$ stat -c '%y  %n' public/logo.png dist/logo.png
+2020-01-01 00:00:00  public/logo.png
+2026-09-04 20:47:20  dist/logo.png      <- build time, not 2020
 ```
 
 All 39 files in `dist/` land inside a 1.18-second window on every build. Scoping

@@ -207,7 +207,7 @@ function run(s, job) {
 
 /**
  * Start Focus Sync for a signed-in user. `announce(tables)` sends the live
- * hint (liveSync.announceChanged); it may be set later with setAnnouncer.
+ * hint (liveSync.announceChanged).
  */
 export function startFocusSync({ userId, announce = null }) {
   if (session?.userId === userId) return;
@@ -249,10 +249,6 @@ export function startFocusSync({ userId, announce = null }) {
     clearTimeout(s.sendTimer);
   };
   void run(s, () => resync(s, { force: true }));
-}
-
-export function setAnnouncer(fn) {
-  if (session) session.announce = fn;
 }
 
 /** Read the row now: a live hint for `focus_timers`, or a full resync. */

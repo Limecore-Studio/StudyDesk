@@ -15,7 +15,6 @@
       "failed": "Not passed",
       "open": "Not decided yet"
     },
-    "add": "Add",
     "remove": "Remove",
     "dia": {
       "blockI": "Block I: the half-years",
@@ -106,7 +105,6 @@
       "failed": "Nicht bestanden",
       "open": "Noch nicht entschieden"
     },
-    "add": "Hinzufügen",
     "remove": "Entfernen",
     "dia": {
       "blockI": "Block I: die Halbjahre",
@@ -197,7 +195,6 @@
       "failed": "Ei läpi",
       "open": "Ei vielä ratkennut"
     },
-    "add": "Lisää",
     "remove": "Poista",
     "dia": {
       "blockI": "Lohko I: lukuvuosipuoliskot",
@@ -288,7 +285,6 @@
       "failed": "Non réussi",
       "open": "Pas encore décidé"
     },
-    "add": "Ajouter",
     "remove": "Retirer",
     "dia": {
       "blockI": "Bloc I : les semestres",
@@ -379,7 +375,6 @@
       "failed": "No aprobado",
       "open": "Aún sin decidir"
     },
-    "add": "Añadir",
     "remove": "Quitar",
     "dia": {
       "blockI": "Bloque I: los semestres",
@@ -470,7 +465,6 @@
       "failed": "Não aprovado",
       "open": "Ainda não decidido"
     },
-    "add": "Adicionar",
     "remove": "Remover",
     "dia": {
       "blockI": "Bloco I: os semestres",
@@ -561,7 +555,6 @@
       "failed": "Tidak lulus",
       "open": "Belum diputuskan"
     },
-    "add": "Tambah",
     "remove": "Hapus",
     "dia": {
       "blockI": "Blok I: semester",
@@ -652,7 +645,6 @@
       "failed": "अनुत्तीर्ण",
       "open": "अभी तय नहीं"
     },
-    "add": "जोड़ें",
     "remove": "हटाएँ",
     "dia": {
       "blockI": "खंड I: अर्धवर्ष",
@@ -743,7 +735,6 @@
       "failed": "غير ناجح",
       "open": "لم يُحسم بعد"
     },
-    "add": "إضافة",
     "remove": "إزالة",
     "dia": {
       "blockI": "الكتلة الأولى: الفصول",
@@ -834,7 +825,6 @@
       "failed": "未通过",
       "open": "尚未确定"
     },
-    "add": "添加",
     "remove": "移除",
     "dia": {
       "blockI": "第一部分：各学期",

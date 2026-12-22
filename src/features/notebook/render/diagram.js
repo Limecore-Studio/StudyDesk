@@ -56,8 +56,6 @@ const SHAPES = {
   step:        [[0, 0.05], [0.45, 0.05], [0.5, 0.9], [1, 0.9]],
 };
 
-export const SHAPE_NAMES = Object.keys(SHAPES);
-
 /**
  * `graph: x=t y=v, up-curve` — optionally `, plateau` to flatten the tail.
  *

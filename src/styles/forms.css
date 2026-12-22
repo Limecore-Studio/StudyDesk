@@ -62,25 +62,6 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .btn-outline:hover{color:var(--text);border-color:var(--text);}
 .btn-danger-text{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:16px;padding:2px 6px;transition:color 0.1s;}
 .btn-danger-text:hover{color:var(--danger);}
-.btn-red{background:var(--danger);color:var(--danger-on);border:none;padding:8px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:opacity 0.1s;}
-.btn-red:hover{opacity:0.85;}
-
-/* v1.10 — destructive confirmation, used by the course-delete step.
-   Its own block rather than another item in the footer row: the question needs
-   a full line to sit on, and squeezing it in beside Save/Cancel is what made it
-   "not quite fit". Tinted panel so the state is obvious without a modal-on-modal. */
-.confirm-delete{margin-top:12px;padding:14px;border:1px solid var(--confirm-border);background:var(--confirm-bg);border-radius:5px;}
-.confirm-delete-q{font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;line-height:1.5;color:var(--danger);text-transform:uppercase;text-align:center;margin-bottom:12px;}
-.confirm-delete-actions{display:flex;gap:8px;}
-/* Both answers to the same geometry — the size difference was two classes
-   disagreeing, not a decision. Colour carries the weight instead. Wrapping is
-   left on: the longest translation of "Yes, delete" is not English. */
-/* The transparent border is not decoration: .btn-outline carries a 1px border
-   and .btn-red carries none, which left the two 2px apart even under flex:1.
-   Matching the box makes them identical rather than nearly so. */
-.confirm-delete-actions>.btn-red,
-.confirm-delete-actions>.btn-outline{flex:1;padding:9px 12px;font-size:10px;text-align:center;white-space:normal;box-sizing:border-box;}
-.confirm-delete-actions>.btn-red{border:1px solid transparent;}
 .section-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
 /* order:1 puts the hairline BETWEEN the label and the action, so the button
    lands hard against the right edge. It used to render label -> button -> rule,
@@ -113,7 +94,6 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .plan-sec .kit-empty{margin-block:4px 16px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
-.tag-exam{background:var(--exam-bg);color:var(--exam);}
 .action-item{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
 .action-item.done{opacity:0.4;}
 .action-item.suggested{border-style:dashed;background:rgba(26,92,158,0.04);}
@@ -228,12 +208,6 @@ button.asgn-check.checked{background:var(--text);}
 .undo-bar button{background:transparent;border:1px solid currentColor;color:inherit;font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:3px;cursor:pointer;flex-shrink:0;}
 @media (max-width:768px){.undo-bar{bottom:calc(84px + env(safe-area-inset-bottom));}}
 
-/* StudyDesk#269 — Add Assignment at 360 px. Quick dates use the outline
-   button; the footer sticks to the bottom of the scrolling modal so Save is
-   never under the keyboard. Its paper matches the surface it covers. */
-.quick-dates{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;}
-.quick-dates .btn-outline.active{background:var(--text);color:var(--bg);border-color:var(--text);}
-.modal-footer-sticky{display:flex;gap:8px;position:sticky;bottom:-28px;margin:4px -28px -28px;padding:12px 28px 20px;background:var(--surface);border-top:1px solid var(--border);z-index:1;}
 /* StudyDesk#270 — a 48 dp hit area without changing the drawn size, so the
    notebook keeps its small controls: an invisible box centred on each one.
    It grows UPWARD AND DOWNWARD ONLY. These controls sit in rows beside other
@@ -241,7 +215,7 @@ button.asgn-check.checked{background:var(--text);}
    box grown sideways covered its neighbour: the later sibling wins the tap, so
    a tap meant for ✎ deleted the assignment. The avatar stands alone at the end
    of the top bar, 12 px from the pill, so it grows 6 px each way. Rows whose
-   controls stack closer than 48 px give them room (quick dates, below). */
+   controls stack closer than 48 px give them room. */
 .btn-sm,.btn-danger-text,.timer-pill,.topbar-avatar{position:relative;}
 .btn-sm::after,.btn-danger-text::after,.timer-pill::after{
   content:"";position:absolute;inset:50% auto auto 50%;

@@ -31,7 +31,6 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
   --accent-on:#faf8f4;
   --on-solid:#fff;          /* text on a saturated chip (exam pills, ribbons) */
 
-  --focus-ring:#aaa;        /* input border while focused */
   /* v1.24 polish kit (design pass 2, B0): --focus is its own token and never --danger; --danger-fill is a destructive button's ground (white text, ≥4.5:1); --field-border is the 3:1 edge of a control (WCAG 1.4.11), card hairlines stay --border. */
   --focus:#3d2e1e;--danger-fill:#c0392b;--sel-bg:#ebe5dc;--press:rgba(26,24,20,0.06);--surface-2:var(--surface2);--field-border:#968f83;
 
@@ -44,10 +43,6 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
      because on a dark ground a wash is a DEEPENING and cannot be expressed as
      the same colour at low alpha. */
   --exam-bg:rgba(109,63,160,0.12);
-  --exam-bg-strong:rgba(109,63,160,0.15);
-  --info-bg:rgba(26,92,158,0.12);
-  --info-soft:rgba(26,92,158,0.06);
-  --info-soft-border:rgba(26,92,158,0.3);
   --success-soft:rgba(46,125,82,0.07);
   --success-border:rgba(46,125,82,0.4);
   --success-border-weak:rgba(46,125,82,0.25);

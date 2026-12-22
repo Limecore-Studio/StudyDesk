@@ -52,16 +52,6 @@
 /* StudyDesk#378 (v1.24 polish): the two/three-column masonry is gone; wide
    screens show the page list beside the open page (SettingsView, .sv3--wide). */
 
-/* ── Grades ────────────────────────────────────────────────────────────── */
-.app[data-tier="desktop"] .gv-wrap {
-  max-width: none;
-}
-/* The hero (GPA / average) stays full width — it is the headline number, and
-   a headline in a side column stops being one. Everything after it tiles. */
-.app[data-tier="desktop"] .gv-wrap > .gv-hero {
-  grid-column: 1 / -1;
-}
-
 /* ── Study stats (Timer > Stats) ───────────────────────────────────────── */
 /* Was capped at 820px. The cards are independent readings of different
    heights, so the same multi-column treatment as Settings applies. The hero

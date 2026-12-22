@@ -163,8 +163,6 @@ export function weekGrid(anchorIso, weekStart) {
 // `lib/timetable.js`), not stored events. The week grid and the day agenda
 // draw them as a background layer; the month sheet does not, because five
 // lessons a day would bury the exams and deadlines the month exists to show.
-export const EVENT_KINDS = ['exam', 'assignment', 'study', 'session', 'planned'];
-
 function courseOf(state, id) {
   const c = state.courses?.[id];
   return c && !c.deletedAt ? c : null;

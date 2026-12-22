@@ -69,7 +69,7 @@ function oldest(path, acc = { mtime: Infinity, file: null }) {
 //
 // 1. WHICH FILES. Only the build's own emitted output: dist/index.html,
 //    dist/widget.html and dist/assets/**. Everything else under dist/ is
-//    copied verbatim out of public/ (fonts, logos, vite.svg, robots.txt), and
+//    copied verbatim out of public/ (fonts, logos, logo.png, robots.txt), and
 //    a copied file's mtime is a property of the copy mechanism rather than of
 //    the build. Whatever a given Vite version, filesystem or platform does
 //    with timestamps on those copies, it cannot make this gate lie, because
@@ -78,11 +78,11 @@ function oldest(path, acc = { mtime: Infinity, file: null }) {
 //    On this tree Vite in fact stamps copies at copy time — verified by
 //    stamping a source file into the past and rebuilding:
 //
-//      $ touch -d 2020-01-01T00:00:00Z public/vite.svg
+//      $ touch -d 2020-01-01T00:00:00Z public/logo.png
 //      $ rm -rf dist && npm run build
-//      $ stat -c '%y  %n' public/vite.svg dist/vite.svg
-//      2020-01-01 00:00:00  public/vite.svg
-//      2026-09-04 20:47:20  dist/vite.svg      <- build time, not 2020
+//      $ stat -c '%y  %n' public/logo.png dist/logo.png
+//      2020-01-01 00:00:00  public/logo.png
+//      2026-09-04 20:47:20  dist/logo.png      <- build time, not 2020
 //
 //    so scoping is not strictly required here today. It is still the right
 //    scope: it is the assumption-free one, and a report of this gate

@@ -15,12 +15,7 @@ import { gpaCredits } from './gpa.js';
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
 import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
-import { courseAverage, plainAverage } from './courseAverage.js';
-
-/** Weighted mean of `grades`, or null when there is nothing to average. */
-export function weightedMean(grades) {
-  return plainAverage(grades); // courseAverage.js rules: weight 0 does not count
-}
+import { courseAverage } from './courseAverage.js';
 
 /** The mean of one course's grades: by kind weights when the course has them
  *  and at least one grade has a counted kind (StudyDesk#412), else the plain

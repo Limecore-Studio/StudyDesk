@@ -51,10 +51,6 @@
       "failed": "Masuk lewat Nexus gagal. Masuk dengan cara biasa."
     }
   },
-  "app": {
-    "name": "StudyDesk",
-    "tagline": "Rencanakan studimu. Tetap selangkah di depan."
-  },
   "common": {
     "save": "Simpan",
     "cancel": "Batal",
@@ -86,7 +82,6 @@
     "delete": "Hapus mata pelajaran",
     "deleteConfirm": "Hapus semua data?",
     "yesDelete": "Ya, hapus",
-    "no": "Tidak",
     "colorSwatch": "Warna: {{name}}",
     "colorCustom": "Pilih warna apa pun",
     "colorNone": "Tanpa warna",
@@ -411,10 +406,6 @@
     "gradeDeleted": "Nilai dihapus",
     "archived": "“{{name}}” diarsipkan",
     "restored": "“{{name}}” dipulihkan",
-    "ibAverage": "Rata-rata IB",
-    "gpa": "GPA",
-    "ibScale": "Skala berbobot 1–7",
-    "usScale": "Skala 4.0",
     "addGrade": "+ Tambah nilai",
     "showArchived": "Tampilkan arsip ({{count}})",
     "hideArchived": "Sembunyikan arsip ({{count}})",
@@ -424,8 +415,6 @@
     "noGradesBody": "Catat satu nilai dan GPA-mu akan diperbarui.",
     "addFirstGrade": "+ Tambahkan nilai pertamamu",
     "noSemester": "(tanpa semester)",
-    "archiveSemester": "Arsipkan semester",
-    "archivedBanner": "Diarsipkan — tidak dihitung dalam GPA-mu",
     "restore": "Pulihkan",
     "cr": "{{count}} kredit",
     "grades_other": "{{count}} nilai",
@@ -476,13 +465,7 @@
     "weightBlocksNoneAria": "{{n}} nilai berbobot di kursus ini",
     "reportScale": "Nilai rapor {{best}}–{{worst}} · {{best}} terbaik",
     "reportProjection": "Ada mata pelajaran di antara dua nilai rapor, jadi ini proyeksi",
-    "reportBetween": "Tepat di antara dua nilai: guru yang memutuskan",
-    "fGradeCustom": "Nilai ({{min}}–{{max}})",
-    "reportMethod": "Nilai rapor",
-    "reportBasisWhole": "Ø {{value}}",
-    "reportBasisPoints": "Ø {{value}} poin",
-    "reportBasisWholeTitle": "Rata-rata nilai bulat (tiap nilai dikonversi dulu). Rata-rata poin: {{points}}",
-    "reportBasisPointsTitle": "Rata-rata poin, dibulatkan ke poin bulat lalu dikonversi"
+    "fGradeCustom": "Nilai ({{min}}–{{max}})"
   },
   "sv": {
     "today": "Hari ini",
@@ -657,11 +640,8 @@
       "addTopic": "Tambahkan topik…",
       "add": "Tambah",
       "topicsCount": "{{done}}/{{total}} topik",
-      "studyStart": "Mulai belajar:",
       "studyFor": "Belajar untuk {{label}}",
-      "prepareFor": "Persiapan untuk {{label}}",
       "topicMore": " (+{{n}} lagi)",
-      "examDate": "Tanggal ujian",
       "examToday": "ujian hari ini",
       "examTomorrow": "ujian besok",
       "examInDays": "ujian {{n}} hari lagi",
@@ -682,14 +662,12 @@
       "examSubject": "Ujian / Mata pelajaran",
       "examTitlePh": "mis. UTS Kalkulus II",
       "examDate": "Tanggal ujian",
-      "difficultyLabel": "Tingkat kesulitan",
       "examNotesPh": "Materi yang diujikan, format, hal yang perlu diperhatikan...",
       "addCourse": "Tambah mata pelajaran",
       "typeCustomPh": "Beri nama jenisnya (mis. Presentasi)",
       "repeatUntil": "Sampai",
       "examRepeatSummary": "{{count}} ujian, yang terakhir {{until}}",
-      "asgnRepeatSummary": "{{count}} tugas, yang terakhir {{until}}",
-      "nextWeek": "Minggu depan"
+      "asgnRepeatSummary": "{{count}} tugas, yang terakhir {{until}}"
     },
     "act": {
       "addManually": "Tambah manual",
@@ -790,8 +768,6 @@
     "due": "Tenggat",
     "focus": "Fokus {{n}}/5",
     "dayEmpty": "Tidak ada apa pun di hari ini.",
-    "pickADay": "Pilih hari",
-    "pickADayHint": "Pilih tanggal untuk melihat isinya",
     "loggedTotal": "{{total}} tercatat",
     "sessionMoved": "Sesi dipindahkan",
     "exportIcs": "Ekspor",
@@ -858,8 +834,6 @@
     "gradeTrendSub": "Rata-rata tertimbang berjalan per mata kuliah",
     "nGrades_other": "{{count}} nilai",
     "gradeWas": "nilai {{grade}}",
-    "meanNow": "rata-rata {{mean}}",
-    "noGrades": "Belum ada nilai yang tercatat.",
     "heatmap": "Waktu belajar",
     "heatmapSub": "{{total}} dalam enam bulan terakhir",
     "noStudy": "tidak belajar",
@@ -868,7 +842,6 @@
     "busiest": "Hari tersibuk {{total}}",
     "correlation": "Waktu belajar dan nilai",
     "correlationSub": "Menit belajar dalam {{days}} hari sebelum tiap nilai",
-    "noPairs": "Nilai dan sesi belum cukup untuk dibandingkan.",
     "nPoints": "{{n}} titik data",
     "rValue": "r = {{r}} · {{n}} titik",
     "caveat": "Satu mata kuliah biasanya hanya punya beberapa nilai, jadi angka ini paling banter bukti lemah — dan korelasi bukan sebab. Anggap sebagai ajakan untuk menengok, bukan vonis.",
