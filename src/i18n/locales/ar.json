@@ -489,7 +489,7 @@
     "showArchived": "إظهار المؤرشف ({{count}})",
     "hideArchived": "إخفاء المؤرشف ({{count}})",
     "noCoursesTitle": "لا توجد مواد بعد",
-    "noCoursesBody": "أضف مادةً من الشريط الجانبي لتبدأ بتتبّع الدرجات.",
+    "noCoursesBody": "أضف مادةً لتبدأ بتتبّع الدرجات.",
     "noGradesTitle": "لا توجد درجات بعد",
     "noGradesBody": "سجّل درجة وسيتحدّث معدّلك التراكمي.",
     "addFirstGrade": "+ أضف أول درجة لك",

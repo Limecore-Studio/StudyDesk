@@ -469,7 +469,7 @@
     "showArchived": "संग्रहित दिखाएँ ({{count}})",
     "hideArchived": "संग्रहित छिपाएँ ({{count}})",
     "noCoursesTitle": "अभी कोई विषय नहीं",
-    "noCoursesBody": "ग्रेड ट्रैक करने के लिए साइडबार से कोई विषय जोड़ें।",
+    "noCoursesBody": "ग्रेड ट्रैक करने के लिए कोई विषय जोड़ें।",
     "noGradesTitle": "अभी कोई ग्रेड नहीं",
     "noGradesBody": "कोई ग्रेड दर्ज करें और आपका GPA अपडेट हो जाएगा।",
     "addFirstGrade": "+ अपना पहला ग्रेड जोड़ें",

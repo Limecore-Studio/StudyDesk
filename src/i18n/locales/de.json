@@ -469,7 +469,7 @@
     "showArchived": "Archivierte anzeigen ({{count}})",
     "hideArchived": "Archivierte ausblenden ({{count}})",
     "noCoursesTitle": "Noch keine Kurse",
-    "noCoursesBody": "Füge über die Seitenleiste einen Kurs hinzu, um Noten zu verfolgen.",
+    "noCoursesBody": "Füge einen Kurs hinzu, um Noten zu verfolgen.",
     "noGradesTitle": "Noch keine Noten",
     "noGradesBody": "Erfasse eine Note und dein GPA wird aktualisiert.",
     "addFirstGrade": "+ Erste Note hinzufügen",

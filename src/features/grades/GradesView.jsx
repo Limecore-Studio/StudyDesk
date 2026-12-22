@@ -89,7 +89,7 @@ function Spark({ points }) {
   );
 }
 
-export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick }) {
+export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const wide = tier !== 'phone';
@@ -470,6 +470,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
           <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
+          {/* StudyDesk#465: a phone has no sidebar to add it from. */}
+          <button type="button" className="kit-btn kit-btn--quiet" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
           {/* Someone whose courses are all in the past still has a way forward. */}
           <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
         </div>

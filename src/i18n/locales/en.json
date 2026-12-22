@@ -469,7 +469,7 @@
     "showArchived": "Show archived ({{count}})",
     "hideArchived": "Hide archived ({{count}})",
     "noCoursesTitle": "No courses yet",
-    "noCoursesBody": "Add a course from the sidebar to start tracking grades.",
+    "noCoursesBody": "Add a course to start tracking grades.",
     "noGradesTitle": "No grades yet",
     "noGradesBody": "Log a grade and your GPA will update.",
     "addFirstGrade": "+ Add your first grade",
