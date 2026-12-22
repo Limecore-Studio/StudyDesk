@@ -21,6 +21,9 @@ const FLAG = '--studydesk-auth-redirect=';
 const arg = process.argv.find((a) => a.startsWith(FLAG));
 
 contextBridge.exposeInMainWorld('studydeskDesktop', {
+  // StudyDesk#524: the tray and sign-in page strings in the app's language.
+  setLabels: (labels) => ipcRenderer.send('desktop:labels', labels),
+
   // v1.20 (#189): the glance widget asked for a view while this window was
   // already open. Returns an unsubscriber.
   onNavigate: (fn) => {

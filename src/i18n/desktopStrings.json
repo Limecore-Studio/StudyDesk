@@ -1,0 +1,92 @@
+{
+  "en": {
+    "widget": "Glance widget",
+    "open": "Open StudyDesk",
+    "quit": "Quit",
+    "signedIn": "Signed in",
+    "signedInBody": "You can close this tab and go back to StudyDesk.",
+    "failed": "Sign-in failed",
+    "failedBody": "Close this tab and try again from StudyDesk."
+  },
+  "fi": {
+    "widget": "Pikanäkymä",
+    "open": "Avaa StudyDesk",
+    "quit": "Lopeta",
+    "signedIn": "Kirjautuminen onnistui",
+    "signedInBody": "Voit sulkea tämän välilehden ja palata StudyDeskiin.",
+    "failed": "Kirjautuminen epäonnistui",
+    "failedBody": "Sulje tämä välilehti ja yritä uudelleen StudyDeskistä."
+  },
+  "de": {
+    "widget": "Überblick-Widget",
+    "open": "StudyDesk öffnen",
+    "quit": "Beenden",
+    "signedIn": "Angemeldet",
+    "signedInBody": "Du kannst diesen Tab schließen und zu StudyDesk zurückkehren.",
+    "failed": "Anmeldung fehlgeschlagen",
+    "failedBody": "Schließe diesen Tab und versuche es in StudyDesk noch einmal."
+  },
+  "es": {
+    "widget": "Widget de resumen",
+    "open": "Abrir StudyDesk",
+    "quit": "Salir",
+    "signedIn": "Sesión iniciada",
+    "signedInBody": "Ya puedes cerrar esta pestaña y volver a StudyDesk.",
+    "failed": "No se pudo iniciar sesión",
+    "failedBody": "Cierra esta pestaña e inténtalo de nuevo desde StudyDesk."
+  },
+  "fr": {
+    "widget": "Widget d’aperçu",
+    "open": "Ouvrir StudyDesk",
+    "quit": "Quitter",
+    "signedIn": "Vous êtes connecté",
+    "signedInBody": "Vous pouvez fermer cet onglet et revenir à StudyDesk.",
+    "failed": "La connexion a échoué",
+    "failedBody": "Fermez cet onglet et réessayez depuis StudyDesk."
+  },
+  "pt": {
+    "widget": "Widget de resumo",
+    "open": "Abrir o StudyDesk",
+    "quit": "Sair",
+    "signedIn": "Login feito",
+    "signedInBody": "Você pode fechar esta aba e voltar ao StudyDesk.",
+    "failed": "Falha no login",
+    "failedBody": "Feche esta aba e tente novamente pelo StudyDesk."
+  },
+  "id": {
+    "widget": "Widget ringkas",
+    "open": "Buka StudyDesk",
+    "quit": "Keluar",
+    "signedIn": "Berhasil masuk",
+    "signedInBody": "Kamu bisa menutup tab ini dan kembali ke StudyDesk.",
+    "failed": "Gagal masuk",
+    "failedBody": "Tutup tab ini lalu coba lagi dari StudyDesk."
+  },
+  "hi": {
+    "widget": "झलक विजेट",
+    "open": "StudyDesk खोलें",
+    "quit": "बंद करें",
+    "signedIn": "साइन इन हो गया",
+    "signedInBody": "आप यह टैब बंद करके StudyDesk पर लौट सकते हैं।",
+    "failed": "साइन इन नहीं हो पाया",
+    "failedBody": "यह टैब बंद करें और StudyDesk से फिर कोशिश करें।"
+  },
+  "zh": {
+    "widget": "速览小组件",
+    "open": "打开 StudyDesk",
+    "quit": "退出",
+    "signedIn": "已登录",
+    "signedInBody": "你可以关闭此标签页，返回 StudyDesk。",
+    "failed": "登录失败",
+    "failedBody": "请关闭此标签页，然后在 StudyDesk 中重试。"
+  },
+  "ar": {
+    "widget": "أداة النظرة السريعة",
+    "open": "فتح StudyDesk",
+    "quit": "إنهاء",
+    "signedIn": "تم تسجيل الدخول",
+    "signedInBody": "يمكنك إغلاق هذه النافذة والعودة إلى StudyDesk.",
+    "failed": "تعذّر تسجيل الدخول",
+    "failedBody": "أغلق هذه النافذة وحاول مرة أخرى من StudyDesk."
+  }
+}
