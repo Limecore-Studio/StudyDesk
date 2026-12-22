@@ -16,6 +16,7 @@ export function snapshotPushState(state) {
     assignments: snap(state.assignments),
     exams: snap(state.exams),
     actions: snap((state.actions || []).filter((a) => !a.suggested)),
+    courseOf: new Map([...(state.assignments || []), ...(state.exams || [])].map((x) => [x.id, x.courseId])),
   };
 }
 
@@ -28,6 +29,11 @@ export function snapshotPushState(state) {
  * tombstone was deleted elsewhere; re-queueing either only moves the server's
  * timestamp. With no pull yet, every change is a local one.
  *
+ * A row that left with a course deleted elsewhere is not pushed as a delete
+ * either (StudyDesk#480): the pull may not carry the row, which another device
+ * may have moved to a live course. The reconciler deletes it from the full
+ * pull, where the server's own row says which course it is in.
+ *
  * @returns {{kind: string, payload: object}[]}
  */
 export function diffPushes(prev, next, state, stamps) {
@@ -36,6 +42,7 @@ export function diffPushes(prev, next, state, stamps) {
   const assignmentsById = byId(state.assignments);
   const examsById = byId(state.exams);
   const actionsById = byId(state.actions);
+  const goneWithCourse = (id) => Boolean(stamps?.goneCourses?.has(prev.courseOf?.get(id)));
 
   for (const [id, s] of next.assignments) {
     if (prev.assignments.get(id) === s) continue;
@@ -45,7 +52,7 @@ export function diffPushes(prev, next, state, stamps) {
     out.push({ kind: 'upsert_assignment', payload: { id, courseId: a.courseId, title: a.title, type: a.type, dueDate: a.dueDate, dueTime: a.dueTime, notes: a.notes, done: a.done, updatedAt: a.updatedAt } });
   }
   for (const id of prev.assignments.keys()) {
-    if (!next.assignments.has(id) && !isRemoteTombstone('assignments', id, stamps)) out.push({ kind: 'delete_assignment', payload: { id } });
+    if (!next.assignments.has(id) && !isRemoteTombstone('assignments', id, stamps) && !goneWithCourse(id)) out.push({ kind: 'delete_assignment', payload: { id } });
   }
 
   for (const [id, s] of next.exams) {
@@ -57,7 +64,7 @@ export function diffPushes(prev, next, state, stamps) {
     out.push({ kind: 'upsert_exam', payload: e });
   }
   for (const id of prev.exams.keys()) {
-    if (!next.exams.has(id) && !isRemoteTombstone('exams', id, stamps)) out.push({ kind: 'delete_exam', payload: { id } });
+    if (!next.exams.has(id) && !isRemoteTombstone('exams', id, stamps) && !goneWithCourse(id)) out.push({ kind: 'delete_exam', payload: { id } });
   }
 
   for (const [id, s] of next.actions) {
