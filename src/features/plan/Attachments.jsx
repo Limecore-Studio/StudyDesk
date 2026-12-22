@@ -16,6 +16,7 @@
 // The drop-target hook lives in `useAttachmentDrop.js` — a module exporting
 // both a component and a hook loses React Fast Refresh.
 
+import { quietly } from '../../lib/staleChunkReload.js';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Paperclip, Trash2, Download, Loader } from 'lucide-react';
@@ -39,7 +40,7 @@ export default function AttachmentList({ attachments, dispatch, session, showFla
     if (!session) { showFlash?.(t('at.needAccount')); return; }
     setOpening(a.id);
     try {
-      const url = await (await import('../../lib/sync.js')).signedAttachmentUrl(a.storagePath);
+      const url = await (await quietly(() => import('../../lib/sync.js'))).signedAttachmentUrl(a.storagePath);
       // `noopener` is not optional here: the URL is signed and short-lived,
       // and a window opened without it keeps a handle on this one.
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
