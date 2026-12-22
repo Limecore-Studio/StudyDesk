@@ -1,3 +1,3 @@
 Ton système scolaire.
 
-Choisis ton système scolaire : DIA, IB, A-levels ou États-Unis. Notes, types de notes et moyennes suivent ses règles, et un calculateur estime ton résultat final. Importe ton emploi du temps depuis un fichier .ics ou un lien, par exemple WebUntis. Pondère séparément examens, tests et participation ; un poids de 0 ne compte jamais. Tous les thèmes sont gratuits. Nouvelle icône. Si tu utilises aussi Nexus Command Center, mets à jour les deux.
+Choisis ton système scolaire : DIA, IB, A-levels ou États-Unis. Notes, types de notes et moyennes suivent ses règles, et un calculateur estime ton résultat final. Importe ton emploi du temps depuis un fichier .ics ou un lien. Pondère séparément examens, tests et participation ; un poids de 0 ne compte jamais. Tous les thèmes sont gratuits. Nouvelle icône et nouvel écran de connexion. Si tu utilises aussi Nexus Command Center, mets à jour les deux.
