@@ -34,12 +34,24 @@ describe('a chunk that does not load', () => {
     await expect(chunks.quietly(async () => undefined)).rejects.toThrow('chunk failed to load');
   });
 
+  it('tells the app, and marks the error, when a background load fails', async () => {
+    const seen = vi.fn();
+    const off = chunks.onBackgroundLoadFailed(seen);
+    seen.mockClear(); // an earlier failure is reported on subscribing
+    await expect(chunks.quietly(failingImport)).rejects.toMatchObject({ chunkLoad: true });
+    expect(seen).toHaveBeenCalledTimes(1);
+    off();
+    expect(readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')).toContain('onBackgroundLoadFailed(');
+  });
+
   it('every load of the sync layer is a background one', () => {
-    for (const file of ['outbox.js', 'counterStore.js', '../App.jsx', '../features/plan/Attachments.jsx', '../features/plan/useAttachmentDrop.js']) {
+    for (const file of ['outbox.js', 'breakStore.js', 'gpaOfficialStore.js', '../app/useCloudPushers.js', 'counterStore.js', '../App.jsx', '../features/plan/Attachments.jsx', '../features/plan/useAttachmentDrop.js']) {
       const source = readFileSync(new URL(file, import.meta.url), 'utf8');
-      const loads = source.match(/.{0,18}\bimport\([^)]*(sync|reconcile|liveSync|focusSync)\.js['"]\)/g) ?? [];
+      const loads = source.match(/.{0,18}\bimport\([^)]*(sync|reconcile|liveSync|focusSync|breakSync|counterSync|gpaOfficialSync|legacyPush)\.js['"]\)/g) ?? [];
       expect(loads.length, file).toBeGreaterThan(0);
-      for (const load of loads) expect(load, file).toContain('quietly(() => ');
+      // The outbox's push modules are plain loaders handed to lazyOp, which is quiet.
+      for (const load of loads) if (!/lazyOp\(|unterSync = /.test(load)) expect(load, file).toContain('quietly(() => ');
     }
+    expect(readFileSync(new URL('outbox.js', import.meta.url), 'utf8')).toContain('=> quietly(load).then(');
   });
 });

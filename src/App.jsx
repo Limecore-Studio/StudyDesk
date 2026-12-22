@@ -63,7 +63,7 @@ import { useWidgets } from "./app/useWidgets.js";
 import { useOutboxTriggers, useReminderActions, useFocusEndAlarm, useDeepLinks } from "./app/useAppEvents.js";
 import { useNoteSync } from "./app/useNoteSync.js";
 import { useCloudPushers } from "./app/useCloudPushers.js";
-import { quietly } from "./lib/staleChunkReload.js";
+import { quietly, onBackgroundLoadFailed } from "./lib/staleChunkReload.js";
 
 // v1.17 (limecore#13): every feature view is its own chunk, loaded the first
 // time its tab is opened. Every launch opens on Today (`rehydrateState` resets
@@ -299,6 +299,9 @@ export default function App() {
   const [showAddExam, setShowAddExam] = useState(false);
   const [newCourseColor, setNewCourseColor] = useState(COURSE_COLORS[0]);
   const showFlash = useCallback((msg) => { setFlash(msg); setTimeout(()=>setFlash(null),2200); }, []);
+  // StudyDesk#482: part of the app did not load; syncing waits for a reload.
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => onBackgroundLoadFailed(() => setLoadFailed(true)), []);
   // v1.18.2: the grade scale follows the account, so NCC can read it.
   // (Below showFlash: a refused save is shown, StudyDesk#233.)
   useGradeScaleSync(state, dispatch, session?.user?.id, showFlash, t);
@@ -1479,6 +1482,13 @@ export default function App() {
           <span className="undo-bar-text">{t('timer.nextBlock', { title: autoSaved.next.title, time: autoSaved.next.time })}</span>
           <button type="button" onClick={()=>openPlanStart(autoSaved.next.id)}>{t('timer.startNow')}</button>
         </div>}
+      </div>
+    )}
+    {loadFailed&&(
+      <div className="flash flash--notice" role="status">
+        <span>{t('av.flash.partNotLoaded')}</span>
+        <button type="button" className="flash__action" onClick={()=>window.location.reload()}>{t('crash.reload')}</button>
+        <button type="button" className="flash__close" onClick={()=>setLoadFailed(false)} aria-label={t('common.close')}>×</button>
       </div>
     )}
     {accountNotice&&(

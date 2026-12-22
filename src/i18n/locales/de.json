@@ -771,6 +771,7 @@
     },
     "flash": {
       "courseAdded": "Kurs hinzugefügt",
+      "partNotLoaded": "Ein Teil der App wurde nicht geladen, deshalb werden Änderungen eventuell nicht synchronisiert. Lade neu, um das zu beheben.",
       "courseUpdated": "Kurs aktualisiert",
       "courseDeleted": "Kurs gelöscht",
       "assignmentAdded": "Aufgabe hinzugefügt",

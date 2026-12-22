@@ -676,6 +676,8 @@ async function drainPass(pushed) {
       saveItems(rest);
       saveMeta({ ...loadMeta(), lastSuccessAt: new Date().toISOString() });
     } catch (e) {
+      // StudyDesk#482: the push code did not load. Not this item's failure.
+      if (e?.chunkLoad) continue;
       const errMsg = (e && e.message) || String(e);
       const errCode = (e && typeof e.code === 'string') ? e.code : null;
       const attempts = (item.attempts || 0) + 1;
@@ -834,7 +836,7 @@ let sync = null;
 
 // A handler whose push code loads on demand: one import call per module
 // instead of one per kind keeps the startup bundle small (check:bundle-size).
-const lazyOp = (load, fn) => (p) => load().then((m) => m[fn](p));
+const lazyOp = (load, fn) => (p) => quietly(load).then((m) => m[fn](p));
 const counterSync = () => import('./counterSync.js');
 
 const KIND_DISPATCH = {
