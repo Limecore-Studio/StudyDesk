@@ -1178,6 +1178,7 @@
       "not-found": "Alamat tidak mengembalikan apa pun (404). Pastikan itu tautan umpan lengkap.",
       "forbidden": "Server menolak permintaan. Alamat mungkin telah direset — salin lagi.",
       "not-a-calendar": "Alamat itu mengembalikan halaman, bukan kalender. Mungkin itu halaman web kalender, bukan tautan umpannya.",
+      "incomplete": "Kalender diterima tidak lengkap, jadi tidak ada yang diubah. Akan dicoba lagi.",
       "too-large": "Umpan itu terlalu besar untuk diimpor.",
       "cors": "Peramban tidak bisa mengambil kalender dari situs lain. Gunakan aplikasi Android untuk ini.",
       "http": "Server mengembalikan galat.",

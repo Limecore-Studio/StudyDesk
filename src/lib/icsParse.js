@@ -362,6 +362,9 @@ export function mergeFeedItems(existing, incoming) {
     next.set(item.uid, { ...before, ...item });
   }
 
+  // StudyDesk#490: a feed that suddenly has no events removes nothing.
+  if (!next.size) return { items: Array.from(prev.values()), added, updated, removed: 0, changes };
+
   let removed = 0;
   for (const uid of prev.keys()) if (!next.has(uid)) removed++;
 

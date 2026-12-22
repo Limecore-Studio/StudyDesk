@@ -1187,6 +1187,7 @@
       "not-found": "Osoite ei palauttanut mitään (404). Tarkista, että linkki on täydellinen.",
       "forbidden": "Palvelin hylkäsi pyynnön. Osoite on ehkä nollattu — kopioi se uudelleen.",
       "not-a-calendar": "Osoite palautti sivun, ei kalenteria. Kyseessä voi olla kalenterin verkkosivu eikä syötelinkki.",
+      "incomplete": "Kalenteri saapui vajaana, joten mitään ei muutettu. Sitä yritetään uudelleen.",
       "too-large": "Syöte on liian suuri tuotavaksi.",
       "cors": "Selain ei voi hakea kalenteria toiselta sivustolta. Käytä tähän Android-sovellusta.",
       "http": "Palvelin palautti virheen.",

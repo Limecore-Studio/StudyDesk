@@ -1187,6 +1187,7 @@
       "not-found": "Die Adresse lieferte nichts (404). Prüfe, ob es der vollständige Feed-Link ist.",
       "forbidden": "Der Server hat die Anfrage abgelehnt. Die Adresse wurde vielleicht zurückgesetzt — kopiere sie erneut.",
       "not-a-calendar": "Diese Adresse lieferte eine Seite, keinen Kalender. Vielleicht ist es die Webseite des Kalenders statt des Feed-Links.",
+      "incomplete": "Der Kalender kam unvollständig an, daher wurde nichts geändert. Er wird erneut abgerufen.",
       "too-large": "Dieser Feed ist zu groß für den Import.",
       "cors": "Ein Browser kann keinen Kalender von einer anderen Seite laden. Nutze dafür die Android-App.",
       "http": "Der Server meldete einen Fehler.",

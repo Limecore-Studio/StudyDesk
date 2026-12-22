@@ -210,6 +210,11 @@ export async function refreshFeed(feed) {
     if (!/BEGIN:VCALENDAR/i.test(text)) {
       return { ok: false, code: 'not-a-calendar' };
     }
+    // StudyDesk#490: a file cut off on the way would read as most events gone.
+    const last = (word) => [...text.matchAll(new RegExp(`^\\uFEFF?${word}:VCALENDAR[ \\t]*\\r?$`, 'gim'))].pop()?.index ?? -1;
+    if (last('END') <= last('BEGIN')) {
+      return { ok: false, code: 'incomplete' };
+    }
 
     const { events, name, errors } = parseIcs(text);
     const items = toFeedItems(events, feed.id);

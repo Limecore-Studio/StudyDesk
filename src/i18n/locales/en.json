@@ -1187,6 +1187,7 @@
       "not-found": "The address returned nothing (404). Check it is the full feed link.",
       "forbidden": "The server refused the request. The address may have been reset — copy it again.",
       "not-a-calendar": "That address returned a page, not a calendar. It may be the calendar's web page rather than its feed link.",
+      "incomplete": "The calendar arrived incomplete, so nothing was changed. It will be tried again.",
       "too-large": "That feed is too large to import.",
       "cors": "A browser cannot fetch a calendar from another site. Use the Android app for this.",
       "http": "The server returned an error.",
