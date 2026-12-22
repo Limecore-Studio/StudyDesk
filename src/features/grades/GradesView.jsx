@@ -160,7 +160,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   // order to look at it.
   function createPastCourse(data) {
     const id = uid();
-    const stamp = new Date().toISOString();
+    // Server time, like the restore that may follow it (StudyDesk#481).
+    const stamp = stampNow();
     dispatch({ type: 'ADD_COURSE', id, ...data, archivedAt: stamp });
     if (session) {
       outbox.enqueue('upsert_subject', {
