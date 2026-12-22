@@ -334,6 +334,9 @@ function settleRevival(items, kind, payload) {
   };
   if (kind === 'delete_assignment') {
     if (!payload?.ifCourseId) drop((i) => i.kind === 'upsert_assignment' && i.payload.revive);
+    // A second delete of the row (the push diff's) keeps the recorded time.
+    const at = payload?.at ?? items.find((i) => i.kind === kind && i.payload?.id === id && i.payload.at)?.payload.at;
+    if (at) return { ...payload, at };
   } else if (payload?.revive) {
     drop((i) => i.kind === 'delete_assignment');
   } else if (items.some((i) => i.kind === 'upsert_assignment' && i.payload?.id === id && i.payload.revive)) {
@@ -936,7 +939,7 @@ const KIND_DISPATCH = {
   // still converges: the queued payload is a snapshot, and the newest write
   // wins on updated_at like everything else here.
   upsert_assignment: (p) => sync.upsertAssignment(p),
-  delete_assignment: (p) => sync.deleteAssignment(p.id, p.ifCourseId),
+  delete_assignment: (p) => sync.deleteAssignment(p.id, p.ifCourseId, p.at),
   upsert_exam: (p) => sync.upsertExam(p),
   delete_exam: (p) => sync.deleteExam(p.id, p.ifCourseId),
   upsert_action: (p) => sync.upsertAction(p),

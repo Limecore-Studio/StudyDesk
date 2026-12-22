@@ -24,7 +24,7 @@ const around = vi.hoisted(() => (actual, names) => ({
 vi.mock('../../lib/feedImport.js', async (original) => around(await original(), ['rekeyPlan', 'allIdsForEvent', 'toAssignments']));
 vi.mock('../../lib/feedWithdraw.js', async (original) => around(await original(), ['withdrawnRows']));
 vi.mock('../../lib/supabase.js', () => ({ supabase: {} }));
-vi.mock('../../lib/sync.js', () => ({ touchedAssignments: async () => new Set() }));
+vi.mock('../../lib/sync.js', () => ({ touchedAssignments: async () => new Set(), assignmentStates: async () => [] }));
 vi.mock('react', async (original) => ({
   ...(await original()),
   useState: (v) => { const value = typeof v === 'function' ? v() : v; return [value === false ? true : value, () => {}]; },
