@@ -67,7 +67,7 @@ export default function AttachmentList({ attachments, dispatch, session, showFla
     if (!(await confirm(t('ask.fileBody'), { title: t('ask.deleteNamed', { name: a.fileName }), confirmLabel: t('common.delete') }))) return;
     const row = addRef.current?.closest('.at-panel')?.querySelector(`[data-att="${a.id}"]`);
     const after = (row?.nextElementSibling?.matches('[data-att]') && row.nextElementSibling)
-      || (row?.previousElementSibling?.matches('[data-att]') && row.previousElementSibling);
+      || (row?.previousElementSibling?.matches('[data-att]') && row.previousElementSibling) || null;
     setTimeout(() => (after?.querySelector('.att-open') || addRef.current)?.focus(), 0);
     dispatch({ type: 'DELETE_ATTACHMENT', id: a.id });
     // Queued rather than awaited: the row and the object both go, and a

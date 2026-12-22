@@ -30,11 +30,13 @@ vi.mock('../../lib/useConfirm.js', () => ({ useConfirm: () => async (message, op
   dialog.asked.push({ message, ...opts });
   return dialog.answer(dialog.asked.length);
 } }));
+const page = vi.hoisted(() => ({ section: null }));
 vi.mock('react', async (original) => ({
   ...(await original()),
   useState: (v) => { const value = typeof v === 'function' ? v() : v; return [value === false ? true : value, () => {}]; },
-  // The component's state ref follows the stand-in app state.
-  useRef: (v) => (v?.assignments ? { get current() { return app; }, set current(_v) {} } : { current: v }),
+  // The component's state ref follows the stand-in app state; the section ref
+  // gets whatever a test puts in `page.section`.
+  useRef: (v) => (v?.assignments ? { get current() { return app; }, set current(_v) {} } : { current: v === null ? page.section : v }),
   useCallback: (f) => f,
   useEffect: () => {},
 }));
@@ -96,6 +98,7 @@ beforeEach(async () => {
   hook.at = null;
   dialog.asked = [];
   dialog.answer = async () => true;
+  page.section = null;
   store.set('studydesk-calendar-feeds', JSON.stringify([{ id: 'A', url: URL_A, label: 'A', courseId: 'X' }]));
   await clicks(render(), 'feed.refresh')[0]();
   app.attachments = [{ id: 'f1', assignmentId: app.assignments[0].id, storagePath: 'u/x/f1' }];
@@ -115,6 +118,15 @@ describe('removing a calendar feed asks first', () => {
     expect(dialog.asked).toEqual([{ message: 'ask.feedBody 3', title: 'ask.feedTitle', confirmLabel: 'ask.remove' }]);
     expect(all()).toBe(before);
     expect(flashes).toEqual([]);
+  });
+
+  it('focuses the section after the only feed, with something else before its row', async () => {
+    const before = { matches: () => false };
+    const row = { nextElementSibling: null, previousElementSibling: before };
+    page.section = { querySelector: () => row, focus: vi.fn() };
+    await remove();
+    await new Promise((done) => setTimeout(done, 0));
+    expect(page.section.focus).toHaveBeenCalled();
   });
 
   it('removes as many rows as it said', async () => {

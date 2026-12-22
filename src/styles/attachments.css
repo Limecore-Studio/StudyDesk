@@ -7,7 +7,7 @@
  */
 
 .asgn-item.has-panel { flex-wrap: wrap; }
-.at-panel { flex-basis: 100%; margin-top: 10px; }
+.at-panel { flex-basis: 100%; min-width: 0; margin-top: 10px; }
 
 /* The whole row is the drop target — "drag the essay onto the essay". The
    highlight is an inset ring rather than an outline so the row does not

@@ -351,7 +351,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // deadlines they cannot trace back to anything is not a kindness.
     const row = sectionRef.current?.querySelector(`[data-feed="${feed.id}"]`);
     const after = (row?.nextElementSibling?.matches('.feed-row') && row.nextElementSibling)
-      || (row?.previousElementSibling?.matches('.feed-row') && row.previousElementSibling);
+      || (row?.previousElementSibling?.matches('.feed-row') && row.previousElementSibling) || null;
     // StudyDesk#502: gone before anything below, so a refresh stops now.
     removeFeed(feed.id);
     // StudyDesk#506: adding this address again brings these back.
