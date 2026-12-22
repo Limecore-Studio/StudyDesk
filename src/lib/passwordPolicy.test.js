@@ -61,9 +61,9 @@ describe('weak_password from the server', () => {
     expect(translateAuthError({ code: 'weak_password', reasons: [], message: '' }, t)).toBe('<auth.pwReasonLength:10> <auth.pwReasonCharacters:10>');
   });
 
-  it('leaves same_password alone', () => {
+  it('does not take same_password for a weak one', () => {
     const e = { code: 'same_password', message: 'New password should be different from the old password.' };
-    expect(translateAuthError(e, t)).toBe(e.message);
+    expect(translateAuthError(e, t)).toBe('<auth.pwSame>');
   });
 });
 
