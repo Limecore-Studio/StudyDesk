@@ -90,6 +90,10 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     return out;
   }, []);
 
+  // StudyDesk#502: the feed can be removed during any wait of a refresh. Asked
+  // again after each, before anything is written.
+  const isRemoved = (feed) => !loadFeeds().some((f) => f.id === feed.id);
+
   const applyItems = useCallback(async (feed, items) => {
     const previous = loadItems()[feed.id] || [];
     const { items: merged, added, updated, removed, changes } = mergeFeedItems(previous, items);
@@ -100,6 +104,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // Read from one snapshot: dispatches below apply in order, after it.
     const before = stateRef.current;
     const moves = await rekeyPlan(merged, scope, before.assignments, before.attachments);
+    if (isRemoved(feed)) return null;
     for (const move of moves) dispatch({ type: 'REKEY_ASSIGNMENT', ...move });
     // A row that could not move (it has attachments) keeps being updated under
     // its older id, rather than gaining a duplicate under the new one.
@@ -119,6 +124,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const byId = new Map(before.assignments.map((a) => [a.id, a]));
     const fromOf = new Map(moves.map((m) => [m.to, m.from]));
     const rows = applyFeedChanges(candidates, changes, (id) => byId.get(id) || byId.get(fromOf.get(id)));
+    if (isRemoved(feed)) return null;
     for (const row of rows) {
       // `row` is passed as a field, NOT spread: it carries a `type` of its
       // own and spreading it would overwrite the action's discriminator.
@@ -132,8 +138,11 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     let deleted = [];
     let kept = [];
     if (removed > 0) {
+      const missing = previous.filter((p) => !merged.some((m) => m.uid === p.uid));
+      // Listed before the waits, so removing the feed now takes the new rows too.
+      writeJson(ITEMS_KEY, { ...loadItems(), [feed.id]: [...merged, ...missing] });
       const gone = [];
-      for (const item of previous.filter((p) => !merged.some((m) => m.uid === p.uid))) {
+      for (const item of missing) {
         gone.push({ item, ids: await existingIds([item], scope) });
       }
       ({ remove: deleted, keep: kept } = await withdrawnRows(gone, {
@@ -143,6 +152,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
         serverTouched: session && (async (ids, today) => (
           await quietly(() => import('../../lib/sync.js'))).touchedAssignments(ids, today)),
       }));
+      if (isRemoved(feed)) return null;
       for (const id of deleted) {
         dispatch({ type: 'DELETE_ASSIGNMENT', id });
         if (session) outbox.enqueue('delete_assignment', { id });
@@ -161,6 +171,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     setErr('');
     try {
       const res = await refreshFeed(feed);
+      if (isRemoved(feed)) return;
       if (!res.ok) {
         updateFeed(feed.id, { lastError: res.code, lastFetchedAt: feed.lastFetchedAt });
         setFeeds(loadFeeds());
@@ -171,6 +182,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
         return;
       }
       const counts = await applyItems(feed, res.items);
+      if (!counts) return;
       updateFeed(feed.id, {
         lastFetchedAt: new Date().toISOString(),
         lastError: null,
@@ -240,6 +252,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // either alternative: the user unsubscribed, and a hundred orphaned
     // deadlines they cannot trace back to anything is not a kindness.
     const mine = loadItems()[feed.id] || [];
+    // StudyDesk#502: gone before the wait below, so a refresh stops now.
+    removeFeed(feed.id);
     // limecore#96: whichever id each row has, scoped or older.
     const ids = await existingIds(mine, scopeFor(feed));
     for (const id of ids) {
@@ -251,7 +265,6 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const next = loadItems();
     delete next[feed.id];
     writeJson(ITEMS_KEY, next);
-    removeFeed(feed.id);
     setFeeds(loadFeeds());
     showFlash(t('feed.removed', { count: ids.length, n: ids.length }));
   };
