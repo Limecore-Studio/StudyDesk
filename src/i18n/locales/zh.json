@@ -773,7 +773,7 @@
       "partNotLoaded": "应用的一部分未能加载，更改可能无法同步。请重新加载。",
       "courseUpdated": "课程已更新",
       "courseDeleted": "课程已删除",
-      "courseKept": "{{course}} 未被删除：其中仍有来自日历的作业。再次删除即可一并移除。",
+      "courseKept": "{{course}} 已连同日历中的作业恢复。该课程的考试和其他作业已删除。",
       "assignmentAdded": "作业已添加",
       "examAdded": "考试已添加",
       "logged": "已记录 {{n}} 分钟",

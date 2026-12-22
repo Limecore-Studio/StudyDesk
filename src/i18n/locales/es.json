@@ -782,7 +782,7 @@
       "partNotLoaded": "Una parte de la aplicación no se cargó, así que puede que los cambios no se sincronicen. Recarga para solucionarlo.",
       "courseUpdated": "Curso actualizado",
       "courseDeleted": "Curso eliminado",
-      "courseKept": "{{course}} no se eliminó: todavía tiene tareas de tu calendario. Elimínalo de nuevo para quitarlas también.",
+      "courseKept": "Restaurado con las tareas de tu calendario: {{course}}. Sus exámenes y demás tareas se eliminaron.",
       "assignmentAdded": "Tarea añadida",
       "examAdded": "Examen añadido",
       "logged": "Registrado {{n}} min",
