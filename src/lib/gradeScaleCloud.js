@@ -10,12 +10,14 @@
 //
 //   { v: 1, mode: 'ib' | 'us' | 'custom',
 //     custom: { min, max, passMark, direction, name } | null,
-//     system?: { id, v },        // v2 (StudyDesk#411): the school system chosen
+//     system: { id, v } | null,  // v2 (StudyDesk#411): the school system chosen
 //     updatedAt: ISO string }
 //
-// `system` is optional and rides in the same jsonb (the column's CHECK only
-// constrains `mode` and the size), so it needs no migration; NCC reads `mode`
-// and `custom` and ignores it.
+// `system` rides in the same jsonb (the column's CHECK only constrains `mode`
+// and the size), so it needs no migration; NCC reads `mode` and `custom` and
+// ignores it. 2.0 always writes it, `null` for none. A value WITHOUT the key
+// was written by 1.24 or older, which knows no school systems: it says nothing
+// about the choice (StudyDesk#524).
 //
 // localStorage stays the fast path and the only path for guests. Rules:
 //   - A change made while signed in marks the scale dirty for that account and
@@ -51,15 +53,13 @@ export function scaleKey(mode, custom, system = null) {
 
 /** What goes into user_preferences.grade_scale. */
 export function toCloud(mode, custom, now = new Date(), system = null) {
-  const out = {
+  return {
     v: 1,
     mode,
     custom: mode === 'custom' ? normalizeScale(custom) : null,
+    system: cleanSystemRef(system),
     updatedAt: now.toISOString(),
   };
-  const ref = cleanSystemRef(system);
-  if (ref) out.system = ref;
-  return out;
 }
 
 /** Parse the server value. Null when absent or unusable. */
@@ -68,8 +68,8 @@ export function fromCloud(raw) {
   if (!isGradeMode(raw.mode)) return null;
   if (raw.mode === 'custom' && (!raw.custom || typeof raw.custom !== 'object')) return null;
   const out = { mode: raw.mode, custom: raw.mode === 'custom' ? normalizeScale(raw.custom) : null };
-  const system = cleanSystemRef(raw.system);
-  if (system) out.system = system;
+  // Absent (an older app wrote it) stays absent; null means none was chosen.
+  if (raw.system !== undefined) out.system = cleanSystemRef(raw.system);
   return out;
 }
 
@@ -215,6 +215,14 @@ export async function syncGradeScaleOnSignIn(userId, local, apply) {
       clearDirty(userId);
     }
     if (cloud) {
+      // StudyDesk#524: 1.24 rewrites the scale without the school system. Keep
+      // the one this account chose here, and put it back on the server.
+      if (cloud.system === undefined && local.system && scaleOwner() === userId) {
+        baseline = scaleKey(cloud.mode, cloud.custom, local.system);
+        apply(cloud.mode, cloud.custom, local.system);
+        await pushGradeScale(userId, cloud.mode, cloud.custom, local.system);
+        return 'applied';
+      }
       setOwner(userId);
       baseline = scaleKey(cloud.mode, cloud.custom, cloud.system);
       if (baseline !== scaleKey(local.mode, local.custom, local.system)) (cloud.system ? apply(cloud.mode, cloud.custom, cloud.system) : apply(cloud.mode, cloud.custom));
