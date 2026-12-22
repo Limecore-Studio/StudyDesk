@@ -128,7 +128,9 @@ function zoneClock(zone) {
  *         had lessons it was not in;
  *       - else weekly when in at least 30% of the school weeks (and at least 2);
  *       - else a one-off (a substitution, an exam), left out and counted.
- *     With a single school week every lesson is a weekly lesson.
+ *     With a single school week every lesson is a weekly lesson, unless the
+ *     file also has weekly rules: its single events in one week are then exams
+ *     and evenings, not lessons (#467).
  *  4. A moved single occurrence (RECURRENCE-ID) of a repeating event is a
  *     one-off, not a second weekly lesson.
  *
@@ -195,9 +197,11 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   const reference = termStart ?? [...singles, ...rules].map((x) => x.iso).sort()[0] ?? null;
   const parityOf = (iso) => (reference ? weekParityOf(iso, reference, weekStart) : null) ?? 1;
 
+  let hasRules = false; // a weekly rule that applies in this term
   for (const { base, rule, iso } of rules) {
     const days = rule.days.length ? rule.days : [weekdayOf(iso)];
     if (!ruleOccurs(iso, days, rule, windowFrom, termEnd)) { stats.outside++; continue; }
+    hasRules = true;
     const weekParity = rule.interval === 2 ? parityOf(iso) : null;
     for (const weekday of days) {
       const key = [weekday, base.startsAt, base.endsAt, base.title, base.room, weekParity ?? 0].join('|');
@@ -246,7 +250,7 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
     const weeks = new Set(ordered.map((x) => weekNo(x.iso, weekStart)));
     const present = weeks.size;
     let weekParity = null;
-    if (schoolWeeks.size > 1) {
+    if (schoolWeeks.size > 1 || hasRules) {
       const parities = new Set([...weeks].map(oddEven));
       // Measured against the weeks with lessons on this weekday (so holidays
       // don't count), or all school weeks when the weekday has nothing at all
