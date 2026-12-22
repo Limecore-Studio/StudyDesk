@@ -17,12 +17,12 @@
 .dip-cks{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;}
 .dip-ck{display:flex;justify-content:space-between;gap:12px;font-size:14px;}
 .dip-st{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;white-space:nowrap;}
-.dip-st--ok{color:#15803d;}
-.dip-st--fail{color:#b91c1c;}
+.dip-st--ok{color:var(--success);}
+.dip-st--fail{color:var(--danger);}
 .dip-st--open{color:var(--muted);}
 .dip-verdict{font-family:var(--font-display);font-size:20px;margin-top:8px;}
-.dip-verdict--passed{color:#15803d;}
-.dip-verdict--failed{color:#b91c1c;}
+.dip-verdict--passed{color:var(--success);}
+.dip-verdict--failed{color:var(--danger);}
 .dip-verdict--open{color:var(--muted);}
 .dip-local{margin-top:12px;}
 .dip .dip-check input{width:auto;min-height:0;flex:none;}

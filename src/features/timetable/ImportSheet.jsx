@@ -4,13 +4,14 @@
 // picks the source, shows what was found, and writes timetable entries into
 // the selected term. Never study sessions. No password is involved, and the
 // link is used once and not stored.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { lessonsFromIcs, planImport, importedIds, calendarProblem } from '../../lib/timetableImport.js';
 import { fetchText, normaliseFeedUrl } from '../../lib/calendarFeed.js';
 import { decodeIcs } from '../../lib/icsParse.js';
 import { weekdayLabels } from '../../lib/calendar.js';
+import { iso } from '../../lib/bidi.js';
 import '../../i18n/ttImportStrings.js'; // tti.*
 
 const MAX_FILE = 2 * 1024 * 1024;
@@ -26,6 +27,7 @@ const noneValues = (s) => ({ events: s?.events ?? 0, outside: s?.outside ?? 0, o
 
 export default function ImportSheet({ term, termStart, termEnd = null, weekStart = 1, courses, entries, userId, locale, onImport, onClose }) {
   const { t } = useTranslation();
+  const fileRef = useRef(null);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -88,13 +90,12 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
         : <button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.close')}</button>}>
       <div className="tti">
         <p className="tti-note">{t('tti.intro')}</p>
-        <label className="kit-btn kit-btn--quiet tti-file">
-          {t('tti.file')}
-          <input type="file" accept=".ics,text/calendar" onChange={onFile} hidden />
-        </label>
+        {/* StudyDesk#446: a button, so the keyboard reaches it. */}
+        <button type="button" className="kit-btn kit-btn--quiet tti-file" onClick={() => fileRef.current?.click()}>{t('tti.file')}</button>
+        <input ref={fileRef} type="file" accept=".ics,text/calendar" onChange={onFile} hidden />
         <label className="tti-lbl">{t('tti.linkLabel')}
           <span className="tti-row">
-            <input className="tti-in" type="url" inputMode="url" autoComplete="off" spellCheck={false} value={url}
+            <input className="tti-in" type="url" dir="ltr" inputMode="url" autoComplete="off" spellCheck={false} value={url}
               onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
             <button type="button" className="kit-btn kit-btn--quiet" disabled={busy || !url.trim()} onClick={onUrl}>{t('tti.read')}</button>
           </span>
@@ -108,7 +109,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
               {found.lessons.map((l) => (
                 <li key={l.key}>
                   <span className="tti-day">{days[l.weekday]}</span>
-                  <span className="tti-time">{l.startsAt}–{l.endsAt}</span>
+                  <span className="tti-time">{iso(`${l.startsAt}–${l.endsAt}`)}</span>
                   <span className="tti-title">{l.title}{l.room ? ` · ${l.room}` : ''}</span>
                   {l.weekParity ? <span className="tti-tag">{t(l.weekParity === 1 ? 'tti.odd' : 'tti.even')}</span> : null}
                   {plan?.byKey.get(l.key) === 'new' && <span className="tti-tag">{t('tti.tagNew')}</span>}
@@ -128,7 +129,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
                   <label key={e.id} className="tti-gone-row">
                     <input type="checkbox" checked={remove.has(e.id)} onChange={() => toggle(e.id)} />
                     <span className="tti-day">{days[e.weekday]}</span>
-                    <span className="tti-time">{String(e.startsAt).slice(0, 5)}–{String(e.endsAt).slice(0, 5)}</span>
+                    <span className="tti-time">{iso(`${String(e.startsAt).slice(0, 5)}–${String(e.endsAt).slice(0, 5)}`)}</span>
                     <span className="tti-title">{e.title}{e.room ? ` · ${e.room}` : ''}</span>
                   </label>
                 ))}
