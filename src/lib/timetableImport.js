@@ -110,6 +110,22 @@ function zoneClock(zone) {
   };
 }
 
+/** The room a lesson is usually in now (#437, #468): the one whose second
+ *  latest date is the most recent, so one week's swap never wins, even in the
+ *  last listed week. With no room used twice, the latest. */
+function usualRoom(ordered) {
+  const uses = new Map(); // room -> its dates, oldest first
+  for (const x of ordered) {
+    if (!uses.has(x.room)) uses.set(x.room, new Set());
+    uses.get(x.room).add(x.iso);
+  }
+  const rank = (set) => {
+    const d = [...set];
+    return `${d[d.length - 2] ?? '0000-00-00'} ${d[d.length - 1]}`;
+  };
+  return [...uses].reduce((best, next) => (rank(next[1]) >= rank(best[1]) ? next : best))[0];
+}
+
 /**
  * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
  *
@@ -120,8 +136,9 @@ function zoneClock(zone) {
  *  2. Regularity is measured over SCHOOL WEEKS (weeks with any lesson), never
  *     calendar weeks, so holidays and breaks do not dilute it.
  *  3. A lesson is a (weekday, times, title); a room that changes during the
- *     term is the same lesson with its latest room (#437), rooms used at once
- *     are separate lessons. It is
+ *     term is the same lesson with the room it is usually in now (#437, #468),
+ *     rooms used at once (on more than half of the rarer room's dates) are
+ *     separate lessons. It is
  *       - alternating-week (#436) when all its weeks share one parity, there
  *         are at least two of them, it is in most weeks of that parity that
  *         had lessons on that weekday, and at least two of the other parity
@@ -228,7 +245,11 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   for (const list of slots.values()) {
     const rooms = new Map();
     for (const x of list) { if (!rooms.has(x.room)) rooms.set(x.room, []); rooms.get(x.room).push(x); }
-    const atOnce = list.some((a) => list.some((b) => a.iso === b.iso && a.room !== b.room));
+    // One week that lists both rooms is not two lessons (#468).
+    const dates = [...rooms.values()].map((xs) => new Set(xs.map((x) => x.iso)));
+    const atOnce = dates.some((a, i) => dates.slice(i + 1).some((b) => (
+      [...a].filter((d) => b.has(d)).length > Math.min(a.size, b.size) / 2
+    )));
     // Rooms that take turns by week (odd in one, even in the other) stay two
     // alternating lessons.
     const sides = [...rooms.values()].map((xs) => new Set(xs.map((x) => weekNo(x.iso, weekStart))));
@@ -241,7 +262,7 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   for (const list of groups) {
     const ordered = [...list].sort((a, b) => a.iso.localeCompare(b.iso));
     const first = ordered[0];
-    const room = ordered[ordered.length - 1].room;
+    const room = usualRoom(ordered);
     const weekday = weekdayOf(first.iso);
     const weeks = new Set(ordered.map((x) => weekNo(x.iso, weekStart)));
     const present = weeks.size;
