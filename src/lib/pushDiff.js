@@ -84,7 +84,8 @@ export function diffPushes(prev, next, state, stamps) {
 const MOVE_KEYS = { upsert_grade: 'grades', upsert_assignment: 'assignments', upsert_exam: 'exams' };
 
 // Pull key -> the delete kind the pusher queues for it.
-const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', actions: 'delete_action' };
+// StudyDesk#497: courses too, or a rename elsewhere outranks the local delete.
+const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', actions: 'delete_action', subjects: 'delete_subject' };
 
 /**
  * StudyDesk#232. These three lists are deleted by removal, with no local
