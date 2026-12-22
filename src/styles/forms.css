@@ -103,8 +103,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .bucket-header{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
 .bucket-header::after{content:'';flex:1;height:1px;background:var(--border);}
 .bucket-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.32);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeOverlay 200ms var(--ease-paper);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
-.modal{background:rgba(250,248,244,0.82);backdrop-filter:blur(16px) saturate(1.05);-webkit-backdrop-filter:blur(16px) saturate(1.05);border:1px solid var(--border);border-top:1px solid rgba(250,248,244,0.95);border-radius:8px;padding:28px;width:500px;max-width:calc(94vw / var(--ui-zoom, 1));max-height:calc(90vh / var(--ui-zoom, 1));overflow-y:auto;box-shadow:0 12px 36px rgba(26,24,20,0.18),0 1px 0 rgba(255,255,255,0.7) inset;animation:slideModal 280ms var(--ease-settle);}
+.modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.32);z-index:245;display:flex;align-items:center;justify-content:center;animation:fadeOverlay 200ms var(--ease-paper);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px;width:500px;max-width:calc(94vw / var(--ui-zoom, 1));max-height:calc(90vh / var(--ui-zoom, 1));overflow-y:auto;box-shadow:0 12px 36px rgba(26,24,20,0.18),0 1px 0 rgba(255,255,255,0.7) inset;animation:slideModal 280ms var(--ease-settle);}
 @keyframes fadeOverlay{from{opacity:0;}to{opacity:1;}}
 @keyframes slideModal{from{opacity:0;transform:translateY(10px) scale(0.98);}to{opacity:1;transform:translateY(0) scale(1);}}
 @keyframes page-turn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
@@ -123,7 +123,7 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    on top of whatever modal holds the field, so it sits one layer above them.
    Same paper modal, same mono labels; the chosen day takes the ink fill the
    primary button uses, today gets a hairline ring. */
-.dtp-overlay{z-index:200;}
+.dtp-overlay{z-index:250;}
 .modal.dtp{width:340px;padding:20px 18px 18px;}
 .dtp-section{margin-bottom:14px;}
 .dtp-section .input-label{margin:10px 0 6px;}
@@ -161,7 +161,7 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 [dir="rtl"] .rtl-mirror{display:inline-block;transform:scaleX(-1);}
 [dir="rtl"] .course-card-chevron{transform:scaleX(-1);}
 [dir="rtl"] .course-card-chevron.open{transform:scaleX(-1) rotate(-90deg);}
-.flash{position:fixed;bottom:24px;inset-inline-end:24px;background:var(--text);color:var(--bg);padding:10px 18px;font-family:var(--font-mono);font-size:11px;border-radius:4px;animation:fadeup 0.2s ease;z-index:200;}
+.flash{position:fixed;bottom:24px;inset-inline-end:24px;background:var(--text);color:var(--bg);padding:10px 18px;font-family:var(--font-mono);font-size:11px;border-radius:4px;animation:fadeup 0.2s ease;z-index:255;}
 /* v1.18.1 (StudyDesk#161) — the account-switch notice: stays until closed. */
 .flash--notice{display:flex;align-items:flex-start;gap:12px;max-width:min(420px,calc(calc(100vw / var(--ui-zoom, 1)) - 28px));line-height:1.5;}
 .flash__action{background:none;border:1px solid currentColor;border-radius:4px;color:inherit;font:inherit;padding:2px 8px;cursor:pointer;white-space:nowrap;}

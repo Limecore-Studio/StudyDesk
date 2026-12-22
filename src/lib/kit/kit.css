@@ -78,6 +78,7 @@
 [data-mode] .kit-scrim,[data-theme=slate] .kit-scrim{background:rgba(0,0,0,.5);}
 .kit-sheet{display:flex;flex-direction:column;width:100%;max-height:90vh;background:var(--surface);color:var(--text);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);outline:none;}
 .kit-sheet--full{max-height:none;height:100%;border-radius:0;}
+.kit-scrim.kit-scrim--above{z-index:248;}
 .kit-scrim--center{align-items:center;padding:20px;}
 .kit-sheet--dialog{max-width:560px;max-height:85vh;border-radius:14px;}
 .kit-scrim--side{justify-content:flex-end;align-items:stretch;}

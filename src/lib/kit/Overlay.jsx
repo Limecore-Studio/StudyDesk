@@ -12,7 +12,7 @@
 // closing with edits, submit that focuses the first invalid field instead of
 // a disabled button, and Delete at the end of an edit form, confirmed first.
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.jsx';
@@ -40,6 +40,9 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
   const ref = useRef(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
+  // StudyDesk#525: an old .modal form sits above sheets, so a sheet opened from
+  // one (a picker on the phone) goes above it.
+  const above = useMemo(() => Boolean(isOpen && typeof document !== 'undefined' && document.querySelector?.('.modal-overlay')), [isOpen]);
   useLayoutEffect(() => { closeRef.current = onClose; }, [onClose]);
 
   // Focus goes back to the opener a tick after closing, and a re-run of this
@@ -71,10 +74,10 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
 
   if (!isOpen) return null;
   const Tag = as;
-  const scrim = 'kit-scrim' + (kind === 'dialog' ? ' kit-scrim--center' : kind === 'side' ? ' kit-scrim--side' : '');
+  const scrim = 'kit-scrim' + (above ? ' kit-scrim--above' : '') + (kind === 'dialog' ? ' kit-scrim--center' : kind === 'side' ? ' kit-scrim--side' : '');
   if (kind === 'popover') { // the date popover: a focus-trapped layer over a clear scrim, no header
     return createPortal(
-      <div className="kit-scrim kit-scrim--clear" onPointerDown={(e) => { if (e.target === e.currentTarget) closeRef.current?.(); }}>
+      <div className={'kit-scrim kit-scrim--clear' + (above ? ' kit-scrim--above' : '')} onPointerDown={(e) => { if (e.target === e.currentTarget) closeRef.current?.(); }}>
         <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>{children}</div>
       </div>,
       document.body,
