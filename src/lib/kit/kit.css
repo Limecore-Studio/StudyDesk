@@ -115,7 +115,7 @@ body[data-kit-overlay] .mobile-tabbar{display:none;}
 
 /* Chips, segmented, stepper, switch */
 .kit-chips{display:flex;flex-wrap:wrap;gap:8px;}
-.kit-chip{min-height:40px;margin-block:4px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--field-border);border-radius:20px;background:transparent;color:var(--text);font-family:var(--font-sans);font-size:14px;cursor:pointer;}
+.kit-chip{min-height:44px;margin-block:2px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--field-border);border-radius:20px;background:transparent;color:var(--text);font-family:var(--font-sans);font-size:14px;cursor:pointer;}
 .kit-chip:hover{background:var(--press);}
 .kit-chip[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
 .kit-chips--multi .kit-chip{border-radius:8px;}

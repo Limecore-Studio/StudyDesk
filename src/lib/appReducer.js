@@ -231,6 +231,12 @@ export function reducer(state, action) {
     case "ADD_EXAM_TOPIC":    return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:[...(e.topics||[]),{id:uid(),title:action.title,done:false}],updatedAt:stampNow()}:e)};
     case "TOGGLE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:(e.topics||[]).map(t=>t.id===action.topicId?{...t,done:!t.done}:t),updatedAt:stampNow()}:e)};
     case "DELETE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:(e.topics||[]).filter(t=>t.id!==action.topicId),updatedAt:stampNow()}:e)};
+    // StudyDesk#528: undoing a topic delete puts it back where it was.
+    case "RESTORE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>{
+      if(e.id!==action.examId||(e.topics||[]).some(t=>t.id===action.topic.id)) return e;
+      const topics=[...(e.topics||[])]; topics.splice(action.index,0,action.topic);
+      return {...e,topics,updatedAt:stampNow()};
+    })};
     case "ADD_ACTION":    { const a={id:action.id||newSyncId(),text:action.text,bucket:action.bucket||"today",courseId:action.courseId||null,done:false,suggested:action.suggested||false,sourceId:action.sourceId||null,updatedAt:action.updatedAt||stampNow()}; return {...state,actions:[...state.actions,a]}; }
     case "TOGGLE_ACTION": return {...state,actions:state.actions.map(a=>a.id===action.id?{...a,done:!a.done,doneAt:!a.done?Date.now():null,updatedAt:stampNow()}:a)};
     case "DELETE_ACTION": return {...state,actions:state.actions.filter(a=>a.id!==action.id)};

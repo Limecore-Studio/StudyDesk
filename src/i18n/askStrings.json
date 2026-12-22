@@ -21,7 +21,8 @@
     "lessonBody": "Every {{days}} lesson goes, with its attendance marks. It can’t be undone.",
     "seriesTitle": "Delete all planned blocks in this series?",
     "seriesBody_one": "{{count}} block goes. Time you have already logged stays.",
-    "seriesBody_other": "{{count}} blocks go. Time you have already logged stays."
+    "seriesBody_other": "{{count}} blocks go. Time you have already logged stays.",
+    "topicDelete": "Delete topic: {{title}}"
   },
   "fi": {
     "remove": "Poista",
@@ -45,7 +46,8 @@
     "lessonBody": "Kaikki tämän tunnin viikkokerrat ({{days}}) poistuvat läsnäolomerkintöineen. Tätä ei voi kumota.",
     "seriesTitle": "Poistetaanko kaikki tämän sarjan suunnitellut jaksot?",
     "seriesBody_one": "{{count}} jakso poistuu. Jo kirjaamasi aika säilyy.",
-    "seriesBody_other": "{{count}} jaksoa poistuu. Jo kirjaamasi aika säilyy."
+    "seriesBody_other": "{{count}} jaksoa poistuu. Jo kirjaamasi aika säilyy.",
+    "topicDelete": "Poista aihe: {{title}}"
   },
   "de": {
     "remove": "Entfernen",
@@ -69,7 +71,8 @@
     "lessonBody": "Alle Stunden am {{days}} werden gelöscht, samt den Anwesenheitseinträgen. Das lässt sich nicht rückgängig machen.",
     "seriesTitle": "Alle geplanten Blöcke dieser Serie löschen?",
     "seriesBody_one": "{{count}} Block wird gelöscht. Bereits erfasste Zeit bleibt.",
-    "seriesBody_other": "{{count}} Blöcke werden gelöscht. Bereits erfasste Zeit bleibt."
+    "seriesBody_other": "{{count}} Blöcke werden gelöscht. Bereits erfasste Zeit bleibt.",
+    "topicDelete": "Thema löschen: {{title}}"
   },
   "es": {
     "remove": "Quitar",
@@ -93,7 +96,8 @@
     "lessonBody": "Se eliminan todas las clases de {{days}}, con sus registros de asistencia. No se puede deshacer.",
     "seriesTitle": "¿Eliminar todos los bloques planificados de esta serie?",
     "seriesBody_one": "Se elimina {{count}} bloque. El tiempo que ya has registrado se conserva.",
-    "seriesBody_other": "Se eliminan {{count}} bloques. El tiempo que ya has registrado se conserva."
+    "seriesBody_other": "Se eliminan {{count}} bloques. El tiempo que ya has registrado se conserva.",
+    "topicDelete": "Eliminar tema: {{title}}"
   },
   "fr": {
     "remove": "Retirer",
@@ -117,7 +121,8 @@
     "lessonBody": "Tous les cours ({{days}}) sont supprimés, avec leurs présences. Cette action est irréversible.",
     "seriesTitle": "Supprimer tous les blocs prévus de cette série ?",
     "seriesBody_one": "{{count}} bloc est supprimé. Le temps déjà enregistré est conservé.",
-    "seriesBody_other": "{{count}} blocs sont supprimés. Le temps déjà enregistré est conservé."
+    "seriesBody_other": "{{count}} blocs sont supprimés. Le temps déjà enregistré est conservé.",
+    "topicDelete": "Supprimer le sujet : {{title}}"
   },
   "pt": {
     "remove": "Remover",
@@ -141,7 +146,8 @@
     "lessonBody": "Todas as aulas ({{days}}) são excluídas, com as marcações de presença. Não dá para desfazer.",
     "seriesTitle": "Excluir todos os blocos planejados desta série?",
     "seriesBody_one": "{{count}} bloco é excluído. O tempo que você já registrou continua.",
-    "seriesBody_other": "{{count}} blocos são excluídos. O tempo que você já registrou continua."
+    "seriesBody_other": "{{count}} blocos são excluídos. O tempo que você já registrou continua.",
+    "topicDelete": "Excluir tópico: {{title}}"
   },
   "id": {
     "remove": "Hapus",
@@ -165,7 +171,8 @@
     "lessonBody": "Semua pelajaran hari {{days}} dihapus, beserta catatan kehadirannya. Tindakan ini tidak bisa dibatalkan.",
     "seriesTitle": "Hapus semua blok terencana dalam seri ini?",
     "seriesBody_one": "{{count}} blok dihapus. Waktu yang sudah kamu catat tetap ada.",
-    "seriesBody_other": "{{count}} blok dihapus. Waktu yang sudah kamu catat tetap ada."
+    "seriesBody_other": "{{count}} blok dihapus. Waktu yang sudah kamu catat tetap ada.",
+    "topicDelete": "Hapus topik: {{title}}"
   },
   "hi": {
     "remove": "हटाएँ",
@@ -189,7 +196,8 @@
     "lessonBody": "हर {{days}} की कक्षा हटेगी, उसकी उपस्थिति के निशान समेत। इसे वापस नहीं लिया जा सकता।",
     "seriesTitle": "इस शृंखला के सभी नियोजित ब्लॉक मिटाएँ?",
     "seriesBody_one": "{{count}} ब्लॉक मिटेगा। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
-    "seriesBody_other": "{{count}} ब्लॉक मिटेंगे। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।"
+    "seriesBody_other": "{{count}} ब्लॉक मिटेंगे। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
+    "topicDelete": "विषय मिटाएँ: {{title}}"
   },
   "zh": {
     "remove": "移除",
@@ -213,7 +221,8 @@
     "lessonBody": "每{{days}}的这门课都会删除，连同出勤记录。此操作无法撤销。",
     "seriesTitle": "删除这个系列中的所有计划时段？",
     "seriesBody_one": "将删除 {{count}} 个时段。已记录的时间会保留。",
-    "seriesBody_other": "将删除 {{count}} 个时段。已记录的时间会保留。"
+    "seriesBody_other": "将删除 {{count}} 个时段。已记录的时间会保留。",
+    "topicDelete": "删除主题：{{title}}"
   },
   "ar": {
     "remove": "إزالة",
@@ -256,6 +265,7 @@
     "seriesBody_two": "ستُحذف فترتان. يبقى الوقت الذي سجلته.",
     "seriesBody_few": "ستُحذف {{count}} فترات. يبقى الوقت الذي سجلته.",
     "seriesBody_many": "ستُحذف {{count}} فترة. يبقى الوقت الذي سجلته.",
-    "seriesBody_other": "ستُحذف {{count}} فترة. يبقى الوقت الذي سجلته."
+    "seriesBody_other": "ستُحذف {{count}} فترة. يبقى الوقت الذي سجلته.",
+    "topicDelete": "حذف الموضوع: {{title}}"
   }
 }
