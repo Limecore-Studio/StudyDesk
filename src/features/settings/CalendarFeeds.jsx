@@ -27,7 +27,7 @@ import {
   loadFeeds, addFeed, removeFeed, updateFeed, refreshFeed,
   describeFeedUrl, isDue, mergeFeedItems,
 } from '../../lib/calendarFeed.js';
-import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent, applyFeedChanges } from '../../lib/feedImport.js';
+import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent, applyFeedChanges, rowsToMove } from '../../lib/feedImport.js';
 import { readJson, writeJson } from '../../lib/localStore.js';
 import * as outbox from '../../lib/outbox.js';
 import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
@@ -91,8 +91,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   }, []);
 
   const applyItems = useCallback(async (feed, items) => {
-    const store = loadItems();
-    const previous = store[feed.id] || [];
+    const previous = loadItems()[feed.id] || [];
     const { items: merged, added, updated, removed, changes } = mergeFeedItems(previous, items);
     const scope = scopeFor(feed);
 
@@ -152,7 +151,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
 
     // Kept items stay listed, so unsubscribing still removes their rows.
     const listed = [...merged, ...kept];
-    writeJson(ITEMS_KEY, { ...store, [feed.id]: listed });
+    // Read again: another feed may have been saved during the awaits above.
+    writeJson(ITEMS_KEY, { ...loadItems(), [feed.id]: listed });
     return { added, updated, removed: deleted.length, total: listed.length };
   }, [dispatch, session, resolverFor, withDone, scopeFor, existingIds]);
 
@@ -224,24 +224,22 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const next = { ...feed, courseMap };
     setFeeds(loadFeeds());
     setMapping(null);
-    const rows = await toAssignments(loadItems()[feed.id] || [], resolverFor(next), scopeFor(feed));
-    let moved = 0;
-    for (const { uid: _uid, ...row } of rows) {
-      const cur = stateRef.current.assignments.find((a) => a.id === row.id);
-      if (!cur || (cur.courseId || null) === (row.courseId || null)) continue;
+    const items = loadItems()[feed.id] || [];
+    const rows = await toAssignments(items, resolverFor(next), scopeFor(feed));
+    const live = (id) => !!stateRef.current.courses?.[id] && !stateRef.current.courses[id].deletedAt;
+    const moved = rowsToMove(rows, items, courseMap, stateRef.current.assignments, live);
+    for (const row of moved) {
       dispatch({ type: 'UPSERT_ASSIGNMENT', row });
-      if (session) outbox.enqueue('upsert_assignment', withDone(row));
-      moved++;
+      if (session) outbox.enqueue('upsert_assignment', row);
     }
-    showFlash(t('feed.mapSaved', { n: moved }));
+    showFlash(t('feed.mapSaved', { n: moved.length }));
   };
 
   const onRemove = async (feed) => {
     // The rows this feed created go with it. Leaving them would be worse than
     // either alternative: the user unsubscribed, and a hundred orphaned
     // deadlines they cannot trace back to anything is not a kindness.
-    const store = loadItems();
-    const mine = store[feed.id] || [];
+    const mine = loadItems()[feed.id] || [];
     // limecore#96: whichever id each row has, scoped or older.
     const ids = await existingIds(mine, scopeFor(feed));
     for (const id of ids) {
@@ -250,7 +248,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     }
     // StudyDesk#244: and their attachments, rows and files.
     if (session) for (const [k, p] of assignmentAttachmentOps(stateRef.current.attachments, ids)) outbox.enqueue(k, p);
-    const next = { ...store };
+    const next = loadItems();
     delete next[feed.id];
     writeJson(ITEMS_KEY, next);
     removeFeed(feed.id);

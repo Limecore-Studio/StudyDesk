@@ -782,6 +782,7 @@
       "partNotLoaded": "Une partie de l’application ne s’est pas chargée, les changements risquent de ne pas se synchroniser. Recharge pour corriger.",
       "courseUpdated": "Cours mis à jour",
       "courseDeleted": "Cours supprimé",
+      "courseKept": "{{course}} n’a pas été supprimé : il contient encore des devoirs de votre calendrier. Supprimez-le à nouveau pour les retirer aussi.",
       "assignmentAdded": "Devoir ajouté",
       "examAdded": "Examen ajouté",
       "logged": "Enregistré {{n}} min",

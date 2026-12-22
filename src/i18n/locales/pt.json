@@ -782,6 +782,7 @@
       "partNotLoaded": "Parte da aplicação não foi carregada, por isso as alterações podem não sincronizar. Recarrega para resolver.",
       "courseUpdated": "Disciplina atualizada",
       "courseDeleted": "Disciplina excluída",
+      "courseKept": "{{course}} não foi excluída: ainda há tarefas do seu calendário nela. Exclua novamente para removê-las também.",
       "assignmentAdded": "Trabalho adicionado",
       "examAdded": "Prova adicionada",
       "logged": "{{n}}min registrados",

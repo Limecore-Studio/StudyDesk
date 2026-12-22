@@ -84,7 +84,8 @@ export function diffPushes(prev, next, state, stamps) {
 const MOVE_KEYS = { upsert_grade: 'grades', upsert_assignment: 'assignments', upsert_exam: 'exams' };
 
 // Pull key -> the delete kind the pusher queues for it.
-const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', actions: 'delete_action' };
+// StudyDesk#497: courses too, or a rename elsewhere outranks the local delete.
+const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', actions: 'delete_action', subjects: 'delete_subject' };
 
 /**
  * StudyDesk#232. These three lists are deleted by removal, with no local
@@ -116,8 +117,10 @@ export function withoutQueuedDeletes(remote, queued) {
   }
   const leaving = new Set(queued.filter((it) => it.kind === 'delete_subject').map((it) => it.payload?.id));
   if (!leaving.size) return out;
-  const movedTo = new Map(queued.filter((it) => it.kind in MOVE_KEYS)
-    .map((it) => [it.payload?.id, it.payload?.courseId ?? it.payload?.subjectId]));
+  const movedTo = new Map(queued.flatMap((it) => (it.payload?.keep || []).map((id) => [id, null])));
+  for (const it of queued) {
+    if (it.kind in MOVE_KEYS) movedTo.set(it.payload?.id, it.payload?.courseId ?? it.payload?.subjectId);
+  }
   for (const key of Object.values(MOVE_KEYS)) {
     const rows = out[key];
     if (!Array.isArray(rows)) continue;

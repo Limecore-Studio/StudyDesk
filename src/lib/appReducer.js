@@ -104,6 +104,21 @@ export function reducer(state, action) {
       if (!c) return state;
       return { ...state, courses: { ...state.courses, [action.id]: { ...c, archivedAt: null, archivedEditedAt: stamp } } };
     }
+    // StudyDesk#496 (reconcile.js): course-less assignments get their course
+    // back; a course in `restore` is brought back with the grades its delete
+    // took. No stamp, so the pull's merge takes the server's copy of those.
+    case "REPAIR_COURSELESS":{
+      const courses={...state.courses};
+      let grades=state.grades;
+      for(const id of action.restore){
+        const c=courses[id];
+        if(!c) continue;
+        courses[id]={...c,deletedAt:null,updatedAt:null};
+        grades=(grades||[]).map(g=>g.subjectId===id&&g.deletedAt===c.deletedAt?{...g,deletedAt:null,updatedAt:null}:g);
+      }
+      const rows=new Map(action.rows.map(r=>[r.id,r]));
+      return {...state,courses,grades,assignments:state.assignments.map(a=>rows.get(a.id)||a)};
+    }
     case "DELETE_COURSE":{
       // Soft-delete the course in local state (mirrors what we push to Supabase).
       // Also tombstone any grades for the subject so the GPA recalculates,
