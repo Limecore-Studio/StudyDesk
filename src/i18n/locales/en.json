@@ -1184,6 +1184,7 @@
     "limits": "Due dates, titles and descriptions arrive on their own. Assignment type, points and submission status are not part of a calendar feed, so they will not appear. Repeating events — a weekly lecture, say — import as a single date for now, not the whole term.",
     "deviceOnly": "The address is kept on this device only and never synced — anyone who has it can read your calendar. The imported dates do sync, like any other assignment.",
     "err": {
+      "account": "Could not check your account, so nothing was imported yet. Refresh to try again.",
       "invalid-url": "That does not look like a web address.",
       "duplicate": "You are already subscribed to that address.",
       "not-found": "The address returned nothing (404). Check it is the full feed link.",

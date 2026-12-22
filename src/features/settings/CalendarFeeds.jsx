@@ -34,6 +34,8 @@ import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
 import { withdrawnRows } from '../../lib/feedWithdraw.js';
 import { studyDayKey } from '../../lib/studyDay.js';
 import { quietly } from '../../lib/staleChunkReload.js';
+import { firstImportRows, forgetRemoved, rememberRemoved, removedIds } from '../../lib/feedRevive.js';
+import { serverNow } from '../../lib/serverClock.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
@@ -93,6 +95,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   // StudyDesk#502: the feed can be removed during any wait of a refresh. Asked
   // again after each, before anything is written.
   const isRemoved = (feed) => !loadFeeds().some((f) => f.id === feed.id);
+  // StudyDesk#506: true until this subscription's first import has landed.
+  const isFirstImport = (feed) => Boolean(loadFeeds().find((f) => f.id === feed.id)?.firstImport);
 
   const applyItems = useCallback(async (feed, items) => {
     const previous = loadItems()[feed.id] || [];
@@ -123,8 +127,36 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // StudyDesk#235: only what the feed changed, onto the user's own row.
     const byId = new Map(before.assignments.map((a) => [a.id, a]));
     const fromOf = new Map(moves.map((m) => [m.to, m.from]));
-    const rows = applyFeedChanges(candidates, changes, (id) => byId.get(id) || byId.get(fromOf.get(id)));
+    let rows = applyFeedChanges(candidates, changes, (id) => byId.get(id) || byId.get(fromOf.get(id)));
+    // StudyDesk#506: added again, its rows may be deleted on the server.
+    const first = Boolean(session) && isFirstImport(feed);
+    let dropped = 0;
+    if (first) {
+      let server;
+      try {
+        server = await (await quietly(() => import('../../lib/sync.js'))).assignmentStates(candidates.map((c) => c.id));
+      } catch {
+        return { unchecked: true };
+      }
+      // Another run of this import may have finished during the wait.
+      if (!isFirstImport(feed)) return null;
+      const courses = stateRef.current.courses || {};
+      const all = firstImportRows(candidates, rows, {
+        server,
+        queued: outbox.queuedItems(),
+        removed: removedIds(),
+        local: new Map(stateRef.current.assignments.map((a) => [a.id, a])),
+        live: (id) => Boolean(courses[id] && !courses[id].deletedAt),
+        now: serverNow(),
+      });
+      dropped = Math.max(0, rows.length - all.length);
+      rows = all;
+    }
     if (isRemoved(feed)) return null;
+    if (first) {
+      updateFeed(feed.id, { firstImport: false });
+      forgetRemoved(rows.map((r) => r.id));
+    }
     for (const row of rows) {
       // `row` is passed as a field, NOT spread: it carries a `type` of its
       // own and spreading it would overwrite the action's discriminator.
@@ -163,7 +195,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const listed = [...merged, ...kept];
     // Read again: another feed may have been saved during the awaits above.
     writeJson(ITEMS_KEY, { ...loadItems(), [feed.id]: listed });
-    return { added, updated, removed: deleted.length, total: listed.length };
+    return { added: added - dropped, updated, removed: deleted.length, total: listed.length };
   }, [dispatch, session, resolverFor, withDone, scopeFor, existingIds]);
 
   const doRefresh = useCallback(async (feed, { quiet = false } = {}) => {
@@ -183,9 +215,17 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
       }
       const counts = await applyItems(feed, res.items);
       if (!counts) return;
+      if (counts.unchecked) {
+        // StudyDesk#506: nothing imported, and still the first import.
+        updateFeed(feed.id, { lastError: 'account' });
+        setFeeds(loadFeeds());
+        if (!quiet) showFlash(t('feed.err.account'));
+        return;
+      }
       updateFeed(feed.id, {
         lastFetchedAt: new Date().toISOString(),
         lastError: null,
+        firstImport: false,
         itemCount: counts.total,
         repeating: res.repeating || 0,
         label: feed.label || res.name || null,
@@ -220,8 +260,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     setErr('');
     const res = addFeed({ url, label: null });
     if (!res.ok) { setErr(t(`feed.err.${res.error}`)); return; }
-    const feed = { ...res.feed, courseId: courseId || null };
-    updateFeed(feed.id, { courseId: feed.courseId });
+    const feed = { ...res.feed, courseId: courseId || null, firstImport: true };
+    updateFeed(feed.id, { courseId: feed.courseId, firstImport: true });
     setUrl('');
     setCourseId('');
     setFeeds(loadFeeds());
@@ -256,12 +296,18 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     removeFeed(feed.id);
     // limecore#96: whichever id each row has, scoped or older.
     const ids = await existingIds(mine, scopeFor(feed));
+    // StudyDesk#506: adding this address again brings exactly these back.
+    if (session) rememberRemoved(ids);
     for (const id of ids) {
       dispatch({ type: 'DELETE_ASSIGNMENT', id });
       if (session) outbox.enqueue('delete_assignment', { id });
     }
     // StudyDesk#244: and their attachments, rows and files.
-    if (session) for (const [k, p] of assignmentAttachmentOps(stateRef.current.attachments, ids)) outbox.enqueue(k, p);
+    if (session) for (const [k, p] of assignmentAttachmentOps(stateRef.current.attachments, ids)) {
+      outbox.enqueue(k, p);
+      // They stay gone if the rows come back.
+      dispatch({ type: 'DELETE_ATTACHMENT', id: p.id });
+    }
     const next = loadItems();
     delete next[feed.id];
     writeJson(ITEMS_KEY, next);

@@ -1184,6 +1184,7 @@
     "limits": "Fälligkeitsdaten, Titel und Beschreibungen kommen von selbst. Aufgabentyp, Punkte und Abgabestatus gehören nicht zu einem Kalender-Feed und erscheinen daher nicht. Wiederkehrende Termine — etwa eine wöchentliche Vorlesung — werden vorerst als einzelnes Datum importiert, nicht als ganzes Semester.",
     "deviceOnly": "Die Adresse bleibt nur auf diesem Gerät und wird nie synchronisiert — wer sie hat, kann deinen Kalender lesen. Die importierten Termine synchronisieren sich wie jede andere Aufgabe.",
     "err": {
+      "account": "Dein Konto konnte nicht geprüft werden, daher wurde noch nichts importiert. Aktualisiere, um es erneut zu versuchen.",
       "invalid-url": "Das sieht nicht nach einer Webadresse aus.",
       "duplicate": "Diese Adresse hast du bereits abonniert.",
       "not-found": "Die Adresse lieferte nichts (404). Prüfe, ob es der vollständige Feed-Link ist.",

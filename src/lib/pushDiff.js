@@ -115,6 +115,12 @@ export function withoutQueuedDeletes(remote, queued) {
     const kept = rows.filter((r) => r.deleted_at || last.get(`${noun}:${r.id}`) !== kind);
     if (kept.length !== rows.length) out = { ...out, [key]: kept };
   }
+  // StudyDesk#506: a row being brought back is not taken away by the tombstone
+  // it is about to replace. A delete made after the revival still applies.
+  const back = new Map(queued.filter((it) => it.payload?.revive).map((it) => [it.payload.id, Date.parse(it.payload.updatedAt)]));
+  if (back.size && Array.isArray(out.assignments)) {
+    out = { ...out, assignments: out.assignments.filter((r) => !r.deleted_at || !(Date.parse(r.updated_at) <= back.get(r.id))) };
+  }
   const leaving = new Set(queued.filter((it) => it.kind === 'delete_subject').map((it) => it.payload?.id));
   if (!leaving.size) return out;
   const movedTo = new Map(queued.flatMap((it) => (it.payload?.keep || []).map((id) => [id, null])));
