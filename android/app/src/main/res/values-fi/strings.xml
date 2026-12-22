@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Lisää tehtävä</string>
     <string name="shortcut_today_short">Tänään</string>
     <string name="shortcut_today_long">Avaa Seuraavaksi</string>
+    <string name="widget_next_up_label">Seuraavaksi</string>
+    <string name="widget_upcoming_label">Tulossa</string>
+    <string name="widget_nothing_due">Ei erääntyviä. Nauti!</string>
+    <string name="widget_next_up_description">Seuraava opiskeltava asia.</string>
+    <string name="widget_upcoming_description">Tehtävät ja kokeet järjestyksessä.</string>
 </resources>

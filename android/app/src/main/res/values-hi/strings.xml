@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">एक असाइनमेंट जोड़ें</string>
     <string name="shortcut_today_short">आज</string>
     <string name="shortcut_today_long">आगे क्या है खोलें</string>
+    <string name="widget_next_up_label">अगला काम</string>
+    <string name="widget_upcoming_label">आने वाले</string>
+    <string name="widget_nothing_due">कुछ देना बाकी नहीं। आनंद लें।</string>
+    <string name="widget_next_up_description">आगे पढ़ने की एक चीज़।</string>
+    <string name="widget_upcoming_description">असाइनमेंट और परीक्षाएँ, क्रम से।</string>
 </resources>
