@@ -13,9 +13,9 @@
 //
 // A lesson is NOT a study session and is never written to `study_sessions`.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil, Trash2, CalendarRange } from 'lucide-react';
+import { Trash2, CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
 import BreaksPanel from './BreaksPanel.jsx';
 import { shortenLabels } from '../../lib/courseLabels.js';
@@ -39,6 +39,10 @@ import '../../i18n/planFormStrings.js';
 import { iso } from '../../lib/bidi.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import ImportSheet from './ImportSheet.jsx';
+import { RowActions } from '../../lib/kit/Menu.jsx';
+import { useConfirm } from '../../lib/useConfirm.js';
+import { askCurrent } from '../../lib/askCurrent.js';
+import '../../i18n/askStrings.js';
 
 const DEFAULT_LESSON_MIN = 75;
 // Default hour window for the week grid. Referenced by name from desktop.css,
@@ -90,7 +94,7 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
 
   return (
     <li className="tt-node">
-      <div className={`tt-term${term.id === selectedId ? ' selected' : ''} lvl-${term.level}`} style={{ '--tt-depth': depth }}>
+      <div className={`tt-term${term.id === selectedId ? ' selected' : ''} lvl-${term.level}`} data-term={term.id} style={{ '--tt-depth': depth }}>
         <button type="button" className="tt-term-main" onClick={() => onSelect(term.id)}>
           <span className="tt-term-level">{t(`tt.level.${term.level}`)}</span>
           <span className="tt-term-name"><bdi>{term.name}</bdi></span>
@@ -103,19 +107,12 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
             </span>
           )}
         </button>
-        <span className="tt-term-actions">
-          {next && (
-            <button type="button" onClick={() => onAdd(term.id, next)} title={t('tt.addChild', { level: t(`tt.level.${next}`) })}>
-              <Plus size={13} strokeWidth={1.75} />
-            </button>
-          )}
-          <button type="button" onClick={() => onEdit(term)} title={t('av.pl.edit')}>
-            <Pencil size={12} strokeWidth={1.75} />
-          </button>
-          <button type="button" className="danger" onClick={() => onDelete(term)} title={t('common.delete')}>
-            <Trash2 size={12} strokeWidth={1.75} />
-          </button>
-        </span>
+        <RowActions
+          label={term.name}
+          items={next ? [{ label: next === 'semester' ? t('ask.addSemester') : t('ask.addPeriod'), onSelect: () => onAdd(term.id, next) }] : []}
+          onEdit={() => onEdit(term)}
+          onDelete={() => onDelete(term)}
+        />
       </div>
       {kids.length > 0 && (
         <ul className="tt-children">
@@ -504,6 +501,11 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   const [sub, setSub] = useState('schedule');
   // #381 (C4): the term tree and the breaks live behind one row.
   const [termsOpen, setTermsOpen] = useState(false);
+  const confirm = useConfirm();
+  const stateRef = useRef(state);
+  useEffect(() => { stateRef.current = state; }, [state]);
+  const treeRef = useRef(null);
+  const addYearRef = useRef(null);
 
   const byId = useMemo(() => termIndex(terms), [terms]);
   // Falls back to the first root so the grid has something to show on arrival
@@ -536,12 +538,43 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
     showFlash?.(t('tt.termSaved'));
   };
 
-  const removeTerm = (term) => {
-    const descendantIds = descendantTermIds(terms, term.id);
-    // StudyDesk#245: the marks on this term's lessons go with them.
-    const doomed = new Set([term.id, ...descendantIds]);
-    const entryIds = (state.timetableEntries || []).filter((e) => doomed.has(e.termId)).map((e) => e.id);
-    const markOps = attendanceOps(state.attendance, entryIds);
+  // StudyDesk#528: what goes is counted and asked about first, and deleted
+  // from the same lists the words were made from.
+  const removeTerm = async (term) => {
+    const asked = await askCurrent(confirm, () => {
+      const now = stateRef.current;
+      const all = now.academicTerms || [];
+      if (!all.some((x) => x.id === term.id)) return null;
+      const descendantIds = descendantTermIds(all, term.id);
+      const doomed = new Set([term.id, ...descendantIds]);
+      // StudyDesk#245: the marks on this term's lessons go with them.
+      const inTerm = (now.timetableEntries || []).filter((e) => doomed.has(e.termId));
+      const subs = all.filter((x) => !x.deletedAt && descendantIds.includes(x.id));
+      const semesters = subs.filter((x) => x.level === 'semester').length;
+      const periods = subs.filter((x) => x.level === 'period').length;
+      // A lesson is what was typed once: a series, not its weekdays.
+      const lessons = new Set(inTerm.filter((e) => !e.deletedAt).map((e) => e.seriesId || e.id)).size;
+      const parts = [
+        semesters && t('ask.semesters', { count: semesters }),
+        periods && t('ask.periods', { count: periods }),
+        lessons && t('ask.lessons', { count: lessons }),
+      ].filter(Boolean);
+      return {
+        descendantIds,
+        entryIds: inTerm.map((e) => e.id),
+        title: t('ask.deleteNamed', { name: term.name }),
+        message: parts.length
+          ? t('ask.termBody', { list: new Intl.ListFormat(formatLocale()).format(parts) })
+          : t('ask.termEmpty'),
+        confirmLabel: t('common.delete'),
+      };
+    });
+    if (!asked) return;
+    const { descendantIds, entryIds } = asked;
+    const row = treeRef.current?.querySelector(`[data-term="${term.id}"]`)?.closest('li');
+    const after = row?.nextElementSibling || row?.previousElementSibling;
+    setTimeout(() => (after?.querySelector('.kit-row-more') || addYearRef.current)?.focus(), 0);
+    const markOps = attendanceOps(stateRef.current.attendance, entryIds);
     dispatch({ type: 'DELETE_TERM', id: term.id, descendantIds });
     if (session) outbox.enqueue('delete_term', { id: term.id, descendantIds });
     if (session) for (const [kind, payload] of markOps) outbox.enqueue(kind, payload);
@@ -648,13 +681,33 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
   // where the user already is. The button says "all N days" when there is more
   // than one, so this is never a surprise — the commitment editor made the
   // same call for the same reason.
-  const removeLesson = () => {
-    if (!lessonDraft?.id) return;
-    const ids = [...new Set([
-      lessonDraft.id,
-      ...entriesInSeries(state.timetableEntries, lessonDraft.seriesId).map((e) => e.id),
-    ])];
-    const markOps = attendanceOps(state.attendance, ids);
+  const lessonName = (e) => {
+    const course = e.subjectId ? stateRef.current.courses?.[e.subjectId] : null;
+    return e.title || (course && !course.deletedAt ? course.name : t('tt.lesson'));
+  };
+
+  const removeLesson = async () => {
+    const draft = lessonDraft;
+    if (!draft?.id) return;
+    const asked = await askCurrent(confirm, () => {
+      const all = stateRef.current.timetableEntries || [];
+      const ids = [...new Set([draft.id, ...entriesInSeries(all, draft.seriesId).map((e) => e.id)])];
+      const rows = all.filter((e) => ids.includes(e.id) && !e.deletedAt);
+      if (!rows.length) return null;
+      const order = [...new Set(rows.map((e) => (e.weekday - weekStart + 7) % 7))].sort((a, b) => a - b);
+      // 2023-01-01 is a Sunday, so day n of that week is weekday n.
+      const long = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long' });
+      const days = order.map((i) => long.format(new Date(2023, 0, 1 + ((weekStart + i) % 7))));
+      return {
+        ids,
+        title: t('ask.deleteNamed', { name: lessonName(rows[0]) }),
+        message: t('ask.lessonBody', { days: new Intl.ListFormat(formatLocale()).format(days) }),
+        confirmLabel: t('common.delete'),
+      };
+    });
+    if (!asked) return;
+    const { ids } = asked;
+    const markOps = attendanceOps(stateRef.current.attendance, ids);
     dispatch({ type: 'DELETE_TT_ENTRIES', ids });
     if (session) for (const id of ids) outbox.enqueue('delete_timetable', { id });
     // StudyDesk#245: the lesson's marks go with it.
@@ -678,10 +731,11 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
       </button>
       {termsOpen && (
         <Sheet title={t('pf.termsBreaks')} onClose={() => setTermsOpen(false)}>
-          <aside className="tt-tree">
+          <aside className="tt-tree" ref={treeRef}>
             <div className="section-label">
               {t('tt.terms')}
               <button
+                ref={addYearRef}
                 className="btn btn-sm"
                 style={{ marginLeft: 'auto' }}
                 onClick={() => setTermDraft({ level: TERM_LEVELS[0], parentId: null })}

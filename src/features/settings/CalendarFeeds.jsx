@@ -42,6 +42,7 @@ import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { RowActions } from '../../lib/kit/Menu.jsx';
 import { TextField } from '../../lib/kit/Fields.jsx';
 import { useConfirm } from '../../lib/useConfirm.js';
+import { askCurrent } from '../../lib/askCurrent.js';
 import '../../i18n/askStrings.js';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
@@ -337,19 +338,14 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   };
 
   const onRemove = async (feed) => {
-    // StudyDesk#528: asked first, with the number of rows that will go. A
-    // refresh can land while the question is open, so it is counted again after
-    // the answer and asked again if the number changed.
+    // StudyDesk#528: asked first, with the number of rows that will go.
     // limecore#96: whichever id each row has, scoped or older.
-    const count = () => existingIds(loadItems()[feed.id] || [], scopeFor(feed));
-    let ids = await count();
-    for (let asked = -1; asked !== ids.length;) {
-      asked = ids.length;
-      const ok = await confirm(t('ask.feedBody', { count: asked }),
-        { title: t('ask.feedTitle'), confirmLabel: t('ask.remove') });
-      if (!ok) return;
-      ids = await count();
-    }
+    const asked = await askCurrent(confirm, async () => {
+      const found = await existingIds(loadItems()[feed.id] || [], scopeFor(feed));
+      return { ids: found, message: t('ask.feedBody', { count: found.length }), title: t('ask.feedTitle'), confirmLabel: t('ask.remove') };
+    });
+    if (!asked) return;
+    const { ids } = asked;
     // The rows this feed created go with it. Leaving them would be worse than
     // either alternative: the user unsubscribed, and a hundred orphaned
     // deadlines they cannot trace back to anything is not a kindness.

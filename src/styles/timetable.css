@@ -27,6 +27,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-height: 48px;
   /* Indent is a CSS variable rather than a nested margin so every level lines
      up against the same origin no matter how deep the tree goes. */
   padding-inline-start: calc(var(--tt-depth, 0) * 16px);
@@ -35,10 +36,11 @@
 .tt-node:first-child > .tt-term { border-top: 0; }
 
 .tt-term-main {
+  min-height: 48px;
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   background: none;
   border: 0;
@@ -90,19 +92,6 @@
    Aug–Dec" means something different when the jakso says so and when it is
    merely sitting inside a semester that does. */
 .tt-term-dates.inherited { opacity: 0.5; font-style: italic; }
-
-.tt-term-actions { display: flex; gap: 2px; flex-shrink: 0; padding-inline-end: 4px; }
-.tt-term-actions button {
-  background: none;
-  border: 0;
-  cursor: pointer;
-  color: var(--muted2);
-  padding: 5px;
-  line-height: 0;
-  border-radius: 4px;
-}
-.tt-term-actions button:hover { color: var(--text); background: var(--surface2); }
-.tt-term-actions button.danger:hover { color: var(--danger); }
 
 .tt-empty {
   padding: 28px 18px;
