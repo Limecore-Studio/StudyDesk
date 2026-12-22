@@ -98,7 +98,9 @@ function latestStretch(weekNos) {
 /** `(date) => date` moving a UTC time to `zone`'s wall clock, or null when the
  *  calendar names no zone this device knows. */
 function zoneClock(zone) {
-  if (!zone) return null;
+  // "UTC" says how the file was written, not where the school is: the device's
+  // zone then, as with no zone named (StudyDesk#466).
+  if (!zone || /^(etc\/)?(utc|uct|gmt([+-]?0)?|universal|zulu|greenwich)$/i.test(zone.trim())) return null;
   let fmt;
   try {
     fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
