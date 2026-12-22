@@ -28,7 +28,7 @@
 -- Revoking the table-level privilege also revokes it on every column, so the
 -- column grant below is the whole of what remains.
 --
--- NOT APPLIED. The owner applies it. Idempotent: safe to run twice.
+-- Applied 2026-10-16. Idempotent: safe to run twice.
 
 revoke insert on public.feedback from anon, authenticated;
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { handle, GRACE_DAYS, WORKER_BATCH } from '../supabase/functions/delete-account/handler.js';
+import { handle, GRACE_DAYS, WORKER_BATCH, NOTICES_PER_DAY } from '../supabase/functions/delete-account/handler.js';
 import { deletionNotice } from '../supabase/functions/delete-account/email.js';
 
 // limecore#136 (v1.23): delete-account schedules, it never erases at once.
@@ -22,6 +22,7 @@ function deps({ rows: seed, ...over } = {}) {
       rows.set(userId, eraseAfter);
       return { erase_after: eraseAfter, created: true };
     },
+    noticeAllowed: async () => true,
     sendNotice: async (to, req, after) => { calls.push(['notice', to, req.toISOString(), after.toISOString()]); return true; },
     workerSecretOk: async (s) => s === 'x'.repeat(64),
     dueUserIds: async (nowIso, limit) => [...rows].filter(([, at]) => at <= nowIso).map(([id]) => id).slice(0, limit),
@@ -71,6 +72,27 @@ describe('delete-account user path (limecore#136)', () => {
     expect(res.status).toBe(200);
     expect(d.calls.some((c) => c[0] === 'error')).toBe(true);
     expect(JSON.stringify(d.calls.filter((c) => c[0] === 'error'))).not.toContain('a@example.com');
+  });
+
+  it('asking and cancelling in a loop stops emailing at the daily limit, and still schedules (limecore#150)', async () => {
+    let hits = 0;
+    const d = deps({ noticeAllowed: async (id, limit) => { expect(id).toBe('u1'); return ++hits <= limit; } });
+    for (let i = 0; i < 20; i++) {
+      const res = await handle(post({ confirm: true }), d);
+      expect((await res.json()).scheduled).toBe(true);
+      expect(d.rows.has('u1')).toBe(true);
+      d.rows.delete('u1'); // Cancel deletion
+    }
+    expect(d.calls.filter((c) => c[0] === 'notice')).toHaveLength(NOTICES_PER_DAY);
+    expect(JSON.stringify(d.calls.filter((c) => c[0] === 'error'))).not.toContain('a@example.com');
+  });
+
+  it('a repeat while one is pending does not use up the limit', async () => {
+    let hits = 0;
+    const d = deps({ noticeAllowed: async () => { hits++; return true; } });
+    await handle(post({ confirm: true }), d);
+    await handle(post({ confirm: true }), d);
+    expect(hits).toBe(1);
   });
 
   it('refuses without a token, with a bad token, or without confirm', async () => {
