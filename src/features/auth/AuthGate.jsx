@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { App as CapApp } from '@capacitor/app';
 import { supabase, OAUTH_REDIRECT_URL } from '../../lib/supabase.js';
@@ -10,10 +10,11 @@ import '../../i18n/passwordStrings.js'; // auth.nexusStale / nexusOpen (loaded o
 import { setGuestMode } from '../../lib/guestMode.js';
 import { translateAuthError, callbackErrorMessage } from '../../lib/authErrors.js';
 import { withCaptcha } from '../../lib/captcha.js';
-import { meetsPasswordRule, PASSWORD_MIN_LENGTH } from '../../lib/passwordPolicy.js';
+import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import { beginRecovery, endRecovery, looksLikeRecovery } from '../../lib/passwordRecovery.js';
-import { fmtSecs } from '../../lib/units.js';
+import { focusProblem, looksLikeEmail } from './signInForm.js';
+import { AgeNote, Field, GuestRow, Head, LinkBtn, Msg, SignInPage, Submit, Swap, Way, WithEmail } from './SignInUI.jsx';
 
 // v1.8 / ACT-3 — has this device ever completed first run? `studydesk-onboarded`
 // is written at the end of onboarding, which lives *behind* this gate, so an
@@ -27,115 +28,6 @@ function hasOnboarded() {
   }
 }
 
-// Exported so SetPasswordScreen — which renders INSTEAD of this gate, once a
-// recovery session exists — is the same screen rather than a lookalike. It is
-// the card these `.auth-*` class names are written against, so it has to come
-// from one place or the two drift on the next design pass.
-export const authCss = `
-.auth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px 20px;background:var(--bg);}
-.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:36px 32px;width:100%;max-width:420px;box-shadow:var(--shadow-md);}
-.auth-wordmark{font-family:var(--font-display);font-size:28px;font-weight:600;text-align:center;margin-bottom:6px;}
-.auth-tagline{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;letter-spacing:0.08em;margin-bottom:28px;}
-.auth-title{font-family:var(--font-display);font-size:20px;margin-bottom:6px;text-align:center;}
-.auth-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:22px;}
-/* v1.1 — UI/UX review #20: padding 11px → 14px and added min-height: 44px
-   so the primary Google CTA meets WCAG 2.5.5. */
-.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;background:#fff;color:#1a1814;border:1px solid var(--border2);padding:14px 14px;border-radius:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;transition:all 0.1s;font-weight:500;}
-.auth-google:hover{border-color:var(--text);}
-.auth-google:disabled{opacity:0.5;cursor:not-allowed;}
-.auth-google-icon{width:16px;height:16px;flex-shrink:0;}
-/* v1.4 — Nexus SSO button. Inverted-card treatment marks it as the
-   suite-native path, visually distinct from Google's white-card. Matches
-   the editorial palette: dark text-color background with the bg as type. */
-/* v1.1 — UI/UX review #20: padding 11px → 14px and added min-height: 44px
-   so the primary suite-native CTA meets WCAG 2.5.5. */
-.auth-nexus{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;background:var(--text);color:var(--bg);border:1px solid var(--text);padding:14px 14px;border-radius:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;transition:all 0.1s;font-weight:500;margin-bottom:10px;}
-.auth-nexus:hover{opacity:0.88;}
-.auth-nexus:disabled{opacity:0.5;cursor:not-allowed;}
-.auth-nexus-glyph{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-family:var(--font-display);font-weight:600;font-size:14px;line-height:1;}
-.auth-nexus-note{margin-top:-4px;margin-bottom:10px;font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;color:var(--muted2);text-align:center;}
-/* v1.8 — ACT-4. Email/password is collapsed behind this control so the guest
-   link clears the fold on <=640px viewports. Matches .auth-google's metrics
-   (min-height 44px, mono uppercase) but with no fill, marking it as the
-   tertiary path rather than a third sign-in provider. */
-.auth-email-toggle{width:100%;min-height:44px;background:none;color:var(--muted);border:1px solid var(--border);padding:14px 14px;border-radius:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;transition:all 0.1s;margin-top:10px;}
-.auth-email-toggle:hover{border-color:var(--text);color:var(--text);}
-.auth-email-toggle:disabled{opacity:0.5;cursor:not-allowed;}
-.auth-divider{display:flex;align-items:center;gap:10px;margin:22px 0;color:var(--muted2);font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;}
-.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
-.auth-submit{width:100%;margin-top:8px;padding:11px 18px;font-size:12px;}
-.auth-toggle{text-align:center;margin-top:18px;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;}
-/* v1.1 — UI/UX review #16 (Blocker): padding:0 produced a ~16px tap target on the
-   ONLY way to switch between sign-in / sign-up. Now: 12px padding + 44px min-height
-   meets WCAG 2.5.5; underline lifted with stronger weight + offset for tap clarity (#22). */
-.auth-toggle button{background:none;border:none;color:var(--text);cursor:pointer;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:4px;}
-.auth-toggle button:hover{background:var(--surface2);}
-/* #52 — the forgotten-password link. Same 44px tap target as the toggle above
-   (WCAG 2.5.5), but weighted lower: it is the exit from a failure, not one of
-   the two routes in. Tokenized, like everything else on this card — a literal
-   colour here is what the notebook colour gate exists to catch. */
-.auth-forgot{text-align:center;margin-top:4px;font-size:12px;}
-.auth-forgot button{background:none;border:none;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:4px;}
-.auth-forgot button:hover{background:var(--surface2);color:var(--text);}
-.auth-forgot button:disabled{opacity:0.5;cursor:not-allowed;}
-/* v1.1 — UI/UX review #17: tokenized error palette (was hardcoded #fee/#fcc/#c0392b).
-   Tokens live in :root in App.jsx so the editorial palette controls destructive surfaces too. */
-.auth-error{background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);padding:10px 12px;border-radius:4px;font-size:12px;margin-bottom:14px;}
-/* v1.20 (limecore#73) — the password rule under a new-password field. */
-.pw-rules{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.04em;color:var(--muted2);}
-.pw-rules li{display:inline-flex;align-items:center;gap:4px;transition:color 0.12s;}
-.pw-rules li.is-ok{color:var(--success);}
-.pw-rules li.is-missing{color:var(--danger);}
-.pw-rules-mark{display:inline-block;width:1em;text-align:center;font-weight:700;}
-.pw-rules-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-.auth-info{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:10px 12px;border-radius:4px;font-size:12px;margin-bottom:14px;}
-/* v1.7 — code confirmation step. The code sits in a ruled well so it reads as
-   something written onto the page rather than a form control, which is the
-   paper metaphor the rest of the app runs on. Monospace + wide tracking makes
-   six digits scannable; text-indent cancels the trailing gap letter-spacing
-   adds after the last character so the string stays optically centred. */
-.auth-otp-to{font-family:var(--font-mono);font-size:12px;color:var(--text);word-break:break-all;margin:-6px 0 18px;text-align:center;}
-.auth-otp-input{width:100%;text-align:center;font-family:var(--font-mono);font-size:30px;font-weight:700;letter-spacing:0.3em;text-indent:0.3em;padding:14px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);}
-.auth-otp-input:focus{outline:none;border-color:var(--accent);}
-.auth-otp-input::placeholder{color:var(--muted2);letter-spacing:0.3em;}
-.auth-otp-hint{font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;color:var(--muted2);text-align:center;margin-top:8px;}
-.auth-otp-actions{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;}
-.auth-otp-actions button{background:none;border:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:12px 10px;min-height:44px;}
-.auth-otp-actions button:disabled{opacity:0.45;cursor:not-allowed;text-decoration:none;}
-.auth-otp-back{color:var(--muted) !important;font-size:12px !important;}
-/* v1.1 auth UX — Continue as guest. Lives outside auth-card, visually distinct
-   from the sign-in options so it doesn't read as a third login method. The
-   caption below explains the local-only trade-off. */
-.auth-guest{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px;}
-.auth-guest button{background:none;border:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;}
-.auth-guest button:hover{color:var(--text);}
-.auth-guest button:disabled{opacity:0.5;cursor:not-allowed;}
-.auth-guest-note{font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;color:var(--muted2);text-align:center;margin:0 12px;line-height:1.4;}
-.auth-legal-note{font-size:10px;color:var(--muted2);text-align:center;margin:10px 12px 0;line-height:1.5;}
-.auth-legal-note a{color:var(--muted);text-decoration:underline;}
-/* v1.8 — ACT-4. Short viewports get tighter chrome so the guest link survives
-   the expanded email form too. Keyed on height, not width: the fold problem is
-   vertical, and 380x732 phones must keep the roomier editorial spacing. */
-@media (max-height:680px){
-  .auth-wrap{padding:16px 20px;}
-  .auth-card{padding:22px 24px;}
-  .auth-tagline{margin-bottom:18px;}
-  .auth-divider{margin:14px 0;}
-  .auth-guest{margin-top:12px;}
-}
-`;
-
-function GoogleIcon() {
-  return (
-    <svg className="auth-google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-    </svg>
-  );
-}
-
 // Confirmation-code bounds. Supabase's Mailer OTP Length is a project setting
 // with a documented range of 6-10; this project emits 8. The screen accepts the
 // whole range on purpose — the first version assumed 6, which made the input
@@ -146,25 +38,25 @@ const OTP_MIN = 6;
 
 export default function AuthGate() {
   const { t } = useTranslation();
-  // ACT-3 — read once on mount. The flag can't change while the gate is on
-  // screen, and re-reading would let the copy shift under the user mid-session.
-  const [firstRun] = useState(() => !hasOnboarded());
-  // ACT-3 — was a hardcoded 'signin', which rendered "Welcome back" / "Pick up
-  // where you left off." to someone who had never opened the app.
-  const [mode, setMode] = useState(() => (hasOnboarded() ? 'signin' : 'signup'));
-  // ACT-4 — email/password collapsed by default. Four parallel paths
-  // (Nexus · Google · email · guest) pushed "Continue as guest" below the fold
-  // on <=640px viewports; hiding the form until asked for reclaims ~180px and
-  // is the same pattern NCC has shipped since v1.1.
-  const [showEmail, setShowEmail] = useState(false);
+  // ACT-3 — read once on mount. Decides the welcome screen ("Welcome back" for
+  // someone who has been here) and where "Continue with email" goes: Create
+  // account on a first run, Sign in afterwards.
+  const [returning] = useState(hasOnboarded);
+  // limecore#147 — one screen at a time: welcome | signin | create | code |
+  // reset | resetcode. The new password itself is SetPasswordScreen, which App
+  // shows once the recovery session exists.
+  const [screen, setScreen] = useState('welcome');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pwFlag, setPwFlag] = useState(false); // limecore#73: a submit failed on the rule
   const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [bad, setBad] = useState({}); // field name → what is wrong with it
+  // What is running: '' | 'nexus' | 'google' | 'form' | 'resend'. Its own
+  // button shows it; the others wait.
+  const [busy, setBusy] = useState('');
+  const form = useRef(null);
   const [nexusAvailable, setNexusAvailable] = useState(false);
-  const [, setNexusReason] = useState('');
   // limecore#101: NCC's published token has expired; it must run once first.
   const [nexusStale, setNexusStale] = useState(false);
   // v1.7 — code confirmation step. "Confirm email" is ON in the Supabase
@@ -173,49 +65,52 @@ export default function AuthGate() {
   // state on 2026-07-30; Google signups, which skip confirmation entirely, had
   // none. Typing a code is immune to the mail-client link pre-fetch that spends
   // a single-use token before the user ever taps it.
-  const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [resendIn, setResendIn] = useState(0);
-  // #52 — forgotten password. `false` is the normal gate; `true` is the "we
-  // emailed you" screen, which accepts either half of what Supabase's recovery
-  // template can contain: a typed code here, or a tapped link that comes back
+  // #52 — forgotten password. The code screen accepts either half of what the
+  // recovery email can contain: a typed code, or a tapped link that comes back
   // through the deep-link listener / the URL snapshot in lib/passwordRecovery.js.
   // Both end on SetPasswordScreen, so neither is a dead end if the project's
   // email template carries only one of the two.
-  const [resetStep, setResetStep] = useState(false);
 
-  // v1.4 — probe NCC's session provider on mount. If a session is available,
-  // show the "Continue with Nexus" affordance as the primary option. Probe is
-  // silent on failure — falls back to Google/email without complaint.
+  function clear() { setErr(''); setInfo(''); setBad({}); }
+  function go(next) {
+    clear();
+    setPwFlag(false);
+    setOtpCode('');
+    setScreen(next);
+  }
+
+  // v1.4 — probe NCC's session provider. If a session is available, show the
+  // "Continue with Nexus" affordance as the primary option. The probe is silent
+  // on failure: the other ways in need no explanation. It runs the plugin query
+  // directly, because inheritFromNexus would set the session; only the button
+  // does that.
+  const probeNexus = useCallback(async () => {
+    try {
+      const SuiteSso = registerPlugin('SuiteSso');
+      setNexusAvailable(!!(await SuiteSso.getNexusSession()).available);
+    } catch {
+      // Plugin missing or errored — fall back to Google/email silently.
+    }
+  }, []);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { inheritFromNexus: _probe } = await import('../../lib/suiteSso.js');
-        // We can't call inheritFromNexus to probe because it would set the
-        // session. Instead, run the underlying query directly via the same
-        // plugin and only display the button — the button's onClick is what
-        // does the actual inherit.
-        const { registerPlugin } = await import('@capacitor/core');
-        const SuiteSso = registerPlugin('SuiteSso');
-        const result = await SuiteSso.getNexusSession();
-        if (cancelled) return;
-        if (result.available) {
-          setNexusAvailable(true);
-        } else {
-          setNexusReason(result.reason || '');
-        }
-        void _probe; // silence unused import warning (kept as docs anchor)
-      } catch {
-        // Plugin missing or errored — fall back to Google/email silently.
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+    void probeNexus();
+    // Back from Nexus (limecore#101), or from installing it: ask again, and
+    // offer "Continue with Nexus" in place of "Open Nexus".
+    const sub = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) return;
+      setNexusStale(false);
+      void probeNexus();
+    });
+    // The Google tab closed without a sign-in: the buttons come back.
+    const closed = Browser.addListener('browserFinished', () => setBusy((b) => (b === 'google' ? '' : b)));
+    return () => { for (const s of [sub, closed]) s.then((l) => l.remove()).catch(() => {}); };
+  }, [probeNexus]);
 
   async function onNexus() {
-    setErr(''); setInfo(''); setLoading(true);
+    clear(); setBusy('nexus');
     try {
       const result = await inheritFromNexus();
       if (result.reason === 'nexus-stale') setNexusStale(true);
@@ -228,7 +123,7 @@ export default function AuthGate() {
     } catch (e) {
       setErr(translateAuthError(e, t, 'auth.errNexusFailed'));
     } finally {
-      setLoading(false);
+      setBusy('');
     }
   }
 
@@ -287,10 +182,10 @@ export default function AuthGate() {
       setInfo('');
       if (error || !code) {
         setErr(error || t('auth.errGoogleFailed'));
-        setLoading(false);
+        setBusy('');
         return;
       }
-      setLoading(true);
+      setBusy('google');
       try {
         const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
         if (exchangeError) setErr(translateAuthError(exchangeError, t));
@@ -298,24 +193,34 @@ export default function AuthGate() {
       } catch (e) {
         setErr(translateAuthError(e, t, 'auth.errCallback'));
       } finally {
-        setLoading(false);
+        setBusy('');
       }
     });
   }, [t]);
 
+  // Every press lands and says what is missing; the button is never disabled
+  // for an incomplete form.
+  function refuse(problems) {
+    if (!Object.keys(problems).length) return false;
+    setBad(problems);
+    focusProblem(form.current);
+    return true;
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
-    setErr(''); setInfo('');
+    clear();
+    const creating = screen === 'create';
+    const problems = {};
+    if (!looksLikeEmail(email)) problems.email = t('si.errEmail');
     // v1.20 (limecore#73) — name the rule here rather than send a password the
     // server will refuse. The checklist marks what is still missing.
-    if (mode === 'signup' && !meetsPasswordRule(password)) {
-      setPwFlag(true);
-      setErr(t('auth.pwNotYet'));
-      return;
-    }
-    setLoading(true);
+    if (creating && !meetsPasswordRule(password)) { setPwFlag(true); problems.password = true; }
+    if (!creating && !password) problems.password = t('si.errPassword');
+    if (refuse(problems)) return;
+    setBusy('form');
     try {
-      if (mode === 'signup') {
+      if (creating) {
         // withCaptcha only involves hCaptcha if the server asks for it — see
         // lib/captcha.js for why this is not a widget on the screen.
         const { error } = await withCaptcha((captchaToken) =>
@@ -328,7 +233,7 @@ export default function AuthGate() {
         // Move to the code step so the user can finish without leaving the app.
         const { data } = await supabase.auth.getSession();
         if (!data.session) {
-          setOtpStep(true);
+          go('code');
           setResendIn(30);
         }
       } else {
@@ -339,7 +244,7 @@ export default function AuthGate() {
     } catch (e) {
       setErr(translateAuthError(e, t));
     } finally {
-      setLoading(false);
+      setBusy('');
     }
   }
 
@@ -354,7 +259,7 @@ export default function AuthGate() {
 
   async function onVerify(e) {
     e.preventDefault();
-    setErr(''); setInfo('');
+    clear();
     const token = otpCode.replace(/\D/g, '');
     // Deliberately NOT an exact-length check. Code length is a Supabase project
     // setting (Auth > Mailer OTP Length, 6-10) and this project emits 8, not
@@ -362,8 +267,8 @@ export default function AuthGate() {
     // unable to hold a valid code. Hardcoding 8 would just move the same bug to
     // the next time that setting changes, so accept any plausible length and
     // let the server be the authority on what is actually correct.
-    if (token.length < OTP_MIN) { setErr(t('auth.errOtpLength')); return; }
-    setLoading(true);
+    if (token.length < OTP_MIN) { refuse({ code: t('auth.errOtpLength') }); return; }
+    setBusy('form');
     try {
       const { error } = await supabase.auth.verifyOtp({
         email,
@@ -373,20 +278,20 @@ export default function AuthGate() {
       if (error) throw error;
       // On success onAuthStateChange fires and App.jsx swaps the gate out.
     } catch (e) {
-      setErr(translateAuthError(e, t, 'auth.errOtp'));
+      refuse({ code: translateAuthError(e, t, 'auth.errOtp') });
     } finally {
-      setLoading(false);
+      setBusy('');
     }
   }
 
   async function onResend() {
-    if (resendIn > 0 || loading) return;
-    setErr(''); setInfo(''); setLoading(true);
+    if (resendIn > 0 || busy) return;
+    clear(); setBusy('resend');
     try {
       const { error } = await withCaptcha((captchaToken) =>
         supabase.auth.resend({ type: 'signup', email, options: { captchaToken } }));
       if (error) throw error;
-      setInfo(t('auth.otpSent'));
+      setInfo(t('si.codeResent'));
       setResendIn(60);
     } catch (e) {
       setErr(translateAuthError(e, t, 'auth.errOtpResend'));
@@ -395,7 +300,7 @@ export default function AuthGate() {
       // just invites the same error again.
       setResendIn(60);
     } finally {
-      setLoading(false);
+      setBusy('');
     }
   }
 
@@ -407,12 +312,13 @@ export default function AuthGate() {
   // on, so the link half of this flow needs no new project configuration. The
   // code half needs none either, beyond the recovery email template carrying
   // `{{ .Token }}`.
-  async function onResetRequest() {
-    setErr(''); setInfo('');
-    // The email field is the input this needs and the user may have opened the
-    // reset before filling it in. Say so rather than sending nothing.
-    if (!email) { setErr(t('auth.errResetNoEmail')); setShowEmail(true); return; }
-    setLoading(true);
+  async function onResetRequest(e) {
+    e?.preventDefault();
+    if (busy || (screen === 'resetcode' && resendIn > 0)) return;
+    clear();
+    if (!looksLikeEmail(email)) { refuse({ email: t('si.errEmail') }); return; }
+    const again = screen === 'resetcode';
+    setBusy(again ? 'resend' : 'form');
     try {
       // Desktop deliberately sends NO redirectTo. Its loopback listener
       // answers 409 to any callback for a sign-in this app did not itself
@@ -425,23 +331,22 @@ export default function AuthGate() {
       const { error } = await withCaptcha((captchaToken) =>
         supabase.auth.resetPasswordForEmail(email, { redirectTo, captchaToken }));
       if (error) throw error;
-      setResetStep(true);
-      setOtpCode('');
-      setInfo(t('auth.resetSent'));
+      go('resetcode');
+      if (again) setInfo(t('si.codeResent'));
       setResendIn(60);
     } catch (e) {
-      setErr(translateAuthError(e, t, 'auth.errReset'));
+      setErr(translateAuthError(e, t, 'si.errReset'));
     } finally {
-      setLoading(false);
+      setBusy('');
     }
   }
 
   async function onResetVerify(e) {
     e.preventDefault();
-    setErr(''); setInfo('');
+    clear();
     const token = otpCode.replace(/\D/g, '');
-    if (token.length < OTP_MIN) { setErr(t('auth.errOtpLength')); return; }
-    setLoading(true);
+    if (token.length < OTP_MIN) { refuse({ code: t('auth.errOtpLength') }); return; }
+    setBusy('form');
     // Before the call, not after. A successful verifyOtp IS a sign-in: the
     // session lands, App.jsx swaps this gate out, and anything we meant to do
     // afterwards runs in an unmounted component. Setting the flag first is what
@@ -453,13 +358,13 @@ export default function AuthGate() {
       // On success this component is already gone — see above.
     } catch (e2) {
       endRecovery();
-      setErr(translateAuthError(e2, t, 'auth.errOtp'));
-      setLoading(false);
+      refuse({ code: translateAuthError(e2, t, 'auth.errOtp') });
+      setBusy('');
     }
   }
 
   async function onGoogle() {
-    setErr(''); setInfo('');
+    clear();
     // Desktop with no loopback listener: every candidate port was taken at
     // launch, so DESKTOP_REDIRECT_URL is null and OAUTH_REDIRECT_URL has fallen
     // back to `${window.location.origin}/` — on desktop that is
@@ -482,7 +387,7 @@ export default function AuthGate() {
       setErr(t('auth.errDesktopNoListener'));
       return;
     }
-    setLoading(true);
+    setBusy('google');
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -503,276 +408,156 @@ export default function AuthGate() {
         const opened = await desktop.beginOAuth(data.url);
         if (!opened) throw new Error(t('auth.errGoogleStart'));
         setInfo(t('auth.desktopBrowser'));
-        setLoading(false);
+        setBusy('');
       } else {
         window.location.href = data.url;
       }
     } catch (e) {
       setErr(translateAuthError(e, t, 'auth.errGoogleFailed'));
-      setLoading(false);
+      setBusy('');
     }
   }
 
+  function onGuest() {
+    // v1.1 — run StudyDesk fully locally. Cloud sync is already gated on
+    // `session`, so a guest gets the whole app with sync off.
+    setGuestMode(true);
+    window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
+  }
+
+  const waiting = !!busy;
+  const messages = <>{err && <Msg kind="error">{err}</Msg>}{info && <Msg kind="info">{info}</Msg>}</>;
+  const field = (name, set) => ({
+    disabled: busy === 'form',
+    error: typeof bad[name] === 'string' ? bad[name] : '',
+    onChange: (v) => { set(v); setErr(''); setBad((b) => ({ ...b, [name]: '' })); },
+  });
+  const emailField = <Field label={t('auth.emailLabel')} type="email" name="email" autoComplete="email" value={email} {...field('email', (v) => setEmail(v.trim()))} />;
+  // Not an exact-length field: see OTP_MAX. Non-digits are stripped on the way
+  // in, because pasting from a mail client often brings spaces along.
+  const codeField = (helper) => (
+    <Field code label={t('si.codeLabel')} helper={helper} inputMode="numeric" autoComplete="one-time-code" value={otpCode}
+      {...field('code', (v) => setOtpCode(v.replace(/\D/g, '').slice(0, OTP_MAX)))} />
+  );
+  const resend = (onClick) => (
+    <LinkBtn onClick={onClick} disabled={waiting || resendIn > 0}>
+      {resendIn > 0 ? t('si.resendIn', { secs: resendIn }) : t('si.resend')}
+    </LinkBtn>
+  );
+
+  if (screen === 'signin') {
+    return (
+      <SignInPage screen={screen} onBack={() => go('welcome')}>
+        <Head title={t('si.signinTitle')} />
+        <form className="si-form" ref={form} onSubmit={onSubmit} noValidate>
+          <div className="si-fields">
+            {emailField}
+            <div className="si-group si-group--tight">
+              <Field label={t('auth.passwordLabel')} type="password" name="password" autoComplete="current-password" value={password} {...field('password', setPassword)} />
+              <LinkBtn onClick={() => go('reset')} disabled={waiting}>{t('si.forgot')}</LinkBtn>
+            </div>
+          </div>
+          <div className="si-group">
+            {messages}
+            <Submit label={t('si.signIn')} busyLabel={t('si.signingIn')} busy={busy === 'form'} disabled={waiting} />
+            <Swap question={t('si.newHere')} label={t('si.create')} onClick={() => go('create')} disabled={waiting} />
+          </div>
+        </form>
+      </SignInPage>
+    );
+  }
+
+  if (screen === 'create') {
+    return (
+      <SignInPage screen={screen} onBack={() => go('welcome')}>
+        <Head title={t('si.create')} />
+        <form className="si-form" ref={form} onSubmit={onSubmit} noValidate>
+          <div className="si-fields">
+            {emailField}
+            <div className="si-group">
+              <Field label={t('auth.passwordLabel')} type="password" name="password" autoComplete="new-password" value={password}
+                rules="auth-pw-rules" {...field('password', setPassword)} aria-invalid={bad.password ? true : undefined} />
+              <PasswordChecklist id="auth-pw-rules" password={password} flagMissing={pwFlag} />
+            </div>
+          </div>
+          <div className="si-group">
+            <AgeNote />
+            {messages}
+            <Submit label={t('si.create')} busyLabel={t('si.creating')} busy={busy === 'form'} disabled={waiting} />
+            <Swap question={t('si.have')} label={t('si.signIn')} onClick={() => go('signin')} disabled={waiting} />
+          </div>
+        </form>
+      </SignInPage>
+    );
+  }
+
+  if (screen === 'code') {
+    return (
+      <SignInPage screen={screen} onBack={() => go('create')}>
+        <Head title={t('si.codeTitle')}><WithEmail k="si.codeSent" email={email} /></Head>
+        <form className="si-form" ref={form} onSubmit={onVerify} noValidate>
+          {codeField(t('si.codeValid'))}
+          <div className="si-group">
+            {messages}
+            <Submit label={t('si.confirm')} busy={busy === 'form'} disabled={waiting} />
+            {resend(onResend)}
+          </div>
+        </form>
+      </SignInPage>
+    );
+  }
+
+  if (screen === 'reset') {
+    return (
+      <SignInPage screen={screen} onBack={() => go('signin')}>
+        <Head title={t('si.resetTitle')}>{t('si.resetLine')}</Head>
+        <form className="si-form" ref={form} onSubmit={onResetRequest} noValidate>
+          {emailField}
+          <div className="si-group">
+            {messages}
+            <Submit label={t('si.sendCode')} busy={busy === 'form'} disabled={waiting} />
+          </div>
+        </form>
+      </SignInPage>
+    );
+  }
+
+  if (screen === 'resetcode') {
+    // The link half only works where the app can receive it: not on desktop,
+    // where the request above sends no redirect.
+    const hint = desktop ? t('si.codeValid') : `${t('si.codeValid')} ${t('si.resetLink')}`;
+    return (
+      <SignInPage screen={screen} onBack={() => go('reset')}>
+        <Head title={t('si.codeTitle')}><WithEmail k="si.resetSent" email={email} /></Head>
+        <form className="si-form" ref={form} onSubmit={onResetVerify} noValidate>
+          {codeField(hint)}
+          <div className="si-group">
+            {messages}
+            <Submit label={t('si.continue')} busy={busy === 'form'} disabled={waiting} />
+            {resend(() => onResetRequest())}
+          </div>
+        </form>
+      </SignInPage>
+    );
+  }
+
   return (
-    <>
-      <style>{authCss}</style>
-      <div className="auth-wrap">
-        <div className="auth-card">
-          <div className="auth-wordmark">StudyDesk</div>
-          {/* v1.1 — UI/UX review #21: was "SIGN IN TO SYNC WITH NEXUS", which
-              now misleads guest-mode users (they explicitly opt out of sign-in).
-              Neutral framing reads as a tagline rather than instruction. */}
-          <div className="auth-tagline">{t('auth.tagline')}</div>
-
-          {/* ACT-3 — on first run, lead with the local-first promise instead of
-              an account pitch. This is the screen where "you don't need an
-              account" has to land; the guest control is the last thing on the
-              page. A first-run user who taps "Sign in" gets the returning
-              framing, which is then correct — they're asserting they have one. */}
-          <div className="auth-title">
-            {resetStep
-              ? t('auth.resetTitle')
-              : otpStep
-              ? t('auth.otpTitle')
-              : firstRun && mode === 'signup'
-                ? t('auth.titleFirstRun')
-                : mode === 'signup'
-                  ? t('auth.titleSignup')
-                  : t('auth.titleSignin')}
-          </div>
-          <div className="auth-sub">
-            {resetStep
-              ? t('auth.resetSub')
-              : otpStep
-              ? t('auth.otpSub')
-              : firstRun && mode === 'signup'
-                ? t('auth.subFirstRun')
-                : mode === 'signup'
-                  ? t('auth.subSignup')
-                  : t('auth.subSignin')}
-          </div>
-
-          {err && <div className="auth-error">{err}</div>}
-          {info && <div className="auth-info">{info}</div>}
-
-          {resetStep ? (
-            /* #52 — the recovery screen. Same shape as the signup code step
-               above, because it is the same act: prove the mailbox. The hint
-               names BOTH halves of what the email can contain, so whichever
-               the project's template sends, the user is told what to do with
-               it rather than left looking for the other one. */
-            <>
-              <div className="auth-otp-to">{email}</div>
-              <form onSubmit={onResetVerify}>
-                <div className="input-group">
-                  <label className="input-label">{t('auth.resetCodeLabel')}</label>
-                  <input
-                    className="auth-otp-input"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    placeholder={'-'.repeat(OTP_MAX)}
-                    maxLength={OTP_MAX}
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, OTP_MAX))}
-                  />
-                </div>
-                <button type="submit" className="btn auth-submit" disabled={loading}>
-                  {loading ? '…' : t('auth.resetCodeSubmit')}
-                </button>
-              </form>
-              <div className="auth-otp-hint">{t('auth.resetHint')}</div>
-              <div className="auth-otp-actions">
-                <button type="button" onClick={onResetRequest} disabled={loading || resendIn > 0}>
-                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${fmtSecs(resendIn)}` : t('auth.otpResend')}
-                </button>
-                <button
-                  type="button"
-                  className="auth-otp-back"
-                  onClick={() => { setResetStep(false); setOtpCode(''); setErr(''); setInfo(''); }}
-                >
-                  {t('auth.resetBack')}
-                </button>
-              </div>
-            </>
-          ) : otpStep ? (
-            <>
-              <div className="auth-otp-to">{email}</div>
-              <form onSubmit={onVerify}>
-                <div className="input-group">
-                  <label className="input-label">{t('auth.otpLabel')}</label>
-                  <input
-                    className="auth-otp-input"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    /* Not bullets. A run of "•" reads as an already-filled
-                       masked field, so an empty input looks complete. */
-                    placeholder={'-'.repeat(OTP_MAX)}
-                    maxLength={OTP_MAX}
-                    value={otpCode}
-                    /* Strip non-digits on the way in rather than validating on
-                       submit — pasting from a mail client often brings spaces
-                       or a stray newline along with the code. */
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, OTP_MAX))}
-                  />
-                </div>
-                {/* Deliberately NOT disabled on an incomplete code. `.btn` has
-                    no :disabled rule, so a blocked button renders as a slightly
-                    darker button that swallows taps with no explanation — which
-                    is exactly how this shipped and exactly how it was reported.
-                    Let the press land and say what is wrong instead. */}
-                <button type="submit" className="btn auth-submit" disabled={loading}>
-                  {loading ? '…' : t('auth.otpSubmit')}
-                </button>
-              </form>
-              <div className="auth-otp-hint">{t('auth.otpHint')}</div>
-              <div className="auth-otp-actions">
-                <button type="button" onClick={onResend} disabled={loading || resendIn > 0}>
-                  {resendIn > 0 ? `${t('auth.otpResendIn')} ${fmtSecs(resendIn)}` : t('auth.otpResend')}
-                </button>
-                <button
-                  type="button"
-                  className="auth-otp-back"
-                  onClick={() => { setOtpStep(false); setOtpCode(''); setErr(''); setInfo(''); }}
-                >
-                  {t('auth.otpBack')}
-                </button>
-              </div>
-            </>
-          ) : (
+    <SignInPage screen={screen} welcome returning={returning}>
+      <div className="si-ways">
+        {messages}
+        {nexusAvailable && (nexusStale ? (
           <>
-
-          {nexusAvailable && (
-            <>
-              {/* limecore#101: back from NCC, "Continue with Nexus" is offered again. */}
-              <button type="button" className="auth-nexus" disabled={loading}
-                onClick={nexusStale ? () => { setNexusStale(false); openNexus(); } : onNexus}>
-                <span className="auth-nexus-glyph">◈</span>
-                {t(nexusStale ? 'auth.nexusOpen' : 'auth.nexus')}
-              </button>
-              <div className="auth-nexus-note" role={nexusStale ? 'status' : undefined}>
-                {t(nexusStale ? 'auth.nexusStale' : 'auth.nexusNote')}
-              </div>
-            </>
-          )}
-
-          <button type="button" className="auth-google" onClick={onGoogle} disabled={loading}>
-            <GoogleIcon />
-            {t('auth.google')}
-          </button>
-
-          {/* ACT-4 — collapsed by default; the form and the sign-in/sign-up
-              toggle only mount once the user asks for email. Keeping the toggle
-              inside this branch matters: with the form hidden it would be
-              switching a mode nothing on screen reflects. */}
-          {!showEmail ? (
-            <button
-              type="button"
-              className="auth-email-toggle"
-              onClick={() => setShowEmail(true)}
-              disabled={loading}
-            >
-              {mode === 'signup' ? t('auth.useEmailSignup') : t('auth.useEmail')}
-            </button>
-          ) : (
-          <>
-          <div className="auth-divider">{t('auth.or')}</div>
-
-          <form onSubmit={onSubmit}>
-            <div className="input-group">
-              <label className="input-label">{t('auth.emailLabel')}</label>
-              <input
-                type="text"
-                inputMode="email"
-                autoCapitalize="none"
-                autoCorrect="off"
-                value={email}
-                onChange={(e) => setEmail(e.target.value.trim())}
-                required
-              />
-            </div>
-            <div className="input-group">
-              <label className="input-label">{t('auth.passwordLabel')}</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                minLength={mode === 'signup' ? PASSWORD_MIN_LENGTH : undefined}
-                aria-describedby={mode === 'signup' ? 'auth-pw-rules' : undefined}
-                required
-              />
-              {mode === 'signup' && (
-                <PasswordChecklist id="auth-pw-rules" password={password} flagMissing={pwFlag} />
-              )}
-            </div>
-            <button type="submit" className="btn auth-submit" disabled={loading}>
-              {loading ? '…' : (mode === 'signup' ? t('auth.submitSignup') : t('auth.submitSignin'))}
-            </button>
-          </form>
-
-          {/* #52 — only in sign-in mode: there is no password to recover for an
-              account that does not exist yet, and on the signup screen this
-              would read as an instruction to someone who has never set one. */}
-          {mode === 'signin' && (
-            <div className="auth-forgot">
-              <button type="button" onClick={onResetRequest} disabled={loading}>
-                {t('auth.forgot')}
-              </button>
-            </div>
-          )}
-
-          <div className="auth-toggle">
-            {mode === 'signup' ? (
-              <>{t('auth.haveAccount')} <button onClick={() => { setMode('signin'); setErr(''); setInfo(''); }}>{t('auth.linkSignin')}</button></>
-            ) : (
-              <>{t('auth.newHere')} <button onClick={() => { setMode('signup'); setErr(''); setInfo(''); }}>{t('auth.linkSignup')}</button></>
-            )}
-          </div>
+            <Msg kind="info">{t('auth.nexusStale')}</Msg>
+            <Way kind="nexus" label={t('auth.nexusOpen')} onClick={() => void openNexus()} disabled={waiting} />
           </>
-          )}
-          </>
-          )}
-        </div>
-
-        {/* v1.1 auth UX — Continue as guest. Lets users skip auth and run
-            StudyDesk fully locally. Cloud sync (Supabase realtime + outbox)
-            is already gated on `session`, so a guest-mode user gets the full
-            local feature set with sync turned off. */}
-        <div className="auth-guest">
-          <button
-            type="button"
-            onClick={() => {
-              setGuestMode(true);
-              window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
-            }}
-            disabled={loading}
-          >
-            {t('auth.guest')}
-          </button>
-          <div className="auth-guest-note">
-            {t('auth.guestNote')}
-          </div>
-          {/* GDPR Art. 8 — consent for an information society service is only
-              valid from 16 (13 in some member states). We cannot verify ages and
-              are not expected to, but a study app aimed at students should say
-              the limit rather than stay silent, and should point at the option
-              that needs no account. */}
-          <div className="auth-legal-note">
-            {t('auth.ageNote')}{' '}
-            <a
-              href="https://limecore.dev/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t('auth.privacyLink')}
-            </a>
-          </div>
-        </div>
+        ) : (
+          <Way kind="nexus" label={t('auth.nexus')} onClick={onNexus} busy={busy === 'nexus'} disabled={waiting} />
+        ))}
+        <Way kind="google" quiet={nexusAvailable} label={t(busy === 'google' ? 'si.googleOpening' : 'auth.google')} onClick={onGoogle} busy={busy === 'google'} disabled={waiting} />
+        <Way kind="email" label={t('si.email')} onClick={() => go(returning ? 'signin' : 'create')} disabled={waiting} />
       </div>
-    </>
+      <GuestRow label={t('auth.guest')} line={t('si.guestLine')} onClick={onGuest} disabled={waiting} />
+      <AgeNote />
+    </SignInPage>
   );
 }
