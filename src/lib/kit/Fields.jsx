@@ -30,8 +30,9 @@ export function Field({ label, helper, error, children, labelAs, hideLabel }) {
   );
 }
 
-export function TextField({ label, helper, error, value, onChange, onBlur, multiline, ...rest }) {
-  const Tag = multiline ? 'textarea' : 'input';
+/** `as`: a drop-in for `<input>`, such as lib/NumberInput.jsx. */
+export function TextField({ label, helper, error, value, onChange, onBlur, multiline, as, ...rest }) {
+  const Tag = as || (multiline ? 'textarea' : 'input');
   return (
     <Field label={label} helper={helper} error={error}>
       <Tag className="kit-input" type={multiline ? undefined : rest.type || 'text'} value={value ?? ''}

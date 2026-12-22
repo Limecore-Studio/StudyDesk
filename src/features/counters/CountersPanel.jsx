@@ -18,6 +18,8 @@ import { getCounters, subscribeCounters, saveCounter, removeCounter, bump, refre
 import '../../styles/counters.css';
 import { fmtNumTrim } from '../../lib/units.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseDecimal } from '../../lib/numberText.js';
 
 const UNIT_PRESETS = ['pages', 'chapters', 'hours'];
 const fmt = (n) => fmtNumTrim(n, 2);
@@ -35,7 +37,7 @@ function CounterForm({ initial, courses, onDone }) {
   const [subjectId, setSubjectId] = useState(initial?.subjectId || '');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const targetNum = Number(String(target).replace(',', '.'));
+  const targetNum = parseDecimal(target);
   const valid = name.trim() && unit.trim() && (!target.trim() || (targetNum > 0 && targetNum <= 100000));
   const save = async () => {
     if (!valid) return;
@@ -74,7 +76,7 @@ function CounterForm({ initial, courses, onDone }) {
       </div>
     </div>
     <div className="ctr-form-row ctr-form-row--split">
-      <input type="text" inputMode="decimal" placeholder={t('ctr.targetPh')} aria-label={t('ctr.target')}
+      <NumberInput min="0" placeholder={t('ctr.targetPh')} aria-label={t('ctr.target')}
         value={target} onChange={(e) => setTarget(e.target.value)}/>
       {courses.length > 0 && <PickerField label={t('ctr.course')} value={subjectId} hideLabel
         options={[{value:'',label:t('ctr.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}

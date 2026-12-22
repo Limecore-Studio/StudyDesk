@@ -6,6 +6,8 @@ import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseWhole } from '../../lib/numberText.js';
 
 // `datetime-local` reads and writes LOCAL wall-clock time with no zone, so it
 // must never be fed or read through toISOString(). NCC 1.10.1 shipped exactly
@@ -76,7 +78,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   // problem rather than swallowing the tap.
   // `startNext` (StudyDesk#273): save, then open the next block's start sheet.
   function submit(startNext = false) {
-    const d = parseInt(duration, 10);
+    const d = parseWhole(duration);
     if (!Number.isFinite(d) || d < 1 || d > 1440) { setInvalid('duration'); return; }
     let startedAt = pending.startedAt;
     if (editableWhen) {
@@ -124,8 +126,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
         <div className="modal-grid">
           <div className="input-group">
             <div className="input-label">{t('ss.fDuration')}</div>
-            <input
-              type="number"
+            <NumberInput
+              inputMode="numeric"
               min="1"
               max="1440"
               value={duration}

@@ -12,6 +12,8 @@ import { TextField, ChipGroup, Segmented } from '../../lib/kit/Fields.jsx';
 import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
 import { useKitForm } from '../../lib/kit/hooks.js';
 import WeightBlocks from '../../lib/WeightBlocks.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseDecimal } from '../../lib/numberText.js';
 import {
   WEIGHT_MODES, DEFAULT_POINTS_TOTAL, preferredWeightMode, setPreferredWeightMode,
   toFactor, fromFactor, draftShare,
@@ -32,7 +34,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
   const validate = useCallback((v) => {
     const e = {};
     if (!v.subjectId) e.subjectId = t('gv2.pickCourse');
-    const g = parseFloat(v.grade);
+    const g = parseDecimal(v.grade);
     if (v.grade === '' || Number.isNaN(g)) e.grade = t('gv2.gradeNeeded');
     else if (g < scale.min || g > scale.max) e.grade = t('gv2.gradeRange', { min: scale.min, max: scale.max });
     if (toFactor(wMode, v.weight, v.pointsTotal) === null) e.weight = t('gv2.weightNeeded');
@@ -82,7 +84,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
     if (!form.submit(ORDER)) return false;
     onSave({
       subjectId: v.subjectId,
-      grade: parseFloat(v.grade),
+      grade: parseDecimal(v.grade),
       weight: factor === null ? 1 : factor,
       kind: v.kind || null,
       date: v.date || null,
@@ -107,12 +109,12 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
       {/* v1.19 (#178): a scale with named steps is entered by its names. The
           number field stays, for a value the steps do not name. */}
       {scale.steps && (
-        <ChipGroup label={gradeLabel} value={v.grade === '' ? null : Number(v.grade)}
+        <ChipGroup label={gradeLabel} value={v.grade === '' ? null : parseDecimal(v.grade)}
           options={scale.steps.map((s) => ({ value: s.value, label: s.label }))}
           onChange={(x) => set('grade', String(x))} />
       )}
       <TextField label={scale.steps ? t('gv2.orPoints') : gradeLabel}
-        type="number" inputMode="decimal" step="0.01" min={scale.min} max={scale.max} placeholder={placeholder}
+        as={NumberInput} step="0.01" min={scale.min} max={scale.max} placeholder={placeholder}
         value={v.grade} onChange={(x) => set('grade', x)} onBlur={() => blur('grade')} error={errors.grade} />
       {kindIds.length > 0 && (
         <ChipGroup label={t('sys.fKind')} value={v.kind}
@@ -123,12 +125,12 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
       )}
       <Segmented label={t('gv.fWeight')} value={wMode} onChange={switchMode}
         options={WEIGHT_MODES.map((m) => ({ value: m, label: t(`gv.wMode_${m}`) }))} />
-      <TextField label={t(`gv.wMode_${wMode}`)} type="number" inputMode="decimal" step="0.05" min="0"
+      <TextField label={t(`gv.wMode_${wMode}`)} as={NumberInput} step="0.05" min="0"
         placeholder={t(`gv.phWeight_${wMode}`)} value={v.weight}
         onChange={(x) => set('weight', x)} onBlur={() => blur('weight')} error={errors.weight}
         helper={factor === 0 ? t('gv2.weightZero') : share === null ? t('gv.wShareUnknown') : t('gv.wShare', { pct: Math.round(share * 100) })} />
       {wMode === 'points' && (
-        <TextField label={t('gv.wPointsTotal')} type="number" inputMode="numeric" step="1" min="1"
+        <TextField label={t('gv.wPointsTotal')} as={NumberInput} inputMode="numeric" step="1" min="1"
           value={v.pointsTotal} onChange={(x) => set('pointsTotal', x)} />
       )}
       {/* The same rail as the grade rows, live: the weight being typed is the

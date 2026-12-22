@@ -10,6 +10,8 @@ import { ListRow } from '../../lib/kit/Menu.jsx';
 import { SectionHeader } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseWhole } from '../../lib/numberText.js';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -204,7 +206,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
   const [focus, setFocus] = useState(session.focusRating ?? null);
 
   function submit() {
-    const d = parseInt(duration, 10);
+    const d = parseWhole(duration);
     if (isNaN(d) || d < 1) return;
     onSave({
       subjectId: subjectId || null,
@@ -225,7 +227,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fDuration')}</div>
-          <input type="number" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
+          <NumberInput inputMode="numeric" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fNotes')}</div>

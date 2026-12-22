@@ -59,6 +59,8 @@ import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 import { Menu } from '../../lib/kit/Menu.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseWhole } from '../../lib/numberText.js';
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -992,7 +994,7 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
   const occurrences = horizon ? occurrenceDates(date, repeatWeeks, horizon).length : 1;
 
   const submit = () => {
-    const dur = parseInt(duration, 10);
+    const dur = parseWhole(duration);
     if (!Number.isFinite(dur) || dur < 1) return;
     const m = /^(\d{1,2}):(\d{2})$/.exec(start.trim());
     if (!m) return;
@@ -1043,7 +1045,7 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
           </div>
           <div className="input-group">
             <div className="input-label">{t('cal.planDuration')}</div>
-            <input type="number" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
+            <NumberInput inputMode="numeric" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
           </div>
         </div>
         {/* v1.14 Item 7a (#51) — "planned study sessions can't repeat, only the

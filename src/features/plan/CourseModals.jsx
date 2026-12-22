@@ -19,6 +19,8 @@ import { haptic } from '../../lib/haptic.js';
 import { FormSheet } from '../../lib/kit/Overlay.jsx';
 import { Field, TextField } from '../../lib/kit/Fields.jsx';
 import { useKitForm } from '../../lib/kit/hooks.js';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseDecimal } from '../../lib/numberText.js';
 import { useShellTier } from '../../lib/useShell.js';
 import '../../i18n/planFormStrings.js';
 
@@ -41,7 +43,7 @@ export function EditCourseModal({ course, courses, onSave, onDelete, onClose }) 
   const { values: v, set, blur, errors } = form;
   const submit = () => {
     if (!form.submit(['name'])) return false;
-    const cr = parseFloat(v.credits);
+    const cr = parseDecimal(v.credits);
     onSave(v.name.trim(), v.color, isNaN(cr)||cr<0?1:cr, v.semester.trim()||null, v.schoolYear.trim()||null);
     return true;
   };
@@ -58,7 +60,7 @@ export function EditCourseModal({ course, courses, onSave, onDelete, onClose }) 
       deleteConfirm={{ title: t('course.delete'), message: t('course.deleteConfirm'), confirmLabel: t('course.yesDelete') }}>
       <TextField label={t('course.name')} placeholder={t('course.namePlaceholder')} value={v.name} dir="auto"
         onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
-      <TextField label={t('course.credits')} type="number" inputMode="decimal" step="0.5" min="0"
+      <TextField label={t('course.credits')} as={NumberInput} step="0.5" min="0"
         value={v.credits} onChange={(x) => set('credits', x)} />
       <TextField label={t('course.period')} placeholder={t('course.periodPlaceholder')} list="period-options" dir="auto"
         value={v.semester} onChange={(x) => set('semester', x)} />
