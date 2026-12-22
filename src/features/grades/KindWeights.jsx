@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gradeByKind, cleanKind, cleanKindWeights, countedGrades } from '../../lib/courseAverage.js';
+import { draftFrom } from './kindDraft.js';
 import '../../i18n/systemsStrings.js'; // sys.*
 
 export default function KindWeights({ course, grades, kindIds, onSave }) {
@@ -13,7 +14,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
   const weights = cleanKindWeights(course.kindWeights);
   const [draft, setDraft] = useState(null); // { kind: string } while editing
 
-  const edit = () => setDraft(Object.fromEntries(kindIds.map((k) => [k, weights?.[k] != null ? String(weights[k]) : ''])));
+  const edit = () => setDraft(draftFrom(weights, kindIds));
   const save = () => {
     // A blank field is not listed; a typed 0 is, and means "never counts" (StudyDesk#430).
     onSave(cleanKindWeights(Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== ''))));
@@ -25,7 +26,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
       <div className="gv2-kw" role="group" aria-label={t('sys.wkTitle')}>
         <div className="gv2-ghead-label">{t('sys.wkTitle')}</div>
         <p className="gv2-kw-note">{t('sys.wkBody')}</p>
-        {kindIds.map((k) => (
+        {Object.keys(draft).map((k) => (
           <label key={k} className="gv2-kw-row">
             <span>{t(`sys.kind.${k}`)}</span>
             <input type="number" inputMode="decimal" min="0" step="1" value={draft[k]}

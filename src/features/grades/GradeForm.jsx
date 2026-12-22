@@ -14,7 +14,7 @@ import { useKitForm } from '../../lib/kit/hooks.js';
 import WeightBlocks from '../../lib/WeightBlocks.jsx';
 import {
   WEIGHT_MODES, DEFAULT_POINTS_TOTAL, preferredWeightMode, setPreferredWeightMode,
-  toFactor, fromFactor, shareOfCourse,
+  toFactor, fromFactor, draftShare,
 } from '../../lib/gradeWeight.js';
 import { toLocalISO } from '../../lib/dates.js';
 import '../../i18n/gradesStrings.js';
@@ -63,7 +63,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
 
   const factor = toFactor(wMode, v.weight, v.pointsTotal);
   const siblings = allGrades.filter((g) => g.subjectId === v.subjectId && g.id !== initial.id);
-  const share = factor === null ? null : shareOfCourse(factor, [...siblings.map((g) => g.weight), factor]);
+  const share = draftShare(factor, siblings, v.kind || null, everyCourse.find((c) => c.id === v.subjectId)?.kindWeights);
 
   const courseOptions = [
     ...subjects.map((s) => ({ value: s.id, label: s.name })),
