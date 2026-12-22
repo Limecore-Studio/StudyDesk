@@ -27,7 +27,7 @@ import {
   loadFeeds, addFeed, removeFeed, updateFeed, refreshFeed,
   describeFeedUrl, isDue, mergeFeedItems,
 } from '../../lib/calendarFeed.js';
-import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent, applyFeedChanges } from '../../lib/feedImport.js';
+import { courseForItem, sourceCourses, toAssignments, rekeyPlan, allIdsForEvent, applyFeedChanges, rowsToMove } from '../../lib/feedImport.js';
 import { readJson, writeJson } from '../../lib/localStore.js';
 import * as outbox from '../../lib/outbox.js';
 import { assignmentAttachmentOps } from '../../lib/childDeletes.js';
@@ -224,16 +224,15 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     const next = { ...feed, courseMap };
     setFeeds(loadFeeds());
     setMapping(null);
-    const rows = await toAssignments(loadItems()[feed.id] || [], resolverFor(next), scopeFor(feed));
-    let moved = 0;
-    for (const { uid: _uid, ...row } of rows) {
-      const cur = stateRef.current.assignments.find((a) => a.id === row.id);
-      if (!cur || (cur.courseId || null) === (row.courseId || null)) continue;
+    const items = loadItems()[feed.id] || [];
+    const rows = await toAssignments(items, resolverFor(next), scopeFor(feed));
+    const live = (id) => !!stateRef.current.courses?.[id] && !stateRef.current.courses[id].deletedAt;
+    const moved = rowsToMove(rows, items, courseMap, stateRef.current.assignments, live);
+    for (const row of moved) {
       dispatch({ type: 'UPSERT_ASSIGNMENT', row });
-      if (session) outbox.enqueue('upsert_assignment', withDone(row));
-      moved++;
+      if (session) outbox.enqueue('upsert_assignment', row);
     }
-    showFlash(t('feed.mapSaved', { n: moved }));
+    showFlash(t('feed.mapSaved', { n: moved.length }));
   };
 
   const onRemove = async (feed) => {

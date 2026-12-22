@@ -768,6 +768,7 @@
       "partNotLoaded": "Sebagian aplikasi tidak termuat, jadi perubahan mungkin tidak tersinkron. Muat ulang untuk memperbaikinya.",
       "courseUpdated": "Mata pelajaran diperbarui",
       "courseDeleted": "Mata pelajaran dihapus",
+      "courseKept": "{{course}} tidak dihapus: masih ada tugas dari kalender Anda di dalamnya. Hapus lagi untuk menghapus tugas itu juga.",
       "assignmentAdded": "Tugas ditambahkan",
       "examAdded": "Ujian ditambahkan",
       "logged": "{{n}} mnt tercatat",
