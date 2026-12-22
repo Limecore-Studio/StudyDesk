@@ -762,11 +762,21 @@ export async function uploadAttachment({ assignmentId, file }) {
   };
   const { error } = await supabase.from('assignment_attachments').insert(row);
   if (error) {
-    // The object is already in the bucket. Leaving it there would be a file
-    // the user is billed for, can never see and can never delete, so the
-    // upload is rolled back before the error is surfaced.
-    try { await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]); } catch { /* best effort */ }
-    throw error;
+    // StudyDesk#491: an error is not proof the row was not saved (the answer
+    // may have been lost), so ask. `null` = the server could not be asked.
+    let saved = null;
+    try {
+      const found = await supabase.from('assignment_attachments').select('id').eq('id', id).limit(1);
+      if (!found.error) saved = found.data.length > 0;
+    } catch { /* cannot be asked */ }
+    if (saved !== true) {
+      // Not saved: the upload is rolled back, or the file is one the user can
+      // never see or delete. Not known: keep it, or a saved row loses its file.
+      if (saved === false) {
+        try { await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]); } catch { /* best effort */ }
+      }
+      throw error;
+    }
   }
   return {
     id,
