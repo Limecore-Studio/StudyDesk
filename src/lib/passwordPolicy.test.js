@@ -79,3 +79,16 @@ describe('password strings (loaded on demand)', () => {
     }
   });
 });
+
+describe('sign-in strings (loaded on demand, limecore#147)', () => {
+  const all = JSON.parse(readFileSync(new URL('../i18n/signinStrings.json', import.meta.url), 'utf8'));
+  const holes = (text) => (text.match(/\{\{\w+\}\}/g) ?? []).sort();
+  it('every app language has every key, with the same placeholders', () => {
+    const keys = Object.keys(all.en).sort();
+    expect(Object.keys(all).sort()).toEqual(['ar', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'pt', 'zh']);
+    for (const [lng, strings] of Object.entries(all)) {
+      expect([lng, Object.keys(strings).sort()]).toEqual([lng, keys]);
+      for (const k of keys) expect([lng, k, holes(strings[k])]).toEqual([lng, k, holes(all.en[k])]);
+    }
+  });
+});

@@ -45,6 +45,8 @@ en.an2 = JSON.parse(readFileSync(join(SRC, 'i18n/trendsStrings.json'), 'utf8')).
 en.sv3 = JSON.parse(readFileSync(join(SRC, 'i18n/settingsPageStrings.json'), 'utf8')).en;
 // StudyDesk#381 — the pf.* form strings (i18n/planFormStrings.js).
 en.pf = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8')).en;
+// limecore#147 — and the si.* strings of the sign-in screens (i18n/signinStrings.js).
+en.si = JSON.parse(readFileSync(join(SRC, 'i18n/signinStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
