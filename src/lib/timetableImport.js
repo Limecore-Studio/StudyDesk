@@ -58,23 +58,26 @@ function parseRrule(rule) {
 
 const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Whether a weekly rule has an occurrence between `from` and `to` (either may
- *  be null), honouring INTERVAL, BYDAY, COUNT and UNTIL (StudyDesk#435). */
-function ruleOccurs(startIso, days, rule, from, to) {
+/** A weekly rule's dates between `from` and `to` (either may be null), oldest
+ *  first and at most a year of them, honouring INTERVAL, BYDAY, COUNT and
+ *  UNTIL (StudyDesk#435). */
+function ruleDates(startIso, days, rule, from, to) {
   const start = parseLocalDate(startIso);
   const monday = new Date(start.getFullYear(), start.getMonth(), start.getDate() - ((start.getDay() + 6) % 7));
   const ordered = [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const out = [];
   let seen = 0;
   for (let week = 0; week < 1040; week += rule.interval) {
     for (const day of ordered) {
       const iso = isoOf(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + week * 7 + ((day + 6) % 7)));
       if (iso < startIso) continue;
-      if ((rule.until && iso > rule.until) || (rule.count && seen >= rule.count) || (to && iso > to)) return false;
+      if ((rule.until && iso > rule.until) || (rule.count && seen >= rule.count) || (to && iso > to)) return out;
       seen++;
-      if (!from || iso >= from) return true;
+      if (!from || iso >= from) out.push({ iso, weekday: day });
+      if (out.length >= 52 * ordered.length) return out;
     }
   }
-  return false;
+  return out;
 }
 
 const sortKey = (l) => ((l.weekday + 6) % 7) * 10000 + Number(l.startsAt.slice(0, 2)) * 60 + Number(l.startsAt.slice(3, 5));
@@ -126,6 +129,14 @@ function usualRoom(ordered) {
     return `${d[d.length - 2] ?? '0000-00-00'} ${d[d.length - 1]}`;
   };
   return [...uses].reduce((best, next) => (rank(next[1]) >= rank(best[1]) ? next : best))[0];
+}
+
+/** Whether two of a slot's rooms are used at once: on more than half of the
+ *  rarer room's dates. One week that lists both is not (#468). */
+function usedAtOnce(dateSets) {
+  return dateSets.some((a, i) => dateSets.slice(i + 1).some((b) => (
+    [...a].filter((d) => b.has(d)).length > Math.min(a.size, b.size) / 2
+  )));
 }
 
 /**
@@ -217,15 +228,35 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   const parityOf = (iso) => (reference ? weekParityOf(iso, reference, weekStart) : null) ?? 1;
 
   let hasRules = false; // a weekly rule that applies in this term
+  const ruleSlots = new Map(); // weekday|times|title|parity -> its rooms
   for (const { base, rule, iso } of rules) {
     const days = rule.days.length ? rule.days : [weekdayOf(iso)];
-    if (!ruleOccurs(iso, days, rule, windowFrom, termEnd)) { stats.outside++; continue; }
+    const dates = ruleDates(iso, days, rule, windowFrom, termEnd);
+    if (!dates.length) { stats.outside++; continue; }
     hasRules = true;
     const weekParity = rule.interval === 2 ? parityOf(iso) : null;
+    const { room, ...what } = base;
     for (const weekday of days) {
-      const key = [weekday, base.startsAt, base.endsAt, base.title, base.room, weekParity ?? 0].join('|');
-      if (!lessons.has(key)) lessons.set(key, { key, ...base, weekday, weekParity, count: 0 });
-      lessons.get(key).count++;
+      const k = [weekday, what.startsAt, what.endsAt, what.title, weekParity ?? 0].join('|');
+      if (!ruleSlots.has(k)) ruleSlots.set(k, { ...what, weekday, weekParity, count: 0, rooms: new Map(), uses: [] });
+      const slot = ruleSlots.get(k);
+      slot.count++;
+      if (!slot.rooms.has(room)) slot.rooms.set(room, new Set());
+      for (const d of dates) {
+        if (d.weekday !== weekday) continue;
+        slot.rooms.get(room).add(d.iso);
+        slot.uses.push({ room, iso: d.iso });
+      }
+    }
+  }
+  // A room changed with "this and following events" arrives as two rules in
+  // one slot, one after the other: that is one lesson, in its room now (#483).
+  for (const { rooms, uses, ...slot } of ruleSlots.values()) {
+    const apart = !uses.length || usedAtOnce([...rooms.values()]);
+    const chosen = apart ? [...rooms.keys()] : [usualRoom(uses.sort((a, b) => a.iso.localeCompare(b.iso)))];
+    for (const room of chosen) {
+      const key = [slot.weekday, slot.startsAt, slot.endsAt, slot.title, room, slot.weekParity ?? 0].join('|');
+      lessons.set(key, { key, room, ...slot });
     }
   }
 
@@ -251,11 +282,7 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
   for (const list of slots.values()) {
     const rooms = new Map();
     for (const x of list) { if (!rooms.has(x.room)) rooms.set(x.room, []); rooms.get(x.room).push(x); }
-    // One week that lists both rooms is not two lessons (#468).
-    const dates = [...rooms.values()].map((xs) => new Set(xs.map((x) => x.iso)));
-    const atOnce = dates.some((a, i) => dates.slice(i + 1).some((b) => (
-      [...a].filter((d) => b.has(d)).length > Math.min(a.size, b.size) / 2
-    )));
+    const atOnce = usedAtOnce([...rooms.values()].map((xs) => new Set(xs.map((x) => x.iso))));
     // Rooms that take turns by week (odd in one, even in the other) stay two
     // alternating lessons.
     const sides = [...rooms.values()].map((xs) => new Set(xs.map((x) => weekNo(x.iso, weekStart))));
