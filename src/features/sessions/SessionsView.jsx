@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as outbox from '../../lib/outbox.js';
 import { holdDelete } from '../../lib/heldDelete.js';
@@ -12,6 +12,7 @@ import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
+import { firstDays, PAGE_SIZE } from './pageDays.js';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -98,6 +99,21 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
 
   const [editing, setEditing] = useState(null);
 
+  // StudyDesk#524: years of sessions are drawn a page at a time; the next one
+  // comes when the end of the list is near.
+  const [limit, setLimit] = useState(() => (typeof IntersectionObserver === 'undefined' ? Infinity : PAGE_SIZE));
+  const shown = firstDays(grouped, limit);
+  const hasMore = shown.length < grouped.length;
+  const more = useRef(null);
+  useEffect(() => {
+    if (!hasMore) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setLimit((n) => n + PAGE_SIZE);
+    }, { rootMargin: '600px' });
+    io.observe(more.current);
+    return () => io.disconnect();
+  }, [hasMore, limit]);
+
   // StudyDesk#267: deleted here at once, pushed after the undo window.
   function delSession(id) {
     const row = (state.studySessions || []).find((s) => s.id === id);
@@ -132,7 +148,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           </div>
         )}
 
-        {grouped.map(([dateKey, list]) => {
+        {shown.map(([dateKey, list]) => {
           const dayTotal = list.reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
           return (
             <div key={dateKey} className="sv-day">
@@ -179,6 +195,8 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
             </div>
           );
         })}
+
+        {hasMore && <div ref={more} aria-hidden="true" style={{ height: 1 }} />}
 
         {editing && (
           <SessionEditModal

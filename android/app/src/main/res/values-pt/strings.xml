@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Adicionar uma tarefa</string>
     <string name="shortcut_today_short">Hoje</string>
     <string name="shortcut_today_long">Abrir A seguir</string>
+    <string name="widget_next_up_label">A seguir</string>
+    <string name="widget_upcoming_label">Em breve</string>
+    <string name="widget_nothing_due">Nada para entregar. Aproveite.</string>
+    <string name="widget_next_up_description">A próxima coisa para estudar.</string>
+    <string name="widget_upcoming_description">Tarefas e provas, em ordem.</string>
 </resources>

@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Aufgabe hinzufügen</string>
     <string name="shortcut_today_short">Heute</string>
     <string name="shortcut_today_long">Als Nächstes öffnen</string>
+    <string name="widget_next_up_label">Als Nächstes</string>
+    <string name="widget_upcoming_label">Anstehend</string>
+    <string name="widget_nothing_due">Nichts fällig. Genieß es.</string>
+    <string name="widget_next_up_description">Was als Nächstes zu lernen ist.</string>
+    <string name="widget_upcoming_description">Aufgaben und Prüfungen, der Reihe nach.</string>
 </resources>

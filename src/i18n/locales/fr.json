@@ -21,7 +21,7 @@
   },
   "app": {
     "name": "StudyDesk",
-    "tagline": "Planifie tes études. Garde une longueur d’avance."
+    "tagline": "Planifiez vos études. Gardez une longueur d’avance."
   },
   "common": {
     "save": "Enregistrer",
@@ -84,12 +84,12 @@
     "gpaCustom": "Moy."
   },
   "nextup": {
-    "newPeriodTitle": "Nouvelle période ? Commence par ajouter tes cours",
-    "newPeriodSub": "Ajoute les cours de cette période et leurs échéances, et StudyDesk affichera quoi faire ensuite. Les périodes passées restent dans ton historique.",
+    "newPeriodTitle": "Nouvelle période ? Commencez par ajouter vos cours",
+    "newPeriodSub": "Ajoutez les cours de cette période et leurs échéances, et StudyDesk affichera quoi faire ensuite. Les périodes passées restent dans votre historique.",
     "addCourse": "Ajouter un cours",
     "goToPlan": "Aller au plan →",
-    "addDeadlineTitle": "Ajoute une échéance pour débloquer ton plan d’étude",
-    "addDeadlineSub": "À suivre fait remonter automatiquement tes tâches les plus urgentes. Ajoute un devoir ou un examen pour commencer."
+    "addDeadlineTitle": "Ajoutez une échéance pour débloquer votre plan d’étude",
+    "addDeadlineSub": "À suivre fait remonter automatiquement vos tâches les plus urgentes. Ajoutez un devoir ou un examen pour commencer."
   },
   "auth": {
     "nexus": "Continuer avec Nexus",
@@ -140,7 +140,7 @@
     "guestNote": "Vos cours, notes et sessions d’étude restent sur cet appareil. Connectez-vous pour les synchroniser avec Nexus Command Center sur tous vos appareils.",
     "profileLbl": "Profil",
     "displayName": "Nom affiché",
-    "displayNamePh": "Ton nom",
+    "displayNamePh": "Votre nom",
     "avatarStyle": "Avatar",
     "avatarInitials": "Initiales",
     "avatarGlyph": "Symbole",
@@ -149,12 +149,12 @@
     "avatarRemove": "Supprimer la photo",
     "avatarRemoved": "Photo supprimée",
     "avatarUploaded": "Photo mise à jour",
-    "avatarNote": "Les photos sont redimensionnées sur ton appareil avant l’envoi et les données de localisation sont supprimées. Toi seul vois ton avatar.",
-    "avatarBadType": "Utilise une image JPEG, PNG ou WebP.",
+    "avatarNote": "Les photos sont redimensionnées sur votre appareil avant l’envoi et les données de localisation sont supprimées. Vous seul voyez votre avatar.",
+    "avatarBadType": "Utilisez une image JPEG, PNG ou WebP.",
     "avatarBadImage": "Impossible de lire ce fichier comme une image.",
     "avatarTooLarge": "Image trop lourde même après redimensionnement.",
     "avatarQuota": "Limite de stockage atteinte.",
-    "avatarFailed": "Échec de l’envoi. Réessaie.",
+    "avatarFailed": "Échec de l’envoi. Réessayez.",
     "profileSaved": "Profil enregistré",
     "profileSaveFailed": "Impossible d’enregistrer le profil : {{msg}}",
     "signOutConfirm": "Se déconnecter de StudyDesk ? Vos données synchronisées restent dans le cloud et réapparaîtront à votre reconnexion.",
@@ -164,12 +164,12 @@
     "signedOutLocal": "Déconnecté · mode local",
     "signOutFailed": "Échec de la déconnexion : {{msg}}",
     "notSignedIn": "Non connecté",
-    "syncedSummary": "Synchronisé : {{subjects}} matières · {{grades}} notes · {{sessions}} sessions",
+    "syncedSummary": "Synchronisé : {{subjects}} cours · {{grades}} notes · {{sessions}} sessions",
     "pullFailed": "Échec de la récupération : {{msg}}",
     "queueDrained": "File vidée",
     "stillPending_one": "{{count}} élément encore en attente",
     "stillPending_other": "{{count}} éléments encore en attente",
-    "subjects": "Matières",
+    "subjects": "Cours",
     "gradesLbl": "Notes",
     "sessionsLbl": "Sessions",
     "connection": "Connexion",
@@ -189,7 +189,7 @@
     "pullLatest": "Récupérer maintenant",
     "retrying": "Nouvelle tentative…",
     "retryNow": "Réessayer",
-    "syncNote": "Les changements faits sur tes autres appareils apparaissent en quelques secondes. Ce que tu modifies hors ligne est enregistré ici et envoyé dès ton retour en ligne.",
+    "syncNote": "Les changements faits sur vos autres appareils apparaissent en quelques secondes. Ce que vous modifiez hors ligne est enregistré ici et envoyé dès votre retour en ligne.",
     "gradeScale": "Échelle de notes",
     "gradeNote": "IB : moyenne pondérée sur l’échelle 1–7. US : pourcentage par cours → points 4.0, puis pondéré par crédits. Stocké localement — ne se synchronise pas.",
     "techDetails": "Détails techniques",
@@ -234,7 +234,7 @@
     "support": "Soutien",
     "supportDev": "Soutenir le développement",
     "supportDevSub": "Un lien vers Ko-fi. Rien dans l’app n’en dépend.",
-    "kofiEmailPh": "toi@exemple.fr",
+    "kofiEmailPh": "vous@exemple.fr",
     "kofiEmailInvalid": "Cela ne ressemble pas à une adresse e-mail.",
     "changeEmail": "Changer d'e-mail",
     "changeEmailWhy": "Cela change l'e-mail avec lequel vous vous connectez à StudyDesk, NCC et LimeLog. Nous envoyons un lien à votre adresse actuelle et un autre à la nouvelle, et le changement prend effet une fois les deux ouverts.",
@@ -257,7 +257,7 @@
     "focusChipUnblocked": "Notifications autorisées — la puce de concentration apparaîtra.",
     "focusChipStillBlocked": "Toujours bloqué. Activez les notifications pour StudyDesk dans les paramètres Android.",
     "focusPinOnNote": "Android épingle l’écran. Maintiens Retour + Récents pour sortir.",
-    "focusPinOffNote": "Tu peux changer d’application librement pendant le bloc.",
+    "focusPinOffNote": "Vous pouvez changer d’application librement pendant le bloc.",
     "autoSave": "Enregistrer les sessions automatiquement",
     "autoSaveOnNote": "Une session de concentration terminée est enregistrée tout de suite. Modifier ajoute des notes et une note de concentration.",
     "autoSaveOffNote": "Une session de concentration terminée demande avant d'être enregistrée.",
@@ -393,21 +393,21 @@
     "reportNote": "Avec les notes entières, chaque matière affiche sa note de bulletin (p. ex. 2) avec la moyenne dont elle découle en dessous (notes entières ou points, selon l’ordre), et la moyenne générale porte sur les notes de bulletin. Une matière pile entre deux notes affiche les deux (1–2) : l'enseignant décide."
   },
   "sdob": {
-    "brand": "Arrête de choisir. Commence à réviser.",
-    "langTitle": "Choisis ta langue",
-    "langBody": "Tu peux changer cela à tout moment dans les paramètres.",
-    "welcomeTitle": "Sache quoi faire ensuite, à chaque fois que tu t'assois.",
-    "welcomeBody": "Dis à StudyDesk ce qui est dû. Il te dit quoi faire maintenant — sans coût de décision, sans anxiété.",
+    "brand": "Arrêtez de choisir. Commencez à réviser.",
+    "langTitle": "Choisissez votre langue",
+    "langBody": "Vous pouvez changer cela à tout moment dans les paramètres.",
+    "welcomeTitle": "Sachez quoi faire ensuite, à chaque fois que vous vous asseyez.",
+    "welcomeBody": "Dites à StudyDesk ce qui est dû. Il vous dit quoi faire maintenant — sans coût de décision, sans anxiété.",
     "getStarted": "Commencer",
-    "courseTitle": "Ajoute ton premier cours",
-    "courseBody": "Qu'étudies-tu en ce moment ? Tu pourras en ajouter d'autres plus tard.",
+    "courseTitle": "Ajoutez votre premier cours",
+    "courseBody": "Qu’étudiez-vous en ce moment ? Vous pourrez en ajouter d’autres plus tard.",
     "courseNameLabel": "Nom du cours",
     "coursePlaceholder": "ex. Analyse II, Histoire, Biologie…",
-    "colorLabel": "Choisis une couleur",
+    "colorLabel": "Choisissez une couleur",
     "continue": "Continuer",
     "skip": "Passer pour l'instant",
     "notifTitle": "Rappels quotidiens",
-    "notifBody": "StudyDesk peut te rappeler chaque matin ta priorité d'étude. Pas de bruit — juste un rappel utile.",
+    "notifBody": "StudyDesk peut vous rappeler chaque matin votre priorité d’étude. Pas de bruit — juste un rappel utile.",
     "enableReminders": "Activer les rappels",
     "maybeLater": "Plus tard"
   },
@@ -679,8 +679,8 @@
       "examToday": "examen aujourd'hui",
       "examTomorrow": "examen demain",
       "examInDays": "examen dans {{n}} jours",
-      "startStudyingNow": "Commence à réviser {{label}} ({{difficulty}}), {{when}}",
-      "startStudyingOn": "Commence à réviser {{label}} le {{date}} ({{difficulty}})"
+      "startStudyingNow": "Commencez à réviser {{label}} ({{difficulty}}), {{when}}",
+      "startStudyingOn": "Commencez à réviser {{label}} le {{date}} ({{difficulty}})"
     },
     "md": {
       "addAssignment": "Ajouter un devoir",
@@ -732,7 +732,7 @@
     },
     "flash": {
       "courseAdded": "Cours ajouté",
-      "partNotLoaded": "Une partie de l’application ne s’est pas chargée, les changements risquent de ne pas se synchroniser. Recharge pour corriger.",
+      "partNotLoaded": "Une partie de l’application ne s’est pas chargée, les changements risquent de ne pas se synchroniser. Rechargez pour corriger.",
       "courseUpdated": "Cours mis à jour",
       "courseDeleted": "Cours supprimé",
       "courseKept": "Rétabli avec les devoirs de votre calendrier : {{course}}. Ses examens et autres devoirs ont été supprimés.",
@@ -782,7 +782,7 @@
     "noPlanToday": "Rien de prévu aujourd'hui",
     "openPlan": "Ouvrir le planning",
     "noDate": "Sans date",
-    "upcomingOnlyDated": "Seules les tâches datées s'affichent ici. Tes tâches sans date sont dans le widget Next up."
+    "upcomingOnlyDated": "Seules les tâches datées s’affichent ici. Vos tâches sans date sont dans le widget Next up."
   },
   "cal": {
     "title": "Calendrier",
@@ -872,7 +872,8 @@
     "trends": "Tendances",
     "gradeTrend": "Évolution des notes",
     "gradeTrendSub": "Moyenne pondérée courante par cours",
-    "nGrades": "{{n}} notes",
+    "nGrades_one": "{{count}} note",
+    "nGrades_other": "{{count}} notes",
     "gradeWas": "note {{grade}}",
     "meanNow": "moyenne {{mean}}",
     "noGrades": "Aucune note enregistrée pour le moment.",
@@ -948,7 +949,8 @@
     "lesson": "Cours",
     "lessonSaved": "Cours enregistré",
     "lessonDeleted": "Cours supprimé",
-    "lessonsToday": "{{n}} cours",
+    "lessonsToday_one": "{{count}} cours",
+    "lessonsToday_other": "{{count}} cours",
     "addOn": "Ajouter un cours le {{day}}",
     "warnNoDates": "Cette période n'a pas de date de début, ses cours n'apparaîtront donc pas dans le calendrier. Ajoutez-en une ici ou à un niveau supérieur.",
     "sections": "Sections de l'emploi du temps",
@@ -1162,7 +1164,7 @@
     "repeatingNote_other": "{{count}} événements récurrents importés comme une seule date chacun",
     "mapCourses": "Cours",
     "mapTitle": "Associer les cours",
-    "mapHelp": "Chaque cours de ce calendrier peut aller vers l'un de tes cours StudyDesk. Les éléments d'un cours non associé restent où ils sont.",
+    "mapHelp": "Chaque cours de ce calendrier peut aller vers l’un de vos cours StudyDesk. Les éléments d’un cours non associé restent où ils sont.",
     "mapSource": "{{label}} ({{n}})",
     "notMapped": "Non associé",
     "mapSaved": "Cours enregistrés · {{n}} déplacés"
@@ -1244,7 +1246,7 @@
     "yesterday": "Hier",
     "earlier": "Plus tôt",
     "empty": "Rien de coché pour l'instant.",
-    "restored": "De retour dans ta liste",
+    "restored": "De retour dans votre liste",
     "untick": "Décocher : {{title}}",
     "kind": {
       "action": "Tâche",
@@ -1262,9 +1264,9 @@
     "notNow": "Pas maintenant"
   },
   "computer": {
-    "eyebrow": "Sur ton ordinateur",
-    "title": "Utilise StudyDesk sur ton ordinateur",
-    "body": "Tes cours, échéances et sessions se synchronisent avec l'application web et l'application Windows. Connecte-toi avec ce même compte.",
+    "eyebrow": "Sur votre ordinateur",
+    "title": "Utilisez StudyDesk sur votre ordinateur",
+    "body": "Vos cours, échéances et sessions se synchronisent avec l’application web et l’application Windows. Connectez-vous avec ce même compte.",
     "web": "Ouvrir l'application web",
     "windows": "Télécharger l'application Windows",
     "dismiss": "Compris"

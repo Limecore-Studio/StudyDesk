@@ -35,6 +35,8 @@ notePolicyBaseline()
 // Web only: a tab older than the current deploy reloads instead of failing to
 // load a view or language chunk (limecore#13).
 installStaleChunkReload()
+// Desktop only: the tray and the browser sign-in page speak the app's language.
+if (window.studydeskDesktop) void import('./lib/desktopLabels.js').then((m) => m.sendDesktopLabels(), () => {})
 
 // v1.17 (limecore#18): the active language is its own chunk now. Render once it
 // has loaded, so the first paint is not English for a frame.

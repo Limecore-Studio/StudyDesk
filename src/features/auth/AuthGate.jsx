@@ -12,7 +12,7 @@ import { translateAuthError, callbackErrorMessage } from '../../lib/authErrors.j
 import { withCaptcha } from '../../lib/captcha.js';
 import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
-import { beginRecovery, endRecovery, looksLikeRecovery } from '../../lib/passwordRecovery.js';
+import { beginRecovery, dismissLinkError, endRecovery, linkError, looksLikeRecovery } from '../../lib/passwordRecovery.js';
 import { focusProblem, isUnconfirmed, looksLikeEmail } from './signInForm.js';
 import { AgeNote, Field, GuestRow, Head, LinkBtn, Msg, SignInPage, Submit, Swap, Way, WithEmail } from './SignInUI.jsx';
 
@@ -74,7 +74,12 @@ export default function AuthGate() {
   // Both end on SetPasswordScreen, so neither is a dead end if the project's
   // email template carries only one of the two.
 
-  function clear() { setErr(''); setInfo(''); setBad({}); }
+  // StudyDesk#524 (web): an expired or used email link landed here without a
+  // word. Translated at render, so a language that loads late still applies.
+  const [deadLink, setDeadLink] = useState(linkError);
+  useEffect(() => dismissLinkError(), []);
+
+  function clear() { setErr(''); setInfo(''); setBad({}); setDeadLink(null); }
   function go(next) {
     clear();
     setPwFlag(false);
@@ -434,7 +439,8 @@ export default function AuthGate() {
   }
 
   const waiting = !!busy;
-  const messages = <>{err && <Msg kind="error">{err}</Msg>}{info && <Msg kind="info">{info}</Msg>}</>;
+  const shownErr = err || (deadLink ? callbackErrorMessage(deadLink, t) : '');
+  const messages = <>{shownErr && <Msg kind="error">{shownErr}</Msg>}{info && <Msg kind="info">{info}</Msg>}</>;
   const field = (name, set) => ({
     disabled: busy === 'form',
     error: typeof bad[name] === 'string' ? bad[name] : '',

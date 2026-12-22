@@ -65,7 +65,7 @@ describe('grade scale follows the account (v1.18.2)', () => {
     const apply = vi.fn();
     expect(await syncGradeScaleOnSignIn('u1', { mode: 'custom', custom: GERMAN }, apply)).toBe('backfilled');
     expect(apply).not.toHaveBeenCalled();
-    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN });
+    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN, system: null });
   });
 
   it('adopts the server scale on sign-in and does not echo it back', async () => {
@@ -87,7 +87,7 @@ describe('grade scale follows the account (v1.18.2)', () => {
     expect(server.upserts).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(2000);
     expect(server.upserts).toHaveLength(1);
-    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN });
+    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN, system: null });
     expect(localStorage.getItem('studydesk-grade-scale-dirty')).toBeNull();
   });
 
@@ -99,7 +99,7 @@ describe('grade scale follows the account (v1.18.2)', () => {
     const apply = vi.fn();
     expect(await syncGradeScaleOnSignIn('u1', { mode: 'custom', custom: GERMAN }, apply)).toBe('pushed-dirty');
     expect(apply).not.toHaveBeenCalled();
-    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN });
+    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'custom', custom: GERMAN, system: null });
   });
 
   // v1.22 (StudyDesk#246)
@@ -113,7 +113,7 @@ describe('grade scale follows the account (v1.18.2)', () => {
     const apply = vi.fn();
     expect(await syncGradeScaleOnSignIn('u1', { mode: 'custom', custom: GERMAN }, apply)).toBe('applied');
     expect(apply).toHaveBeenCalledWith('us', null);
-    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'us', custom: null });
+    expect(fromCloud(server.rows.get('u1').grade_scale)).toEqual({ mode: 'us', custom: null, system: null });
   });
 
   it("never back-fills another account's scale into the next account", async () => {
@@ -222,14 +222,16 @@ describe('a save the server refuses (StudyDesk#233)', () => {
 describe('school system in the saved scale (StudyDesk#411)', () => {
   const DIA = { id: 'dia', v: 1 };
 
-  it('toCloud / fromCloud carry the system, and omit it when there is none', () => {
-    expect(toCloud('ib', null).system).toBeUndefined();
+  it('toCloud / fromCloud carry the system, and say so when there is none', () => {
+    expect(toCloud('ib', null).system).toBeNull();
     const c = toCloud('ib', null, new Date(), DIA);
     expect(c.system).toEqual(DIA);
     expect(fromCloud(c)).toEqual({ mode: 'ib', custom: null, system: DIA });
-    expect(fromCloud(toCloud('ib', null))).toEqual({ mode: 'ib', custom: null });
+    expect(fromCloud(toCloud('ib', null))).toEqual({ mode: 'ib', custom: null, system: null });
+    // As 1.24 writes it: no key at all.
+    expect(fromCloud({ v: 1, mode: 'ib', custom: null })).toEqual({ mode: 'ib', custom: null });
     // Junk from the server is dropped, not trusted.
-    expect(fromCloud({ ...c, system: { id: 'Not Valid!' } })).toEqual({ mode: 'ib', custom: null });
+    expect(fromCloud({ ...c, system: { id: 'Not Valid!' } })).toEqual({ mode: 'ib', custom: null, system: null });
   });
 
   it('adopts a system chosen on another device', async () => {
@@ -253,6 +255,41 @@ describe('school system in the saved scale (StudyDesk#411)', () => {
     await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, vi.fn());
     onLocalScaleChange('ib', null, 'u1', { id: 'dia', v: 2 });
     await vi.advanceTimersByTimeAsync(2000);
+    expect(server.upserts).toHaveLength(0);
+  });
+
+  // StudyDesk#524: a 1.24 device writes mode and custom only.
+  const from124 = (mode) => ({ user_id: 'u1', grade_scale: { v: 1, mode, custom: null, updatedAt: new Date().toISOString() } });
+  const chooseHere = async () => {
+    server.rows.set('u1', { user_id: 'u1', grade_scale: toCloud('ib', null, new Date(), DIA) });
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, vi.fn());
+    _resetForTests();
+    server.upserts = [];
+  };
+
+  it('a scale changed on 1.24 keeps the school system chosen here, and restores it on the server', async () => {
+    await chooseHere();
+    server.rows.set('u1', from124('us'));
+    const apply = vi.fn();
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, apply);
+    expect(apply).toHaveBeenCalledWith('us', null, DIA);
+    expect(server.upserts[0].grade_scale).toMatchObject({ mode: 'us', system: DIA });
+  });
+
+  it('a school system removed on another 2.0 device is removed here', async () => {
+    await chooseHere();
+    server.rows.set('u1', { user_id: 'u1', grade_scale: toCloud('ib', null) });
+    const apply = vi.fn();
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, apply);
+    expect(apply).toHaveBeenCalledWith('ib', null);
+    expect(server.upserts).toHaveLength(0);
+  });
+
+  it('a system chosen before this account synced here is not pushed into it', async () => {
+    server.rows.set('u1', from124('us'));
+    const apply = vi.fn();
+    await syncGradeScaleOnSignIn('u1', { mode: 'ib', custom: null, system: DIA }, apply);
+    expect(apply).toHaveBeenCalledWith('us', null);
     expect(server.upserts).toHaveLength(0);
   });
 

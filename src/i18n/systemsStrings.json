@@ -147,19 +147,19 @@
   }
  },
  "fr": {
-  "title": "Ton système scolaire",
-  "body": "Cela définit ton barème de notes et ce que StudyDesk peut calculer pour toi. Tu pourras le changer plus tard dans Réglages → Notes.",
+  "title": "Votre système scolaire",
+  "body": "Cela définit votre barème de notes et ce que StudyDesk peut calculer pour vous. Vous pourrez le changer plus tard dans Réglages → Notes.",
   "other": "Autre chose",
-  "otherNote": "Crée ton propre barème dans Réglages → Notes.",
+  "otherNote": "Créez votre propre barème dans Réglages → Notes.",
   "settingsLabel": "Système scolaire",
   "none": "Non choisi",
-  "edited": "Tu as modifié le barème à la main. Choisir ce système à nouveau le réinitialise.",
-  "changeWarn": "Tes notes existantes gardent leurs valeurs : vérifie qu’elles conviennent au nouveau barème.",
+  "edited": "Vous avez modifié le barème à la main. Choisir ce système à nouveau le réinitialise.",
+  "changeWarn": "Vos notes existantes gardent leurs valeurs : vérifiez qu’elles conviennent au nouveau barème.",
   "sources": "D’où viennent ces règles",
   "checkedOn": "Règles vérifiées le {{date}}",
   "open": "Ouvrir",
   "verif_official": "Vérifié d’après le texte officiel",
-  "verif_secondary": "Pas encore vérifié d’après le texte officiel : confirme-le auprès de ton école",
+  "verif_secondary": "Pas encore vérifié d’après le texte officiel : confirmez-le auprès de votre école",
   "verif_convention": "Une convention courante, pas une règle officielle",
   "fKind": "Type",
   "kindNone": "Non défini",
@@ -187,8 +187,8 @@
   "notes": {
    "kinds": "Les types de notes sont des étiquettes, pas des règles. Aucun texte officiel ne fixe le poids des examens face aux autres travaux (il varie selon l’établissement et l’enseignant), il n’y a donc pas de coefficients par défaut : chaque cours définit les siens dans Notes → le cours → Coefficients par type.",
    "us_kinds": "Les types de notes sont des étiquettes, pas des règles. Aucun texte officiel ne fixe le poids des examens face aux autres travaux (il varie selon l’établissement et l’enseignant), il n’y a donc pas de coefficients par défaut : chaque cours définit les siens dans Notes → le cours → Coefficients par type. (La répartition courante aux États-Unis, par exemple contrôles 50 % / devoirs 20 % / interrogations 20 % / participation 10 %, est fixée par chaque enseignant.)",
-   "us_scale": "Les États-Unis n’ont pas de barème fédéral ou national. La convention habituelle convertit les notes de 0 à 100 % en points sur 4,0 avec l’échelle courante de A+ à F (93 = 4,0 … 60 = 1,0) ; c’est ce que le mode US de StudyDesk a toujours fait. Les établissements diffèrent (plus/moins, cours AP et honors pondérés) : vérifie chaque chiffre avec les règles de relevé de ton établissement.",
-   "us_diploma": "Il n’existe pas de norme officielle aux États-Unis. La conversion des pourcentages en points suit l’échelle courante des notes en lettres, celle que l’application utilise déjà pour sa moyenne, et NCC aussi. Les bonus honors (+0,5) et AP/IB (+1,0) sont une convention répandue que beaucoup d’établissements appliquent, d’autres non ; vérifie la règle du tien."
+   "us_scale": "Les États-Unis n’ont pas de barème fédéral ou national. La convention habituelle convertit les notes de 0 à 100 % en points sur 4,0 avec l’échelle courante de A+ à F (93 = 4,0 … 60 = 1,0) ; c’est ce que le mode US de StudyDesk a toujours fait. Les établissements diffèrent (plus/moins, cours AP et honors pondérés) : vérifiez chaque chiffre avec les règles de relevé de votre établissement.",
+   "us_diploma": "Il n’existe pas de norme officielle aux États-Unis. La conversion des pourcentages en points suit l’échelle courante des notes en lettres, celle que l’application utilise déjà pour sa moyenne, et NCC aussi. Les bonus honors (+0,5) et AP/IB (+1,0) sont une convention répandue que beaucoup d’établissements appliquent, d’autres non ; vérifiez la règle du vôtre."
   },
   "names": {
    "us": "Lycée américain (GPA)",
@@ -245,19 +245,19 @@
   }
  },
  "pt": {
-  "title": "O teu sistema escolar",
-  "body": "Isto define a tua escala de notas e o que o StudyDesk pode calcular por ti. Podes mudá-lo mais tarde em Definições → Notas.",
+  "title": "O seu sistema escolar",
+  "body": "Isto define a sua escala de notas e o que o StudyDesk pode calcular para você. Você pode mudar isso mais tarde em Configurações → Notas.",
   "other": "Outro",
-  "otherNote": "Cria a tua própria escala em Definições → Notas.",
+  "otherNote": "Crie a sua própria escala em Configurações → Notas.",
   "settingsLabel": "Sistema escolar",
   "none": "Não escolhido",
   "edited": "Alteraste a escala à mão. Escolher este sistema outra vez repõe-na.",
-  "changeWarn": "As tuas notas atuais mantêm os números; confirma que servem na nova escala.",
+  "changeWarn": "Suas notas atuais mantêm os números; confirme que eles servem na nova escala.",
   "sources": "De onde vêm estas regras",
   "checkedOn": "Regras verificadas em {{date}}",
   "open": "Abrir",
   "verif_official": "Confirmado com o texto oficial",
-  "verif_secondary": "Ainda não confirmado com o texto oficial: confirma com a tua escola",
+  "verif_secondary": "Ainda não confirmado com o texto oficial: confirme com a sua escola",
   "verif_convention": "Uma convenção comum, não uma regra oficial",
   "fKind": "Tipo",
   "kindNone": "Não definido",
@@ -267,7 +267,7 @@
   "wkSet": "Definir pesos",
   "wkEdit": "Editar pesos",
   "wkClear": "Remover pesos",
-  "wkSave": "Guardar pesos",
+  "wkSave": "Salvar pesos",
   "wkLeftOut": "Ignoradas (nenhum tipo com peso): {{count}}",
   "wkAria": "Peso de {{kind}}",
   "wkShare": "{{pct}} % do curso",
@@ -285,8 +285,8 @@
   "notes": {
    "kinds": "Os tipos de nota são rótulos, não regras. Nenhum texto oficial define o peso dos exames face a outros trabalhos (varia de escola para escola e de professor para professor), por isso não há pesos predefinidos: cada disciplina define os seus em Notas → a disciplina → Pesos por tipo.",
    "us_kinds": "Os tipos de nota são rótulos, não regras. Nenhum texto oficial define o peso dos exames face a outros trabalhos (varia de escola para escola e de professor para professor), por isso não há pesos predefinidos: cada disciplina define os seus em Notas → a disciplina → Pesos por tipo. (A divisão habitual nos EUA, por exemplo testes 50 % / trabalhos de casa 20 % / mini-testes 20 % / participação 10 %, é definida por cada professor.)",
-   "us_scale": "Os Estados Unidos não têm uma norma federal ou nacional de avaliação. A convenção habitual converte notas de 0 a 100 % em pontos até 4,0 com a escala comum de A+ a F (93 = 4,0 … 60 = 1,0), e é assim que o modo US do StudyDesk sempre calculou. As escolas diferem (mais/menos, disciplinas AP e honors ponderadas), por isso confirma cada valor com as regras de histórico da tua escola.",
-   "us_diploma": "Não existe uma norma oficial nos EUA. A conversão de percentagens em pontos é a escala habitual de notas por letras, a mesma que a app já usa na média e o NCC também. Os bónus honors (+0,5) e AP/IB (+1,0) são uma convenção comum que muitas escolas usam e outras não; confirma a regra da tua."
+   "us_scale": "Os Estados Unidos não têm uma norma federal ou nacional de avaliação. A convenção habitual converte notas de 0 a 100 % em pontos até 4,0 com a escala comum de A+ a F (93 = 4,0 … 60 = 1,0), e é assim que o modo US do StudyDesk sempre calculou. As escolas diferem (mais/menos, disciplinas AP e honors ponderadas), por isso confirme cada valor com as regras de histórico da sua escola.",
+   "us_diploma": "Não existe uma norma oficial nos EUA. A conversão de porcentagens em pontos é a escala habitual de notas por letras, a mesma que o app já usa na média e o NCC também. Os bônus honors (+0,5) e AP/IB (+1,0) são uma convenção comum que muitas escolas usam e outras não; confirme a regra da sua."
   },
   "names": {
    "us": "Ensino secundário dos EUA (GPA)",
