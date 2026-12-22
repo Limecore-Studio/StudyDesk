@@ -775,7 +775,7 @@
       "partNotLoaded": "Osa sovelluksesta ei latautunut, joten muutokset eivät ehkä synkronoidu. Lataa uudelleen korjataksesi.",
       "courseUpdated": "Kurssi päivitetty",
       "courseDeleted": "Kurssi poistettu",
-      "courseKept": "Kurssia {{course}} ei poistettu: siinä on vielä tehtäviä kalenteristasi. Poista se uudelleen, niin nekin poistuvat.",
+      "courseKept": "Palautettu kalenterin tehtävien kanssa: {{course}}. Kurssin kokeet ja muut tehtävät poistettiin.",
       "assignmentAdded": "Tehtävä lisätty",
       "examAdded": "Koe lisätty",
       "logged": "Kirjattu {{n}} min",

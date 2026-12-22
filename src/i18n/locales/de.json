@@ -775,7 +775,7 @@
       "partNotLoaded": "Ein Teil der App wurde nicht geladen, deshalb werden Änderungen eventuell nicht synchronisiert. Lade neu, um das zu beheben.",
       "courseUpdated": "Kurs aktualisiert",
       "courseDeleted": "Kurs gelöscht",
-      "courseKept": "{{course}} wurde nicht gelöscht: Der Kurs enthält noch Aufgaben aus deinem Kalender. Lösche ihn erneut, um sie mit zu entfernen.",
+      "courseKept": "Mit den Aufgaben aus deinem Kalender wiederhergestellt: {{course}}. Die Prüfungen und übrigen Aufgaben des Kurses wurden gelöscht.",
       "assignmentAdded": "Aufgabe hinzugefügt",
       "examAdded": "Prüfung hinzugefügt",
       "logged": "{{n}} Min erfasst",
