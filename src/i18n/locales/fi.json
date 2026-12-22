@@ -1184,6 +1184,7 @@
     "limits": "Eräpäivät, otsikot ja kuvaukset saapuvat itsestään. Tehtävätyyppi, pisteet ja palautuksen tila eivät kuulu kalenterisyötteeseen, joten ne eivät näy. Toistuvat tapahtumat — esimerkiksi viikoittainen luento — tuodaan toistaiseksi yhtenä päivänä, ei koko jaksona.",
     "deviceOnly": "Osoite säilytetään vain tällä laitteella eikä sitä synkronoida — kuka tahansa sen haltija voi lukea kalenterisi. Tuodut päivämäärät synkronoituvat kuten muutkin tehtävät.",
     "err": {
+      "account": "Tiliäsi ei voitu tarkistaa, joten mitään ei vielä tuotu. Yritä uudelleen päivittämällä.",
       "invalid-url": "Tämä ei näytä verkko-osoitteelta.",
       "duplicate": "Olet jo tilannut tämän osoitteen.",
       "not-found": "Osoite ei palauttanut mitään (404). Tarkista, että linkki on täydellinen.",

@@ -409,7 +409,7 @@ async function upsertTolerant(table, row, optionalColumns) {
   if (retry.error) throw retry.error;
 }
 
-export async function upsertAssignment({ id, courseId, title, type, dueDate, dueTime, notes, done, updatedAt }) {
+export async function upsertAssignment({ id, courseId, title, type, dueDate, dueTime, notes, done, updatedAt, revive }) {
   if (!courseId) throw new Error('courseId is required (assignment must reference a course)');
   const userId = await currentUserId();
   await upsertTolerant('assignments', {
@@ -426,6 +426,8 @@ export async function upsertAssignment({ id, courseId, title, type, dueDate, due
     notes: notes || null,
     done: Boolean(done),
     updated_at: pushStamp(updatedAt),
+    // StudyDesk#506: only a feed's first import sets this.
+    ...(revive ? { deleted_at: null } : {}),
   }, ['due_time']);
   return id;
 }
@@ -476,6 +478,20 @@ export async function deleteExam(id, ifCourseId) {
 
 /** StudyDesk#490: which of these assignments are done, due by `today`, or have
  *  a file, on the server. A feed refresh keeps those. */
+export async function assignmentStates(ids) {
+  // StudyDesk#506: deleted rows included. Without a session RLS would answer
+  // with no rows, which must not read as "none of these exist".
+  await currentUserId();
+  const out = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabase.from('assignments')
+      .select('id, subject_id, done, notes, updated_at, deleted_at').in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+    out.push(...data);
+  }
+  return out;
+}
+
 export async function touchedAssignments(ids, today) {
   const out = new Set();
   for (let i = 0; i < ids.length; i += 100) {

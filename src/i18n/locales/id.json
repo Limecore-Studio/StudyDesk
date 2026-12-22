@@ -1175,6 +1175,7 @@
     "limits": "Tenggat, judul, dan deskripsi datang sendiri. Jenis tugas, poin, dan status pengumpulan bukan bagian dari umpan kalender, jadi tidak akan muncul. Acara berulang — misalnya kuliah mingguan — untuk saat ini diimpor sebagai satu tanggal, bukan satu semester penuh.",
     "deviceOnly": "Alamat disimpan hanya di perangkat ini dan tidak pernah disinkronkan — siapa pun yang memilikinya bisa membaca kalendermu. Tanggal yang diimpor tetap tersinkron, seperti tugas lainnya.",
     "err": {
+      "account": "Akun Anda tidak dapat diperiksa, jadi belum ada yang diimpor. Segarkan untuk mencoba lagi.",
       "invalid-url": "Itu sepertinya bukan alamat web.",
       "duplicate": "Kamu sudah berlangganan alamat itu.",
       "not-found": "Alamat tidak mengembalikan apa pun (404). Pastikan itu tautan umpan lengkap.",

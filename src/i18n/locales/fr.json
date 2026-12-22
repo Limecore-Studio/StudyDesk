@@ -1193,6 +1193,7 @@
     "limits": "Les échéances, les titres et les descriptions arrivent tout seuls. Le type de devoir, les points et l'état de rendu ne font pas partie d'un flux de calendrier et n'apparaîtront donc pas. Les événements récurrents — un cours hebdomadaire, par exemple — sont importés pour l'instant comme une seule date, pas comme tout le semestre.",
     "deviceOnly": "L'adresse reste sur cet appareil et n'est jamais synchronisée — quiconque la possède peut lire votre calendrier. Les dates importées, elles, se synchronisent comme n'importe quel devoir.",
     "err": {
+      "account": "Impossible de vérifier votre compte : rien n’a encore été importé. Actualisez pour réessayer.",
       "invalid-url": "Cela ne ressemble pas à une adresse web.",
       "duplicate": "Vous êtes déjà abonné à cette adresse.",
       "not-found": "L'adresse n'a rien renvoyé (404). Vérifiez qu'il s'agit du lien complet.",

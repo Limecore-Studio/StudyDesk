@@ -1193,6 +1193,7 @@
     "limits": "Prazos, títulos e descrições chegam sozinhos. Tipo de tarefa, pontos e status de entrega não fazem parte de um feed de calendário, então não aparecerão. Eventos repetidos — uma aula semanal, por exemplo — são importados por enquanto como uma única data, não como o semestre inteiro.",
     "deviceOnly": "O endereço fica apenas neste dispositivo e nunca é sincronizado — quem o tiver pode ler o teu calendário. As datas importadas sincronizam, como qualquer outro trabalho.",
     "err": {
+      "account": "Não foi possível verificar sua conta, então nada foi importado ainda. Atualize para tentar de novo.",
       "invalid-url": "Isso não parece um endereço web.",
       "duplicate": "Já subscreveste esse endereço.",
       "not-found": "O endereço não devolveu nada (404). Verifica se é o link completo.",
