@@ -9,6 +9,7 @@ import { engineFor } from '../../systems/diploma/index.js';
 import { loadDiplomaInput, saveDiplomaInput } from '../../lib/diplomaStore.js';
 import { fmtNum } from '../../lib/units.js';
 import '../../i18n/diplomaStrings.js'; // dip.*
+import { systemName } from './systemText.js';
 import './diploma.css';
 
 const clampInt = (raw, lo, hi) => {
@@ -229,7 +230,7 @@ export default function DiplomaSheet({ system, courses, onClose }) {
   const Body = BODY[engineId];
   const v = system.verification?.diploma ?? 'convention';
   return (
-    <Sheet title={`${t('dip.title')} · ${system.name}`} onClose={onClose}
+    <Sheet title={`${t('dip.title')} · ${systemName(t, system)}`} onClose={onClose}
       actions={<button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.close')}</button>}>
       <div className="dip">
         <p className={`dip-basis dip-basis--${v}`}>{t(`dip.v${v[0].toUpperCase()}${v.slice(1)}`)}</p>

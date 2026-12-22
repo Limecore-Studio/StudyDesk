@@ -36,6 +36,16 @@
    "homework": "Homework",
    "project": "Project",
    "other": "Other"
+  },
+  "notes": {
+   "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind.",
+   "us_kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind. (The common US syllabus split, for example tests 50% / homework 20% / quizzes 20% / participation 10%, is set by each teacher.)",
+   "us_scale": "The United States has no federal or national grading standard. 0-100 percent grades turned into 4.0 points with the common A+ to F ladder (93 = 4.0 ... 60 = 1.0) is the usual convention and is what StudyDesk's US mode has always used. Schools differ (plus/minus, weighted AP and honors courses), so every figure should be checked against the school's own transcript policy.",
+   "us_diploma": "There is no official US standard. The percent-to-points ladder is the common letter-grade one, the same the app already uses for its average and NCC uses too. The honors (+0.5) and AP/IB (+1.0) bonuses are a widespread convention that many schools use but others do not; check your school's own policy."
+  },
+  "names": {
+   "us": "US high school (GPA)",
+   "alevel": "A-levels"
   }
  },
  "de": {
@@ -75,6 +85,16 @@
    "homework": "Hausaufgabe",
    "project": "Projekt",
    "other": "Sonstiges"
+  },
+  "notes": {
+   "kinds": "Die Arten von Noten sind Bezeichnungen, keine Regeln. Kein amtlicher Text legt fest, wie eine Schule Prüfungen gegenüber anderen Leistungen gewichtet (das ist je nach Schule und Lehrkraft verschieden), deshalb sind keine Standardgewichte hinterlegt: Jeder Kurs legt seine eigenen unter Noten → Kurs → Gewichte nach Art fest.",
+   "us_kinds": "Die Arten von Noten sind Bezeichnungen, keine Regeln. Kein amtlicher Text legt fest, wie eine Schule Prüfungen gegenüber anderen Leistungen gewichtet (das ist je nach Schule und Lehrkraft verschieden), deshalb sind keine Standardgewichte hinterlegt: Jeder Kurs legt seine eigenen unter Noten → Kurs → Gewichte nach Art fest. (Die in den USA übliche Aufteilung, zum Beispiel Tests 50 % / Hausaufgaben 20 % / Kurztests 20 % / Mitarbeit 10 %, legt jede Lehrkraft selbst fest.)",
+   "us_scale": "In den USA gibt es keinen bundesweiten oder nationalen Benotungsstandard. Noten von 0–100 Prozent werden üblicherweise mit der gängigen Leiter von A+ bis F in 4,0 Punkte umgerechnet (93 = 4,0 … 60 = 1,0); so hat der US-Modus von StudyDesk immer gerechnet. Schulen unterscheiden sich (Plus/Minus, gewichtete AP- und Honors-Kurse), deshalb sollte jede Zahl mit den Zeugnisregeln der eigenen Schule verglichen werden.",
+   "us_diploma": "Es gibt keinen offiziellen US-Standard. Die Umrechnung von Prozent in Punkte ist die übliche Buchstabennoten-Leiter, dieselbe, die die App schon für ihren Durchschnitt nutzt und NCC auch. Die Zuschläge für Honors (+0,5) und AP/IB (+1,0) sind eine verbreitete Konvention, die viele Schulen nutzen, andere aber nicht; prüfe die Regel deiner Schule."
+  },
+  "names": {
+   "us": "US-Highschool (GPA)",
+   "alevel": "A-Levels"
   }
  },
  "fi": {
@@ -114,6 +134,16 @@
    "homework": "Kotitehtävä",
    "project": "Projekti",
    "other": "Muu"
+  },
+  "notes": {
+   "kinds": "Arvosanojen lajit ovat nimikkeitä, eivät sääntöjä. Mikään virallinen teksti ei määrää, miten koulu painottaa kokeita muuhun työhön nähden (se vaihtelee kouluittain ja opettajittain), joten oletuspainoja ei ole: jokaiselle kurssille asetetaan omat kohdassa Arvosanat → kurssi → Painot lajeittain.",
+   "us_kinds": "Arvosanojen lajit ovat nimikkeitä, eivät sääntöjä. Mikään virallinen teksti ei määrää, miten koulu painottaa kokeita muuhun työhön nähden (se vaihtelee kouluittain ja opettajittain), joten oletuspainoja ei ole: jokaiselle kurssille asetetaan omat kohdassa Arvosanat → kurssi → Painot lajeittain. (Yhdysvalloissa tavallisen jaon, esimerkiksi kokeet 50 % / kotitehtävät 20 % / pistokokeet 20 % / tuntiaktiivisuus 10 %, päättää kukin opettaja.)",
+   "us_scale": "Yhdysvalloissa ei ole liittovaltion eikä kansallista arviointistandardia. Tavallinen käytäntö on muuntaa 0–100 prosentin arvosanat 4,0 pisteeseen yleisellä A+–F-asteikolla (93 = 4,0 … 60 = 1,0), ja näin StudyDeskin US-tila on aina laskenut. Koulut eroavat (plussat ja miinukset, painotetut AP- ja honors-kurssit), joten jokainen luku kannattaa tarkistaa oman koulun todistuskäytännöstä.",
+   "us_diploma": "Virallista yhdysvaltalaista standardia ei ole. Prosenttien muunto pisteiksi on tavallinen kirjainarvosanojen asteikko, sama jota sovellus jo käyttää keskiarvossaan ja NCC myös. Honors- (+0,5) ja AP/IB-lisät (+1,0) ovat laajalle levinnyt käytäntö, jota monet koulut käyttävät mutta eivät kaikki; tarkista oman koulusi sääntö."
+  },
+  "names": {
+   "us": "Yhdysvaltain lukio (GPA)",
+   "alevel": "A-level (Britannia)"
   }
  },
  "fr": {
@@ -153,6 +183,16 @@
    "homework": "Devoir",
    "project": "Projet",
    "other": "Autre"
+  },
+  "notes": {
+   "kinds": "Les types de notes sont des étiquettes, pas des règles. Aucun texte officiel ne fixe le poids des examens face aux autres travaux (il varie selon l’établissement et l’enseignant), il n’y a donc pas de coefficients par défaut : chaque cours définit les siens dans Notes → le cours → Coefficients par type.",
+   "us_kinds": "Les types de notes sont des étiquettes, pas des règles. Aucun texte officiel ne fixe le poids des examens face aux autres travaux (il varie selon l’établissement et l’enseignant), il n’y a donc pas de coefficients par défaut : chaque cours définit les siens dans Notes → le cours → Coefficients par type. (La répartition courante aux États-Unis, par exemple contrôles 50 % / devoirs 20 % / interrogations 20 % / participation 10 %, est fixée par chaque enseignant.)",
+   "us_scale": "Les États-Unis n’ont pas de barème fédéral ou national. La convention habituelle convertit les notes de 0 à 100 % en points sur 4,0 avec l’échelle courante de A+ à F (93 = 4,0 … 60 = 1,0) ; c’est ce que le mode US de StudyDesk a toujours fait. Les établissements diffèrent (plus/moins, cours AP et honors pondérés) : vérifie chaque chiffre avec les règles de relevé de ton établissement.",
+   "us_diploma": "Il n’existe pas de norme officielle aux États-Unis. La conversion des pourcentages en points suit l’échelle courante des notes en lettres, celle que l’application utilise déjà pour sa moyenne, et NCC aussi. Les bonus honors (+0,5) et AP/IB (+1,0) sont une convention répandue que beaucoup d’établissements appliquent, d’autres non ; vérifie la règle du tien."
+  },
+  "names": {
+   "us": "Lycée américain (GPA)",
+   "alevel": "A-levels (Royaume-Uni)"
   }
  },
  "es": {
@@ -192,6 +232,16 @@
    "homework": "Tarea",
    "project": "Proyecto",
    "other": "Otro"
+  },
+  "notes": {
+   "kinds": "Los tipos de nota son etiquetas, no reglas. Ningún texto oficial fija cuánto pesan los exámenes frente a otros trabajos (varía según el centro y el profesor), así que no hay pesos predeterminados: cada curso define los suyos en Notas → el curso → Pesos por tipo.",
+   "us_kinds": "Los tipos de nota son etiquetas, no reglas. Ningún texto oficial fija cuánto pesan los exámenes frente a otros trabajos (varía según el centro y el profesor), así que no hay pesos predeterminados: cada curso define los suyos en Notas → el curso → Pesos por tipo. (El reparto habitual en EE. UU., por ejemplo exámenes 50 % / tareas 20 % / pruebas cortas 20 % / participación 10 %, lo decide cada profesor.)",
+   "us_scale": "Estados Unidos no tiene un sistema de calificación federal ni nacional. La convención habitual convierte las notas de 0 a 100 % en puntos sobre 4,0 con la escala común de A+ a F (93 = 4,0 … 60 = 1,0), y así ha calculado siempre el modo US de StudyDesk. Los centros difieren (más/menos, cursos AP y honors ponderados), así que comprueba cada cifra con las normas de expediente de tu centro.",
+   "us_diploma": "No hay una norma oficial en EE. UU. La conversión de porcentajes a puntos es la escala habitual de notas con letra, la misma que la app ya usa para su media y NCC también. Los extras de honors (+0,5) y AP/IB (+1,0) son una convención extendida que muchos centros usan y otros no; consulta la norma del tuyo."
+  },
+  "names": {
+   "us": "Instituto de EE. UU. (GPA)",
+   "alevel": "A-levels (Reino Unido)"
   }
  },
  "pt": {
@@ -231,6 +281,16 @@
    "homework": "Trabalho de casa",
    "project": "Projeto",
    "other": "Outro"
+  },
+  "notes": {
+   "kinds": "Os tipos de nota são rótulos, não regras. Nenhum texto oficial define o peso dos exames face a outros trabalhos (varia de escola para escola e de professor para professor), por isso não há pesos predefinidos: cada disciplina define os seus em Notas → a disciplina → Pesos por tipo.",
+   "us_kinds": "Os tipos de nota são rótulos, não regras. Nenhum texto oficial define o peso dos exames face a outros trabalhos (varia de escola para escola e de professor para professor), por isso não há pesos predefinidos: cada disciplina define os seus em Notas → a disciplina → Pesos por tipo. (A divisão habitual nos EUA, por exemplo testes 50 % / trabalhos de casa 20 % / mini-testes 20 % / participação 10 %, é definida por cada professor.)",
+   "us_scale": "Os Estados Unidos não têm uma norma federal ou nacional de avaliação. A convenção habitual converte notas de 0 a 100 % em pontos até 4,0 com a escala comum de A+ a F (93 = 4,0 … 60 = 1,0), e é assim que o modo US do StudyDesk sempre calculou. As escolas diferem (mais/menos, disciplinas AP e honors ponderadas), por isso confirma cada valor com as regras de histórico da tua escola.",
+   "us_diploma": "Não existe uma norma oficial nos EUA. A conversão de percentagens em pontos é a escala habitual de notas por letras, a mesma que a app já usa na média e o NCC também. Os bónus honors (+0,5) e AP/IB (+1,0) são uma convenção comum que muitas escolas usam e outras não; confirma a regra da tua."
+  },
+  "names": {
+   "us": "Ensino secundário dos EUA (GPA)",
+   "alevel": "A-levels (Reino Unido)"
   }
  },
  "id": {
@@ -270,6 +330,16 @@
    "homework": "PR",
    "project": "Proyek",
    "other": "Lainnya"
+  },
+  "notes": {
+   "kinds": "Jenis nilai adalah label, bukan aturan. Tidak ada teks resmi yang menetapkan bobot ujian terhadap tugas lain (berbeda antar sekolah dan guru), jadi tidak ada bobot bawaan: setiap mata pelajaran mengaturnya sendiri di Nilai → mata pelajaran → Bobot per jenis.",
+   "us_kinds": "Jenis nilai adalah label, bukan aturan. Tidak ada teks resmi yang menetapkan bobot ujian terhadap tugas lain (berbeda antar sekolah dan guru), jadi tidak ada bobot bawaan: setiap mata pelajaran mengaturnya sendiri di Nilai → mata pelajaran → Bobot per jenis. (Pembagian yang umum di AS, misalnya tes 50% / PR 20% / kuis 20% / partisipasi 10%, ditentukan oleh tiap guru.)",
+   "us_scale": "Amerika Serikat tidak punya standar penilaian federal atau nasional. Kebiasaan umumnya mengubah nilai 0–100 persen menjadi poin 4,0 dengan tangga A+ sampai F (93 = 4,0 … 60 = 1,0), dan begitulah mode US di StudyDesk selalu menghitung. Tiap sekolah berbeda (plus/minus, kelas AP dan honors berbobot), jadi periksa setiap angka dengan kebijakan transkrip sekolahmu.",
+   "us_diploma": "Tidak ada standar resmi di AS. Konversi persen ke poin mengikuti tangga nilai huruf yang umum, sama dengan yang sudah dipakai aplikasi untuk rata-ratanya dan juga NCC. Bonus honors (+0,5) dan AP/IB (+1,0) adalah kebiasaan luas yang dipakai banyak sekolah tetapi tidak semuanya; periksa aturan sekolahmu."
+  },
+  "names": {
+   "us": "SMA Amerika (GPA)",
+   "alevel": "A-levels (Inggris)"
   }
  },
  "hi": {
@@ -309,6 +379,16 @@
    "homework": "होमवर्क",
    "project": "प्रोजेक्ट",
    "other": "अन्य"
+  },
+  "notes": {
+   "kinds": "ग्रेड के प्रकार केवल नाम हैं, नियम नहीं। कोई आधिकारिक दस्तावेज़ तय नहीं करता कि स्कूल परीक्षाओं को अन्य काम की तुलना में कितना भार दे (यह हर स्कूल और शिक्षक में अलग होता है), इसलिए कोई पूर्व-निर्धारित भार नहीं है: हर कोर्स अपने भार ग्रेड → कोर्स → प्रकार के अनुसार भार में तय करता है।",
+   "us_kinds": "ग्रेड के प्रकार केवल नाम हैं, नियम नहीं। कोई आधिकारिक दस्तावेज़ तय नहीं करता कि स्कूल परीक्षाओं को अन्य काम की तुलना में कितना भार दे (यह हर स्कूल और शिक्षक में अलग होता है), इसलिए कोई पूर्व-निर्धारित भार नहीं है: हर कोर्स अपने भार ग्रेड → कोर्स → प्रकार के अनुसार भार में तय करता है। (अमेरिका में आम बँटवारा, जैसे टेस्ट 50% / होमवर्क 20% / क्विज़ 20% / भागीदारी 10%, हर शिक्षक खुद तय करता है।)",
+   "us_scale": "अमेरिका में कोई संघीय या राष्ट्रीय ग्रेडिंग मानक नहीं है। आम परंपरा 0–100 प्रतिशत ग्रेड को A+ से F की प्रचलित सीढ़ी से 4.0 अंकों में बदलती है (93 = 4.0 … 60 = 1.0), और StudyDesk का US मोड हमेशा ऐसे ही गिनता आया है। स्कूलों में अंतर होता है (प्लस/माइनस, भारित AP और ऑनर्स कोर्स), इसलिए हर आँकड़ा अपने स्कूल की ट्रांसक्रिप्ट नीति से जाँचें।",
+   "us_diploma": "कोई आधिकारिक अमेरिकी मानक नहीं है। प्रतिशत से अंक की सीढ़ी आम अक्षर-ग्रेड वाली है, वही जो ऐप पहले से अपने औसत के लिए इस्तेमाल करता है और NCC भी। ऑनर्स (+0.5) और AP/IB (+1.0) बोनस एक प्रचलित परंपरा है जिसे कई स्कूल मानते हैं, पर सब नहीं; अपने स्कूल का नियम जाँचें।"
+  },
+  "names": {
+   "us": "अमेरिकी हाई स्कूल (GPA)",
+   "alevel": "A-लेवल (ब्रिटेन)"
   }
  },
  "ar": {
@@ -348,6 +428,16 @@
    "homework": "واجب منزلي",
    "project": "مشروع",
    "other": "أخرى"
+  },
+  "notes": {
+   "kinds": "أنواع الدرجات مجرد تسميات وليست قواعد. لا يحدد أي نص رسمي وزن الامتحانات مقارنة بالأعمال الأخرى (يختلف من مدرسة إلى أخرى ومن معلم إلى آخر)، لذلك لا توجد أوزان افتراضية: يحدد كل مقرر أوزانه في الدرجات ← المقرر ← الأوزان حسب النوع.",
+   "us_kinds": "أنواع الدرجات مجرد تسميات وليست قواعد. لا يحدد أي نص رسمي وزن الامتحانات مقارنة بالأعمال الأخرى (يختلف من مدرسة إلى أخرى ومن معلم إلى آخر)، لذلك لا توجد أوزان افتراضية: يحدد كل مقرر أوزانه في الدرجات ← المقرر ← الأوزان حسب النوع. (التقسيم الشائع في الولايات المتحدة، مثل الاختبارات 50% / الواجبات 20% / الاختبارات القصيرة 20% / المشاركة 10%، يحدده كل معلم.)",
+   "us_scale": "لا يوجد في الولايات المتحدة معيار تقييم اتحادي أو وطني. العرف المعتاد هو تحويل الدرجات من 0 إلى 100 بالمئة إلى نقاط من 4.0 بالسلم الشائع من A+ إلى F (93 = 4.0 … 60 = 1.0)، وهكذا حسب وضع US في StudyDesk دائمًا. تختلف المدارس (زائد/ناقص، ومقررات AP والشرف الموزونة)، لذا تحقق من كل رقم وفق سياسة كشف الدرجات في مدرستك.",
+   "us_diploma": "لا يوجد معيار أمريكي رسمي. تحويل النسبة المئوية إلى نقاط يتبع سلم الدرجات الحرفية الشائع، وهو نفسه الذي يستخدمه التطبيق لمعدله ويستخدمه NCC أيضًا. إضافتا الشرف (+0.5) وAP/IB (+1.0) عرف واسع تطبقه مدارس كثيرة دون غيرها؛ تحقق من قاعدة مدرستك."
+  },
+  "names": {
+   "us": "المدرسة الثانوية الأمريكية (GPA)",
+   "alevel": "المستوى A البريطاني"
   }
  },
  "zh": {
@@ -387,6 +477,16 @@
    "homework": "作业",
    "project": "项目",
    "other": "其他"
+  },
+  "notes": {
+   "kinds": "成绩类型只是标签，不是规则。没有任何官方文件规定学校如何在考试与其他作业之间分配权重（因学校和教师而异），因此不提供默认权重：每门课程在 成绩 → 课程 → 按类型设置权重 中自行设置。",
+   "us_kinds": "成绩类型只是标签，不是规则。没有任何官方文件规定学校如何在考试与其他作业之间分配权重（因学校和教师而异），因此不提供默认权重：每门课程在 成绩 → 课程 → 按类型设置权重 中自行设置。（美国常见的分配方式，例如测验 50% / 作业 20% / 小测 20% / 课堂参与 10%，由每位教师决定。）",
+   "us_scale": "美国没有联邦或全国统一的评分标准。通行做法是按常见的 A+ 至 F 阶梯把 0–100 分换算为 4.0 绩点（93 = 4.0 … 60 = 1.0），StudyDesk 的美国模式一直如此计算。各校做法不同（正负号、AP 与荣誉课程加权），请对照本校成绩单规定核实每个数字。",
+   "us_diploma": "美国没有官方标准。百分制到绩点的换算采用常见的字母等级阶梯，与本应用计算平均分和 NCC 使用的一致。荣誉课程 (+0.5) 与 AP/IB (+1.0) 加分是很多学校采用但并非通用的惯例，请查看本校规定。"
+  },
+  "names": {
+   "us": "美国高中 (GPA)",
+   "alevel": "英国 A-level"
   }
  }
 }
