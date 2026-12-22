@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as outbox from "../lib/outbox.js";
 import { snapshotPushState, diffPushes } from "../lib/pushDiff.js";
+import { quietly } from "../lib/staleChunkReload.js";
 import { isDeleteHeld } from "../lib/heldDelete.js";
 
 export function useCloudPushers({ session, state, pulledOnce, remoteStampsRef, showFlash, t }) {
@@ -31,7 +32,7 @@ export function useCloudPushers({ session, state, pulledOnce, remoteStampsRef, s
     // A one-off for old installs, so it loads on demand. A failed load leaves
     // the flag for the next launch; an account switch cancels it.
     let live = true;
-    import("../lib/legacyPush.js").then(({ runLegacyPush }) => {
+    quietly(() => import("../lib/legacyPush.js")).then(({ runLegacyPush }) => {
       const queued = live ? runLegacyPush(state, remoteStampsRef.current) : 0;
       if (queued > 0) showFlash(t('av.flash.queuedLegacy', { count: queued }));
     }).catch(() => {});

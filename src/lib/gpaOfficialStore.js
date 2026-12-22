@@ -8,6 +8,7 @@
 // while signed in; a guest's figures stay on the device and go up on the
 // first refresh after signing in (unsyncedOfficial).
 
+import { quietly } from './staleChunkReload.js';
 import { supabase } from './supabase.js';
 import * as outbox from './outbox.js';
 import { isPageStale, localDataEpoch } from './deviceOwner.js';
@@ -99,7 +100,7 @@ export async function setOfficial({ scope, schoolYear, period, value, gradeMode,
 export async function refreshOfficial() {
   if (!(await signedIn())) return;
   const epoch = loadedEpoch;
-  const { pullOfficial } = await import('./gpaOfficialSync.js');
+  const { pullOfficial } = await quietly(() => import('./gpaOfficialSync.js'));
   const pulled = await pullOfficial();
   if (pulled == null || localDataEpoch() !== epoch) return;
   const local = current();

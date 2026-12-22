@@ -14,6 +14,7 @@
 // and a hint handler would cost the startup bundle what a pull on open does
 // not.
 
+import { quietly } from './staleChunkReload.js';
 import { supabase } from './supabase.js';
 import * as outbox from './outbox.js';
 import { isPageStale, localDataEpoch } from './deviceOwner.js';
@@ -110,7 +111,7 @@ export async function deleteBreak(id) {
 export async function refreshBreaks() {
   if (!(await signedIn())) return;
   const epoch = loadedEpoch;
-  const { pullBreaks } = await import('./breakSync.js');
+  const { pullBreaks } = await quietly(() => import('./breakSync.js'));
   const pulled = await pullBreaks();
   if (pulled == null || localDataEpoch() !== epoch) return;
   const local = current();
