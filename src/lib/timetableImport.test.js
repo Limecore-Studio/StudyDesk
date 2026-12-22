@@ -336,7 +336,7 @@ describe('import sheet strings', () => {
     const { readFileSync } = await import('node:fs');
     const all = JSON.parse(readFileSync(new URL('../i18n/ttImportStrings.json', import.meta.url), 'utf8'));
     const files = ['../features/timetable/ImportSheet.jsx', '../features/timetable/TimetableView.jsx'];
-    const keys = new Set(['err.invalid', 'err.cors', 'err.forbidden', 'err.failed', 'none', 'noneOutside', 'noneEmpty']);
+    const keys = new Set(['err.notCalendar', 'err.invalid', 'err.cors', 'err.forbidden', 'err.failed', 'none', 'noneOutside', 'noneEmpty']);
     for (const f of files) {
       const src = readFileSync(new URL(f, import.meta.url), 'utf8');
       for (const m of src.matchAll(/t\('tti\.([a-zA-Z.]+)'/g)) keys.add(m[1]);
@@ -346,5 +346,32 @@ describe('import sheet strings', () => {
     for (const lng of en) for (const k of keys) {
       expect(k.split('.').reduce((o, p) => o?.[p], all[lng]), `${lng}: ${k}`).toBeTypeOf('string');
     }
+  });
+});
+
+// StudyDesk#439.
+describe('the import sheet’s checks', () => {
+  const lesson = (i = 1) => ({ key: `k${i}`, title: 'Maths', room: '', weekday: 1, startsAt: '08:15', endsAt: '09:00', weekParity: null });
+
+  it('links a lesson to the current course, never an archived one', async () => {
+    const courses = [{ id: 'now', name: 'Maths' }, { id: 'old', name: 'Maths', archivedAt: '2026-06-01T00:00:00Z' }];
+    const { add } = await planImport({ lessons: [lesson()], termId: 't1', courses });
+    expect(add[0].subjectId).toBe('now');
+    const only = await planImport({ lessons: [lesson()], termId: 't1', courses: [courses[1]] });
+    expect(only.add[0].subjectId).toBeNull();
+  });
+
+  it('refuses a login page and an oversized download', async () => {
+    const { calendarProblem } = await import('./timetableImport.js');
+    expect(calendarProblem('<html>Sign in</html>')).toBe('notCalendar');
+    expect(calendarProblem('BEGIN:VCALENDAR\nEND:VCALENDAR')).toBeNull();
+    expect(calendarProblem('BEGIN:VCALENDAR' + 'x'.repeat(100), 50)).toBe('failed');
+  });
+
+  it('offers nothing for removal when the file was cut at the lesson cap', async () => {
+    const [made] = (await planImport({ lessons: [lesson()], termId: 't1' })).add;
+    const other = { ...lesson(2), title: 'Art', weekday: 2 };
+    expect((await planImport({ lessons: [other], termId: 't1', existing: [made], imported: new Set([made.id]) })).gone).toHaveLength(1);
+    expect((await planImport({ lessons: [other], termId: 't1', existing: [made], imported: new Set([made.id]), partial: true })).gone).toEqual([]);
   });
 });
