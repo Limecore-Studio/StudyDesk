@@ -234,3 +234,16 @@ describe('deleteAccount is bounded (limecore#124)', () => {
     }
   });
 });
+
+describe('export includes what only this device has (StudyDesk#443)', () => {
+  it('has the final-result calculator input and the school system', async () => {
+    const typed = { de: { halves: [12, 13] } };
+    vi.stubGlobal('localStorage', { getItem: (k) => (k === 'sd-diploma' ? JSON.stringify(typed) : null), setItem: () => {}, removeItem: () => {} });
+    h.write.mockClear();
+    await downloadExport({ courses: {}, schoolSystem: { id: 'ib' } }, null);
+    const out = JSON.parse(h.write.mock.calls[0][0].data);
+    expect(out.diploma).toEqual(typed);
+    expect(out.settings.schoolSystem).toEqual({ id: 'ib' });
+    vi.unstubAllGlobals();
+  });
+});
