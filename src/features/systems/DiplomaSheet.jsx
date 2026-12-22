@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { engineFor } from '../../systems/diploma/index.js';
 import { loadDiplomaInput, saveDiplomaInput } from '../../lib/diplomaStore.js';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseWhole } from '../../lib/numberText.js';
 import { fmtNum } from '../../lib/units.js';
 import '../../i18n/diplomaStrings.js'; // dip.*
 import { systemName } from './systemText.js';
@@ -19,9 +21,17 @@ const clampInt = (raw, lo, hi) => {
 };
 
 function Num({ value, onChange, label, lo = 0, hi = 15 }) {
+  // Text that is not a plain whole number ("8," on the way to "8,5") is kept
+  // until the field is left, so its comma does not vanish (StudyDesk#515).
+  const [draft, setDraft] = useState(null);
   return (
-    <input className="dip-num" type="number" inputMode="numeric" min={lo} max={hi} step="1"
-      value={value ?? ''} aria-label={label} onChange={(e) => onChange(clampInt(e.target.value, lo, hi))} />
+    <NumberInput className="dip-num" inputMode="numeric" min={lo} max={hi} step="1"
+      value={draft ?? value ?? ''} aria-label={label} onBlur={() => setDraft(null)}
+      onChange={(e) => {
+        const text = e.target.value;
+        setDraft(/^\d*$/.test(text) ? null : text);
+        onChange(clampInt(parseWhole(text), lo, hi));
+      }} />
   );
 }
 

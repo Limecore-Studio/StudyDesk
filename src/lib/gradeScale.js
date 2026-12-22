@@ -131,7 +131,8 @@ export function isGradeMode(mode) {
 export function normalizeScale(raw) {
   const d = DEFAULT_CUSTOM_SCALE;
   const num = (v, fallback) => {
-    const n = typeof v === 'string' ? parseFloat(v) : v;
+    // StudyDesk#515: the scale form's draft may hold "5,5".
+    const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : v;
     return Number.isFinite(n) ? n : fallback;
   };
 

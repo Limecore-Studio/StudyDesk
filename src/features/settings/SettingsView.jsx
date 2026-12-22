@@ -56,6 +56,7 @@ import { pushBackLayer } from '../../lib/backNav.js';
 import '../../i18n/settingsPageStrings.js'; // sv3.* (loaded on demand)
 import '../../i18n/kitStrings.js'; // kit.back
 import { TimeField, PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
 
 // Product names, the same in every language.
 const APP_NAMES = { ncc: 'NCC', limelog: 'LimeLog', studydesk: 'StudyDesk' };
@@ -1500,22 +1501,22 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               </div>
               <label className="sv2-scale-field">
                 <span>{t('settings.scaleMin')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.min}
+                <NumberInput
+                  step="0.5" value={scaleDraft.min}
                   onChange={(e) => setScale({ min: e.target.value })}
                 />
               </label>
               <label className="sv2-scale-field">
                 <span>{t('settings.scaleMax')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.max}
+                <NumberInput
+                  step="0.5" value={scaleDraft.max}
                   onChange={(e) => setScale({ max: e.target.value })}
                 />
               </label>
               <label className="sv2-scale-field">
                 <span>{t('settings.scalePass')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.passMark}
+                <NumberInput
+                  step="0.5" value={scaleDraft.passMark}
                   onChange={(e) => setScale({ passMark: e.target.value })}
                 />
               </label>

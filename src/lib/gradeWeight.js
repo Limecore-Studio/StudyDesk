@@ -31,6 +31,7 @@
 // changes how a number is typed, not what is stored, so it needs no column and
 // no sync.
 
+import { parseDecimal } from './numberText.js';
 import { effectiveWeights } from './courseAverage.js';
 
 const KEY = 'studydesk-weight-mode';
@@ -78,11 +79,11 @@ function tidy(n) {
  *          storing a weight the user did not choose.
  */
 export function toFactor(mode, value, total = DEFAULT_POINTS_TOTAL) {
-  const n = typeof value === 'string' ? parseFloat(value) : value;
+  const n = parseDecimal(value);
   if (!Number.isFinite(n) || n < 0) return null;
   if (mode === 'percent') return tidy(n / 100);
   if (mode === 'points') {
-    const t = typeof total === 'string' ? parseFloat(total) : total;
+    const t = parseDecimal(total);
     // A course out of zero points has no shares in it to speak of, and
     // dividing by it would store Infinity into a numeric column.
     if (!Number.isFinite(t) || t <= 0) return null;
@@ -94,11 +95,11 @@ export function toFactor(mode, value, total = DEFAULT_POINTS_TOTAL) {
 /** The stored factor, shown in `mode`. The inverse of `toFactor`, so reopening
  *  a grade shows the number the user typed rather than a converted one. */
 export function fromFactor(mode, factor, total = DEFAULT_POINTS_TOTAL) {
-  const f = typeof factor === 'string' ? parseFloat(factor) : factor;
+  const f = parseDecimal(factor);
   if (!Number.isFinite(f)) return null;
   if (mode === 'percent') return tidy(f * 100);
   if (mode === 'points') {
-    const t = typeof total === 'string' ? parseFloat(total) : total;
+    const t = parseDecimal(total);
     if (!Number.isFinite(t) || t <= 0) return null;
     return tidy(f * t);
   }
