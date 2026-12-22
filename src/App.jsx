@@ -19,7 +19,7 @@ import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
-import { assignmentAttachmentOps, goneCourseFileOps } from "./lib/childDeletes.js";
+import { assignmentAttachmentOps } from "./lib/childDeletes.js";
 import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
 import { pastSessionDraft } from "./lib/pastSession.js";
 import { isOpenPlan, nextPlanStartAt, nextPlanSoon, planSaveSteps, planToOffer } from "./lib/planRun.js";
@@ -633,7 +633,6 @@ export default function App() {
         const remote = withoutQueuedDeletes(await sync.pullStudyTables(tables), [...outbox.queuedItems(), ...heldDeleteItems()]);
         if (cancelled) return;
         remoteStampsRef.current = mergeStamps(remoteStampsRef.current, remote);
-        for (const [k, p] of goneCourseFileOps(stateRef.current, remote)) outbox.enqueue(k, p);
         dispatch({ type: "MERGE_REMOTE", remote });
       } catch (e) {
         console.error("[StudyDesk] table pull failed:", e);

@@ -58,6 +58,9 @@ export function stampsFromPull(remote) {
     }
     out[local] = m;
   }
+  // StudyDesk#480 — courses the pull says are deleted. Their assignments and
+  // exams leave local state by the merge, which is not a delete to push.
+  out.goneCourses = new Set((remote?.subjects || []).filter((r) => r.deleted_at).map((r) => r.id));
   return out;
 }
 
@@ -73,6 +76,7 @@ export function mergeStamps(prev, remote) {
   for (const [local, remoteKey] of Object.entries(TRACKED)) {
     if (remote && Object.prototype.hasOwnProperty.call(remote, remoteKey)) out[local] = fresh[local];
   }
+  if (remote?.subjects) out.goneCourses = fresh.goneCourses;
   return out;
 }
 

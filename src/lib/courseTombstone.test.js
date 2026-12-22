@@ -32,12 +32,14 @@ describe('a course deleted elsewhere (NCC#471)', () => {
     expect(next.actions.map((a) => a.id)).toEqual(['t1']);
   });
 
-  it('a pull of the subjects table alone does the same, and the push diff queues the tombstones', () => {
+  // StudyDesk#480: the pusher no longer deletes these; the reconciler does,
+  // from the server's own rows (next test).
+  it('a pull of the subjects table alone does the same, and pushes no delete', () => {
     const before = local();
     const pulled = { subjects: [subject(GONE)] };
     const after = applyRemotePull(before, pulled);
     const ops = diffPushes(snapshotPushState(before), snapshotPushState(after), after, stampsFromPull(pulled));
-    expect(ops.filter((o) => o.kind.startsWith('delete_')).map((o) => [o.kind, o.payload.id])).toEqual([['delete_assignment', 'a1'], ['delete_exam', 'e1']]);
+    expect(ops.filter((o) => o.kind.startsWith('delete_'))).toEqual([]);
   });
 
   it('tombstones the rows the server still holds, with their files, once', () => {

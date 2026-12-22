@@ -167,11 +167,13 @@ export function findUnsynced(state, remote, opts = {}) {
   const orphanAssignments = orphaned(remote?.assignments);
   for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id } });
   for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id } });
-  // Files too of assignments already tombstoned under such a course: a live
-  // update queues the assignment's delete before this pass sees it (#469).
+  // Their files, and those of assignments already tombstoned under such a
+  // course (#469). Only here, never from a live, partial pull: the server's
+  // own row says which course the assignment is in now (#480). One with a
+  // change still queued on this device waits for the next pull.
   const files = (remote?.attachments || []).filter((r) => !queued(r))
     .map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
-  const fileOwners = (remote?.assignments || []).filter((r) => goneSubjects.has(r.subject_id) && (r.deleted_at || !queued(r)));
+  const fileOwners = (remote?.assignments || []).filter((r) => goneSubjects.has(r.subject_id) && !queued(r));
   for (const [kind, payload] of assignmentAttachmentOps(files, fileOwners.map((r) => r.id))) out.push({ kind, payload });
 
   for (const e of state?.exams || []) {
