@@ -325,6 +325,9 @@ function addItem(items, kind, payload) {
     console.error('[outbox] unknown kind:', kind);
     return false;
   }
+  // StudyDesk#496: the server has no assignment without a course, so none is
+  // ever queued. The row stays on this device.
+  if (isCourseless(kind, payload)) return false;
   // v1.16 (limecore#27, registry P6): stamp the EDIT, here, on every enqueue.
   // The push used to stamp the moment it was SENT, so a snapshot edited
   // offline won every conflict against newer edits made elsewhere. Stamping
@@ -560,19 +563,41 @@ const MOVES = {
   upsert_exam: ['exams', 'courseId', 'delete_exam'],
 };
 
+// StudyDesk#496 — an earlier build could queue this; it can never be sent.
+const isCourseless = (kind, payload) => kind === 'upsert_assignment' && !payload?.courseId;
+
 /** Ids, by table, that queued edits are moving out of this course, quarantined
- *  ones included. A row the user deleted afterwards no longer counts. */
-function movingOut(courseId) {
+ *  ones included. A row the user deleted afterwards no longer counts.
+ *
+ *  StudyDesk#496: also the assignments shown without a course here when it was
+ *  deleted (`keep`, and an unsendable course-less edit), which the server may
+ *  still hold in it. A full pull settles those (`settleCourseless`). */
+function movingOut(courseId, keep = []) {
   const items = loadItems();
   const out = { grades: [], assignments: [], exams: [] };
   items.forEach((it, i) => {
     const [table, field, gone] = MOVES[it.kind] || [];
     const to = it.payload?.[field];
-    if (!to || to === courseId) return;
+    if (to === courseId || (!to && !isCourseless(it.kind, it.payload))) return;
     if (items.slice(i + 1).some((o) => o.kind === gone && o.payload?.id === it.payload.id)) return;
     out[table].push(it.payload.id);
   });
+  const deleted = new Set(items.filter((i) => i.kind === 'delete_assignment').map((i) => i.payload?.id));
+  out.assignments.push(...keep.filter((id) => !deleted.has(id)));
   return out;
+}
+
+/**
+ * StudyDesk#496 — after a full pull has given course-less rows their course
+ * back: nothing course-less is left to wait for. Drops the course deletes in
+ * `kept` (their course stays) and the edits that could never be sent.
+ */
+export function settleCourseless(kept) {
+  const items = loadItems();
+  const next = items
+    .filter((i) => !isCourseless(i.kind, i.payload) && !(i.kind === 'delete_subject' && kept.has(i.payload?.id)))
+    .map((i) => (i.payload?.keep ? { ...i, held: false, payload: { id: i.payload.id } } : i));
+  if (next.length !== items.length || next.some((i, n) => i !== items[n])) saveItems(next);
 }
 
 let draining = false;
@@ -674,6 +699,8 @@ async function drainPass(pushed) {
     // the parent they failed on lands (StudyDesk#75). They are NOT dropped: silent data loss is still worse than a stuck item,
     // and the Settings panel surfaces the count.
     if (item.quarantined) continue;
+    // StudyDesk#496: kept for `movingOut` until a full pull settles it.
+    if (isCourseless(item.kind, item.payload)) continue;
 
     const handler = KIND_DISPATCH[item.kind];
     if (!handler) {
@@ -875,7 +902,7 @@ const KIND_DISPATCH = {
   // sync.submitFeedback for why it is an INSERT rather than an UPSERT.
   submit_feedback: (p) => sync.submitFeedback(p),
   upsert_subject: (p) => sync.upsertSubject(p),
-  delete_subject: (p) => sync.deleteSubject(p.id, movingOut(p.id)),
+  delete_subject: (p) => sync.deleteSubject(p.id, movingOut(p.id, p.keep)),
   upsert_grade: (p) => sync.upsertGrade(p),
   delete_grade: (p) => sync.deleteGrade(p.id),
   log_session: (p) => sync.logStudySession(p),

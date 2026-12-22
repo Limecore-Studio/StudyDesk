@@ -509,3 +509,41 @@ function markFullPull(userId) {
   if (!userId) return;
   try { localStorage.setItem(FULL_PULL_KEY, userId); } catch { /* best effort */ }
 }
+
+/**
+ * StudyDesk#496 — an assignment with no course here whose server row is in a
+ * live course (a feed set to "Not mapped" by an earlier build) gets that course
+ * back, keeping this device's other edits. If the user has deleted the course
+ * since and the delete is not sent yet, the course stays: they could not see
+ * the assignment was in it. Run on a full pull, before its merge.
+ *
+ * @returns {string[]} names of the courses kept from being deleted.
+ */
+export function repairCourseless(state, remote, outbox, dispatch) {
+  const rows = new Map((remote?.assignments || []).map((r) => [r.id, r]));
+  const subjects = new Map((remote?.subjects || []).map((s) => [s.id, s]));
+  if (!remote?.assignments || !remote?.subjects) return [];
+  const unsent = new Set(outbox.queuedItems().filter((i) => i.kind === 'delete_subject').map((i) => i.payload?.id));
+  const kept = new Set();
+  const give = [];
+  const push = [];
+  for (const a of state?.assignments || []) {
+    const r = a.courseId ? null : rows.get(a.id);
+    const subject = r && !r.deleted_at && subjects.get(r.subject_id);
+    if (!subject || subject.deleted_at) continue;
+    if (state.courses?.[r.subject_id]?.deletedAt) {
+      if (!unsent.has(r.subject_id)) continue;
+      kept.add(r.subject_id);
+    }
+    // Newer here: pushed, one tick past its own edit. Older: the merge takes
+    // the server's row.
+    const mine = Date.parse(a.updatedAt) > Date.parse(r.updated_at);
+    const row = { ...a, courseId: r.subject_id, updatedAt: mine ? new Date(Date.parse(a.updatedAt) + 1).toISOString() : a.updatedAt };
+    give.push(row);
+    if (mine) push.push({ kind: 'upsert_assignment', payload: row });
+  }
+  outbox.settleCourseless(kept);
+  if (give.length) dispatch({ type: 'REPAIR_COURSELESS', restore: [...kept], rows: give });
+  if (push.length) outbox.enqueueMany(push);
+  return [...kept].map((id) => subjects.get(id).name);
+}

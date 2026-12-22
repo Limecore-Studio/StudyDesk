@@ -775,6 +775,7 @@
       "partNotLoaded": "Part of the app did not load, so changes may not sync. Reload to fix it.",
       "courseUpdated": "Course updated",
       "courseDeleted": "Course deleted",
+      "courseKept": "{{course}} was not deleted: it still has assignments from your calendar. Delete it again to remove them too.",
       "assignmentAdded": "Assignment added",
       "examAdded": "Exam added",
       "logged": "Logged {{n}}m",

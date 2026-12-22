@@ -569,8 +569,12 @@ export default function App() {
         // StudyDesk#232: a row deleted here whose delete is still queued must
         // not come back with the server's live copy.
         const sync = await quietly(() => import("./lib/sync.js"));
-        const remote = withoutQueuedDeletes(await sync.pullAllStudyData(), [...outbox.queuedItems(), ...heldDeleteItems()]);
+        const pulled = await sync.pullAllStudyData();
         const reconcile = await reconcileLoad;
+        // StudyDesk#496: before the filter below, which hides these rows.
+        const keptCourses = cancelled ? null : reconcile?.repairCourseless(stateRef.current, pulled, outbox, dispatch);
+        if (keptCourses?.length) setAccountNotice(t('av.flash.courseKept', { course: keptCourses.join(', ') }));
+        const remote = withoutQueuedDeletes(pulled, [...outbox.queuedItems(), ...heldDeleteItems()]);
         // StudyDesk#72 — stamps first, merge second. The merge re-runs the
         // push effects, and they must already know which rows are just the
         // server's own copy coming back.
@@ -1424,7 +1428,9 @@ export default function App() {
         const fileOps = assignmentAttachmentOps(state.attachments, state.assignments.filter((a)=>a.courseId===id).map((a)=>a.id));
         dispatch({type:"DELETE_COURSE",id});
         setEditingCourse(null); showFlash(t('av.flash.courseDeleted'));
-        if (session) outbox.enqueue("delete_subject", { id });
+        // StudyDesk#496: `keep` names what is shown without a course, so the
+        // delete cannot take one the server still has in this course.
+        if (session) outbox.enqueue("delete_subject", { id, keep: state.assignments.filter((a)=>!a.courseId).map((a)=>a.id) });
         if (session) for (const [kind, payload] of fileOps) outbox.enqueue(kind, payload);
       }}
       onClose={()=>setEditingCourse(null)}/></Suspense>}

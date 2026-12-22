@@ -95,6 +95,9 @@ export async function legacyIdsForEvent(feedUid, scope = {}) {
 export async function rekeyPlan(items, scope, assignments, attachments = []) {
   const have = new Set((assignments || []).map((a) => a.id));
   const pinned = new Set((attachments || []).filter((x) => !x.deletedAt).map((x) => x.assignmentId));
+  // StudyDesk#496: a row without a course cannot be uploaded under a new id,
+  // while its old id may still hold it on the server. It stays.
+  for (const a of assignments || []) if (a.courseId === null) pinned.add(a.id);
   const out = [];
   for (const item of items || []) {
     if (!item?.uid) continue;
@@ -310,5 +313,27 @@ export function courseForItem(item, feed, courseExists = () => true) {
   const s = sourceCourse(item);
   const mapped = s ? feed?.courseMap?.[s.key] : null;
   if (mapped && courseExists(mapped)) return mapped;
-  return feed?.courseId || null;
+  // StudyDesk#496: the default can be a course that has since been deleted.
+  return feed?.courseId && courseExists(feed.courseId) ? feed.courseId : null;
+}
+
+/**
+ * StudyDesk#496 — the rows a saved course mapping moves. "Not mapped" is for
+ * later imports: the server cannot hold an assignment without a course, so a
+ * row that is in a live course leaves it only for a course the user picked.
+ *
+ * @param {Array} rows         `toAssignments` of the feed's items, newly mapped
+ * @param {Array} items        those items
+ * @param {object} courseMap   source course key → picked course id
+ * @returns the user's own rows, each with its new course
+ */
+export function rowsToMove(rows, items, courseMap, assignments, courseExists) {
+  const picked = new Map(items.map((i) => [i.uid, courseMap?.[sourceCourse(i)?.key]]));
+  const byId = new Map(assignments.map((a) => [a.id, a]));
+  return rows.flatMap(({ uid, id, courseId }) => {
+    const cur = byId.get(id);
+    if (!cur || !courseId || cur.courseId === courseId) return [];
+    if (picked.get(uid) !== courseId && cur.courseId && courseExists(cur.courseId)) return [];
+    return [{ ...cur, courseId }];
+  });
 }
