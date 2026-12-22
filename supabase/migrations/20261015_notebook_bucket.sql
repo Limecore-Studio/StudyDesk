@@ -19,7 +19,7 @@
 -- delete-account removes each user's files from every bucket the project has
 -- (userFiles.js), this one included once it exists.
 --
--- NOT APPLIED. The owner applies it. Idempotent: safe to run twice.
+-- Applied 2026-10-19. Idempotent: safe to run twice.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

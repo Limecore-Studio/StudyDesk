@@ -73,7 +73,7 @@
 --
 -- Tested against Postgres 16 (local throwaway cluster) before review:
 -- supabase/tests/archive_edit_stamp.test.sql.
--- NOT APPLIED. The owner applies it.
+-- Applied 2026-10-19.
 --
 -- Check afterwards (expect the three triggers in this order, and the column):
 --   select tgname from pg_trigger
