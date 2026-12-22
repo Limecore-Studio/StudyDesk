@@ -5,6 +5,7 @@
 // server with the write guard of 20260925_lww_clamp_delete_wins.sql.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement, Fragment } from 'react';
+import { readFileSync } from 'node:fs';
 
 const S = vi.hoisted(() => ({ rows: {}, failing: new Set() }));
 const hooks = vi.hoisted(() => ({ slots: [], at: 0 }));
@@ -96,6 +97,7 @@ async function launch() {
     edit: await import('../../lib/editStamp.js'),
     reducer: (await import('../../lib/appReducer.js')).reducer,
     wipe: await import('../../lib/accountWipe.js'),
+    revive: await import('../../lib/feedRevive.js'),
   };
 }
 
@@ -135,6 +137,25 @@ function find(node, match, out = []) {
 }
 const button = (label) => find(render(), (n) => n.props.onClick && (n.props.children === label || n.props['aria-label'] === label))[0];
 
+/** So that what comes next is stamped later. */
+const tick = () => new Promise((r) => setTimeout(r, 5));
+/** An edit on this device, sent. */
+async function edit(title, patch) {
+  await tick();
+  const next = { ...device.state, assignments: device.state.assignments.map((a) => (a.title === title ? { ...a, ...patch, updatedAt: new Date().toISOString() } : a)) };
+  device.state = next;
+  device.base = app.push.snapshotPushState(next);
+  app.outbox.enqueue('upsert_assignment', next.assignments.find((a) => a.title === (patch.title ?? title)));
+  await settle();
+  await tick();
+}
+const serverRow = (title) => S.rows.assignments.find((r) => r.title === title);
+/** Signs in on a device that was a guest. */
+function signIn() {
+  device.session = { user: { id: 'u' } };
+  device.base = undefined;
+  hooks.slots = [];
+}
 /** Sends what is queued. */
 async function settle() {
   for (let i = 0; i < 8; i += 1) {
@@ -155,8 +176,11 @@ async function deleteByHand(title) {
   const { id } = device.state.assignments.find((a) => a.title === title);
   device.state = app.reducer(device.state, { type: 'DELETE_ASSIGNMENT', id });
   device.base = app.push.snapshotPushState(device.state);
-  app.outbox.enqueue('delete_assignment', { id });
+  const at = Date.now();
+  app.revive.rememberDeleted?.([id], 'user', at);
+  app.outbox.enqueue('delete_assignment', { id, at });
   await settle();
+  await tick();
 }
 /** One full pull, in the order App.jsx runs it. */
 async function pull() {
@@ -450,6 +474,178 @@ describe('when the server cannot be asked (#506)', () => {
   });
 });
 
+describe('an event withdrawn from the feed and listed again (#508)', () => {
+  it.each([['as it was', 'two'], ['moved to a new date', 'two moved']])('brings the assignment back, %s', async (_n, title) => {
+    await subscribe('X');
+    const all = body;
+    body = { u1: 'one', u3: 'three' };
+    await refresh();
+    expect(onServer()).toEqual(['one', 'three']);
+    await tick();
+    body = { ...all, u2: title };
+    await refresh();
+    await expectKept(['one', 'three', title].sort());
+  });
+
+  it('does not bring back one the user deleted before it was withdrawn', async () => {
+    await subscribe('X');
+    const all = body;
+    await deleteByHand('two');
+    body = { u1: 'one', u3: 'three' };
+    await refresh();
+    body = all;
+    await refresh();
+    await expectKept(['one', 'three']);
+  });
+});
+
+describe('a device that is not up to date (#509)', () => {
+  it('adding the feed does not write over edits made elsewhere', async () => {
+    await subscribe('X');
+    await edit('one', { title: 'my title', courseId: 'Y', dueDate: '2099-02-02' });
+    switchTo(B);
+    await subscribe('X');
+    expect(serverRow('my title')).toMatchObject({ subject_id: 'Y', due_date: '2099-02-02' });
+    expect(titles()).toEqual(['my title', 'three', 'two']);
+  });
+
+  it('a refresh applies the feed change on top of them', async () => {
+    await subscribe('X');
+    switchTo(B);
+    await subscribe('X');
+    switchTo(A);
+    await edit('one', { notes: 'mine', done: true });
+    switchTo(B);
+    body = { ...body, u1: 'one moved' };
+    await refresh();
+    expect(serverRow('one moved')).toMatchObject({ notes: 'mine', done: true });
+  });
+
+  it('brings a removed row back from the newest copy, tick and notes included', async () => {
+    await subscribe('X');
+    switchTo(B);
+    await pull();
+    switchTo(A);
+    await edit('one', { notes: 'mine', done: true });
+    await unsubscribe();
+    switchTo(B);
+    await subscribe('X');
+    expect(serverRow('one')).toMatchObject({ notes: 'mine', done: true, deleted_at: null });
+    expect(device.state.assignments.find((a) => a.title === 'one')).toMatchObject({ notes: 'mine', done: true });
+  });
+});
+
+describe('a record of a removal and later deletes (#510)', () => {
+  it('leaves deleted what was deleted on another device since', async () => {
+    await subscribe('X');
+    await unsubscribe();
+    await tick();
+    switchTo(B);
+    await subscribe('X');
+    await deleteByHand('two');
+    switchTo(A);
+    await pull();
+    await subscribe('X');
+    await expectKept(['one', 'three']);
+  });
+
+  it('keeps everything deleted by hand deleted on this device', async () => {
+    await subscribe('X');
+    for (const title of ALL) await deleteByHand(title);
+    await unsubscribe();
+    await subscribe('X');
+    await expectKept([]);
+  });
+
+  it('brings back what it cannot tell apart, on a device that saw no delete', async () => {
+    await subscribe('X');
+    await deleteByHand('two');
+    await unsubscribe();
+    switchTo(B);
+    await subscribe('X');
+    expect(titles()).toEqual(ALL);
+    expect(onServer()).toEqual(ALL);
+  });
+
+  it('the assignment card records a delete by hand, with the time it sends', () => {
+    const card = readFileSync(new URL('../plan/AsgnItem.jsx', import.meta.url), 'utf8');
+    expect(card).toContain('rememberDeleted([asgn.id],"user",at)');
+    expect(card).toContain('["delete_assignment",{id:asgn.id,at}]');
+  });
+});
+
+describe('a guest who signs in (#511)', () => {
+  const guestThenSignIn = async () => {
+    const g = newDevice(false);
+    switchTo(g);
+    await subscribe('X');
+    return g;
+  };
+
+  it('keeps the homework of a feed the account had removed', async () => {
+    await subscribe('X');
+    await unsubscribe();
+    await tick();
+    await guestThenSignIn();
+    signIn();
+    await refresh();
+    await expectKept();
+  });
+
+  it('works for an account that never had the feed', async () => {
+    await guestThenSignIn();
+    signIn();
+    await refresh();
+    await expectKept();
+  });
+
+  it('does not bring back what the guest deleted', async () => {
+    await guestThenSignIn();
+    await deleteByHand('two');
+    signIn();
+    await refresh();
+    expect(titles()).toEqual(['one', 'three']);
+    expect(onServer()).toEqual(['one', 'three']);
+  });
+});
+
+describe('an item deleted while the server is being asked', () => {
+  it('stays deleted, though it is the only one', async () => {
+    body = { u1: 'one' };
+    await subscribe('X');
+    switchTo(B);
+    await pull();
+    // Removed elsewhere meanwhile: this import would bring it back.
+    switchTo(A);
+    await unsubscribe();
+    switchTo(B);
+    const asked = app.sync.assignmentStates;
+    const spy = vi.spyOn(app.sync, 'assignmentStates').mockImplementationOnce(async (ids) => {
+      const rows = await asked(ids);
+      await deleteByHand('one');
+      return rows;
+    });
+    await subscribe('X');
+    spy.mockRestore();
+    expect(titles()).toEqual([]);
+    expect(onServer()).toEqual([]);
+  });
+});
+
+describe('the server cannot be asked on a later refresh', () => {
+  it('changes nothing, and the next one does it', async () => {
+    await subscribe('X');
+    body = { u1: 'one', u3: 'three', u4: 'four' };
+    S.failing.add('select assignments');
+    await refresh();
+    expect(titles()).toEqual(ALL);
+    expect(onServer()).toEqual(ALL);
+    S.failing.clear();
+    await refresh();
+    expect(onServer()).toEqual(['four', 'one', 'three']);
+  });
+});
+
 describe('the rest is as before', () => {
   it('a new feed queues no revival', async () => {
     online(false);
@@ -479,7 +675,7 @@ describe('the rest is as before', () => {
   });
 
   it('the record of a removal goes with the account', () => {
-    device.store.set('studydesk-calendar-removed', '["a"]');
+    device.store.set('studydesk-calendar-removed', '{"a":{"by":"app","at":1}}');
     app.wipe.wipeAccountLocalData();
     expect(device.store.has('studydesk-calendar-removed')).toBe(false);
   });

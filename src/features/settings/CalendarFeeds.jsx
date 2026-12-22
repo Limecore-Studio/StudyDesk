@@ -79,6 +79,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   // send the server done = false on every poll until the next diff push
   // corrected it.
   const withDone = useCallback((row) => {
+    if (row.revive) return row;
     const cur = stateRef.current.assignments.find((a) => a.id === row.id);
     return cur ? { ...row, done: !!cur.done } : row;
   }, []);
