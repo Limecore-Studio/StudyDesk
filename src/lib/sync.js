@@ -434,14 +434,15 @@ export async function upsertAssignment({ id, courseId, title, type, dueDate, due
 
 // StudyDesk#488: `ifCourseId` is set on a delete the app decided on itself
 // (reconcile.js). A row moved to another course since then does not match.
-const tombRow = async (table, id, ifCourseId) => {
-  const q = tomb(table, nowISO()).eq('id', id);
+const tombRow = async (table, id, ifCourseId, at) => {
+  // `at`: when the delete was made, where that was recorded (lib/feedRevive.js).
+  const q = tomb(table, at ? new Date(at).toISOString() : nowISO()).eq('id', id);
   const { error } = await (ifCourseId ? q.eq('subject_id', ifCourseId) : q);
   if (error) throw error;
 };
 
-export async function deleteAssignment(id, ifCourseId) {
-  await tombRow('assignments', id, ifCourseId);
+export async function deleteAssignment(id, ifCourseId, at) {
+  await tombRow('assignments', id, ifCourseId, at);
 }
 
 export async function upsertExam({ id, courseId, title, dueDate, difficulty, level, examTime, studyStart, notes, done, topics, updatedAt }) {
@@ -485,7 +486,7 @@ export async function assignmentStates(ids) {
   const out = [];
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await supabase.from('assignments')
-      .select('id, subject_id, done, notes, updated_at, deleted_at').in('id', ids.slice(i, i + 100));
+      .select('*').in('id', ids.slice(i, i + 100));
     if (error) throw error;
     out.push(...data);
   }
