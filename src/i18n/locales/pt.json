@@ -51,10 +51,6 @@
       "failed": "O início de sessão pelo Nexus falhou. Inicie sessão normalmente."
     }
   },
-  "app": {
-    "name": "StudyDesk",
-    "tagline": "Planeje seus estudos. Fique à frente."
-  },
   "common": {
     "save": "Salvar",
     "cancel": "Cancelar",
@@ -86,7 +82,6 @@
     "delete": "Excluir disciplina",
     "deleteConfirm": "Excluir todos os dados?",
     "yesDelete": "Sim, excluir",
-    "no": "Não",
     "colorSwatch": "Cor: {{name}}",
     "colorCustom": "Escolher qualquer cor",
     "colorNone": "Sem cor",
@@ -419,10 +414,6 @@
     "gradeDeleted": "Nota excluída",
     "archived": "“{{name}}” arquivada",
     "restored": "“{{name}}” restaurada",
-    "ibAverage": "Média IB",
-    "gpa": "GPA",
-    "ibScale": "Escala ponderada 1–7",
-    "usScale": "Escala 4.0",
     "addGrade": "+ Adicionar nota",
     "showArchived": "Mostrar arquivadas ({{count}})",
     "hideArchived": "Ocultar arquivadas ({{count}})",
@@ -432,8 +423,6 @@
     "noGradesBody": "Registre uma nota e seu GPA será atualizado.",
     "addFirstGrade": "+ Adicionar sua primeira nota",
     "noSemester": "(sem semestre)",
-    "archiveSemester": "Arquivar semestre",
-    "archivedBanner": "Arquivada — não conta no seu GPA",
     "restore": "Restaurar",
     "cr": "{{count}} CR",
     "grades_one": "{{count}} nota",
@@ -488,13 +477,7 @@
     "weightBlocksNoneAria": "{{n}} notas ponderadas neste curso",
     "reportScale": "Notas do boletim {{best}}–{{worst}} · {{best}} a melhor",
     "reportProjection": "Uma disciplina está entre duas notas do boletim, então é uma projeção",
-    "reportBetween": "Exatamente entre duas notas: o professor decide",
-    "fGradeCustom": "Nota ({{min}}–{{max}})",
-    "reportMethod": "Nota do boletim",
-    "reportBasisWhole": "Ø {{value}}",
-    "reportBasisPoints": "Ø {{value}} pts",
-    "reportBasisWholeTitle": "Média das notas inteiras (cada nota convertida primeiro). Média de pontos: {{points}}",
-    "reportBasisPointsTitle": "Média de pontos, arredondada para um ponto inteiro e convertida"
+    "fGradeCustom": "Nota ({{min}}–{{max}})"
   },
   "sv": {
     "today": "Hoje",
@@ -671,11 +654,8 @@
       "addTopic": "Adicionar um tópico…",
       "add": "Adicionar",
       "topicsCount": "{{done}}/{{total}} tópicos",
-      "studyStart": "Início dos estudos:",
       "studyFor": "Estudar para {{label}}",
-      "prepareFor": "Preparar para {{label}}",
       "topicMore": " (+{{n}} mais)",
-      "examDate": "Data do exame",
       "examToday": "prova hoje",
       "examTomorrow": "prova amanhã",
       "examInDays": "prova em {{n}} dias",
@@ -696,14 +676,12 @@
       "examSubject": "Prova / Disciplina",
       "examTitlePh": "ex.: Prova parcial de Cálculo II",
       "examDate": "Data da prova",
-      "difficultyLabel": "Dificuldade",
       "examNotesPh": "Conteúdo, formato, no que focar...",
       "addCourse": "Adicionar disciplina",
       "typeCustomPh": "Nomeie o tipo (ex.: Apresentação)",
       "repeatUntil": "Até",
       "examRepeatSummary": "{{count}} provas, a última em {{until}}",
-      "asgnRepeatSummary": "{{count}} trabalhos, o último para {{until}}",
-      "nextWeek": "Semana que vem"
+      "asgnRepeatSummary": "{{count}} trabalhos, o último para {{until}}"
     },
     "act": {
       "addManually": "Adicionar manualmente",
@@ -806,8 +784,6 @@
     "due": "Entrega",
     "focus": "Concentração {{n}}/5",
     "dayEmpty": "Nada neste dia.",
-    "pickADay": "Escolha um dia",
-    "pickADayHint": "Selecione uma data para ver o seu conteúdo",
     "loggedTotal": "{{total}} registrado",
     "sessionMoved": "Sessão movida",
     "exportIcs": "Exportar",
@@ -875,8 +851,6 @@
     "nGrades_one": "{{count}} nota",
     "nGrades_other": "{{count}} notas",
     "gradeWas": "nota {{grade}}",
-    "meanNow": "média {{mean}}",
-    "noGrades": "Ainda não há notas registradas.",
     "heatmap": "Tempo de estudo",
     "heatmapSub": "{{total}} nos últimos seis meses",
     "noStudy": "sem estudo",
@@ -885,7 +859,6 @@
     "busiest": "Dia mais intenso {{total}}",
     "correlation": "Tempo de estudo e notas",
     "correlationSub": "Minutos de estudo nos {{days}} dias anteriores a cada nota",
-    "noPairs": "Ainda não há notas e sessões suficientes para comparar.",
     "nPoints": "{{n}} pontos",
     "rValue": "r = {{r}} · {{n}} pontos",
     "caveat": "Uma disciplina costuma ter apenas um punhado de notas, por isso estas leituras são, no máximo, indícios fracos — e uma correlação não é uma causa. Encare-as como um convite a olhar, não como um veredito.",

@@ -72,7 +72,6 @@ export function childLevel(level) {
 // MONDAY-to-Sunday block as week 1 rather than splitting week 1 across the
 // boundary.
 
-export const WEEK_EVERY = null;
 export const WEEK_ODD = 1;
 export const WEEK_EVEN = 2;
 

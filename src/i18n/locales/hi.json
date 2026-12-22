@@ -51,10 +51,6 @@
       "failed": "Nexus से साइन इन नहीं हो सका। सामान्य तरीके से साइन इन करें।"
     }
   },
-  "app": {
-    "name": "StudyDesk",
-    "tagline": "अपनी पढ़ाई की योजना बनाएँ। आगे रहें।"
-  },
   "common": {
     "save": "सहेजें",
     "cancel": "रद्द करें",
@@ -86,7 +82,6 @@
     "delete": "विषय मिटाएँ",
     "deleteConfirm": "सारा डेटा मिटाएँ?",
     "yesDelete": "हाँ, मिटाएँ",
-    "no": "नहीं",
     "colorSwatch": "रंग: {{name}}",
     "colorCustom": "कोई भी रंग चुनें",
     "colorNone": "कोई रंग नहीं",
@@ -415,10 +410,6 @@
     "gradeDeleted": "ग्रेड मिटाया गया",
     "archived": "“{{name}}” संग्रहित किया",
     "restored": "“{{name}}” पुनर्स्थापित किया",
-    "ibAverage": "IB औसत",
-    "gpa": "GPA",
-    "ibScale": "भारित 1–7 स्केल",
-    "usScale": "4.0 स्केल",
     "addGrade": "+ ग्रेड जोड़ें",
     "showArchived": "संग्रहित दिखाएँ ({{count}})",
     "hideArchived": "संग्रहित छिपाएँ ({{count}})",
@@ -428,8 +419,6 @@
     "noGradesBody": "कोई ग्रेड दर्ज करें और आपका GPA अपडेट हो जाएगा।",
     "addFirstGrade": "+ अपना पहला ग्रेड जोड़ें",
     "noSemester": "(कोई सेमेस्टर नहीं)",
-    "archiveSemester": "सेमेस्टर संग्रहित करें",
-    "archivedBanner": "संग्रहित — आपके GPA में शामिल नहीं",
     "restore": "पुनर्स्थापित करें",
     "cr": "{{count}} क्रेडिट",
     "grades_one": "{{count}} ग्रेड",
@@ -482,13 +471,7 @@
     "weightBlocksNoneAria": "इस कोर्स में {{n}} भारित ग्रेड",
     "reportScale": "रिपोर्ट ग्रेड {{best}}–{{worst}} · {{best}} सबसे अच्छा",
     "reportProjection": "एक कोर्स दो रिपोर्ट ग्रेड के बीच है, इसलिए यह एक अनुमान है",
-    "reportBetween": "दो ग्रेड के ठीक बीच: शिक्षक तय करते हैं",
-    "fGradeCustom": "ग्रेड ({{min}}–{{max}})",
-    "reportMethod": "रिपोर्ट ग्रेड",
-    "reportBasisWhole": "Ø {{value}}",
-    "reportBasisPoints": "Ø {{value}} अंक",
-    "reportBasisWholeTitle": "पूर्ण ग्रेड का औसत (हर ग्रेड पहले बदला जाता है)। अंकों का औसत: {{points}}",
-    "reportBasisPointsTitle": "अंकों का औसत, पूरे अंक तक पूर्णांकित और बदला गया"
+    "fGradeCustom": "ग्रेड ({{min}}–{{max}})"
   },
   "sv": {
     "today": "आज",
@@ -664,11 +647,8 @@
       "addTopic": "कोई विषय जोड़ें…",
       "add": "जोड़ें",
       "topicsCount": "{{done}}/{{total}} विषय",
-      "studyStart": "पढ़ाई शुरू:",
       "studyFor": "{{label}} के लिए पढ़ें",
-      "prepareFor": "{{label}} की तैयारी करें",
       "topicMore": " (+{{n}} और)",
-      "examDate": "परीक्षा की तारीख",
       "examToday": "परीक्षा आज",
       "examTomorrow": "परीक्षा कल",
       "examInDays": "परीक्षा {{n}} दिन में",
@@ -689,14 +669,12 @@
       "examSubject": "परीक्षा / विषय",
       "examTitlePh": "जैसे कैलकुलस II मध्यावधि",
       "examDate": "परीक्षा की तारीख़",
-      "difficultyLabel": "कठिनाई",
       "examNotesPh": "शामिल विषय, प्रारूप, किस पर ध्यान देना है...",
       "addCourse": "विषय जोड़ें",
       "typeCustomPh": "प्रकार का नाम दें (जैसे प्रस्तुति)",
       "repeatUntil": "तक",
       "examRepeatSummary": "{{count}} परीक्षाएँ, आख़िरी {{until}} को",
-      "asgnRepeatSummary": "{{count}} असाइनमेंट, आख़िरी की तारीख़ {{until}}",
-      "nextWeek": "अगले हफ़्ते"
+      "asgnRepeatSummary": "{{count}} असाइनमेंट, आख़िरी की तारीख़ {{until}}"
     },
     "act": {
       "addManually": "मैन्युअल जोड़ें",
@@ -798,8 +776,6 @@
     "due": "नियत",
     "focus": "एकाग्रता {{n}}/5",
     "dayEmpty": "इस दिन कुछ नहीं है।",
-    "pickADay": "दिन चुनें",
-    "pickADayHint": "सामग्री देखने के लिए तारीख़ चुनें",
     "loggedTotal": "{{total}} दर्ज",
     "sessionMoved": "सत्र स्थानांतरित",
     "exportIcs": "निर्यात",
@@ -867,8 +843,6 @@
     "nGrades_one": "{{count}} अंक",
     "nGrades_other": "{{count}} अंक",
     "gradeWas": "अंक {{grade}}",
-    "meanNow": "औसत {{mean}}",
-    "noGrades": "अभी तक कोई अंक दर्ज नहीं।",
     "heatmap": "अध्ययन समय",
     "heatmapSub": "पिछले छह महीनों में {{total}}",
     "noStudy": "कोई अध्ययन नहीं",
@@ -877,7 +851,6 @@
     "busiest": "सबसे व्यस्त दिन {{total}}",
     "correlation": "अध्ययन समय बनाम अंक",
     "correlationSub": "प्रत्येक अंक से {{days}} दिन पहले के अध्ययन मिनट",
-    "noPairs": "तुलना के लिए अभी पर्याप्त अंक और सत्र नहीं हैं।",
     "nPoints": "{{n}} डेटा बिंदु",
     "rValue": "r = {{r}} · {{n}} बिंदु",
     "caveat": "एक पाठ्यक्रम में आमतौर पर कुछ ही अंक होते हैं, इसलिए ये आँकड़े अधिक से अधिक कमज़ोर संकेत हैं — और सहसंबंध कारण नहीं होता। इन्हें देखने का संकेत मानें, फ़ैसला नहीं।",

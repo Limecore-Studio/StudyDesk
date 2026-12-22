@@ -51,10 +51,6 @@
       "failed": "فشل تسجيل الدخول عبر Nexus. سجّل الدخول بالطريقة المعتادة."
     }
   },
-  "app": {
-    "name": "StudyDesk",
-    "tagline": "خطّط لدراستك. وابقَ متقدّمًا."
-  },
   "common": {
     "save": "حفظ",
     "cancel": "إلغاء",
@@ -86,7 +82,6 @@
     "delete": "حذف المادة",
     "deleteConfirm": "حذف جميع البيانات؟",
     "yesDelete": "نعم، احذف",
-    "no": "لا",
     "colorSwatch": "اللون: {{name}}",
     "colorCustom": "اختر أي لون",
     "colorNone": "بدون لون",
@@ -435,10 +430,6 @@
     "gradeDeleted": "تم حذف الدرجة",
     "archived": "تمت أرشفة «{{name}}»",
     "restored": "تم استعادة «{{name}}»",
-    "ibAverage": "متوسط IB",
-    "gpa": "المعدّل التراكمي",
-    "ibScale": "مقياس مُرجَّح ١–٧",
-    "usScale": "مقياس ٤٫٠",
     "addGrade": "+ إضافة درجة",
     "showArchived": "إظهار المؤرشف ({{count}})",
     "hideArchived": "إخفاء المؤرشف ({{count}})",
@@ -448,8 +439,6 @@
     "noGradesBody": "سجّل درجة وسيتحدّث معدّلك التراكمي.",
     "addFirstGrade": "+ أضف أول درجة لك",
     "noSemester": "(بدون فصل دراسي)",
-    "archiveSemester": "أرشفة الفصل الدراسي",
-    "archivedBanner": "مؤرشف — غير محتسب في معدّلك",
     "restore": "استعادة",
     "cr": "{{count}} ساعة معتمدة",
     "grades_zero": "لا درجات",
@@ -510,13 +499,7 @@
     "weightBlocksNoneAria": "{{n}} درجة مرجّحة في هذا المقرر",
     "reportScale": "درجات الشهادة {{best}}–{{worst}} · {{best}} الأفضل",
     "reportProjection": "إحدى المواد بين درجتي شهادة، لذا هذا تقدير",
-    "reportBetween": "تمامًا بين درجتين: المعلم يقرر",
-    "fGradeCustom": "الدرجة ({{min}}–{{max}})",
-    "reportMethod": "درجة الشهادة",
-    "reportBasisWhole": "Ø {{value}}",
-    "reportBasisPoints": "Ø {{value}} نقطة",
-    "reportBasisWholeTitle": "متوسط الدرجات الكاملة (تُحوَّل كل درجة أولًا). متوسط النقاط: {{points}}",
-    "reportBasisPointsTitle": "متوسط النقاط، مقرَّبًا إلى نقطة كاملة ثم محوَّلًا"
+    "fGradeCustom": "الدرجة ({{min}}–{{max}})"
   },
   "sv": {
     "today": "اليوم",
@@ -696,11 +679,8 @@
       "addTopic": "أضف موضوعًا…",
       "add": "إضافة",
       "topicsCount": "{{done}}/{{total}} مواضيع",
-      "studyStart": "بداية الدراسة:",
       "studyFor": "ادرس لـ {{label}}",
-      "prepareFor": "استعدّ لـ {{label}}",
       "topicMore": " (+{{n}} أخرى)",
-      "examDate": "تاريخ الاختبار",
       "examToday": "الاختبار اليوم",
       "examTomorrow": "الاختبار غدًا",
       "examInDays": "الاختبار بعد {{n}} يوم",
@@ -721,14 +701,12 @@
       "examSubject": "الاختبار / المادة",
       "examTitlePh": "مثال: اختبار منتصف الفصل — التفاضل والتكامل II",
       "examDate": "تاريخ الاختبار",
-      "difficultyLabel": "الصعوبة",
       "examNotesPh": "المواضيع المشمولة، الصيغة، وما ينبغي التركيز عليه...",
       "addCourse": "إضافة مادة",
       "typeCustomPh": "سمِّ النوع (مثال: عرض تقديمي)",
       "repeatUntil": "حتى",
       "examRepeatSummary": "{{count}} اختبارات، آخرها في {{until}}",
-      "asgnRepeatSummary": "{{count}} واجبات، آخرها مستحق في {{until}}",
-      "nextWeek": "الأسبوع القادم"
+      "asgnRepeatSummary": "{{count}} واجبات، آخرها مستحق في {{until}}"
     },
     "act": {
       "addManually": "إضافة يدوية",
@@ -834,8 +812,6 @@
     "due": "موعد التسليم",
     "focus": "التركيز {{n}}/5",
     "dayEmpty": "لا شيء في هذا اليوم.",
-    "pickADay": "اختر يومًا",
-    "pickADayHint": "اختر تاريخًا لعرض محتواه",
     "loggedTotal": "تم تسجيل {{total}}",
     "sessionMoved": "تم نقل الجلسة",
     "exportIcs": "تصدير",
@@ -907,8 +883,6 @@
     "nGrades_many": "{{count}} درجة",
     "nGrades_other": "{{count}} درجة",
     "gradeWas": "الدرجة {{grade}}",
-    "meanNow": "المتوسط {{mean}}",
-    "noGrades": "لم تُسجَّل أي درجات بعد.",
     "heatmap": "وقت الدراسة",
     "heatmapSub": "{{total}} خلال الأشهر الستة الماضية",
     "noStudy": "بلا دراسة",
@@ -917,7 +891,6 @@
     "busiest": "أكثر يوم انشغالًا {{total}}",
     "correlation": "وقت الدراسة والدرجات",
     "correlationSub": "دقائق الدراسة في {{days}} يومًا السابقة لكل درجة",
-    "noPairs": "لا توجد درجات وجلسات كافية للمقارنة بعد.",
     "nPoints": "{{n}} نقاط بيانات",
     "rValue": "r = {{r}} · {{n}} نقاط",
     "caveat": "عادةً لا تحتوي المادة إلا على عدد قليل من الدرجات، لذا فهذه القراءات دليل ضعيف في أحسن الأحوال — والارتباط ليس سببًا. اعتبرها دعوة للنظر، لا حكمًا.",

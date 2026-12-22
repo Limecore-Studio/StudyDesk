@@ -38,13 +38,6 @@ export const ATTENDANCE = {
   RESCHEDULED: 'rescheduled',
 };
 
-export const ATTENDANCE_STATES = [
-  ATTENDANCE.PRESENT,
-  ATTENDANCE.ABSENT,
-  ATTENDANCE.CANCELLED,
-  ATTENDANCE.RESCHEDULED,
-];
-
 /** One row's key. `(entryId, date)` is the identity — the same lesson on the
  *  same day is one fact, whatever device recorded it. */
 export function attendanceKey(entryId, iso) {

@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import Block from './Block.jsx';
 import FormatBar from './FormatBar.jsx';
 import { BLOCK, parse, serialize, serializeBlock, numbering, spliceDraft } from './model.js';
-import { MARK, toggleMark, clearMarks } from './inline.js';
+import { toggleMark, clearMarks } from './inline.js';
 import {
   matchBlockRule, applyBlockRule, undoBlockRule,
   enterBehaviour, indentBehaviour, backspaceAtStart, isList,

@@ -41,9 +41,6 @@ export const fmtHours = (mins, digits = 1) => unit('hour', mins / 60, digits);
 /** "25m" / "25min" / "25 Min.". */
 export const fmtMins = (mins) => unit('minute', Math.round(mins));
 
-/** "42s" / "42 Sek.". */
-export const fmtSecs = (secs) => unit('second', Math.round(secs));
-
 /** Minutes as whole hours and minutes: 95 → "1h 35m", 40 → "40m". */
 export function fmtDuration(mins) {
   const m = Math.round(mins);
