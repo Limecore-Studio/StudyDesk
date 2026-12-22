@@ -473,7 +473,7 @@
     "showArchived": "Afficher les archivés ({{count}})",
     "hideArchived": "Masquer les archivés ({{count}})",
     "noCoursesTitle": "Aucun cours pour l’instant",
-    "noCoursesBody": "Ajoutez un cours depuis la barre latérale pour suivre vos notes.",
+    "noCoursesBody": "Ajoutez un cours pour suivre vos notes.",
     "noGradesTitle": "Aucune note pour l’instant",
     "noGradesBody": "Saisissez une note et votre GPA se mettra à jour.",
     "addFirstGrade": "+ Ajouter votre première note",

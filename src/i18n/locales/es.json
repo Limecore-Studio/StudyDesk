@@ -473,7 +473,7 @@
     "showArchived": "Mostrar archivados ({{count}})",
     "hideArchived": "Ocultar archivados ({{count}})",
     "noCoursesTitle": "Aún no hay cursos",
-    "noCoursesBody": "Añade un curso desde la barra lateral para empezar a registrar notas.",
+    "noCoursesBody": "Añade un curso para empezar a registrar notas.",
     "noGradesTitle": "Aún no hay notas",
     "noGradesBody": "Registra una nota y tu GPA se actualizará.",
     "addFirstGrade": "+ Añade tu primera nota",

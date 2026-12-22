@@ -473,7 +473,7 @@
     "showArchived": "Mostrar arquivadas ({{count}})",
     "hideArchived": "Ocultar arquivadas ({{count}})",
     "noCoursesTitle": "Nenhuma disciplina ainda",
-    "noCoursesBody": "Adicione uma disciplina na barra lateral para começar a acompanhar as notas.",
+    "noCoursesBody": "Adicione uma disciplina para começar a acompanhar as notas.",
     "noGradesTitle": "Nenhuma nota ainda",
     "noGradesBody": "Registre uma nota e seu GPA será atualizado.",
     "addFirstGrade": "+ Adicionar sua primeira nota",

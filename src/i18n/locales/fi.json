@@ -469,7 +469,7 @@
     "showArchived": "Näytä arkistoidut ({{count}})",
     "hideArchived": "Piilota arkistoidut ({{count}})",
     "noCoursesTitle": "Ei vielä kursseja",
-    "noCoursesBody": "Lisää kurssi sivupalkista aloittaaksesi arvosanojen seurannan.",
+    "noCoursesBody": "Lisää kurssi aloittaaksesi arvosanojen seurannan.",
     "noGradesTitle": "Ei vielä arvosanoja",
     "noGradesBody": "Kirjaa arvosana, niin GPA päivittyy.",
     "addFirstGrade": "+ Lisää ensimmäinen arvosana",

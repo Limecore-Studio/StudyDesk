@@ -465,7 +465,7 @@
     "showArchived": "Tampilkan arsip ({{count}})",
     "hideArchived": "Sembunyikan arsip ({{count}})",
     "noCoursesTitle": "Belum ada mata pelajaran",
-    "noCoursesBody": "Tambahkan mata pelajaran dari bilah samping untuk mulai mencatat nilai.",
+    "noCoursesBody": "Tambahkan mata pelajaran untuk mulai mencatat nilai.",
     "noGradesTitle": "Belum ada nilai",
     "noGradesBody": "Catat satu nilai dan GPA-mu akan diperbarui.",
     "addFirstGrade": "+ Tambahkan nilai pertamamu",

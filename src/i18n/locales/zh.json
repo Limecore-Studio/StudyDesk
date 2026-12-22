@@ -467,7 +467,7 @@
     "showArchived": "显示已归档（{{count}}）",
     "hideArchived": "隐藏已归档（{{count}}）",
     "noCoursesTitle": "还没有课程",
-    "noCoursesBody": "从侧边栏添加课程以开始记录成绩。",
+    "noCoursesBody": "添加课程以开始记录成绩。",
     "noGradesTitle": "还没有成绩",
     "noGradesBody": "记录一个成绩，你的 GPA 将更新。",
     "addFirstGrade": "+ 添加你的第一个成绩",

@@ -1349,7 +1349,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)}/>}
                 </Suspense>
               </div>
             </>
