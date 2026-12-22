@@ -23,6 +23,8 @@ import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/stud
 import '../../styles/timer.css';
 import { haptic } from '../../lib/haptic.js';
 import { fmtMins } from '../../lib/units.js';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseWhole } from '../../lib/numberText.js';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
 
@@ -66,9 +68,8 @@ const clampFocus = (v) => Math.max(MIN_FOCUS_MIN, Math.min(MAX_FOCUS_MIN, Math.r
 // field too.
 function FocusMinutesInput({ text, setText, commit, disabled, className, label, autoFocus }) {
   return (
-    <input
+    <NumberInput
       autoFocus={autoFocus}
-      type="number"
       inputMode="numeric"
       className={className}
       min={MIN_FOCUS_MIN}
@@ -532,11 +533,13 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     // which is finite and would clamp to the 5-minute floor — so selecting all,
     // clearing, then tapping away used to silently drop a 120-minute block to 5.
     // Revert the text to the value still in force instead.
-    if (raw === '' || raw === null || raw === undefined || !Number.isFinite(Number(raw))) {
+    // "8,5" is not a number of minutes either (StudyDesk#515).
+    const typed = parseWhole(raw);
+    if (Number.isNaN(typed)) {
       setCustomText(String(customFocus));
       return;
     }
-    const m = clampFocus(Number(raw));
+    const m = clampFocus(typed);
     // StudyDesk#246: a paused, part-done block is offered for saving first,
     // as Stop, Skip and a mode switch do; resetting the clock used to drop it.
     if (phase === "focus" && m !== customFocus && secsLeft < customFocus*60) harvestFocus();

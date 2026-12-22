@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gradeByKind, cleanKind, cleanKindWeights, countedGrades } from '../../lib/courseAverage.js';
 import { draftFrom } from './kindDraft.js';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseDecimal } from '../../lib/numberText.js';
 import '../../i18n/systemsStrings.js'; // sys.*
 
 export default function KindWeights({ course, grades, kindIds, onSave }) {
@@ -17,7 +19,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
   const edit = () => setDraft(draftFrom(weights, kindIds));
   const save = () => {
     // A blank field is not listed; a typed 0 is, and means "never counts" (StudyDesk#430).
-    onSave(cleanKindWeights(Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== ''))));
+    onSave(cleanKindWeights(Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, parseDecimal(v)]))));
     setDraft(null);
   };
 
@@ -29,7 +31,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
         {Object.keys(draft).map((k) => (
           <label key={k} className="gv2-kw-row">
             <span>{t(`sys.kind.${k}`)}</span>
-            <input type="number" inputMode="decimal" min="0" step="1" value={draft[k]}
+            <NumberInput min="0" step="1" value={draft[k]}
               aria-label={t('sys.wkAria', { kind: t(`sys.kind.${k}`) })}
               onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
           </label>

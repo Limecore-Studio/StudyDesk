@@ -110,8 +110,8 @@ body[data-kit-overlay] .mobile-tabbar{display:none;}
 .kit-box-value--empty{color:var(--muted);}
 .kit-box .kit-ic{color:var(--muted);}
 .kit-field input.kit-input,.kit-field textarea.kit-input{min-height:52px;padding:13px 16px;font-size:16px;line-height:1.35;border-radius:8px;}
-.kit-field input[type=number]{direction:ltr;}
-[dir=rtl] .kit-field input[type=number]{text-align:end;}
+.kit-field input[data-num]{direction:ltr;}
+[dir=rtl] .kit-field input[data-num]{text-align:end;}
 
 /* Chips, segmented, stepper, switch */
 .kit-chips{display:flex;flex-wrap:wrap;gap:8px;}

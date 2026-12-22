@@ -283,3 +283,6 @@ button.asgn-check.checked{background:var(--text);}
 .asgn-item--detail .asgn-notes { -webkit-line-clamp: unset; display: block; white-space: pre-wrap; margin-top: 10px; }
 .exam-card--detail .exam-card-header { cursor: default; }
 .exam-card--detail .exam-card-title { font-size: 20px; }
+/* lib/NumberInput.jsx (StudyDesk#515): "-5" must not read "5-" in Arabic. */
+input[data-num]{direction:ltr;}
+:where([dir=rtl]) input[data-num]{text-align:right;}
