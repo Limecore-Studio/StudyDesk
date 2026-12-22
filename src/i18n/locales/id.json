@@ -1084,11 +1084,9 @@
     "resizeBox": "Ubah ukuran kotak"
   },
   "feed": {
-    "title": "Umpan kalender",
     "subscribe": "Berlangganan",
     "refresh": "Segarkan",
     "syncing": "Menyinkronkan…",
-    "remove": "Hapus umpan",
     "urlLabel": "Alamat umpan",
     "courseLabel": "Simpan di",
     "noCourse": "Tanpa mata pelajaran",

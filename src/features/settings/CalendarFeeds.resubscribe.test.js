@@ -53,6 +53,8 @@ vi.mock('../../lib/supabase.js', () => {
     getUser: async () => ({ data: { user } }), getSession: async () => ({ data: { session: { user } } }),
   } } };
 });
+// StudyDesk#528: removing asks first. Here the answer is yes.
+vi.mock('../../lib/useConfirm.js', () => ({ useConfirm: () => async () => true }));
 vi.mock('react', async (original) => ({
   ...(await original()),
   // Hooks that keep their values between calls of the component.
@@ -164,13 +166,13 @@ async function settle() {
   }
 }
 async function subscribe(course = '') {
-  find(render(), (n) => n.type === 'input' && n.props.type === 'url')[0].props.onChange({ target: { value: URL_A } });
+  find(render(), (n) => n.props.type === 'url' && n.props.onChange)[0].props.onChange(URL_A);
   if (course) find(render(), (n) => n.props.label === 'feed.courseLabel')[0].props.onChange(course);
   await button('feed.subscribe').props.onClick();
   await settle();
 }
 async function refresh() { await button('feed.refresh').props.onClick(); await settle(); }
-async function unsubscribe() { await button('feed.remove').props.onClick(); await settle(); }
+async function unsubscribe() { await find(render(), (n) => n.props.onDelete)[0].props.onDelete(); await settle(); }
 /** As AsgnItem does once its undo window has closed. */
 async function deleteByHand(title) {
   const { id } = device.state.assignments.find((a) => a.title === title);
@@ -448,7 +450,7 @@ describe('homework deleted one by one (#506)', () => {
     body = { ...body, u2: 'two renamed' };
     await refresh();
     const sheet = () => find(render(), (n) => n.props.onSave)[0];
-    hooks.slots[6] = JSON.parse(device.store.get('studydesk-calendar-feeds'))[0];
+    hooks.slots[5] = JSON.parse(device.store.get('studydesk-calendar-feeds'))[0];
     await sheet().props.onSave({});
     await settle();
     expect(onServer()).toEqual(['one', 'three']);

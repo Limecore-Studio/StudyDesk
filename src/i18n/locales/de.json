@@ -1095,11 +1095,9 @@
     "resizeBox": "Feldgröße ändern"
   },
   "feed": {
-    "title": "Kalender-Feed",
     "subscribe": "Abonnieren",
     "refresh": "Aktualisieren",
     "syncing": "Wird synchronisiert…",
-    "remove": "Feed entfernen",
     "urlLabel": "Feed-Adresse",
     "courseLabel": "Ablegen unter",
     "noCourse": "Kein Kurs",

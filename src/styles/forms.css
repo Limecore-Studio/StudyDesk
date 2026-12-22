@@ -235,13 +235,13 @@ button.asgn-check.checked{background:var(--text);}
    every tier, width min(100% - 40px, 400px), title as a question in the
    display face, the destructive verb on --danger-fill with white text,
    48 px buttons that stack full-width when they don't fit side by side. */
-.cfd-backdrop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.4);}
+.cfd-backdrop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.4);}
 :where([data-mode],[data-theme=slate]) .cfd-backdrop{background:rgba(0,0,0,0.5);}
-.cfd-card{width:min(100%,400px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);box-sizing:border-box;}
+.cfd-card{width:min(100%,400px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);box-sizing:border-box;max-height:100%;overflow-y:auto;overflow-wrap:anywhere;}
 .cfd-title{font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25;color:var(--text);margin:0 0 8px;}
 .cfd-msg{font-size:15px;line-height:1.5;color:var(--muted);margin:0 0 20px;white-space:pre-line;}
 .cfd-actions{display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;}
-.cfd-btn{flex:1 1 auto;min-height:48px;padding:0 18px;font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--field-border);color:var(--text);}
+.cfd-btn{flex:1 1 0;min-width:max-content;min-height:48px;padding:0 18px;font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--field-border);color:var(--text);}
 .cfd-btn:hover{background:var(--press);}
 .cfd-btn--go{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .cfd-btn--go:hover{background:color-mix(in srgb,var(--danger-fill),#000 10%);}

@@ -1095,11 +1095,9 @@
     "resizeBox": "Muuta laatikon kokoa"
   },
   "feed": {
-    "title": "Kalenterisyöte",
     "subscribe": "Tilaa",
     "refresh": "Päivitä",
     "syncing": "Päivitetään…",
-    "remove": "Poista syöte",
     "urlLabel": "Syötteen osoite",
     "courseLabel": "Liitä kurssiin",
     "noCourse": "Ei kurssia",

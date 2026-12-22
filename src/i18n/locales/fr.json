@@ -1104,11 +1104,9 @@
     "resizeBox": "Redimensionner la zone"
   },
   "feed": {
-    "title": "Flux de calendrier",
     "subscribe": "S'abonner",
     "refresh": "Actualiser",
     "syncing": "Synchronisation…",
-    "remove": "Supprimer le flux",
     "urlLabel": "Adresse du flux",
     "courseLabel": "Classer dans",
     "noCourse": "Aucun cours",

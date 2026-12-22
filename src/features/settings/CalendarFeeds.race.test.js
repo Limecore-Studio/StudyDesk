@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement, Fragment } from 'react';
 import CalendarFeeds from './CalendarFeeds.jsx';
 
+// StudyDesk#528: removing asks first. Here the answer is yes.
+vi.mock('../../lib/useConfirm.js', () => ({ useConfirm: () => async () => true }));
 vi.mock('react', async (original) => ({
   ...(await original()),
   // `open` starts closed; the feed rows are only built when it is open.
@@ -42,6 +44,16 @@ function clicks(node, label, out = []) {
   }
   return out;
 }
+/** `Remove`, in the ⋯ menu of each feed row. */
+function removes(node, out = []) {
+  if (Array.isArray(node)) node.forEach((n) => removes(n, out));
+  else if (node && typeof node === 'object') {
+    const { onDelete, children } = node.props || {};
+    if (onDelete) out.push(onDelete);
+    removes(children, out);
+  }
+  return out;
+}
 const render = () => CalendarFeeds({ state: { courses: {}, assignments: [], attachments: [] }, dispatch: () => {}, session: null, showFlash: () => {} });
 
 beforeEach(() => {
@@ -62,7 +74,7 @@ describe('the stored feed lists', () => {
     store.set(ITEMS, JSON.stringify({ A: [{ uid: 'a1', dueDate: '2099-01-10' }], B: [] }));
     const tree = render();
     const [, refreshB] = clicks(tree, 'feed.refresh');
-    const [removeA] = clicks(tree, 'feed.remove');
+    const [removeA] = removes(tree);
     await Promise.all([refreshB(), removeA()]);
     expect(lists()).toEqual({ B: ['b1', 'b2'] });
   });

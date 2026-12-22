@@ -52,7 +52,7 @@
 .kit-skel span{display:block;height:52px;border-radius:8px;background:var(--surface-2);}
 
 /* B5 rows: the ⋯ sits in a reserved 40 px column so nothing shifts */
-.kit-row-more{width:40px;height:48px;border-radius:8px;}
+.kit-row-more{width:44px;height:48px;border-radius:8px;}
 @media (hover:hover) and (min-width:769px){
   .kit-row .kit-row-more{opacity:0;}
   .kit-row:hover .kit-row-more,.kit-row:focus-within .kit-row-more,.kit-row-more[aria-expanded=true]{opacity:1;}
