@@ -69,12 +69,16 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    its section name was - three buttons, three positions, on one screen. */
 .section-label::after{content:'';flex:1;height:1px;background:var(--border);order:1;}
 .section-label .btn,.section-label .btn-outline{order:2;flex:0 0 auto;}
-.asgn-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
+.asgn-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
 .asgn-item.done{opacity:0.45;}
-.asgn-check{width:17px;height:17px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
-.asgn-check:hover{border-color:var(--text);}
-.asgn-check.checked{background:var(--text);border-color:var(--text);}
-.asgn-check.checked::after{content:'';display:block;width:4px;height:7px;border:2px solid var(--bg);border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px);}
+/* StudyDesk#528 (SD-5): lib/Tick.jsx. 22px drawn, 48px target. */
+.tick{position:relative;flex:none;width:22px;height:22px;margin:0;padding:0;appearance:none;background:transparent;border:1.5px solid var(--field-border);border-radius:4px;color:var(--bg);display:grid;place-items:center;cursor:pointer;}
+.tick::before{content:"";position:absolute;inset:-13px;}
+.tick:hover{border-color:var(--text);}
+.tick:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+.tick[aria-checked=true]{background:var(--text);border-color:var(--text);}
+.tick .kit-ic{visibility:hidden;}
+.tick[aria-checked=true] .kit-ic{visibility:visible;}
 .asgn-body{flex:1;min-width:0;}
 .asgn-title{font-size:14px;font-weight:500;margin-bottom:4px;}
 .asgn-title.done{text-decoration:line-through;color:var(--muted);}
@@ -89,12 +93,12 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .plan-row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .asgn-item .asgn-body{cursor:pointer;border-radius:4px;}
 .asgn-item .asgn-body:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:4px;}
-.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:40px;height:40px;margin-block:-8px;}
+.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:44px;height:44px;margin-block:-10px;}
 .plan-sec{margin-bottom:8px;}
 .plan-sec .kit-empty{margin-block:4px 16px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
-.action-item{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
+.action-item{display:flex;align-items:flex-start;gap:14px;min-height:48px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
 .action-item.done{opacity:0.4;}
 .action-item.suggested{border-style:dashed;background:rgba(26,92,158,0.04);}
 .action-text{flex:1;font-size:13px;line-height:1.5;}
@@ -200,8 +204,6 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .done-empty{font-size:13px;color:var(--muted);padding:6px 0 10px;}
 .done-kind{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);flex-shrink:0;align-self:center;}
 .done-list .action-item{align-items:center;}
-button.asgn-check{padding:0;background:transparent;appearance:none;}
-button.asgn-check.checked{background:var(--text);}
 .done-open{display:block;margin:4px 0 18px;background:transparent;border:none;padding:6px 0;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
 .undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;font-family:var(--font-mono);font-size:11px;border-radius:4px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:210;}
 .undo-bar-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}

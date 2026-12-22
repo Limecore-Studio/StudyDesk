@@ -1209,7 +1209,6 @@
     "earlier": "Earlier",
     "empty": "Nothing ticked off yet.",
     "restored": "Back in your list",
-    "untick": "Untick: {{title}}",
     "kind": {
       "action": "Task",
       "assignment": "Assignment",

@@ -16,6 +16,7 @@ import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
 import { rememberDeleted } from "../../lib/feedRevive.js";
 import { serverNow } from "../../lib/serverClock.js";
 import { haptic } from "../../lib/haptic.js";
+import { Tick } from "../../lib/Tick.jsx";
 
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: attachments open, notes whole.
@@ -51,7 +52,7 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
     {...drop.dropProps}
     onDrop={(e)=>{ drop.dropProps.onDrop(e); setShowAt(true); }}
   >
-    <div className={"asgn-check"+(asgn.done?" checked":"")} onClick={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
+    <Tick checked={asgn.done} label={asgn.title} onChange={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
     <div className="asgn-body" role="button" tabIndex={0} aria-current={selected||undefined} onClick={onSelect||edit} onKeyDown={rowKeyHandler({onEdit:onSelect||edit,onDelete:del})}>
       <div className={"asgn-title"+(asgn.done?" done":"")}>{asgn.title}</div>
       <div className="asgn-meta">

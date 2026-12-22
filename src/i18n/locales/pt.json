@@ -1218,7 +1218,6 @@
     "earlier": "Antes",
     "empty": "Nada marcado ainda.",
     "restored": "De volta à sua lista",
-    "untick": "Desmarcar: {{title}}",
     "kind": {
       "action": "Tarefa",
       "assignment": "Trabalho",

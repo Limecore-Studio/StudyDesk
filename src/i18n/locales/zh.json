@@ -1203,7 +1203,6 @@
     "earlier": "更早",
     "empty": "还没有勾选任何项目。",
     "restored": "已放回你的列表",
-    "untick": "取消勾选：{{title}}",
     "kind": {
       "action": "任务",
       "assignment": "作业",

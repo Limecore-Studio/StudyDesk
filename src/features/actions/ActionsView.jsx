@@ -9,6 +9,7 @@ import { fmtTime } from "../../lib/dates.js";
 import { openPlansBetween } from "../../lib/planRun.js";
 import { doneItems, isExpiredDoneAction, offerUndo } from "../../lib/doneList.js";
 import { haptic } from "../../lib/haptic.js";
+import { Tick } from '../../lib/Tick.jsx';
 
 const BUCKETS = ["today", "this_week", "later"];
 const BUCKET_COLORS = {
@@ -179,7 +180,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
       return <div key={bucket} className="bucket-section">
         <div className="bucket-header"><div className="bucket-dot" style={{background:col.bg}}/>{t(`av.bucket.${bucket}`)}</div>
         {items.map(a=><div key={a.id} className={"action-item"+(a.done?" done":"")+(a.suggested?" suggested":"")}>
-          <div className={"asgn-check"+(a.done?" checked":"")} onClick={()=>{
+          <Tick checked={a.done} label={a.text} onChange={()=>{
             const toggle = a.suggested
               ? (a.sourceType==="assignment" ? {type:"TOGGLE_ASSIGNMENT",id:a.sourceId} : a.sourceType==="exam" ? {type:"TOGGLE_EXAM",id:a.sourceId} : null)
               : {type:"TOGGLE_ACTION",id:a.id};
