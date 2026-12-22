@@ -80,6 +80,9 @@ export function diffPushes(prev, next, state, stamps) {
   return out;
 }
 
+// Outbox kinds that can move a row between courses -> its pull key.
+const MOVE_KEYS = { upsert_grade: 'grades', upsert_assignment: 'assignments', upsert_exam: 'exams' };
+
 // Pull key -> the delete kind the pusher queues for it.
 const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', actions: 'delete_action' };
 
@@ -88,6 +91,10 @@ const DELETE_KINDS = { assignments: 'delete_assignment', exams: 'delete_exam', a
  * tombstone, so a pull that lands while the delete is still queued would put
  * the server's live copy straight back (the homework reappears). Drops, from a
  * pull, every live row whose newest queued outbox item is its delete.
+ *
+ * StudyDesk#489: while a course's delete is queued, also drops the server's
+ * copy of a row that a queued edit is moving out of that course. Taken over
+ * the local one, it would leave with the course and be queued as deleted.
  *
  * @param {object} remote  A full or partial pull.
  * @param {{kind: string, payload?: {id?: string}}[]} queued  The outbox items, oldest first.
@@ -105,6 +112,17 @@ export function withoutQueuedDeletes(remote, queued) {
     if (!Array.isArray(rows)) continue;
     const noun = kind.slice('delete_'.length);
     const kept = rows.filter((r) => r.deleted_at || last.get(`${noun}:${r.id}`) !== kind);
+    if (kept.length !== rows.length) out = { ...out, [key]: kept };
+  }
+  const leaving = new Set(queued.filter((it) => it.kind === 'delete_subject').map((it) => it.payload?.id));
+  if (!leaving.size) return out;
+  const movedTo = new Map(queued.filter((it) => it.kind in MOVE_KEYS)
+    .map((it) => [it.payload?.id, it.payload?.courseId ?? it.payload?.subjectId]));
+  for (const key of Object.values(MOVE_KEYS)) {
+    const rows = out[key];
+    if (!Array.isArray(rows)) continue;
+    const kept = rows.filter((r) => r.deleted_at || !leaving.has(r.subject_id)
+      || !movedTo.has(r.id) || movedTo.get(r.id) === r.subject_id);
     if (kept.length !== rows.length) out = { ...out, [key]: kept };
   }
   return out;

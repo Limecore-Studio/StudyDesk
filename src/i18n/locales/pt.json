@@ -359,6 +359,7 @@
     "queueStoppedRetry": "Tentar novamente",
     "queueStoppedBody_one": "Não foi possível enviar uma alteração após várias tentativas, por isso a fila parou em vez de tentar indefinidamente. Nada se perdeu — continua neste dispositivo.",
     "queueStoppedBody_other": "Não foi possível enviar {{count}} alterações após várias tentativas, por isso a fila parou em vez de tentar indefinidamente. Nada se perdeu — continuam neste dispositivo.",
+    "courseDeleteHeld": "Uma disciplina que você excluiu continua no servidor até que o que você tirou dela seja enviado.",
     "queueStoppedWhat": "À espera: {{kinds}}",
     "queueStoppedSince": "Parada desde {{when}}",
     "queueStoppedSignIn": "Inicia sessão para enviar isto.",

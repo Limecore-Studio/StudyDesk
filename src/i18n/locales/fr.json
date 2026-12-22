@@ -359,6 +359,7 @@
     "queueStoppedRetry": "Réessayer",
     "queueStoppedBody_one": "Une modification n'a pas pu être envoyée après plusieurs tentatives ; la file s'est donc arrêtée plutôt que de réessayer indéfiniment. Rien n'est perdu — elle est toujours sur cet appareil.",
     "queueStoppedBody_other": "{{count}} modifications n'ont pas pu être envoyées après plusieurs tentatives ; la file s'est donc arrêtée plutôt que de réessayer indéfiniment. Rien n'est perdu — elles sont toujours sur cet appareil.",
+    "courseDeleteHeld": "Un cours supprimé reste sur le serveur tant que ce que vous en avez sorti n’a pas été envoyé.",
     "queueStoppedWhat": "En attente : {{kinds}}",
     "queueStoppedSince": "Arrêtée depuis {{when}}",
     "queueStoppedSignIn": "Connectez-vous pour les envoyer.",

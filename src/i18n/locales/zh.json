@@ -355,6 +355,7 @@
     "queueStoppedRetry": "重新尝试",
     "queueStoppedBody_one": "有 1 项更改多次尝试后仍未能发送，队列已停止，而不是无休止地重试。没有任何内容丢失——它仍在本设备上。",
     "queueStoppedBody_other": "有 {{count}} 项更改多次尝试后仍未能发送，队列已停止，而不是无休止地重试。没有任何内容丢失——它们仍在本设备上。",
+    "courseDeleteHeld": "你删除的课程会保留在服务器上，直到从中移出的内容发送完成。",
     "queueStoppedWhat": "等待中：{{kinds}}",
     "queueStoppedSince": "自 {{when}} 起停止",
     "queueStoppedSignIn": "登录后即可发送。",

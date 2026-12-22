@@ -353,6 +353,7 @@
     "queueStoppedRetry": "Coba lagi",
     "queueStoppedBody_one": "Satu perubahan gagal dikirim setelah beberapa percobaan, jadi antrean berhenti daripada mencoba terus-menerus. Tidak ada yang hilang — masih tersimpan di perangkat ini.",
     "queueStoppedBody_other": "{{count}} perubahan gagal dikirim setelah beberapa percobaan, jadi antrean berhenti daripada mencoba terus-menerus. Tidak ada yang hilang — semuanya masih tersimpan di perangkat ini.",
+    "courseDeleteHeld": "Mata pelajaran yang Anda hapus tetap ada di server sampai yang Anda pindahkan darinya terkirim.",
     "queueStoppedWhat": "Menunggu: {{kinds}}",
     "queueStoppedSince": "Berhenti sejak {{when}}",
     "queueStoppedSignIn": "Masuk untuk mengirimnya.",
