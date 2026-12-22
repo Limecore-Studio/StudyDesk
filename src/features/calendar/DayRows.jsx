@@ -20,7 +20,7 @@ export function LessonRows({ lessons, t }) {
   if (!lessons.length) return null;
   return (
     <div className="cal-agenda-group">
-      <div className="cal-agenda-rel">{t('tt.lessonsToday', { n: lessons.length })}</div>
+      <div className="cal-agenda-rel">{t('tt.lessonsToday', { count: lessons.length })}</div>
       {lessons.map((l) => (
         <div key={l.id} className="cal-row is-lesson" style={{ '--row-color': l.color || 'var(--border2)' }}>
           <div className="cal-row-mark" aria-hidden="true" />

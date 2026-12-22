@@ -169,7 +169,7 @@ function GradeTrend({ series, overall, termName, direction, locale, t }) {
                       disabled={!on && compare.length >= 3} onClick={() => toggle(s.courseId)}>
                       <span className="an-key-pip" style={{ background: s.color || 'var(--muted2)' }} />
                       {s.name}
-                      <span className="an-key-n">{t('an.nGrades', { n: s.n })}</span>
+                      <span className="an-key-n">{t('an.nGrades', { count: s.n })}</span>
                     </button>
                   );
                 })}
