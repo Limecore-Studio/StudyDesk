@@ -167,8 +167,12 @@ export function findUnsynced(state, remote, opts = {}) {
   const orphanAssignments = orphaned(remote?.assignments);
   for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id } });
   for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id } });
-  const files = (remote?.attachments || []).map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
-  for (const [kind, payload] of assignmentAttachmentOps(files, orphanAssignments.map((r) => r.id))) out.push({ kind, payload });
+  // Files too of assignments already tombstoned under such a course: a live
+  // update queues the assignment's delete before this pass sees it (#469).
+  const files = (remote?.attachments || []).filter((r) => !queued(r))
+    .map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
+  const fileOwners = (remote?.assignments || []).filter((r) => goneSubjects.has(r.subject_id) && (r.deleted_at || !queued(r)));
+  for (const [kind, payload] of assignmentAttachmentOps(files, fileOwners.map((r) => r.id))) out.push({ kind, payload });
 
   for (const e of state?.exams || []) {
     if (!e?.id || e.deletedAt || remoteExams.has(e.id) || queued(e) || maybePurged(e)) continue;

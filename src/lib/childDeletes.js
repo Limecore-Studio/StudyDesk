@@ -23,6 +23,15 @@ export function assignmentAttachmentOps(attachments, assignmentIds) {
     .map((a) => ['delete_attachment', { id: a.id, storagePath: a.storagePath || null }]);
 }
 
+/** The files of a course another app deleted, when the delete arrives as a
+ *  live update (StudyDesk#469): that pull runs no reconcile, and the merge
+ *  drops the assignments the files hang from. Call with the pre-merge state. */
+export function goneCourseFileOps(state, remote) {
+  const gone = new Set((remote?.subjects || []).filter((r) => r.deleted_at).map((r) => r.id));
+  if (!gone.size) return [];
+  return assignmentAttachmentOps(state?.attachments, (state?.assignments || []).filter((a) => gone.has(a.courseId)).map((a) => a.id));
+}
+
 /** Outbox entries that delete a notebook page's attachments (rows + files). */
 export function noteAttachmentOps(noteAttachments, noteId) {
   return (noteAttachments || [])
