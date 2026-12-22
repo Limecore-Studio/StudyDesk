@@ -76,7 +76,7 @@ export function importRows(candidates, fresh, { view, queued, ledger, adding, fi
   const news = new Map(fresh.map((r) => [r.id, r]));
   const out = [];
   for (const c of candidates) {
-    const { uid, ...row } = c;
+    const { uid: _uid, ...row } = c;
     if (gone.has(row.id)) continue;
     if (!view.dead(row.id)) {
       if (news.has(row.id)) out.push(news.get(row.id));
