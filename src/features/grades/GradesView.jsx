@@ -11,6 +11,7 @@
 //    term… sit in the term header's ⋯, the one archive entry point;
 //  - grade rows open edit on tap, delete by swipe or ⋯, and ask first.
 
+import { keepUnknown } from '../../lib/gradeWeight.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
@@ -193,7 +194,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     showFlash(editing ? t('gv.gradeUpdated') : t('gv.gradeAdded'));
     if (session) {
       outbox.enqueue('upsert_grade', {
-        id, subjectId: payload.subjectId, grade: payload.grade, weight: payload.weight, kind: payload.kind ?? null, date: payload.date,
+        id, subjectId: payload.subjectId, grade: payload.grade, weight: payload.weight, kind: payload.kind, date: payload.date,
       });
     }
   }
@@ -359,7 +360,11 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   const chosenSystem = getSystem(state.schoolSystem?.id);
   const diplomaSystem = engineFor(chosenSystem) ? chosenSystem : null;
   const kindIds = chosenSystem?.kinds?.ids ?? KIND_IDS;
-  function saveKindWeights(course, weights) {
+  function saveKindWeights(course, chosen) {
+    // Nothing set on a course whose weights have not been pulled yet: saving
+    // that would clear the ones on the server.
+    const weights = keepUnknown(chosen, course.kindWeights);
+    if (weights === undefined) return;
     dispatch({ type: 'SET_COURSE_KIND_WEIGHTS', id: course.id, weights });
     if (session) {
       outbox.enqueue('upsert_subject', {
@@ -572,7 +577,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           allGrades={grades}
           initial={editing ? {
             id: editing.id,
-            subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, kind: editing.kind ?? null, date: editing.date,
+            subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, kind: editing.kind, date: editing.date,
           } : { subjectId: showAdd.subjectId }}
           isEdit={!!editing}
           onSave={saveGrade}

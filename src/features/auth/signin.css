@@ -61,12 +61,14 @@
 .si-way-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .si-way--nexus { background: var(--si-accent); border-color: var(--si-accent); color: var(--si-on); }
 /* Google's button colours, from its branding rules, light and dark. */
-.si-way--google { background: #fff; border-color: #747775; color: #1f1f1f; font-family: Roboto, var(--si-sans); }
+.si-way--google { font-family: Roboto, var(--si-sans); }
+/* `.si` outranks the Slate theme's button rule, which dropped the white ground. */
+.si .si-way--google { background: #fff; border-color: #747775; color: #1f1f1f; }
 @media (hover: hover) {
   .si-way:not(:disabled):hover { background: var(--si-hover); border-color: var(--si-hover-line); }
-  .si-way--nexus:not(:disabled):hover { background: var(--si-accent-hover); border-color: var(--si-accent-hover); }
-  .si-way--google:not(:disabled):hover { background: #f2f2f2; border-color: #747775; }
-  .si-submit:not(:disabled):hover { background: var(--si-accent-hover); }
+  .si-way--nexus:not(:disabled):hover { background: var(--si-accent-hover); border-color: var(--si-accent-hover); color: var(--si-on); }
+  .si .si-way--google:not(:disabled):hover { background: #f2f2f2; border-color: #747775; color: #1f1f1f; }
+  .si-submit:not(:disabled):hover { background: var(--si-accent-hover); color: var(--si-on); }
   .si-input:not(:disabled, :focus, [aria-invalid=true]):hover { border-color: var(--si-ink); }
 }
 .si .si-guest { min-height: 68px; }

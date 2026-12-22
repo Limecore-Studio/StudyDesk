@@ -77,7 +77,15 @@ function mergeSubject(localCourse, remoteRow) {
       notes: localCourse.notes ?? [],
     }
     : localCourse;
-  return withNewerArchive(merged, remote, localCourse);
+  return withNewerArchive(learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote), remote, localCourse);
+}
+
+// A row stored by a build that did not know a column has the field `undefined`
+// with the server's own `updated_at`, so the local copy would win every pull
+// and never learn the value. It takes the server's, whichever side wins. An
+// explicit null is a user's choice and stays.
+function learned(merged, local, field, column, remote) {
+  return local[field] === undefined && column !== undefined ? { ...merged, [field]: remote[field] } : merged;
 }
 
 // v1.18.1 (StudyDesk#163) — the archive is last-writer-wins on its own stamp,
@@ -116,7 +124,7 @@ function mergeGrade(localGrade, remoteRow) {
   };
   if (!localGrade) return remote;
   if (remoteWins(remote, localGrade)) return remote;
-  return localGrade;
+  return learned(localGrade, localGrade, 'kind', remoteRow.kind, remote);
 }
 
 function mergeSession(localSession, remoteRow) {

@@ -74,6 +74,16 @@
 .gv2-w{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--muted);}
 .gv2-w .wb-rail{width:72px;max-width:72px;height:4px;flex:none;border:none;border-radius:2px;}
 .gv2-date{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+/* A phone's grade row: the kind gets its own line above the weight bar, which
+   used to be drawn over it. */
+@container gv2-row (max-width: 520px){
+  .gv2-grows .kit-row-main{grid-template-columns:64px minmax(0,1fr) auto;row-gap:2px;}
+  .gv2-grows .gv2-g{grid-row:1 / span 2;}
+  .gv2-grows .gv2-kind{grid-column:2 / -1;grid-row:1;}
+  .gv2-grows .gv2-kind:empty{display:none;}
+  .gv2-grows .gv2-w{grid-column:2;grid-row:2;}
+  .gv2-grows .gv2-date{grid-column:3;grid-row:2;}
+}
 .gv2-none{font-size:14px;color:var(--muted);padding:8px 12px;}
 .gv2-hint{font-size:13px;color:var(--muted);margin-top:12px;}
 .gv2-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}

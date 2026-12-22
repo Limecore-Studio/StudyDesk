@@ -7,9 +7,6 @@
     <linearGradient id="pageShadow" gradientUnits="userSpaceOnUse" x1="86" y1="322" x2="110" y2="334">
       <stop offset="0" stop-color="#E8CCAE"/><stop offset="1" stop-color="#D2A77D"/>
     </linearGradient>
-    <linearGradient id="pages" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="300" y2="0">
-      <stop offset="0" stop-color="#FDF9ED"/><stop offset=".27" stop-color="#FAEFDD"/><stop offset=".42" stop-color="#F7E6CE"/><stop offset=".565" stop-color="#F5E1C6"/><stop offset=".7" stop-color="#FAEEDB"/><stop offset=".85" stop-color="#FCF5E7"/><stop offset="1" stop-color="#FDF9ED"/>
-    </linearGradient>
     <linearGradient id="pencilCase" gradientUnits="userSpaceOnUse" x1="391" y1="225" x2="450" y2="243">
       <stop offset="0" stop-color="#4A4B4A"/><stop offset=".45" stop-color="#404241"/><stop offset="1" stop-color="#343839"/>
     </linearGradient>
@@ -26,7 +23,7 @@
     <path id="cover" d="M89.6 122.6C84 126.6 79.5 130.2 74 132.8L60.5 139.6C52 144.4 47.4 151.5 47.4 161V361C47.4 372.4 55 380 66.5 379.6C88 378.2 110 376.9 131 376.9C158 377 185 379.2 210.6 382.2C212.6 394.5 229 401.2 248.4 401.2C267.8 401.2 284.2 394.5 286.2 382.2C311 379.2 338 377 365 377C387 377 408 378.2 430 379.5C440.5 379.6 446.6 372 446.6 361V160C446.6 151 441 144.5 434 140.6L422 134.2C416.5 131.2 411.5 128 406.4 124V180L248 220L89.6 180Z" fill="#3C3D3C"/>
     <path id="under-page" d="M61.7 155C61.7 150.6 64.2 148.6 68 147L80 141.8C83.5 140.2 86.5 138.6 89.6 136.8L248 220L400 200L432.7 262V354.5C432.7 359.6 429.6 361.8 424.5 361.3C404 358 384 354.6 362 354.6C320 354.6 278 363.4 248.3 379.8C214 361 176 354.4 137 354.4C115 354.8 93 358.6 71.5 361.2C65.5 361.8 61.7 359 61.7 354Z" fill="url(#under)"/>
     <path id="page-shadow" d="M79.6 141.9C83 140.5 86.4 138.7 89.6 136.8L248 220V378.5C222 352 180 341.1 137 341.1C120 341.1 104 343.4 90.5 344.7C83.5 345.2 79.6 342.5 79.6 337ZM248 300V378.8C275 353.5 318 341 362 341V300Z" fill="url(#pageShadow)"/>
-    <path id="open-pages" d="M89.4 126.5C89.4 121 92.5 118 98 117.4C111 116 124 115.4 137 115.4C178 115.4 214 129 248 151.2C282 129 318.6 115.4 359.6 115.4C372.5 115.4 385.5 116 398 117.4C403.6 118 406.5 121 406.5 126.5V240L380 331.2H361.6C314.6 331.2 274.2 348 248 378.5C222 348 182 331.2 135 331.2C123 331.2 111 332 99 332.9C93 333.2 89.4 330 89.4 324.5Z" fill="url(#pages)"/>
+    <path id="open-pages" d="M89.4 126.5C89.4 121 92.5 118 98 117.4C111 116 124 115.4 137 115.4C178 115.4 214 129 248 151.2C282 129 318.6 115.4 359.6 115.4C372.5 115.4 385.5 116 398 117.4C403.6 118 406.5 121 406.5 126.5V240L380 331.2H361.6C314.6 331.2 274.2 348 248 378.5C222 348 182 331.2 135 331.2C123 331.2 111 332 99 332.9C93 333.2 89.4 330 89.4 324.5Z" fill="#FDF9ED"/>
     <g id="text-lines" fill="none" stroke="#545453" stroke-width="9" stroke-linecap="round">
       <path d="M124.8 154.4C157 154 188 159.5 215.2 170.3"/>
       <path d="M124.8 189.4C157 189 188 194.5 215.2 205.3"/>

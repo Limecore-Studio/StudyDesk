@@ -13,7 +13,7 @@ import { withCaptcha } from '../../lib/captcha.js';
 import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import { beginRecovery, endRecovery, looksLikeRecovery } from '../../lib/passwordRecovery.js';
-import { focusProblem, looksLikeEmail } from './signInForm.js';
+import { focusProblem, isUnconfirmed, looksLikeEmail } from './signInForm.js';
 import { AgeNote, Field, GuestRow, Head, LinkBtn, Msg, SignInPage, Submit, Swap, Way, WithEmail } from './SignInUI.jsx';
 
 // v1.8 / ACT-3 — has this device ever completed first run? `studydesk-onboarded`
@@ -46,6 +46,7 @@ export default function AuthGate() {
   // reset | resetcode. The new password itself is SetPasswordScreen, which App
   // shows once the recovery session exists.
   const [screen, setScreen] = useState('welcome');
+  const [codeFrom, setCodeFrom] = useState('create'); // where Back leaves the code screen for
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pwFlag, setPwFlag] = useState(false); // limecore#73: a submit failed on the rule
@@ -233,6 +234,7 @@ export default function AuthGate() {
         // Move to the code step so the user can finish without leaving the app.
         const { data } = await supabase.auth.getSession();
         if (!data.session) {
+          setCodeFrom('create');
           go('code');
           setResendIn(30);
         }
@@ -242,7 +244,13 @@ export default function AuthGate() {
         if (error) throw error;
       }
     } catch (e) {
-      setErr(translateAuthError(e, t));
+      // Never confirmed (the code screen was lost): back to it, with "Send a
+      // new code" ready.
+      if (!creating && isUnconfirmed(e)) {
+        setCodeFrom('signin');
+        go('code');
+        setResendIn(0);
+      } else setErr(translateAuthError(e, t));
     } finally {
       setBusy('');
     }
@@ -493,7 +501,7 @@ export default function AuthGate() {
 
   if (screen === 'code') {
     return (
-      <SignInPage screen={screen} onBack={() => go('create')}>
+      <SignInPage screen={screen} onBack={() => go(codeFrom)}>
         <Head title={t('si.codeTitle')}><WithEmail k="si.codeSent" email={email} /></Head>
         <form className="si-form" ref={form} onSubmit={onVerify} noValidate>
           {codeField(t('si.codeValid'))}
