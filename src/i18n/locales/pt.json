@@ -778,6 +778,7 @@
     },
     "flash": {
       "courseAdded": "Disciplina adicionada",
+      "partNotLoaded": "Parte da aplicação não foi carregada, por isso as alterações podem não sincronizar. Recarrega para resolver.",
       "courseUpdated": "Disciplina atualizada",
       "courseDeleted": "Disciplina excluída",
       "assignmentAdded": "Trabalho adicionado",

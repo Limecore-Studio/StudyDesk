@@ -149,7 +149,7 @@ export function refreshCounters() {
       const { hasSyncedBefore, mayBePurged } = await quietly(() => import('./reconcile.js'));
       const { data } = await supabase.auth.getSession();
       const syncedBefore = hasSyncedBefore(data?.session?.user?.id, outbox);
-      const { pullCounters } = await import('./counterSync.js');
+      const { pullCounters } = await quietly(() => import('./counterSync.js'));
       const pulled = await pullCounters();
       // limecore#104: a pull that started for the previous account is
       // dropped, not merged into the next one's (empty) counters.

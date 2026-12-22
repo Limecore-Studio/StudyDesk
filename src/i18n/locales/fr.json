@@ -778,6 +778,7 @@
     },
     "flash": {
       "courseAdded": "Cours ajouté",
+      "partNotLoaded": "Une partie de l’application ne s’est pas chargée, les changements risquent de ne pas se synchroniser. Recharge pour corriger.",
       "courseUpdated": "Cours mis à jour",
       "courseDeleted": "Cours supprimé",
       "assignmentAdded": "Devoir ajouté",

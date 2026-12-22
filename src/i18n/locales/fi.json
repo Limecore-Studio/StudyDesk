@@ -771,6 +771,7 @@
     },
     "flash": {
       "courseAdded": "Kurssi lisätty",
+      "partNotLoaded": "Osa sovelluksesta ei latautunut, joten muutokset eivät ehkä synkronoidu. Lataa uudelleen korjataksesi.",
       "courseUpdated": "Kurssi päivitetty",
       "courseDeleted": "Kurssi poistettu",
       "assignmentAdded": "Tehtävä lisätty",

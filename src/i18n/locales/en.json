@@ -771,6 +771,7 @@
     },
     "flash": {
       "courseAdded": "Course added",
+      "partNotLoaded": "Part of the app did not load, so changes may not sync. Reload to fix it.",
       "courseUpdated": "Course updated",
       "courseDeleted": "Course deleted",
       "assignmentAdded": "Assignment added",

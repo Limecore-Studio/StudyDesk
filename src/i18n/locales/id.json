@@ -764,6 +764,7 @@
     },
     "flash": {
       "courseAdded": "Mata pelajaran ditambahkan",
+      "partNotLoaded": "Sebagian aplikasi tidak termuat, jadi perubahan mungkin tidak tersinkron. Muat ulang untuk memperbaikinya.",
       "courseUpdated": "Mata pelajaran diperbarui",
       "courseDeleted": "Mata pelajaran dihapus",
       "assignmentAdded": "Tugas ditambahkan",

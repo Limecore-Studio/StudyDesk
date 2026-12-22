@@ -769,6 +769,7 @@
     },
     "flash": {
       "courseAdded": "课程已添加",
+      "partNotLoaded": "应用的一部分未能加载，更改可能无法同步。请重新加载。",
       "courseUpdated": "课程已更新",
       "courseDeleted": "课程已删除",
       "assignmentAdded": "作业已添加",
