@@ -11,6 +11,7 @@ import { SectionHeader } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
+import '../../i18n/planFormStrings.js';
 import { parseWhole } from '../../lib/numberText.js';
 import { firstDays, PAGE_SIZE } from './pageDays.js';
 
@@ -222,10 +223,13 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
   const [duration, setDuration] = useState(String(session.durationMinutes));
   const [notes, setNotes] = useState(session.notes || '');
   const [focus, setFocus] = useState(session.focusRating ?? null);
+  const [error, setError] = useState(null);
 
   function submit() {
     const d = parseWhole(duration);
-    if (isNaN(d) || d < 1) return;
+    // StudyDesk#517: said, instead of nothing happening.
+    if (!Number.isFinite(d) || d < 1) { setError('pf.wholeMinutes'); return; }
+    if (d > 1440) { setError('pf.maxMinutes'); return; }
     onSave({
       subjectId: subjectId || null,
       durationMinutes: d,
@@ -245,7 +249,8 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fDuration')}</div>
-          <NumberInput inputMode="numeric" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
+          <NumberInput inputMode="numeric" min="1" max="1440" value={duration} aria-label={t('sv.fDuration')}
+            aria-invalid={error ? true : undefined} onChange={(e) => { setDuration(e.target.value); setError(null); }} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fNotes')}</div>
@@ -267,6 +272,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
             ))}
           </div>
         </div>
+        {error && <div className="modal-error" role="alert">{t(error)}</div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
           <button className="btn" onClick={submit}>{t('common.save')}</button>
           <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>

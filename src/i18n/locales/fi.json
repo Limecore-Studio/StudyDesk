@@ -795,7 +795,6 @@
     "planned": "Suunniteltu",
     "planNew": "Uusi suunnitelma",
     "planNewTitle": "Suunnittele opiskelujakso",
-    "planEditTitle": "Muokkaa opiskelujaksoa",
     "planNoCourse": "Ei kurssia",
     "planTitle": "Nimi",
     "planTitlePlaceholder": "esim. Esseen luonnos",
@@ -878,15 +877,12 @@
       "semester": "esim. Syksy",
       "period": "esim. Jakso 1"
     },
-    "newTerm": "Uusi {{level}}",
     "editTerm": "Muokkaa jaksoa",
     "fName": "Nimi",
     "fStarts": "Alkaa",
     "fEnds": "Päättyy",
     "datesHint": "Jätä päivät tyhjiksi, niin käytetään yläpuolen päiviä. Jakso lukukauden sisällä kestää koko lukukauden, ellet rajaa sitä tässä.",
-    "errName": "Anna jaksolle nimi.",
     "errDates": "Päättymispäivä on ennen alkamispäivää.",
-    "errTime": "Anna kelvollinen kellonaika.",
     "errOrder": "Päättymisajan on oltava alkamisajan jälkeen.",
     "errIdentity": "Valitse kurssi tai kirjoita nimi.",
     "termSaved": "Jakso tallennettu",
@@ -900,7 +896,6 @@
     "editLesson": "Muokkaa oppituntia",
     "noCourse": "Ei kurssia",
     "fLabel": "Nimi",
-    "labelPlaceholder": "Valinnainen — korvaa kurssin nimen",
     "fDay": "Päivä",
     "fDays": "Päivät",
     "errNoDays": "Valitse ainakin yksi päivä.",
@@ -925,7 +920,6 @@
     "repeatOdd": "Viikko A (parittomat)",
     "repeatEven": "Viikko B (parilliset)",
     "repeatNote": "Lasketaan tämän jakson alusta, joten jakson viikko 1 on viikko A.",
-    "fScope": "Taso",
     "scopeNote": "Siirretty. Oppitunti näkyy nyt valitsemasi jakson alla.",
     "scopeParityNote": "Siirretty. Viikko A/B lasketaan sen jakson alusta, johon oppitunti kuuluu, joten viikot muuttuvat."
   },
@@ -945,8 +939,6 @@
     "countTitle": "{{n}} liitettä"
   },
   "cm": {
-    "newTitle": "Uusi meno",
-    "editTitle": "Muokkaa menoa",
     "fTitle": "Mikä se on",
     "titlePlaceholder": "esim. Jalkapalloharjoitukset",
     "fRepeat": "Toisto",
@@ -965,8 +957,6 @@
     "created": "Meno lisätty",
     "deleted": "Meno poistettu",
     "deleteSeries": "Poista sarja",
-    "errTitle": "Anna menolle nimi.",
-    "errDate": "Valitse päivä.",
     "committedTotal": "{{total}} varattu",
     "addBlocker": "Lisää varaus",
     "addBlockerHint": "Treenit, työ tai mikä tahansa, joka vie aikaa mutta ei ole opiskelua."

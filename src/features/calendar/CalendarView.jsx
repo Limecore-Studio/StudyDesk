@@ -30,7 +30,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   resolveWeekStart, weekdayLabels, monthGrid, weekGrid, startOfWeek,
   buildEvents, sortDayItems, layoutBands, layoutDayColumn, timedOn, allDayOn,
@@ -50,7 +50,6 @@ import * as outbox from '../../lib/outbox.js';
 import '../../styles/calendar.css';
 import { LessonRows, FreeWindowRows } from './DayRows.jsx';
 import { minutesClock } from '../../lib/minutesClock.js';
-import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { fmtDuration } from '../../lib/units.js';
 import { liveBreaks, breakOn } from '../../lib/breaks.js';
@@ -58,7 +57,13 @@ import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 import { Menu } from '../../lib/kit/Menu.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
-import { PickerField } from '../../lib/kit/Pickers.jsx';
+import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
+import { TextField, Segmented, Field } from '../../lib/kit/Fields.jsx';
+import { FormSheet } from '../../lib/kit/Overlay.jsx';
+import { useKitForm } from '../../lib/kit/hooks.js';
+import { useShellTier } from '../../lib/useShell.js';
+import { blockProblems, blockerProblems, messages } from '../../lib/formChecks.js';
+import '../../i18n/planFormStrings.js';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
 import { useConfirm } from '../../lib/useConfirm.js';
@@ -981,144 +986,98 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
 // most likely gesture on a surface where dragging is also how you move things.
 
 function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, onDismiss, onStart, onClose, t }) {
+  const tier = useShellTier();
   const isNew = !draft.id;
-  const [subjectId, setSubjectId] = useState(draft.subjectId || '');
-  const [title, setTitle] = useState(draft.title || '');
-  const [date, setDate] = useState(draft.iso);
-  const [start, setStart] = useState(minutesClock(draft.startMin));
-  const [duration, setDuration] = useState(String(draft.durationMinutes));
-  const [notes, setNotes] = useState(draft.notes || '');
-  // v1.14 Item 7a — 0 means "does not repeat". Only offered on a NEW plan:
-  // the occurrences are ordinary independent rows once written, so "make this
-  // existing block repeat" would mean inventing a retroactive series, and
-  // editing one block of a series edits that block, which is the point.
-  const [repeatWeeks, setRepeatWeeks] = useState(0);
-  const horizon = isNew && repeatWeeks ? repeatHorizon(date, draft.terms) : null;
-  const occurrences = horizon ? occurrenceDates(date, repeatWeeks, horizon).length : 1;
+  const validate = useCallback((v) => messages(blockProblems(v), t), [t]);
+  const form = useKitForm({
+    subjectId: draft.subjectId || '',
+    title: draft.title || '',
+    date: draft.iso,
+    start: minutesClock(draft.startMin),
+    duration: String(draft.durationMinutes),
+    // v1.14 Item 7a — '0' is "does not repeat". Only offered on a NEW plan:
+    // the occurrences are ordinary independent rows once written.
+    repeat: '0',
+    notes: draft.notes || '',
+  }, validate);
+  const { values: v, set, blur, errors } = form;
+  const repeatWeeks = Number(v.repeat);
+  const horizon = isNew && repeatWeeks && v.date ? repeatHorizon(v.date, draft.terms) : null;
+  const occurrences = horizon ? occurrenceDates(v.date, repeatWeeks, horizon).length : 1;
 
   const submit = () => {
-    const dur = parseWhole(duration);
-    if (!Number.isFinite(dur) || dur < 1) return;
-    const m = /^(\d{1,2}):(\d{2})$/.exec(start.trim());
-    if (!m) return;
-    const startMin = Math.min(24 * 60 - 1, Number(m[1]) * 60 + Number(m[2]));
+    if (!form.submit(['date', 'start', 'duration'])) return false;
     onSave({
       id: draft.id,
-      subjectId: subjectId || null,
-      title: title.trim(),
-      notes: notes.trim(),
-      iso: date,
-      startMin,
+      subjectId: v.subjectId || null,
+      title: v.title.trim(),
+      notes: v.notes.trim(),
+      iso: v.date,
+      startMin: Math.min(24 * 60 - 1, timeToMinutes(v.start)),
       repeatWeeks: isNew ? repeatWeeks : 0,
-      durationMinutes: Math.min(1440, dur),
+      durationMinutes: parseWhole(v.duration),
     });
+    return true;
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">{isNew ? t('cal.planNewTitle') : t('cal.planEditTitle')}</div>
-
-        {!isNew && draft.status && draft.status !== 'planned' && (
-          <div className={`plan-status st-${draft.status}`}>{t(`cal.statusLong.${draft.status}`)}</div>
-        )}
-
-        <div className="input-group">
-          <PickerField label={t('sv.fCourse')} value={subjectId}
-            options={[{value:'',label:t('cal.planNoCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
-            onChange={setSubjectId} />
-        </div>
-        <div className="input-group">
-          <div className="input-label">{t('cal.planTitle')}</div>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('cal.planTitlePlaceholder')}
-          />
-        </div>
-        <div className="plan-row">
-          <div className="input-group">
-            <div className="input-label">{t('cal.planDate')}</div>
-            <DateInput type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('cal.planStart')}</div>
-            <DateInput type="time" step="900" value={start} onChange={(e) => setStart(e.target.value)} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('cal.planDuration')}</div>
-            <NumberInput inputMode="numeric" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
-          </div>
-        </div>
-        {/* v1.14 Item 7a (#51) — "planned study sessions can't repeat, only the
-            blockers can". A repeat here MATERIALISES: it writes N ordinary
-            blocks now, each of which can then be logged, moved or dismissed on
-            its own, which is the whole reason a plan cannot recur by rule the
-            way a blocker does. The line underneath says exactly how many and
-            how far, before the button is pressed, because "repeat weekly" with
-            no visible end is the kind of thing that fills a calendar. */}
-        {isNew && (
-          <div className="input-group">
-            <PickerField label={t('cal.planRepeat')} value={String(repeatWeeks)}
-              options={[{value:'0',label:t('cal.planRepeatNone')},...REPEAT_WEEK_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))]}
-              onChange={(v) => setRepeatWeeks(Number(v))} />
-            {repeatWeeks > 0 && (
-              <div className="tt-hint">
-                {t('cal.planRepeatSummary', { count: occurrences, until: fmtDateFull(horizon) })}
-                {occurrences >= MAX_OCCURRENCES ? ` ${t('cal.planRepeatCapped', { max: MAX_OCCURRENCES })}` : ''}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="input-group">
-          <div className="input-label">{t('sv.fNotes')}</div>
-          <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} {...enterSubmit(submit)} />
-        </div>
-
-        <div className="plan-actions">
-          <button className="btn" onClick={submit}>{isNew ? t('cal.planCreate') : t('common.save')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-        </div>
-
-        {!isNew && (
-          <>
-            <div className="divider" />
-            {/* "Log it" writes a REAL study session and links this block to it.
-                That link is the only thing that turns an intention into a fact
-                anywhere in the suite — the plan row itself is never counted as
-                study, here or in NCC. */}
-            <div className="plan-actions">
-              {/* v1.19 (#185) — run this block in the timer. Its rounds make
-                  the block's one session, so Start and Log are two ways to
-                  the same single row, and a kept block offers neither: Log
-                  on a kept block is how the duplicate session used to get in. */}
-              {onStart && draft.status !== 'kept' && draft.status !== 'dismissed' && (
-                <button className="btn btn-sm" onClick={onStart}>{t('pr.start')}</button>
-              )}
-              {draft.status !== 'kept' && (
-                <button className="btn-outline btn-sm" onClick={onLog}>{t('cal.planLogIt')}</button>
-              )}
-              {draft.status !== 'dismissed' && draft.status !== 'kept' && (
-                <button className="btn-outline btn-sm" onClick={onDismiss}>{t('cal.planDismiss')}</button>
-              )}
-              {/* Only the ones still owed, and only forward. A block already
-                  LOGGED is the pointer to a real study session that happened —
-                  deleting it to tidy up an intention would orphan evidence. */}
-              {draft.laterCount > 1 && (
-                <button className="btn-outline btn-sm" onClick={onDeleteSeries}>
-                  {t('cal.planStopRepeat', { count: draft.laterCount })}
-                </button>
-              )}
-              <button className="btn-danger-text plan-delete" onClick={onDelete} title={t('common.delete')}>
-                <Trash2 size={13} strokeWidth={1.75} /> {t('common.delete')}
-              </button>
-            </div>
-          </>
-        )}
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t(isNew ? 'pf.newBlock' : 'pf.editBlock')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={isNew ? t('cal.planCreate') : t('common.save')}
+      onDelete={isNew ? undefined : onDelete} deleteConfirm={false} deleteLabel={t('common.delete')}>
+      {!isNew && draft.status && draft.status !== 'planned' && (
+        <div className={`plan-status st-${draft.status}`}>{t(`cal.statusLong.${draft.status}`)}</div>
+      )}
+      <PickerField label={t('sv.fCourse')} value={v.subjectId}
+        options={[{ value: '', label: t('cal.planNoCourse') }, ...courses.map((c) => ({ value: c.id, label: c.name, mark: c.color }))]}
+        onChange={(x) => set('subjectId', x)} />
+      <TextField label={t('kit.optional', { label: t('cal.planTitle') })} placeholder={t('cal.planTitlePlaceholder')} value={v.title}
+        onChange={(x) => set('title', x)} />
+      <DateField label={t('cal.planDate')} value={v.date} onChange={(x) => set('date', x)} error={errors.date} />
+      <div className="kit-pair">
+        <TextField as={DateInput} type="time" step="900" label={t('cal.planStart')} value={v.start}
+          onChange={(x) => set('start', x)} onBlur={() => blur('start')} error={errors.start} />
+        <TextField as={NumberInput} inputMode="numeric" min="1" max="1440" label={t('cal.planDuration')} value={v.duration}
+          onChange={(x) => set('duration', x)} onBlur={() => blur('duration')} error={errors.duration} />
       </div>
-    </div>
+      {/* v1.14 Item 7a (#51). A repeat here MATERIALISES: it writes N ordinary
+          blocks now, each of which can then be logged, moved or dismissed on
+          its own. The helper says how many and how far before the button is
+          pressed. */}
+      {isNew && (
+        <PickerField label={t('cal.planRepeat')} value={v.repeat}
+          options={[{ value: '0', label: t('cal.planRepeatNone') }, ...REPEAT_WEEK_CHOICES.map((n) => ({ value: String(n), label: n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n }) }))]}
+          onChange={(x) => set('repeat', x)}
+          helper={horizon
+            ? `${t('cal.planRepeatSummary', { count: occurrences, until: fmtDateFull(horizon) })}${occurrences >= MAX_OCCURRENCES ? ` ${t('cal.planRepeatCapped', { max: MAX_OCCURRENCES })}` : ''}`
+            : undefined} />
+      )}
+      <TextField label={t('kit.optional', { label: t('sv.fNotes') })} value={v.notes} onChange={(x) => set('notes', x)} />
+
+      {!isNew && (
+        <div className="kit-row-actions">
+          {/* v1.19 (#185) — run this block in the timer. Its rounds make the
+              block's one session, so a kept block offers neither Start nor
+              Log: Log on a kept block is how a duplicate session got in. */}
+          {onStart && draft.status !== 'kept' && draft.status !== 'dismissed' && (
+            <button type="button" className="kit-btn kit-btn--primary" onClick={onStart}>{t('pr.start')}</button>
+          )}
+          {/* "Log it" writes a REAL study session and links this block to it.
+              The plan row itself is never counted as study, here or in NCC. */}
+          {draft.status !== 'kept' && (
+            <button type="button" className="kit-btn" onClick={onLog}>{t('cal.planLogIt')}</button>
+          )}
+          {draft.status !== 'dismissed' && draft.status !== 'kept' && (
+            <button type="button" className="kit-btn" onClick={onDismiss}>{t('cal.planDismiss')}</button>
+          )}
+          {/* Only the ones still owed, and only forward. */}
+          {draft.laterCount > 1 && (
+            <button type="button" className="kit-btn" onClick={onDeleteSeries}>
+              {t('cal.planStopRepeat', { count: draft.laterCount })}
+            </button>
+          )}
+        </div>
+      )}
+    </FormSheet>
   );
 }
 
@@ -1129,149 +1088,101 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
 // so it leads the form rather than hiding at the bottom as an option.
 
 function CommitmentEditor({ draft, onSave, onDelete, onClose, t }) {
+  const tier = useShellTier();
   const isNew = !draft.id;
   const locale = formatLocale();
   const weekStart = resolveWeekStart(locale);
   const labels = weekdayLabels(weekStart, locale);
-  const [title, setTitle] = useState(draft.title || '');
-  const [weekly, setWeekly] = useState(draft.weekday !== null && draft.weekday !== undefined);
-  const [weekday, setWeekday] = useState(
-    draft.weekday !== null && draft.weekday !== undefined ? String(draft.weekday) : String(parseLocalDate(draft.startsOn).getDay()),
-  );
-  const [startsOn, setStartsOn] = useState(draft.startsOn);
-  const [endsOn, setEndsOn] = useState(draft.endsOn || '');
-  const [every, setEvery] = useState(String(draft.intervalWeeks || 1));
-  const [start, setStart] = useState(minutesClock(draft.startMin));
-  const [end, setEnd] = useState(minutesClock(draft.endMin));
-  const [color, setColor] = useState(draft.color || '');
-  const [notes, setNotes] = useState(draft.notes || '');
-  const [err, setErr] = useState('');
+  const validate = useCallback((v) => messages(blockerProblems(v), t), [t]);
+  const form = useKitForm({
+    title: draft.title || '',
+    repeat: draft.weekday !== null && draft.weekday !== undefined ? 'weekly' : 'once',
+    weekday: draft.weekday !== null && draft.weekday !== undefined ? String(draft.weekday) : String(parseLocalDate(draft.startsOn).getDay()),
+    every: String(draft.intervalWeeks || 1),
+    startsOn: draft.startsOn,
+    start: minutesClock(draft.startMin),
+    end: minutesClock(draft.endMin),
+    endsOn: draft.endsOn || '',
+    color: draft.color || '',
+    notes: draft.notes || '',
+  }, validate);
+  const { values: v, set, blur, errors } = form;
+  const weekly = v.repeat === 'weekly';
 
   const submit = () => {
-    const trimmed = title.trim();
-    if (!trimmed) { setErr(t('cm.errTitle')); return; }
-    const s = timeToMinutes(start), e = timeToMinutes(end);
-    if (s === null || e === null) { setErr(t('tt.errTime')); return; }
-    if (e <= s) { setErr(t('tt.errOrder')); return; }
-    if (!startsOn) { setErr(t('cm.errDate')); return; }
-    if (weekly && endsOn && endsOn < startsOn) { setErr(t('tt.errDates')); return; }
+    if (!form.submit(['title', 'startsOn', 'start', 'end', 'endsOn'])) return false;
     onSave({
       id: draft.id,
-      title: trimmed,
-      color: color || null,
+      title: v.title.trim(),
+      color: v.color || null,
       // null is the one-off/weekly switch all the way down to the column.
-      weekday: weekly ? Number(weekday) : null,
-      startsOn,
-      endsOn: weekly ? endsOn : '',
+      weekday: weekly ? Number(v.weekday) : null,
+      startsOn: v.startsOn,
+      endsOn: weekly ? v.endsOn : '',
       // A one-off has no interval; sending one would describe a recurrence the
       // row does not have.
-      intervalWeeks: weekly ? Number(every) || 1 : 1,
-      startTime: minutesToSqlTime(s),
-      endTime: minutesToSqlTime(e),
-      notes: notes.trim(),
+      intervalWeeks: weekly ? Number(v.every) || 1 : 1,
+      startTime: minutesToSqlTime(timeToMinutes(v.start)),
+      endTime: minutesToSqlTime(timeToMinutes(v.end)),
+      notes: v.notes.trim(),
     });
+    return true;
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal" onClick={(ev) => ev.stopPropagation()}>
-        <div className="modal-title">{isNew ? t('cm.newTitle') : t('cm.editTitle')}</div>
-
-        <div className="input-group">
-          <div className="input-label">{t('cm.fTitle')}</div>
-          <input
-            type="text" value={title} autoFocus
-            onChange={(ev) => { setTitle(ev.target.value); setErr(''); }}
-            placeholder={t('cm.titlePlaceholder')}
-            {...enterSubmit(submit)}
-          />
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t(isNew ? 'pf.newBlocker' : 'pf.editBlocker')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={isNew ? t('cm.create') : t('common.save')}
+      onDelete={isNew ? undefined : onDelete} deleteConfirm={false}
+      deleteLabel={draft.weekly ? t('cm.deleteSeries') : t('common.delete')}>
+      <TextField label={t('cm.fTitle')} placeholder={t('cm.titlePlaceholder')} value={v.title}
+        onChange={(x) => set('title', x)} onBlur={() => blur('title')} error={errors.title} />
+      <Segmented label={t('cm.fRepeat')} value={v.repeat}
+        options={[{ value: 'once', label: t('cm.once') }, { value: 'weekly', label: t('cm.weekly') }]}
+        onChange={(x) => set('repeat', x)} />
+      {weekly && (
+        <div className="kit-pair">
+          <PickerField label={t('tt.fDay')} value={v.weekday}
+            options={labels.map((label, i) => ({ value: String((weekStart + i) % 7), label }))}
+            onChange={(x) => set('weekday', x)} />
+          {/* v1.14 Item 7b (#51) — "every other Thursday". Counted from the
+              first occurrence on or after the start date — see commitments.js. */}
+          <PickerField label={t('cm.fEvery')} value={v.every}
+            options={INTERVAL_CHOICES.map((n) => ({ value: String(n), label: n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n }) }))}
+            onChange={(x) => set('every', x)} />
         </div>
-
-        <div className="input-group">
-          <div className="input-label">{t('cm.fRepeat')}</div>
-          <div className="cm-repeat" role="radiogroup" aria-label={t('cm.fRepeat')}>
-            <button type="button" role="radio" aria-checked={!weekly} className={!weekly ? 'on' : ''} onClick={() => { setWeekly(false); setErr(''); }}>
-              {t('cm.once')}
-            </button>
-            <button type="button" role="radio" aria-checked={weekly} className={weekly ? 'on' : ''} onClick={() => { setWeekly(true); setErr(''); }}>
-              {t('cm.weekly')}
-            </button>
-          </div>
-        </div>
-
-        {weekly && (
-          <div className="plan-row plan-row-2">
-            <div className="input-group">
-              <PickerField label={t('tt.fDay')} value={String(weekday)}
-                options={labels.map((label, i) => ({value:String((weekStart + i) % 7),label}))}
-                onChange={setWeekday} />
-            </div>
-            {/* v1.14 Item 7b (#51) — "I have obligations that are every 2
-                weeks". Next to the weekday because the two together are the
-                whole sentence: "every other Thursday". Counted from the first
-                occurrence on or after the start date, not from the start date
-                itself — see commitments.js. */}
-            <div className="input-group">
-              <PickerField label={t('cm.fEvery')} value={String(every)}
-                options={INTERVAL_CHOICES.map((n)=>({value:String(n),label:n === 1 ? t('cm.everyWeek') : t('cm.everyNWeeks', { count: n })}))}
-                onChange={setEvery} />
-            </div>
-          </div>
-        )}
-
-        <div className="plan-row">
-          <div className="input-group">
-            <div className="input-label">{weekly ? t('cm.fFrom') : t('cal.planDate')}</div>
-            <DateInput type="date" value={startsOn} onChange={(ev) => { setStartsOn(ev.target.value); setErr(''); }} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('tt.fStart')}</div>
-            <DateInput type="time" step="300" value={start} onChange={(ev) => { setStart(ev.target.value); setErr(''); }} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('tt.fEnd')}</div>
-            <DateInput type="time" step="300" value={end} onChange={(ev) => { setEnd(ev.target.value); setErr(''); }} />
-          </div>
-        </div>
-
-        {weekly && (
-          <div className="input-group">
-            <div className="input-label">{t('cm.fUntil')}</div>
-            <DateInput type="date" value={endsOn} onChange={(ev) => { setEndsOn(ev.target.value); setErr(''); }} />
-            {/* An empty end date is the normal state for a club you have not
-                decided the last week of, so it is described rather than
-                treated as an omission. */}
-            <div className="tt-hint">{t('cm.untilHint')}</div>
-          </div>
-        )}
-
-        {/* v1.14 Item 1 (#47) — the eight presets were the whole choice, so a
-            user who wanted their own colour for a blocker had none. This is
-            the same picker the course modals use, with its "no colour" slot
-            turned on: one control, one set of presets, one escape hatch. */}
-        <div className="input-group">
-          <div className="input-label">{t('cm.fColour')}</div>
-          <CoursePicker value={color} onChange={setColor} allowNone />
-        </div>
-
-        <div className="input-group">
-          <div className="input-label">{t('sv.fNotes')}</div>
-          <input type="text" value={notes} onChange={(ev) => setNotes(ev.target.value)} />
-        </div>
-
-        {err && <div className="tt-error">{err}</div>}
-
-        <div className="plan-actions">
-          <button className="btn" onClick={submit}>{isNew ? t('cm.create') : t('common.save')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-          {!isNew && (
-            <button className="btn-danger-text plan-delete" onClick={onDelete}>
-              <Trash2 size={13} strokeWidth={1.75} /> {draft.weekly ? t('cm.deleteSeries') : t('common.delete')}
+      )}
+      <DateField label={weekly ? t('cm.fFrom') : t('cal.planDate')} value={v.startsOn} onChange={(x) => set('startsOn', x)} error={errors.startsOn} />
+      <div className="kit-pair">
+        <TextField as={DateInput} type="time" step="300" label={t('tt.fStart')} value={v.start}
+          onChange={(x) => set('start', x)} onBlur={() => blur('start')} error={errors.start} />
+        <TextField as={DateInput} type="time" step="300" label={t('tt.fEnd')} value={v.end}
+          onChange={(x) => set('end', x)} onBlur={() => blur('end')} error={errors.end} />
+      </div>
+      {weekly && (
+        <>
+          {/* An empty end date is the normal state for a club you have not
+              decided the last week of, so it is described rather than treated
+              as an omission. */}
+          <DateField label={t('kit.optional', { label: t('cm.fUntil') })} value={v.endsOn} quick={false} min={v.startsOn || undefined}
+            onChange={(x) => set('endsOn', x)} error={errors.endsOn} helper={t('cm.untilHint')} />
+          {v.endsOn && (
+            <button type="button" className="kit-btn kit-btn--text kit-clear" onClick={() => set('endsOn', '')}>
+              {t('pf.clearDate')}<span className="kit-sr">: {t('cm.fUntil')}</span>
             </button>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+      {/* v1.14 Item 1 (#47) — the same picker the course forms use, with its
+          "no colour" slot turned on. */}
+      <Field label={t('kit.optional', { label: t('cm.fColour') })} labelAs="span">
+        {(a) => (
+          <div role="group" aria-labelledby={a.id + '-l'}>
+            <CoursePicker value={v.color} onChange={(x) => set('color', x)} allowNone />
+          </div>
+        )}
+      </Field>
+      <TextField label={t('kit.optional', { label: t('sv.fNotes') })} value={v.notes} onChange={(x) => set('notes', x)} />
+    </FormSheet>
   );
 }
 

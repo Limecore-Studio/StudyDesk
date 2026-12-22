@@ -787,7 +787,6 @@
     "planned": "Direncanakan",
     "planNew": "Rencana baru",
     "planNewTitle": "Rencanakan blok belajar",
-    "planEditTitle": "Ubah blok belajar",
     "planNoCourse": "Tanpa mata pelajaran",
     "planTitle": "Label",
     "planTitlePlaceholder": "mis. Draf esai",
@@ -869,15 +868,12 @@
       "semester": "mis. Ganjil",
       "period": "mis. Periode 1"
     },
-    "newTerm": "{{level}} baru",
     "editTerm": "Ubah periode",
     "fName": "Nama",
     "fStarts": "Mulai",
     "fEnds": "Selesai",
     "datesHint": "Kosongkan tanggal untuk memakai tanggal tingkat di atasnya. Periode di dalam semester bertanggal berlaku sepanjang semester itu kecuali kamu persempit di sini.",
-    "errName": "Beri nama periode ini.",
     "errDates": "Tanggal selesai mendahului tanggal mulai.",
-    "errTime": "Masukkan waktu yang valid.",
     "errOrder": "Waktu selesai harus setelah waktu mulai.",
     "errIdentity": "Pilih mata pelajaran atau tulis label.",
     "termSaved": "Periode disimpan",
@@ -891,7 +887,6 @@
     "editLesson": "Ubah pelajaran",
     "noCourse": "Tanpa mata pelajaran",
     "fLabel": "Label",
-    "labelPlaceholder": "Opsional — menggantikan nama mata pelajaran",
     "fDay": "Hari",
     "fDays": "Hari",
     "errNoDays": "Pilih setidaknya satu hari.",
@@ -915,7 +910,6 @@
     "repeatOdd": "Minggu A (ganjil)",
     "repeatEven": "Minggu B (genap)",
     "repeatNote": "Dihitung dari awal periode ini, jadi minggu 1 periode adalah minggu A.",
-    "fScope": "Cakupan",
     "scopeNote": "Dipindahkan. Pelajaran ini akan tampil di bawah periode yang dipilih.",
     "scopeParityNote": "Dipindahkan. Minggu A/B dihitung dari awal periode tempat pelajaran berada, jadi minggu yang kena akan berubah."
   },
@@ -935,8 +929,6 @@
     "countTitle": "{{n}} lampiran"
   },
   "cm": {
-    "newTitle": "Agenda baru",
-    "editTitle": "Ubah agenda",
     "fTitle": "Apa ini",
     "titlePlaceholder": "mis. Latihan sepak bola",
     "fRepeat": "Pengulangan",
@@ -955,8 +947,6 @@
     "created": "Agenda ditambahkan",
     "deleted": "Agenda dihapus",
     "deleteSeries": "Hapus seri",
-    "errTitle": "Beri nama agenda ini.",
-    "errDate": "Pilih tanggal.",
     "committedTotal": "{{total}} terpakai",
     "addBlocker": "Tambah blokir",
     "addBlockerHint": "Latihan, pekerjaan, apa pun yang memakan waktu tetapi bukan belajar."

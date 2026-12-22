@@ -1,13 +1,19 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
-import { liveBreaks, breakProblem, breakLength } from '../../lib/breaks.js';
+import { liveBreaks, breakLength } from '../../lib/breaks.js';
+import { breakProblems, messages } from '../../lib/formChecks.js';
 import { getBreaks, subscribeBreaks, saveBreak, deleteBreak, refreshBreaks } from '../../lib/breakStore.js';
 import { flattenTerms } from '../../lib/timetable.js';
 import { formatLocale, fmtDateRange } from '../../lib/dates.js';
-import { enterSubmit } from '../../lib/imeSubmit.js';
-import DateInput from '../../lib/DateInput.jsx';
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
+import { iso } from '../../lib/bidi.js';
+import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
+import { TextField } from '../../lib/kit/Fields.jsx';
+import { FormSheet } from '../../lib/kit/Overlay.jsx';
+import { useKitForm } from '../../lib/kit/hooks.js';
+import { useShellTier } from '../../lib/useShell.js';
+import '../../i18n/planFormStrings.js';
 
 // StudyDesk#365 (v1.24) — holidays and breaks, under the term outline they
 // belong to. A break is a named date range, optionally filed under a school
@@ -18,74 +24,49 @@ import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 
 const formatRange = fmtDateRange; // StudyDesk#376: moved to lib/dates.js
 
-const ERR = { name: 'breaks.errName', dates: 'breaks.errDates', order: 'breaks.errOrder', long: 'breaks.errLong' };
-import { iso } from '../../lib/bidi.js';
-import { PickerField } from '../../lib/kit/Pickers.jsx';
-
-function BreakForm({ draft, terms, onClose, t }) {
-  const [name, setName] = useState(draft.name || '');
-  const [startDate, setStartDate] = useState(draft.startDate || '');
-  const [endDate, setEndDate] = useState(draft.endDate || '');
-  const [termId, setTermId] = useState(draft.termId || '');
-  const [err, setErr] = useState('');
+function BreakForm({ draft, terms, onClose, onAdded, t }) {
+  const tier = useShellTier();
   const options = useMemo(() => flattenTerms(terms.filter((x) => !x.deletedAt)), [terms]);
+  const validate = useCallback((v) => messages(breakProblems(v), t), [t]);
+  const form = useKitForm({
+    name: draft.name || '', startDate: draft.startDate || '', endDate: draft.endDate || '', termId: draft.termId || '',
+  }, validate);
+  const { values: v, set, blur, errors } = form;
 
   const submit = () => {
-    const problem = breakProblem({ name, startDate, endDate });
-    if (problem) { setErr(t(ERR[problem])); return; }
-    void saveBreak({ id: draft.id, name, startDate, endDate, termId: termId || null });
+    if (!form.submit(['name', 'startDate', 'endDate'])) return false;
+    void saveBreak({ id: draft.id, name: v.name.trim(), startDate: v.startDate, endDate: v.endDate, termId: v.termId || null });
+    if (!draft.id) onAdded();
     onClose();
+    return true;
   };
-  const clear = () => setErr('');
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('breaks.title')} onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">{draft.id ? draft.name : t('breaks.add')}</div>
-        <div className="input-group">
-          <div className="input-label">{t('breaks.name')}</div>
-          <input
-            type="text" value={name} autoFocus maxLength={80}
-            onChange={(e) => { setName(e.target.value); clear(); }}
-            placeholder={t('breaks.namePlaceholder')}
-            {...enterSubmit(submit)}
-          />
-        </div>
-        <div className="tt-form-row">
-          <div className="input-group">
-            <div className="input-label">{t('breaks.from')}</div>
-            <DateInput type="date" value={startDate} onChange={(e) => {
-              const v = e.target.value;
-              setStartDate(v);
-              // A new break usually ends after it starts: offer the same day
-              // rather than an empty field the user has to scroll back from.
-              if (!endDate || endDate < v) setEndDate(v);
-              clear();
-            }} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('breaks.to')}</div>
-            <DateInput type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); clear(); }} />
-          </div>
-        </div>
-        {options.length > 0 && (
-          <div className="input-group">
-            <PickerField label={t('breaks.term')} value={termId}
-              options={[{value:'',label:t('breaks.termNone')},...options.map(({term,depth})=>({value:term.id,label:'\u00a0\u00a0'.repeat(depth)+iso(term.name)}))]}
-              onChange={setTermId} />
-          </div>
-        )}
-        {err && <div className="tt-error" role="alert">{err}</div>}
-        <div className="plan-actions">
-          <button className="btn" onClick={submit}>{t('common.save')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-        </div>
-      </div>
-    </div>
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t(draft.id ? 'pf.editBreak' : 'pf.newBreak')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}
+      onDelete={draft.id ? () => { void deleteBreak(draft.id); onClose(); } : undefined} deleteConfirm={false}
+      deleteLabel={t('common.delete')}>
+      <TextField label={t('breaks.name')} placeholder={t('breaks.namePlaceholder')} maxLength={80} value={v.name}
+        onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
+      <DateField label={t('breaks.from')} value={v.startDate} quick={false} error={errors.startDate}
+        onChange={(x) => {
+          set('startDate', x);
+          // A new break usually ends after it starts: offer the same day
+          // rather than an empty field the user has to scroll back from.
+          if (!v.endDate || v.endDate < x) set('endDate', x);
+        }} />
+      <DateField label={t('breaks.to')} value={v.endDate} quick={false} min={v.startDate || undefined} error={errors.endDate}
+        onChange={(x) => set('endDate', x)} />
+      {options.length > 0 && (
+        <PickerField label={t('kit.optional', { label: t('breaks.term') })} value={v.termId}
+          options={[{ value: '', label: t('breaks.termNone') }, ...options.map(({ term, depth }) => ({ value: term.id, label: '\u00a0\u00a0'.repeat(depth) + iso(term.name) }))]}
+          onChange={(x) => set('termId', x)} />
+      )}
+    </FormSheet>
   );
 }
 
-export default function BreaksPanel({ terms }) {
+export default function BreaksPanel({ terms, showFlash }) {
   const { t } = useTranslation();
   const locale = formatLocale();
   const all = useSyncExternalStore(subscribeBreaks, getBreaks);
@@ -133,7 +114,7 @@ export default function BreaksPanel({ terms }) {
           ))}
         </ul>
       )}
-      {draft && <BreakForm draft={draft} terms={terms} onClose={() => setDraft(null)} t={t} />}
+      {draft && <BreakForm draft={draft} terms={terms} onClose={() => setDraft(null)} onAdded={() => showFlash?.(t('pf.breakAdded'))} t={t} />}
     </div>
   );
 }

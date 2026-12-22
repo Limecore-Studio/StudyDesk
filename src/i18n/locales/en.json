@@ -795,7 +795,6 @@
     "planned": "Planned",
     "planNew": "New plan",
     "planNewTitle": "Plan a study block",
-    "planEditTitle": "Edit study block",
     "planNoCourse": "No course",
     "planTitle": "Label",
     "planTitlePlaceholder": "e.g. Essay draft",
@@ -878,15 +877,12 @@
       "semester": "e.g. Autumn",
       "period": "e.g. Jakso 1"
     },
-    "newTerm": "New {{level}}",
     "editTerm": "Edit term",
     "fName": "Name",
     "fStarts": "Starts",
     "fEnds": "Ends",
     "datesHint": "Leave dates blank to use the parent's. A period inside a dated semester runs for that semester unless you narrow it here.",
-    "errName": "Give this term a name.",
     "errDates": "The end date is before the start date.",
-    "errTime": "Enter a valid time.",
     "errOrder": "The end time must be after the start time.",
     "errIdentity": "Pick a course or type a label.",
     "termSaved": "Term saved",
@@ -900,7 +896,6 @@
     "editLesson": "Edit lesson",
     "noCourse": "No course",
     "fLabel": "Label",
-    "labelPlaceholder": "Optional — overrides the course name",
     "fDay": "Day",
     "fDays": "Days",
     "errNoDays": "Pick at least one day.",
@@ -925,7 +920,6 @@
     "repeatOdd": "Week A (odd weeks)",
     "repeatEven": "Week B (even weeks)",
     "repeatNote": "Counted from the start of this term, so week 1 of the term is week A.",
-    "fScope": "Scope",
     "scopeNote": "Moved. This lesson will show under the term you picked.",
     "scopeParityNote": "Moved. Week A/B is counted from the start of the term a lesson belongs to, so the weeks it lands on will change."
   },
@@ -945,8 +939,6 @@
     "countTitle": "{{n}} attached"
   },
   "cm": {
-    "newTitle": "New commitment",
-    "editTitle": "Edit commitment",
     "fTitle": "What is it",
     "titlePlaceholder": "e.g. Football training",
     "fRepeat": "Repeat",
@@ -965,8 +957,6 @@
     "created": "Commitment added",
     "deleted": "Commitment removed",
     "deleteSeries": "Delete series",
-    "errTitle": "Give this commitment a name.",
-    "errDate": "Pick a date.",
     "committedTotal": "{{total}} committed",
     "addBlocker": "Add blocker",
     "addBlockerHint": "Training, work, anything that takes the time but is not study."

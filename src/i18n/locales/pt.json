@@ -803,7 +803,6 @@
     "planned": "Planejado",
     "planNew": "Novo plano",
     "planNewTitle": "Planejar um bloco de estudo",
-    "planEditTitle": "Editar bloco de estudo",
     "planNoCourse": "Sem disciplina",
     "planTitle": "Etiqueta",
     "planTitlePlaceholder": "ex. Rascunho do ensaio",
@@ -886,15 +885,12 @@
       "semester": "ex. Outono",
       "period": "ex. Período 1"
     },
-    "newTerm": "Novo {{level}}",
     "editTerm": "Editar período",
     "fName": "Nome",
     "fStarts": "Começa",
     "fEnds": "Termina",
     "datesHint": "Deixe as datas em branco para usar as do nível acima. Um período dentro de um semestre com datas dura o semestre todo, a não ser que você o restrinja aqui.",
-    "errName": "Dê um nome a este período.",
     "errDates": "A data de fim é anterior à de início.",
-    "errTime": "Informe um horário válido.",
     "errOrder": "A hora de fim tem de ser depois da de início.",
     "errIdentity": "Escolha uma disciplina ou escreva uma etiqueta.",
     "termSaved": "Período salvo",
@@ -908,7 +904,6 @@
     "editLesson": "Editar aula",
     "noCourse": "Sem disciplina",
     "fLabel": "Etiqueta",
-    "labelPlaceholder": "Opcional — substitui o nome da disciplina",
     "fDay": "Dia",
     "fDays": "Dias",
     "errNoDays": "Escolha pelo menos um dia.",
@@ -933,7 +928,6 @@
     "repeatOdd": "Semana A (ímpares)",
     "repeatEven": "Semana B (pares)",
     "repeatNote": "Contado a partir do início deste período, por isso a semana 1 do período é a semana A.",
-    "fScope": "Âmbito",
     "scopeNote": "Movida. Esta aula passa a aparecer no período escolhido.",
     "scopeParityNote": "Movida. A semana A/B conta-se desde o início do período a que a aula pertence, por isso as semanas vão mudar."
   },
@@ -953,8 +947,6 @@
     "countTitle": "{{n}} anexos"
   },
   "cm": {
-    "newTitle": "Novo compromisso",
-    "editTitle": "Editar compromisso",
     "fTitle": "O que é",
     "titlePlaceholder": "ex. Treino de futebol",
     "fRepeat": "Repetição",
@@ -973,8 +965,6 @@
     "created": "Compromisso adicionado",
     "deleted": "Compromisso removido",
     "deleteSeries": "Excluir série",
-    "errTitle": "Dê um nome a este compromisso.",
-    "errDate": "Escolha uma data.",
     "committedTotal": "{{total}} comprometido",
     "addBlocker": "Adicionar bloqueio",
     "addBlockerHint": "Treinos, trabalho, tudo o que ocupa tempo mas não é estudo."

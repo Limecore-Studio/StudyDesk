@@ -795,7 +795,6 @@
     "planned": "Geplant",
     "planNew": "Neue Planung",
     "planNewTitle": "Lernblock planen",
-    "planEditTitle": "Lernblock bearbeiten",
     "planNoCourse": "Kein Kurs",
     "planTitle": "Bezeichnung",
     "planTitlePlaceholder": "z. B. Essay-Entwurf",
@@ -878,15 +877,12 @@
       "semester": "z. B. Herbst",
       "period": "z. B. Periode 1"
     },
-    "newTerm": "Neues {{level}}",
     "editTerm": "Zeitraum bearbeiten",
     "fName": "Name",
     "fStarts": "Beginn",
     "fEnds": "Ende",
     "datesHint": "Ohne Datum gilt das der übergeordneten Ebene. Eine Periode in einem datierten Semester läuft über dieses Semester, sofern du sie hier nicht eingrenzt.",
-    "errName": "Gib dem Zeitraum einen Namen.",
     "errDates": "Das Enddatum liegt vor dem Startdatum.",
-    "errTime": "Gib eine gültige Uhrzeit ein.",
     "errOrder": "Das Ende muss nach dem Beginn liegen.",
     "errIdentity": "Wähle einen Kurs oder gib eine Bezeichnung ein.",
     "termSaved": "Zeitraum gespeichert",
@@ -900,7 +896,6 @@
     "editLesson": "Stunde bearbeiten",
     "noCourse": "Kein Kurs",
     "fLabel": "Bezeichnung",
-    "labelPlaceholder": "Optional — überschreibt den Kursnamen",
     "fDay": "Tag",
     "fDays": "Tage",
     "errNoDays": "Wähle mindestens einen Tag.",
@@ -925,7 +920,6 @@
     "repeatOdd": "Woche A (ungerade)",
     "repeatEven": "Woche B (gerade)",
     "repeatNote": "Gezählt ab Beginn dieses Zeitraums — Woche 1 des Zeitraums ist Woche A.",
-    "fScope": "Ebene",
     "scopeNote": "Verschoben. Die Stunde erscheint jetzt unter dem gewählten Zeitraum.",
     "scopeParityNote": "Verschoben. Woche A/B zählt ab dem Beginn des Zeitraums, zu dem die Stunde gehört — die betroffenen Wochen ändern sich."
   },
@@ -945,8 +939,6 @@
     "countTitle": "{{n}} Anhänge"
   },
   "cm": {
-    "newTitle": "Neuer Termin",
-    "editTitle": "Termin bearbeiten",
     "fTitle": "Worum geht es",
     "titlePlaceholder": "z. B. Fußballtraining",
     "fRepeat": "Wiederholung",
@@ -965,8 +957,6 @@
     "created": "Termin hinzugefügt",
     "deleted": "Termin entfernt",
     "deleteSeries": "Serie löschen",
-    "errTitle": "Gib dem Termin einen Namen.",
-    "errDate": "Wähle ein Datum.",
     "committedTotal": "{{total}} verplant",
     "addBlocker": "Blocker hinzufügen",
     "addBlockerHint": "Training, Arbeit - alles, was Zeit kostet, aber kein Lernen ist."
