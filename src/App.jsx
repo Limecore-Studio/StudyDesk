@@ -304,7 +304,7 @@ export default function App() {
   useEffect(() => onBackgroundLoadFailed(() => setLoadFailed(true)), []);
   // v1.18.2: the grade scale follows the account, so NCC can read it.
   // (Below showFlash: a refused save is shown, StudyDesk#233.)
-  useGradeScaleSync(state, dispatch, session?.user?.id, showFlash, t);
+  useGradeScaleSync(state, dispatch, recoveryPending ? undefined : session?.user?.id, showFlash, t);
 
   const { onDeleteNote } = useNoteSync({ state, session, pulledOnce, remoteStampsRef, dispatch });
   // StudyDesk#259: the live chip / Now Bar for every running focus timer.
@@ -525,7 +525,9 @@ export default function App() {
     // sync, and loading the engine just to stop it would be wasted bytes.
     // StudyDesk#267: whose outbox a held delete may be queued into.
     setHeldDeleteUser(session?.user?.id ?? null);
-    if (!session) {
+    // #52: nor before a reset's new password is set. Nothing is pulled or
+    // uploaded behind that screen, so "Sign out instead" leaves nothing here.
+    if (!session || recoveryPending) {
       pulledOnceRef.current = false;
       setPulledOnce(false);
       remoteStampsRef.current = null;
@@ -662,7 +664,7 @@ export default function App() {
   // Only re-subscribe when the signed-in user id changes — not on every
   // session refresh (token refresh shouldn't tear down Realtime).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.user?.id]);
+  }, [session?.user?.id, recoveryPending]);
 
   // ── Save-session sheet (raised when timer's focus phase ends) ───────────────
   const [pendingSession, setPendingSession] = useState(null); // { durationMinutes, task, startedAt, planId? } | null

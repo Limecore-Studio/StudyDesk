@@ -140,3 +140,10 @@ export function shareOfCourse(weight, allWeights) {
   if (sum <= 0) return null;
   return tidy(w / sum);
 }
+
+/** What a form saves for a field the user may have left empty: `before`
+ *  undefined means the value has not been pulled yet (lib/merge.js), and an
+ *  empty choice must then stay undefined, not null, or it clears the server's. */
+export function keepUnknown(chosen, before) {
+  return chosen || (before === undefined ? undefined : null);
+}

@@ -75,7 +75,7 @@ describe('per-person settings go with the account', () => {
   });
   it('abandoning a password reset signs out this device only', async () => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync(new URL('../features/auth/SetPasswordScreen.jsx', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('./passwordRecovery.js', import.meta.url), 'utf8');
     expect(src).toContain("signOut({ scope: 'local' })");
     expect(src).not.toMatch(/signOut\(\)/);
   });

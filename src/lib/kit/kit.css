@@ -15,7 +15,7 @@
 .kit-btn{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;border:1px solid var(--field-border);background:transparent;color:var(--text);font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-align:center;}
 .kit-btn:hover{background:var(--press);}
 .kit-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
-.kit-btn--primary:hover{background:color-mix(in srgb,var(--accent),var(--text) 12%);}
+.kit-btn--primary:hover{background:color-mix(in srgb,var(--accent),var(--text) 12%);color:var(--accent-on);}
 .kit-btn--danger{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .kit-btn--text{border-color:transparent;}
 .kit-btn--quiet-danger{border-color:transparent;color:var(--danger);padding:0 4px;}

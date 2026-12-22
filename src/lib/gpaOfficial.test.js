@@ -95,6 +95,11 @@ describe('termWeight', () => {
   it('sums the credits of graded courses only', () => {
     expect(termWeight([courses.a, courses.b, course('x', 'Y', 'P', 5)], grades)).toBe(3);
   });
+  it('leaves out a course whose grades all count for nothing', () => {
+    const nothing = [{ ...grade('b', 3), weight: 0 }, { ...grade('c', 7), kind: 'homework' }];
+    const list = [courses.a, courses.b, { ...courses.c, kindWeights: { exam: 1, homework: 0 } }];
+    expect(termWeight(list, [grade('a', 6), ...nothing])).toBe(2);
+  });
   it('counts each graded course as 1 when all are 0-credit', () => {
     expect(termWeight([course('z1', 'Y', 'P', 0), course('z2', 'Y', 'P', 0)], [grade('z1', 5), grade('z2', 6)])).toBe(2);
   });

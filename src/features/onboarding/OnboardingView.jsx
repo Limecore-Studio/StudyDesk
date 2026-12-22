@@ -100,7 +100,7 @@ export default function OnboardingView({ onComplete, go, onChooseSystem }) {
       <button className="btn" style={{width:"100%",padding:"13px",marginTop:16}} onClick={()=>setStep(3)}>
         {t('sdob.continue')} <span className="rtl-mirror" aria-hidden>→</span>
       </button>
-      <div className="ob-skip" onClick={()=>setStep(3)}>{t('sdob.skip')}</div>
+      <button type="button" className="ob-skip" onClick={()=>setStep(3)}>{t('sdob.skip')}</button>
     </OnboardingShell>
   );
 
@@ -123,7 +123,7 @@ export default function OnboardingView({ onComplete, go, onChooseSystem }) {
         onClick={()=>{ if(courseName.trim()) setStep(4); }}>
         {t('sdob.continue')} <span className="rtl-mirror" aria-hidden>→</span>
       </button>
-      <div className="ob-skip" onClick={()=>setStep(4)}>{t('sdob.skip')}</div>
+      <button type="button" className="ob-skip" onClick={()=>setStep(4)}>{t('sdob.skip')}</button>
     </OnboardingShell>
   );
 

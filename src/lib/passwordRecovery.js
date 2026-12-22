@@ -122,6 +122,28 @@ export function endRecovery() {
 }
 
 /**
+ * "Sign out instead". Offline, auth-js returns an error and keeps the session:
+ * it is removed here and App told, or the app would open signed in with the
+ * old password still in place.
+ *
+ * @param {import('@supabase/supabase-js').SupabaseClient['auth']} auth
+ * @param {() => Promise<void>} clearSession
+ */
+export async function abandonRecovery(auth, clearSession) {
+  // StudyDesk#246: this device only. A global sign-out here revoked every
+  // session in all three apps on every device, for someone who just chose
+  // not to change their password.
+  const error = await auth.signOut({ scope: 'local' }).then((r) => r?.error, (e) => e);
+  if (error) {
+    await clearSession();
+    // App drops the session; before endRecovery, so it never opens with it.
+    window.dispatchEvent(new CustomEvent('studydesk:signed-out-local'));
+    window.dispatchEvent(new CustomEvent('studydesk:sign-out-settled'));
+  }
+  endRecovery();
+}
+
+/**
  * Subscribe to changes. Returns an unsubscribe function.
  * @param {() => void} cb
  */

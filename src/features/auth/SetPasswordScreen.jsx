@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase.js';
+import { clearStoredSession, supabase } from '../../lib/supabase.js';
 import { translateAuthError } from '../../lib/authErrors.js';
-import { endRecovery } from '../../lib/passwordRecovery.js';
+import { abandonRecovery, endRecovery } from '../../lib/passwordRecovery.js';
 import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import { focusProblem } from './signInForm.js';
@@ -58,25 +58,15 @@ export default function SetPasswordScreen() {
 
   async function onSignOut() {
     setLoading(true);
-    try {
-      // StudyDesk#246: this device only. A global sign-out here revoked every
-      // session in all three apps on every device, for someone who just chose
-      // not to change their password.
-      await supabase.auth.signOut({ scope: 'local' });
-    } catch {
-      /* the flag below is the real exit; a failed network sign-out must not
-         be able to strand someone on this screen */
-    } finally {
-      // Deliberately NOT setGuestMode(true), which is what the Settings
-      // sign-out does. That flag exists to stop the next cold start silently
-      // re-inheriting a session from NCC and undoing a sign-out the user
-      // asked for — but this button is someone abandoning a password reset,
-      // and what they want is the sign-in screen back, not to be dropped into
-      // guest mode with sync off. Setting it here sent them into the app as a
-      // guest instead, which is how the verification run caught it.
-      endRecovery();
-      setLoading(false);
-    }
+    // Deliberately NOT setGuestMode(true), which is what the Settings
+    // sign-out does. That flag exists to stop the next cold start silently
+    // re-inheriting a session from NCC and undoing a sign-out the user
+    // asked for — but this button is someone abandoning a password reset,
+    // and what they want is the sign-in screen back, not to be dropped into
+    // guest mode with sync off. Setting it here sent them into the app as a
+    // guest instead, which is how the verification run caught it.
+    await abandonRecovery(supabase.auth, clearStoredSession);
+    setLoading(false);
   }
 
   return (
