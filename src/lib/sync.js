@@ -87,9 +87,9 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     // individually here. archivedAt === undefined preserves prior value
     // (don't pass through to the upsert), null/ISO string sets it.
     ...(archivedAt !== undefined ? { archived_at: archivedAt } : {}),
-    // v1.18.1 (StudyDesk#163) — when the user archived/restored, sent only by
-    // setArchivedAt. Same preserve-on-undefined rule: no other caller knows
-    // it, and a server without the column would reject the write.
+    // v1.18.1 (StudyDesk#163) — when the user archived/restored. Same
+    // preserve-on-undefined rule; a server without the column loses this
+    // field, not the row (below).
     ...(archivedEditedAt !== undefined ? { archived_edited_at: archivedEditedAt } : {}),
     // v1.5 — school_year groups periods/jaksot for the history view. Same
     // preserve-on-undefined semantics as archived_at: callers that don't know
@@ -105,9 +105,10 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     ? supabase.from('subjects').upsert(r, { onConflict: 'id', ignoreDuplicates: true })
     : supabase.from('subjects').upsert(r));
   let { error } = await put(row);
-  if (error && error.code === 'PGRST204' && 'kind_weights' in row) {
-    const { kind_weights: _dropped, ...rest } = row;
-    ({ error } = await put(rest));
+  for (const column of ['kind_weights', 'archived_edited_at']) {
+    if (error?.code !== 'PGRST204' || !(column in row)) continue;
+    delete row[column];
+    ({ error } = await put(row));
   }
   if (error) throw error;
   return id;

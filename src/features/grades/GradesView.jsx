@@ -166,6 +166,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
       outbox.enqueue('upsert_subject', {
         id, name: data.name, color: data.color, credits: data.credits,
         semester: data.semester, schoolYear: data.schoolYear, archivedAt: stamp,
+        // StudyDesk#470: the archive keeps its own time, so a restore made
+        // before this is pushed still counts as the newer change.
+        archivedEditedAt: stamp,
       });
     }
     setShowPastCourse(false);
