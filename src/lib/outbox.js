@@ -320,6 +320,28 @@ function dropSupersededMarks(items, clear) {
 }
 
 /** Fold one mutation into `items`, in memory. False for an unknown kind. */
+/** StudyDesk#506 — a row being brought back (`revive`) and the queue around it.
+ *  A delete of it not yet sent is superseded, as for a lesson (#433). Until the
+ *  revival is sent, later edits of the row carry it: sent first without it, they
+ *  would leave the row deleted and newer than the revival. A later delete by the
+ *  user ends it. */
+function settleRevival(items, kind, payload) {
+  const id = payload?.id;
+  const drop = (match) => {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (items[i].id !== inFlightId && items[i].payload?.id === id && match(items[i])) items.splice(i, 1);
+    }
+  };
+  if (kind === 'delete_assignment') {
+    if (!payload?.ifCourseId) drop((i) => i.kind === 'upsert_assignment' && i.payload.revive);
+  } else if (payload?.revive) {
+    drop((i) => i.kind === 'delete_assignment');
+  } else if (items.some((i) => i.kind === 'upsert_assignment' && i.payload?.id === id && i.payload.revive)) {
+    return { ...payload, revive: true };
+  }
+  return payload;
+}
+
 function addItem(items, kind, payload) {
   if (!KIND_DISPATCH[kind]) {
     console.error('[outbox] unknown kind:', kind);
@@ -328,6 +350,7 @@ function addItem(items, kind, payload) {
   // StudyDesk#496: the server has no assignment without a course, so none is
   // ever queued. The row stays on this device.
   if (isCourseless(kind, payload)) return false;
+  if (kind === 'upsert_assignment' || kind === 'delete_assignment') payload = settleRevival(items, kind, payload);
   // v1.16 (limecore#27, registry P6): stamp the EDIT, here, on every enqueue.
   // The push used to stamp the moment it was SENT, so a snapshot edited
   // offline won every conflict against newer edits made elsewhere. Stamping

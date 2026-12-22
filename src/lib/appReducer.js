@@ -191,7 +191,8 @@ export function reducer(state, action) {
         // `done` is preserved on an existing row. A student who ticked off an
         // imported assignment must not have it un-ticked by the next poll —
         // the feed knows the deadline, not whether they did it.
-        done: i >= 0 ? state.assignments[i].done : false,
+        // A new row is not done, unless it is one brought back (StudyDesk#506).
+        done: i >= 0 ? state.assignments[i].done : Boolean(row.done),
         updatedAt: now,
       };
       if (i < 0) return {...state, assignments:[...state.assignments, next]};
