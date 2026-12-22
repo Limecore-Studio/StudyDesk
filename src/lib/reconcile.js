@@ -165,8 +165,11 @@ export function findUnsynced(state, remote, opts = {}) {
   const goneSubjects = new Set((remote?.subjects || []).filter((r) => r.deleted_at).map((r) => r.id));
   const orphaned = (rows) => (rows || []).filter((r) => !r.deleted_at && goneSubjects.has(r.subject_id) && !queued(r));
   const orphanAssignments = orphaned(remote?.assignments);
-  for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id } });
-  for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id } });
+  // StudyDesk#488: the pull's tables are read one by one, so a row can have been
+  // moved to a live course before `subjects` was read. Each delete carries the
+  // course it was decided on and the push checks it (sync.js).
+  for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id, ifCourseId: r.subject_id } });
+  for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id, ifCourseId: r.subject_id } });
   // Their files, and those of assignments already tombstoned under such a
   // course (#469). Only here, never from a live, partial pull: the server's
   // own row says which course the assignment is in now (#480). One with a
@@ -174,7 +177,11 @@ export function findUnsynced(state, remote, opts = {}) {
   const files = (remote?.attachments || []).filter((r) => !queued(r))
     .map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
   const fileOwners = (remote?.assignments || []).filter((r) => goneSubjects.has(r.subject_id) && !queued(r));
-  for (const [kind, payload] of assignmentAttachmentOps(files, fileOwners.map((r) => r.id))) out.push({ kind, payload });
+  // A file goes only once the server says its assignment is deleted (#488).
+  const ownerOf = new Map(files.map((f) => [f.id, f.assignmentId]));
+  for (const [kind, payload] of assignmentAttachmentOps(files, fileOwners.map((r) => r.id))) {
+    out.push({ kind, payload: { ...payload, ifAssignmentDeleted: ownerOf.get(payload.id) } });
+  }
 
   for (const e of state?.exams || []) {
     if (!e?.id || e.deletedAt || remoteExams.has(e.id) || queued(e) || maybePurged(e)) continue;

@@ -411,11 +411,16 @@ export async function upsertAssignment({ id, courseId, title, type, dueDate, due
   return id;
 }
 
-export async function deleteAssignment(id) {
-  const stamp = nowISO();
-  const { error } = await tomb('assignments', stamp)
-    .eq('id', id);
+// StudyDesk#488: `ifCourseId` is set on a delete the app decided on itself
+// (reconcile.js). A row moved to another course since then does not match.
+const tombRow = async (table, id, ifCourseId) => {
+  const q = tomb(table, nowISO()).eq('id', id);
+  const { error } = await (ifCourseId ? q.eq('subject_id', ifCourseId) : q);
   if (error) throw error;
+};
+
+export async function deleteAssignment(id, ifCourseId) {
+  await tombRow('assignments', id, ifCourseId);
 }
 
 export async function upsertExam({ id, courseId, title, dueDate, difficulty, level, examTime, studyStart, notes, done, topics, updatedAt }) {
@@ -446,11 +451,8 @@ export async function upsertExam({ id, courseId, title, dueDate, difficulty, lev
   return id;
 }
 
-export async function deleteExam(id) {
-  const stamp = nowISO();
-  const { error } = await tomb('exams', stamp)
-    .eq('id', id);
-  if (error) throw error;
+export async function deleteExam(id, ifCourseId) {
+  await tombRow('exams', id, ifCourseId);
 }
 
 // -- v1.10: in-app feedback ------------------------------------------------
@@ -790,7 +792,16 @@ export async function signedAttachmentUrl(storagePath, expiresIn = 60) {
   return data?.signedUrl || null;
 }
 
-export async function deleteAttachment({ id, storagePath }) {
+export async function deleteAttachment({ id, storagePath, ifAssignmentDeleted }) {
+  // StudyDesk#488: an automatic delete removes the row and file only when the
+  // server says their assignment is deleted. If it is not, keep them: the next
+  // full pull asks again.
+  if (ifAssignmentDeleted) {
+    const { data, error } = await supabase.from('assignments').select('deleted_at')
+      .eq('id', ifAssignmentDeleted).limit(1);
+    if (error) throw error;
+    if (!data?.[0]?.deleted_at) return;
+  }
   const stamp = nowISO();
   // Row first. If the object removal fails, the user sees the attachment gone
   // (which is what they asked for) and the orphan is a storage-cleanup
