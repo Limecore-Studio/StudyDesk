@@ -13,10 +13,26 @@ import { Capacitor } from '@capacitor/core';
 import { IS_DESKTOP } from './desktop.js';
 
 const KEY = 'studydesk.staleChunkReload';
+let quiet = 0;
+
+/** A background import (the sync layer): a chunk that fails to load is the
+ *  caller's error to handle, never a reload under the user's hands
+ *  (StudyDesk#472). Rejects when the chunk did not load. */
+export async function quietly(load) {
+  quiet += 1;
+  try {
+    const module = await load();
+    if (!module) throw new Error('chunk failed to load');
+    return module;
+  } finally {
+    quiet -= 1;
+  }
+}
 
 export function installStaleChunkReload() {
   if (Capacitor.isNativePlatform() || IS_DESKTOP) return;
   window.addEventListener('vite:preloadError', (event) => {
+    if (quiet) return; // not prevented, so the import rejects
     try {
       if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) < 60_000) return;
       sessionStorage.setItem(KEY, String(Date.now()));

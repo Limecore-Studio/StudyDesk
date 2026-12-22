@@ -41,6 +41,7 @@
 // error (the Settings panel shows the lastError; user can manually retry or
 // the next mutation triggers another drain). We never silently drop.
 
+import { quietly } from './staleChunkReload.js';
 import { readConsent } from './consent.js';
 import { writeJson } from './localStore.js';
 import { editStamp } from './editStamp.js';
@@ -603,7 +604,7 @@ export async function drain(opts = {}) {
     // is attempted: a load that fails (the web, after a deploy) leaves the
     // queue as it was, with no attempt used up and nothing quarantined.
     if (!sync && loadItems().length) {
-      try { sync = await import('./sync.js'); }
+      try { sync = await quietly(() => import('./sync.js')); }
       catch (e) { console.warn('[outbox] sync failed to load:', e); return loadItems().length; }
     }
     if (opts.force) {

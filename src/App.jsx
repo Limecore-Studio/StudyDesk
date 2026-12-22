@@ -63,6 +63,7 @@ import { useWidgets } from "./app/useWidgets.js";
 import { useOutboxTriggers, useReminderActions, useFocusEndAlarm, useDeepLinks } from "./app/useAppEvents.js";
 import { useNoteSync } from "./app/useNoteSync.js";
 import { useCloudPushers } from "./app/useCloudPushers.js";
+import { quietly } from "./lib/staleChunkReload.js";
 
 // v1.17 (limecore#13): every feature view is its own chunk, loaded the first
 // time its tab is opened. Every launch opens on Today (`rehydrateState` resets
@@ -557,14 +558,14 @@ export default function App() {
       // merge to the reconcile below still runs in one synchronous step, against
       // the pre-merge state. A failed load (only possible on the web, after a
       // deploy) skips this one reconcile; the next pull runs it.
-      const reconcileLoad = import("./lib/reconcile.js").catch((e) => {
+      const reconcileLoad = quietly(() => import("./lib/reconcile.js")).catch((e) => {
         console.warn("[StudyDesk] reconcile failed to load:", e);
         return null;
       });
       try {
         // StudyDesk#232: a row deleted here whose delete is still queued must
         // not come back with the server's live copy.
-        const sync = await import("./lib/sync.js");
+        const sync = await quietly(() => import("./lib/sync.js"));
         const remote = withoutQueuedDeletes(await sync.pullAllStudyData(), [...outbox.queuedItems(), ...heldDeleteItems()]);
         const reconcile = await reconcileLoad;
         // StudyDesk#72 — stamps first, merge second. The merge re-runs the
@@ -628,7 +629,7 @@ export default function App() {
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
       try {
-        const sync = await import("./lib/sync.js");
+        const sync = await quietly(() => import("./lib/sync.js"));
         const remote = withoutQueuedDeletes(await sync.pullStudyTables(tables), [...outbox.queuedItems(), ...heldDeleteItems()]);
         if (cancelled) return;
         remoteStampsRef.current = mergeStamps(remoteStampsRef.current, remote);
@@ -643,7 +644,7 @@ export default function App() {
     // needed signed in, and never for the first paint.
     let live = null;
     let stopHints = () => {};
-    void Promise.all([import("./lib/liveSync.js"), import("./lib/focusSync.js")]).then(([m, f]) => {
+    void Promise.all([quietly(() => import("./lib/liveSync.js")), quietly(() => import("./lib/focusSync.js"))]).then(([m, f]) => {
       if (cancelled) return;
       live = m;
       focus = f;
