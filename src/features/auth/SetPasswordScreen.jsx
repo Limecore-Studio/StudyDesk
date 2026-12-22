@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase.js';
 import { translateAuthError } from '../../lib/authErrors.js';
 import { endRecovery } from '../../lib/passwordRecovery.js';
-import { authCss } from './AuthGate.jsx';
-import { meetsPasswordRule, PASSWORD_MIN_LENGTH } from '../../lib/passwordPolicy.js';
+import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
+import { focusProblem } from './signInForm.js';
+import { Field, Head, LinkBtn, Msg, SignInPage, Submit } from './SignInUI.jsx';
 
 // ── Set a new password (#52) ───────────────────────────────────────────────
 //
@@ -20,8 +21,8 @@ import PasswordChecklist from './PasswordChecklist.jsx';
 //   * Every rejection SAYS something. The 1.12.1 H1 defect was two bare
 //     `return`s in a sheet's submit handler; the OTP field's comment spells out
 //     the rule that replaced them — let the press land and name the problem.
-//     So: no disabled submit button, and a mismatch or a short password is a
-//     sentence on screen, not a no-op.
+//     So: no disabled submit button, and a password that misses a rule turns
+//     that rule red in the list under the field, not a no-op.
 //   * There is always a way out. A flag that can block the app must have an
 //     escape hatch, or a recovery someone abandons halfway becomes a launch
 //     that never opens. Signing out ends the flow (the module clears the flag
@@ -30,18 +31,17 @@ import PasswordChecklist from './PasswordChecklist.jsx';
 export default function SetPasswordScreen() {
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [err, setErr] = useState('');
   const [pwFlag, setPwFlag] = useState(false);
   const [loading, setLoading] = useState(false);
+  const form = useRef(null);
 
   async function onSubmit(e) {
     e.preventDefault();
     setErr('');
     // v1.20 (limecore#73) — the server's rule (lib/passwordPolicy.js), not
     // the old 6, which let a password through here that the server refused.
-    if (!meetsPasswordRule(password)) { setPwFlag(true); setErr(t('auth.pwNotYet')); return; }
-    if (password !== confirm) { setErr(t('auth.errPwMismatch')); return; }
+    if (!meetsPasswordRule(password)) { setPwFlag(true); focusProblem(form.current); return; }
     setLoading(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
@@ -50,7 +50,7 @@ export default function SetPasswordScreen() {
       // hands the app back — App.jsx is subscribed to this module.
       endRecovery();
     } catch (e2) {
-      setErr(translateAuthError(e2, t, 'auth.errSetPassword'));
+      setErr(translateAuthError(e2, t, 'si.errSetPw'));
     } finally {
       setLoading(false);
     }
@@ -80,53 +80,21 @@ export default function SetPasswordScreen() {
   }
 
   return (
-    <>
-      <style>{authCss}</style>
-      <div className="auth-wrap">
-        <div className="auth-card">
-          <div className="auth-wordmark">StudyDesk</div>
-          <div className="auth-tagline">{t('auth.tagline')}</div>
-          <div className="auth-title">{t('auth.setPwTitle')}</div>
-          <div className="auth-sub">{t('auth.setPwSub')}</div>
-
-          {err && <div className="auth-error">{err}</div>}
-
-          <form onSubmit={onSubmit}>
-            <div className="input-group">
-              <label className="input-label">{t('auth.newPasswordLabel')}</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                autoFocus
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setErr(''); }}
-                minLength={PASSWORD_MIN_LENGTH}
-                aria-describedby="setpw-rules"
-              />
-              <PasswordChecklist id="setpw-rules" password={password} flagMissing={pwFlag} />
-            </div>
-            <div className="input-group">
-              <label className="input-label">{t('auth.confirmPasswordLabel')}</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => { setConfirm(e.target.value); setErr(''); }}
-              />
-            </div>
-            {/* Not disabled on an incomplete form — see the header comment. */}
-            <button type="submit" className="btn auth-submit" disabled={loading}>
-              {loading ? '…' : t('auth.setPwSubmit')}
-            </button>
-          </form>
-
-          <div className="auth-otp-actions">
-            <button type="button" onClick={onSignOut} disabled={loading}>
-              {t('auth.setPwSignOut')}
-            </button>
-          </div>
+    <SignInPage screen="newpassword">
+      <Head title={t('si.newPwTitle')}>{t('si.newPwLine')}</Head>
+      <form className="si-form" ref={form} onSubmit={onSubmit} noValidate>
+        <div className="si-group">
+          <Field label={t('si.newPw')} type="password" name="password" autoComplete="new-password" autoFocus disabled={loading} value={password}
+            onChange={(v) => { setPassword(v); setErr(''); }} rules="setpw-rules" aria-invalid={pwFlag && !meetsPasswordRule(password) ? true : undefined} />
+          <PasswordChecklist id="setpw-rules" password={password} flagMissing={pwFlag} />
         </div>
-      </div>
-    </>
+        <div className="si-group">
+          {err && <Msg kind="error">{err}</Msg>}
+          {/* Not disabled on an incomplete form — see the header comment. */}
+          <Submit label={t('si.savePw')} busy={loading} />
+          <LinkBtn onClick={onSignOut} disabled={loading}>{t('si.signOutInstead')}</LinkBtn>
+        </div>
+      </form>
+    </SignInPage>
   );
 }

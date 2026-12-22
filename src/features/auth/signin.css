@@ -1,0 +1,182 @@
+/* The sign-in screens (limecore#147). The structure is the same in StudyDesk,
+   LimeLog and Nexus Command Center; only this first block and the motif at the
+   end differ. */
+.si {
+  --si-ground: var(--bg); --si-panel: var(--bg); --si-surface: var(--surface); --si-raised: var(--surface2); --si-fill: var(--surface);
+  --si-border: var(--border); --si-field: var(--field-border); --si-ink: var(--text); --si-muted: var(--muted);
+  --si-accent: var(--accent); --si-accent-hover: color-mix(in srgb, var(--accent), var(--text) 12%); --si-on: var(--accent-on);
+  --si-focus: var(--focus); --si-danger: var(--danger); --si-info: var(--info);
+  --si-hover: var(--press); --si-hover-line: var(--field-border);
+  --si-sans: var(--font-sans); --si-display: var(--font-display); --si-mono: var(--font-mono); --si-digits: var(--font-mono);
+  --si-r: 8px; --si-gut: 24px; --si-caps: uppercase; --si-track: .1em; --si-tight: normal; --si-title-caps: none;
+  --si-name-size: 2.5rem; --si-name-lh: 55px; --si-name-wt: 600; --si-h1-size: 1.75rem; --si-h1-lh: 1.2;
+  --si-label-size: .6875rem; --si-label-wt: 500; --si-label-track: .14em; --si-btn-size: .8125rem; --si-btn-wt: 500; --si-code-size: 1.5rem;
+  height: 100vh; height: calc(100dvh / var(--ui-zoom, 1));
+  overflow: hidden auto; overscroll-behavior: contain;
+  background: var(--si-ground); color: var(--si-ink);
+  font-family: var(--si-sans); font-size: 1rem; line-height: 1.5; letter-spacing: normal;
+}
+/* No capitals, tracking or display faces where the script has none. */
+.si:is(:lang(ar), :lang(hi), :lang(zh)) { --si-caps: none; --si-track: normal; --si-tight: normal; --si-mono: var(--si-sans); --si-label-size: .8125rem; --si-btn-size: .9375rem; --si-name-lh: 1.35; --si-h1-lh: 1.35; }
+.si *, .si *::before { box-sizing: border-box; }
+.si p, .si h1 { margin: 0; }
+.si button { cursor: pointer; }
+.si button:disabled { cursor: default; }
+.si-in { min-height: 100%; display: flex; flex-direction: column; }
+.si .si-wide { display: none; }
+[dir=rtl] .si-flip { transform: scaleX(-1); }
+.si-ic { flex: none; display: block; }
+.si-ic--spin { animation: si-spin .8s linear infinite; }
+@keyframes si-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .si-ic--spin { animation: none; } }
+.si :is(button, a):focus-visible { outline: 2px solid var(--si-focus); outline-offset: 2px; }
+.si :is(h1):focus { outline: none; }
+
+/* The app's own panel */
+.si-panel { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: var(--si-panel); padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); }
+.si--form .si-panel { display: none; }
+.si-motif { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.si-brand { position: relative; width: 100%; max-width: calc(440px + 2 * var(--si-gut)); margin-inline: auto; padding: 0 var(--si-gut) 28px; display: flex; flex-direction: column; gap: 16px; }
+.si-logo { width: 64px; height: 64px; display: block; }
+.si-id { display: flex; flex-direction: column; gap: 8px; }
+.si-name { font-family: var(--si-display); font-size: var(--si-name-size); line-height: var(--si-name-lh); font-weight: var(--si-name-wt); letter-spacing: var(--si-tight); text-transform: var(--si-title-caps); color: var(--si-ink); overflow-wrap: break-word; text-wrap: balance; }
+.si:is(:lang(ar), :lang(hi), :lang(zh)) :is(.si-name, .si-h1) { text-transform: none; }
+.si-line { color: var(--si-muted); text-wrap: pretty; }
+.si-adds { max-width: 460px; color: var(--si-muted); line-height: 1.75; }
+.si-adds p:first-child { color: var(--si-ink); font-weight: 500; }
+
+/* What to do */
+.si-act { flex: none; background: var(--si-surface); border-top: 1px solid var(--si-border); padding: 24px var(--si-gut) calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+.si-col { width: 100%; max-width: 440px; margin-inline: auto; display: flex; flex-direction: column; gap: 20px; }
+.si--form .si-act { flex: 1 0 auto; border-top: 0; padding-top: calc(8px + max(20px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))); }
+.si--form .si-col, .si-form { gap: 28px; }
+.si-ways { display: flex; flex-direction: column; gap: 12px; }
+.si-ways + .si-guest { margin-top: 4px; }
+
+.si-way { width: 100%; min-height: 52px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--si-field); border-radius: var(--si-r); background: transparent; color: var(--si-ink); font-family: var(--si-sans); font-size: 1rem; line-height: 1.35; font-weight: 500; letter-spacing: normal; text-transform: none; text-align: start; }
+.si-way:disabled { opacity: .38; }
+.si-way[aria-busy=true] { opacity: 1; }
+.si-way-ic { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+.si-way-ic img { display: block; }
+.si-way-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.si-way--nexus { background: var(--si-accent); border-color: var(--si-accent); color: var(--si-on); }
+/* Google's button colours, from its branding rules, light and dark. */
+.si-way--google { background: #fff; border-color: #747775; color: #1f1f1f; font-family: Roboto, var(--si-sans); }
+@media (hover: hover) {
+  .si-way:not(:disabled):hover { background: var(--si-hover); border-color: var(--si-hover-line); }
+  .si-way--nexus:not(:disabled):hover { background: var(--si-accent-hover); border-color: var(--si-accent-hover); }
+  .si-way--google:not(:disabled):hover { background: #f2f2f2; border-color: #747775; }
+  .si-submit:not(:disabled):hover { background: var(--si-accent-hover); }
+  .si-input:not(:disabled, :focus, [aria-invalid=true]):hover { border-color: var(--si-ink); }
+}
+.si .si-guest { min-height: 68px; }
+.si-guest .si-way-text { display: flex; flex-direction: column; gap: 2px; }
+.si-guest-line { font-size: .8125rem; line-height: 1.4; font-weight: 400; color: var(--si-muted); text-wrap: balance; }
+.si-guest > .si-ic { color: var(--si-muted); }
+.si-age { font-size: .8125rem; line-height: 1.45; color: var(--si-muted); text-wrap: pretty; }
+.si-age a { color: var(--si-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Forms */
+.si-back { width: 48px; height: 48px; margin-inline-start: -14px; margin-bottom: -16px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--si-ink); border-radius: var(--si-r); }
+.si-head { display: flex; flex-direction: column; gap: 8px; }
+.si-head .si-h1 { font-family: var(--si-display); font-size: var(--si-h1-size); line-height: var(--si-h1-lh); font-weight: var(--si-name-wt); letter-spacing: var(--si-h1-track, var(--si-tight)); text-transform: var(--si-title-caps); color: var(--si-ink); overflow-wrap: break-word; text-wrap: balance; }
+.si-sub { font-size: .9375rem; color: var(--si-muted); text-wrap: pretty; }
+.si-addr { color: var(--si-ink); font-weight: 500; overflow-wrap: anywhere; }
+.si-form { display: flex; flex-direction: column; }
+.si-fields { display: flex; flex-direction: column; gap: 20px; }
+.si-group { display: flex; flex-direction: column; gap: 12px; }
+.si-group--tight { gap: 4px; }
+.si-field { display: flex; flex-direction: column; gap: 6px; }
+.si-label { font-family: var(--si-mono); font-size: var(--si-label-size); line-height: 1.3; font-weight: var(--si-label-wt); letter-spacing: var(--si-label-track, var(--si-track)); text-transform: var(--si-caps); color: var(--si-muted); }
+.si:is(:lang(ar), :lang(hi), :lang(zh)) .si-label { letter-spacing: normal; }
+.si-box { position: relative; }
+.si .si-input { width: 100%; min-height: 52px; margin: 0; padding: 13px 16px; border: 1px solid var(--si-field); border-radius: var(--si-r); background: var(--si-fill); color: var(--si-ink); caret-color: var(--si-focus); font-family: var(--si-sans); font-size: 1rem; line-height: 1.35; letter-spacing: normal; outline: none; box-shadow: none; }
+[dir=rtl] .si .si-input[dir=ltr] { text-align: right; }
+.si .si-input:focus { border-color: var(--si-focus); box-shadow: inset 0 0 0 1px var(--si-focus); }
+.si .si-input[aria-invalid=true] { border-color: var(--si-danger); box-shadow: inset 0 0 0 1px var(--si-danger); }
+.si .si-input:disabled { opacity: .38; }
+.si .si-input--code { min-height: 60px; font-family: var(--si-digits); font-size: var(--si-code-size); font-weight: 500; letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+.si .si-box--secret .si-input { padding-right: 52px; }
+[dir=rtl] .si .si-box--secret .si-input { padding-right: 16px; padding-left: 52px; }
+.si-eye { position: absolute; top: calc(50% - 24px); inset-inline-end: 2px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--si-muted); border-radius: var(--si-r); }
+.si .si-eye:focus-visible { outline-offset: -4px; }
+.si-err, .si-help { font-size: .8125rem; line-height: 1.4; color: var(--si-muted); }
+.si-err { display: flex; align-items: flex-start; gap: 6px; color: var(--si-danger); }
+.si-err .si-ic { margin-top: 1px; }
+.si-msg { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--si-field); border-radius: var(--si-r); background: var(--si-raised); font-size: .9375rem; line-height: 1.4; }
+.si-msg span { min-width: 0; overflow-wrap: anywhere; }
+.si-msg--info .si-ic { color: var(--si-info); }
+.si-msg--error { border-color: var(--si-danger); }
+.si-msg--error .si-ic { color: var(--si-danger); }
+.si-submit { width: 100%; min-height: 52px; padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--si-accent); border-radius: var(--si-r); background: var(--si-accent); color: var(--si-on); font-family: var(--si-btn-font, var(--si-mono)); font-size: var(--si-btn-size); line-height: 1.35; font-weight: var(--si-btn-wt); letter-spacing: var(--si-track); text-transform: var(--si-caps); text-align: center; }
+.si:is(:lang(ar), :lang(hi), :lang(zh)) .si-submit { font-family: var(--si-sans); }
+.si-submit:disabled:not([aria-busy=true]) { opacity: .38; }
+.si-link { align-self: flex-start; min-height: 48px; min-width: 48px; padding: 8px 0; display: inline-flex; align-items: center; border: 0; border-radius: var(--si-r); background: none; color: var(--si-ink); font-family: var(--si-sans); font-size: .9375rem; line-height: 1.35; font-weight: 500; letter-spacing: normal; text-transform: none; text-align: start; text-decoration: underline; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
+.si-link:disabled { color: var(--si-muted); text-decoration: none; }
+.si .si-link:focus-visible { outline-offset: -4px; }
+.si-swap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: .9375rem; line-height: 1.35; color: var(--si-muted); }
+.si-swap .si-link { align-self: auto; }
+
+/* A narrow phone */
+@media (max-width: 399px) { .si { --si-gut: 20px; } }
+/* A short one: the guest row has to be on screen without scrolling. */
+@media (max-height: 699px) and (max-width: 1023px) {
+  .si { --si-name-size: 2.25rem; }
+  .si-motif > * { display: none; }
+  .si-panel { background-image: none; }
+  .si-brand { padding-block: 16px; gap: 12px; }
+  .si-logo { width: 48px; height: 48px; }
+  .si--welcome .si-act { padding-block: 16px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+  .si--welcome .si-col { gap: 14px; }
+}
+/* Tablet: one column in the middle */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .si--form .si-act { padding-top: 96px; }
+}
+/* A wide window: the app on one side, the form on the other */
+@media (min-width: 1024px) {
+  .si { --si-name-size: 3.75rem; }
+  .si .si-wide { display: revert; }
+  .si .si-id.si-wide { display: flex; }
+  .si .si-narrow { display: none; }
+  .si-in { flex-direction: row; }
+  .si .si-panel { display: flex; }
+  .si-brand { max-width: none; padding: 0 64px 56px; }
+  .si-logo { width: 72px; height: 72px; }
+  .si-line { font-size: 1.125rem; }
+  .si-adds { margin-top: 32px; border-top: 1px solid var(--si-border); padding-top: 20px; }
+  .si .si-act { flex: none; width: 42%; min-width: 480px; max-width: 600px; padding: 40px; border-top: 0; border-inline-start: 1px solid var(--si-border); display: flex; flex-direction: column; justify-content: center; }
+  .si-col { max-width: 400px; gap: 28px; }
+}
+
+/* StudyDesk's motif: the notebook's ruled page. The rules sit on a 28px grid
+   counted from the panel's foot, the name and its line stand on them, and the
+   name covers the one rule that would cross it. */
+.si-panel { background-image: repeating-linear-gradient(to top, transparent 0 27px, var(--nb-rule) 27px 28px); }
+.si-id, .si-brand { gap: 0; }
+.si-logo { margin-bottom: 0; }
+.si-name { width: fit-content; margin-top: 1px !important; padding-inline-end: 10px; background: var(--si-panel); }
+.si:is(:lang(ar), :lang(hi), :lang(zh)) { --si-name-lh: 55px; }
+.si-line { line-height: 28px; }
+.si-adds { line-height: 28px; }
+@media (max-height: 699px) and (max-width: 1023px) {
+  .si-panel { background-image: none; }
+  .si-name { line-height: 1.3; margin-top: 8px !important; }
+}
+@media (min-width: 1024px) {
+  .si { --si-name-lh: 83px; }
+  .si:is(:lang(ar), :lang(hi), :lang(zh)) { --si-name-lh: 83px; }
+  .si-panel::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 72px; width: 1px; background: var(--nb-margin-rule); }
+  .si-brand { padding-inline-start: 96px; }
+  .si-adds { margin-top: 56px; border-top: 0; padding-top: 0; }
+}
+
+/* The password rules under a new-password field (limecore#73, limecore#147). */
+.pw-rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr)); gap: 4px 12px; }
+.pw-rules li { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: .875rem; line-height: 1.35; color: var(--muted); }
+.pw-rules svg { flex: none; color: var(--field-border); }
+.pw-rules li.is-ok { color: var(--text); }
+.pw-rules li.is-ok svg { color: var(--success); }
+.pw-rules li.is-missing { color: var(--danger); font-weight: 500; }
+.pw-rules li.is-missing svg { color: var(--danger); }
+.pw-rules .pw-rules-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

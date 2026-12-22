@@ -44,6 +44,7 @@ const CODE_KEYS = {
   email_exists: 'auth.errAlreadyRegistered',
   weak_password: 'auth.errWeakPassword',
   email_not_confirmed: 'auth.errEmailNotConfirmed',
+  otp_expired: 'auth.errOtp',
   over_request_rate_limit: 'auth.errRateLimited',
   over_email_send_rate_limit: 'auth.errRateLimited',
 };
@@ -55,6 +56,7 @@ const MESSAGE_KEYS = [
   ['already been registered', 'auth.errAlreadyRegistered'],
   ['user already exists', 'auth.errAlreadyRegistered'],
   ['email not confirmed', 'auth.errEmailNotConfirmed'],
+  ['token has expired', 'auth.errOtp'],
   ['rate limit', 'auth.errRateLimited'],
   ['too many requests', 'auth.errRateLimited'],
   ['failed to fetch', 'auth.errNetwork'],
