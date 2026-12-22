@@ -356,6 +356,7 @@
     "queueStoppedRetry": "Yritä näitä uudelleen",
     "queueStoppedBody_one": "Yhtä muutosta ei saatu lähetettyä useasta yrityksestä huolimatta, joten jono pysähtyi sen sijaan että yrittäisi loputtomiin. Mitään ei ole kadonnut — se on yhä tällä laitteella.",
     "queueStoppedBody_other": "{{count}} muutosta ei saatu lähetettyä useasta yrityksestä huolimatta, joten jono pysähtyi sen sijaan että yrittäisi loputtomiin. Mitään ei ole kadonnut — ne ovat yhä tällä laitteella.",
+    "courseDeleteHeld": "Poistamasi kurssi pysyy palvelimella, kunnes siitä pois siirtämäsi asiat on lähetetty.",
     "queueStoppedWhat": "Odottaa: {{kinds}}",
     "queueStoppedSince": "Pysähtynyt {{when}}",
     "queueStoppedSignIn": "Kirjaudu sisään lähettääksesi nämä.",

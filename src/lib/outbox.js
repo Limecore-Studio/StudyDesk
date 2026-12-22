@@ -552,6 +552,29 @@ export function reviveFkChildren(items, parentId) {
   return { items: revived ? next : items, revived };
 }
 
+// StudyDesk#489 — kinds that can move a row to another course, and what
+// `deleteSubject` cascades to.
+const MOVES = {
+  upsert_grade: ['grades', 'subjectId', 'delete_grade'],
+  upsert_assignment: ['assignments', 'courseId', 'delete_assignment'],
+  upsert_exam: ['exams', 'courseId', 'delete_exam'],
+};
+
+/** Ids, by table, that queued edits are moving out of this course, quarantined
+ *  ones included. A row the user deleted afterwards no longer counts. */
+function movingOut(courseId) {
+  const items = loadItems();
+  const out = { grades: [], assignments: [], exams: [] };
+  items.forEach((it, i) => {
+    const [table, field, gone] = MOVES[it.kind] || [];
+    const to = it.payload?.[field];
+    if (!to || to === courseId) return;
+    if (items.slice(i + 1).some((o) => o.kind === gone && o.payload?.id === it.payload.id)) return;
+    out[table].push(it.payload.id);
+  });
+  return out;
+}
+
 let draining = false;
 // StudyDesk#75 — set when `drain()` is called while a pass is running. The
 // pass's plan is a snapshot, so without this an item enqueued mid-pass (the
@@ -678,6 +701,12 @@ async function drainPass(pushed) {
     } catch (e) {
       // StudyDesk#482: the push code did not load. Not this item's failure.
       if (e?.chunkLoad) continue;
+      // StudyDesk#489: waiting for another item, not failing. Marked so that
+      // Settings can say why.
+      if (e?.held) {
+        saveItems(loadItems().map((i) => (i.id === id ? { ...i, held: true } : i)));
+        continue;
+      }
       const errMsg = (e && e.message) || String(e);
       const errCode = (e && typeof e.code === 'string') ? e.code : null;
       const attempts = (item.attempts || 0) + 1;
@@ -687,7 +716,7 @@ async function drainPass(pushed) {
       // kept overwriting `lastError` with whichever child ran last.
       const quarantined = attempts >= MAX_ATTEMPTS;
       const failed = {
-        ...item, attempts, quarantined,
+        ...item, held: false, attempts, quarantined,
         lastAttemptAt: new Date().toISOString(), lastError: errMsg, lastErrorCode: errCode,
       };
 
@@ -778,6 +807,8 @@ export function getStatus() {
     // drains, retried only when the user explicitly asks. Surfaced as a
     // needs-attention count rather than left to rotate invisibly.
     stuck: items.filter((i) => i.quarantined).length,
+    // StudyDesk#489 — a course deletion is waiting for one of them.
+    courseHeld: items.some((i) => i.held),
     // v1.13 Item 1a — the count alone said "something is stuck" and nothing
     // about WHAT, which is not enough to act on and not enough to report.
     // These two answer "what stopped, and since when", so Settings can say it
@@ -844,7 +875,7 @@ const KIND_DISPATCH = {
   // sync.submitFeedback for why it is an INSERT rather than an UPSERT.
   submit_feedback: (p) => sync.submitFeedback(p),
   upsert_subject: (p) => sync.upsertSubject(p),
-  delete_subject: (p) => sync.deleteSubject(p.id),
+  delete_subject: (p) => sync.deleteSubject(p.id, movingOut(p.id)),
   upsert_grade: (p) => sync.upsertGrade(p),
   delete_grade: (p) => sync.deleteGrade(p.id),
   log_session: (p) => sync.logStudySession(p),

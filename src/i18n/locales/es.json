@@ -359,6 +359,7 @@
     "queueStoppedRetry": "Intentarlo de nuevo",
     "queueStoppedBody_one": "No se pudo enviar un cambio tras varios intentos, así que la cola se detuvo en lugar de reintentarlo indefinidamente. No se ha perdido nada: sigue en este dispositivo.",
     "queueStoppedBody_other": "No se pudieron enviar {{count}} cambios tras varios intentos, así que la cola se detuvo en lugar de reintentarlo indefinidamente. No se ha perdido nada: siguen en este dispositivo.",
+    "courseDeleteHeld": "Un curso que eliminaste permanece en el servidor hasta que se envíe lo que sacaste de él.",
     "queueStoppedWhat": "En espera: {{kinds}}",
     "queueStoppedSince": "Detenida desde {{when}}",
     "queueStoppedSignIn": "Inicia sesión para enviarlos.",

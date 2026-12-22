@@ -356,6 +356,7 @@
     "queueStoppedRetry": "Erneut versuchen",
     "queueStoppedBody_one": "Eine Änderung konnte nach mehreren Versuchen nicht gesendet werden, daher hat die Warteschlange gestoppt, statt endlos weiterzuversuchen. Nichts ist verloren — sie liegt weiterhin auf diesem Gerät.",
     "queueStoppedBody_other": "{{count}} Änderungen konnten nach mehreren Versuchen nicht gesendet werden, daher hat die Warteschlange gestoppt, statt endlos weiterzuversuchen. Nichts ist verloren — sie liegen weiterhin auf diesem Gerät.",
+    "courseDeleteHeld": "Ein gelöschter Kurs bleibt auf dem Server, bis das, was du aus ihm verschoben hast, gesendet wurde.",
     "queueStoppedWhat": "Wartet: {{kinds}}",
     "queueStoppedSince": "Gestoppt seit {{when}}",
     "queueStoppedSignIn": "Melde dich an, um diese zu senden.",

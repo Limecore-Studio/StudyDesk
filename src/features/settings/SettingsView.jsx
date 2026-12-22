@@ -1212,6 +1212,9 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               <p className="sv2-stopped-body">
                 {t('settings.queueStoppedBody', { count: outboxStatus.stuck })}
               </p>
+              {outboxStatus.courseHeld && (
+                <p className="sv2-stopped-body">{t('settings.courseDeleteHeld')}</p>
+              )}
               {outboxStatus.stuckKinds?.length > 0 && (
                 <div className="sv2-stopped-meta">
                   {t('settings.queueStoppedWhat', {

@@ -236,7 +236,26 @@ function lacksArchiveStamp(error) {
 // the startup bundle smaller).
 const tomb = (table, stamp) => supabase.from(table).update({ deleted_at: stamp, updated_at: stamp });
 
-export async function deleteSubject(id) {
+// StudyDesk#489: is one of these rows still live in the course on the server?
+async function stillIn(table, courseId, ids = []) {
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabase.from(table).select('deleted_at')
+      .eq('subject_id', courseId).in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+    if (data.some((r) => !r.deleted_at)) return true;
+  }
+  return false;
+}
+
+/** `moving`: ids, by table, that queued edits are moving out of this course. */
+export async function deleteSubject(id, moving = {}) {
+  // StudyDesk#489: the cascade below would take a row whose move has not
+  // arrived. Wait for it; the outbox keeps this delete (`held`).
+  for (const [table, ids] of Object.entries(moving)) {
+    if (await stillIn(table, id, ids)) {
+      throw Object.assign(new Error('course delete waits for a move out of it'), { held: true });
+    }
+  }
   // Soft-delete the subject AND cascade-soft-delete its grades, per brief.
   const stamp = nowISO();
   const { error: gErr } = await tomb('grades', stamp)
