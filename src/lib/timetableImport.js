@@ -325,10 +325,15 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
 
 // ── Re-import (StudyDesk#432, #433, #434) ─────────────────────────────────
 //
-// An imported lesson is recognised without a new column: its id is in this
-// device's list of imported ids, or is still the hash of its own fields (this
-// account's or the guest's). Everything else was made by hand: it can stop a
-// duplicate, and is never changed or removed.
+// An imported lesson is recognised without a new column: its id is a hash, so
+// it is a version 5 UUID (uuidFromName), while a lesson made by hand gets a
+// version 4 one from crypto.randomUUID. The id syncs and never changes, so this
+// also holds on another device, after signing out, and after the lesson's own
+// fields have changed (StudyDesk#471). This device's list of imported ids stays
+// as a second sign. Everything else was made by hand: it can stop a duplicate,
+// and is never changed or removed.
+
+const isHashedId = (id) => /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-/i.test(String(id));
 
 const STORE = 'sd-tt-imported';
 const MAX_REMEMBERED = 2000;
@@ -344,12 +349,11 @@ export function rememberImported(ids) {
   try {
     const all = [...new Set([...importedIds(), ...ids])].slice(-MAX_REMEMBERED);
     localStorage.setItem(STORE, JSON.stringify(all));
-  } catch { /* private mode: the hashes still recognise unchanged lessons */ }
+  } catch { /* private mode: the ids themselves still tell */ }
 }
 
 const hm = (t) => String(t ?? '').slice(0, 5);
 const lower = (t) => norm(t).toLowerCase();
-const keyOf = (e, title) => [e.weekday, hm(e.startsAt), hm(e.endsAt), title, norm(e.room), e.weekParity ?? 0].join('|');
 const minutes = (t) => Number(hm(t).slice(0, 2)) * 60 + Number(hm(t).slice(3, 5));
 
 /**
@@ -381,13 +385,7 @@ export async function planImport({ lessons, termId, userId = null, courses = [],
   for (const e of existing) {
     if (!e || e.deletedAt || e.termId !== termId) continue;
     const title = norm(e.title) || norm(courseName.get(e.subjectId));
-    let isImported = imported.has(e.id);
-    if (!isImported) {
-      const k = keyOf(e, norm(e.title));
-      isImported = e.id === await idForEvent(k, { userId, feedUrl })
-        || (userId ? e.id === await idForEvent(k, { feedUrl }) : false);
-    }
-    entries.push({ e, title: title.toLowerCase(), imported: isImported });
+    entries.push({ e, title: title.toLowerCase(), imported: isHashedId(e.id) || imported.has(e.id) });
   }
   const ids = [];
   for (const l of lessons) {

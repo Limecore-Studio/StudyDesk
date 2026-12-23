@@ -246,6 +246,23 @@ describe('re-import', () => {
     expect(next.gone).toEqual([]);
   });
 
+  it('a lesson that already moved once is still recognised without this device\'s list (#471)', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    const { update: [moved] } = await plan(read(weekly('08:30', '09:15')), [made]);
+    const again = await plan(read(weekly('08:45', '09:30')), [moved], { imported: new Set() });
+    expect(again.add).toEqual([]);
+    expect(again.update.map((r) => [r.id, r.startsAt])).toEqual([[made.id, '08:45']]);
+    const gone = await plan(read(weekly('08:45', '09:30', 'R1', undefined, 'Art')), [moved], { imported: new Set() });
+    expect(gone.gone.map((e) => e.id)).toEqual([made.id]);
+  });
+
+  it('a lesson made by hand is never taken for an imported one (#471)', async () => {
+    const [made] = await first(weekly('08:15', '09:00'));
+    const byHand = { ...made, id: crypto.randomUUID() };
+    const next = await plan(read(weekly('08:30', '09:15')), [byHand]);
+    expect([next.add.length, next.update.length, next.gone.length]).toEqual([1, 0, 0]);
+  });
+
   it('a guest import is recognised after signing in (#434)', async () => {
     const lessons = read(weekly('08:15', '09:00'));
     const guest = (await planImport({ lessons, termId: 't1', userId: null })).add;
