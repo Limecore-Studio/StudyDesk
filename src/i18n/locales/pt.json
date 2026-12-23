@@ -1215,7 +1215,7 @@
     },
     "markedDone": "Concluído: {{title}}",
     "undo": "Desfazer",
-    "deleted": "Excluído: {{title}}"
+    "deleted": "“{{title}}” excluído"
   },
   "reportPrompt": {
     "title": "Enviar relatórios de erros?",

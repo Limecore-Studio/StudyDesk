@@ -510,9 +510,12 @@ export function reducer(state, action) {
     // that was removed. Its server delete was never queued (heldDelete.js).
     case "RESTORE_DELETED": {
       const key=action.list, row=action.row;
-      if (!["assignments","exams","grades","studySessions"].includes(key) || !row?.id) return state;
+      if (!["assignments","exams","grades","studySessions","actions","plannedSessions","commitments"].includes(key) || !row?.id) return state;
       const list=state[key]||[];
-      return {...state,[key]:list.some(x=>x.id===row.id)?list.map(x=>x.id===row.id?row:x):[...list,row]};
+      if (list.some(x=>x.id===row.id)) return {...state,[key]:list.map(x=>x.id===row.id?row:x)};
+      // StudyDesk#528: back in its own place, not at the end.
+      const at=action.index??list.length;
+      return {...state,[key]:[...list.slice(0,at),row,...list.slice(at)]};
     }
     case "RESTORE_ROWS": {
       const put=(list,id,row)=>!id?list:row?(list||[]).map(x=>x.id===id?row:x):(list||[]).filter(x=>x.id!==id);

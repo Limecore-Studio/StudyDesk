@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { fmtDateFull } from "../../lib/dates.js";
 import { dueText } from "../../lib/dueText.js";
 import { RowActions } from "../../lib/kit/Menu.jsx";
-import { useConfirm } from "../../lib/useConfirm.js";
 import { LEVEL_NAME, examLevel } from "../../lib/examDifficulty.js";
 import { ChipGroup } from "../../lib/kit/Fields.jsx";
 import { Tick } from "../../lib/Tick.jsx";
@@ -14,15 +13,14 @@ import { enterSubmit } from "../../lib/imeSubmit.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
 const ExamForm = lazy(() => import("./PlanForms.jsx"));
 import { offerUndo } from "../../lib/doneList.js";
-import { holdDelete } from "../../lib/heldDelete.js";
+import { holdDelete, putBack } from "../../lib/heldDelete.js";
 import { haptic } from "../../lib/haptic.js";
 
 // ── ExamCard ──────────────────────────────────────────────────────────────────
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: always open, no chevron.
-export default function ExamCard({ exam, courses, dispatch, onStartFocus, onSelect, selected, detail }) {
+export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onSelect, selected, detail }) {
   const { t } = useTranslation();
-  const confirm = useConfirm();
   const [topicInput, setTopicInput] = useState("");
   const [openState, setOpen] = useState(false);
   const open = detail || (!onSelect && openState);
@@ -34,11 +32,12 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus, onSele
   // stored exam on every open. A blank title cannot be saved (the form says
   // so), so an exam never loses its name.
   const startEdit = () => setEditing(true);
-  // #381 (B5): Edit and Delete are in the ⋯; Delete always asks first.
-  const del = async () => {
-    if (!(await confirm(t('pf.deleteExamBody'), { title: t('pf.deleteExamTitle'), confirmLabel: t('common.delete'), danger: true }))) return;
+  // #381 (B5): Edit and Delete are in the ⋯. StudyDesk#528: Delete goes at
+  // once and can be undone, topics and all.
+  const del = () => {
+    const restore = putBack("exams", all, exam);
     dispatch({type:"DELETE_EXAM",id:exam.id});
-    holdDelete({title:t('done.deleted',{title:exam.title}),ops:[["delete_exam",{id:exam.id}]],restore:{type:"RESTORE_DELETED",list:"exams",row:exam}});
+    holdDelete({title:t('done.deleted',{title:exam.title}),name:exam.title,ops:[["delete_exam",{id:exam.id}]],restore});
   };
   const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
@@ -61,7 +60,7 @@ export default function ExamCard({ exam, courses, dispatch, onStartFocus, onSele
     const add=row?.parentElement?.querySelector('.topic-add-btn');
     setTimeout(()=>(after?.querySelector('.tick')||add)?.focus(),0);
     dispatch({type:"DELETE_EXAM_TOPIC",examId:exam.id,topicId:tp.id});
-    holdDelete({title:t('done.deleted',{title:tp.title}),restore:{type:"RESTORE_EXAM_TOPIC",examId:exam.id,topic:tp,index}});
+    holdDelete({title:t('done.deleted',{title:tp.title}),name:tp.title,restore:{type:"RESTORE_EXAM_TOPIC",examId:exam.id,topic:tp,index}});
   };
   const toggleExam=()=>{const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);}};
   // The header's button opens the card (on a wide list it selects it); in the

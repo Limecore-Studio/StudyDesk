@@ -1266,7 +1266,7 @@
     },
     "markedDone": "تم: {{title}}",
     "undo": "تراجع",
-    "deleted": "تم الحذف: {{title}}"
+    "deleted": "تم حذف “{{title}}”"
   },
   "reportPrompt": {
     "title": "هل تريد إرسال تقارير الأخطاء؟",

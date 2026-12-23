@@ -1215,7 +1215,7 @@
     },
     "markedDone": "Terminé : {{title}}",
     "undo": "Annuler",
-    "deleted": "Supprimé : {{title}}"
+    "deleted": "« {{title}} » supprimé"
   },
   "reportPrompt": {
     "title": "Envoyer des rapports d’erreur ?",

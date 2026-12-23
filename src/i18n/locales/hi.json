@@ -1206,7 +1206,7 @@
     },
     "markedDone": "पूरा: {{title}}",
     "undo": "पूर्ववत करें",
-    "deleted": "हटाया गया: {{title}}"
+    "deleted": "“{{title}}” हटाया गया"
   },
   "reportPrompt": {
     "title": "त्रुटि रिपोर्ट भेजें?",

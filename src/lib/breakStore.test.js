@@ -34,10 +34,15 @@ describe('breakStore', () => {
     const id = await breakStore.saveBreak({ name: ' Summer ', startDate: '2026-06-01', endDate: '2026-08-09' });
     expect(breakStore.getBreaks().find((b) => b.id === id)).toMatchObject({ name: 'Summer', deletedAt: null });
     await breakStore.saveBreak({ id, name: 'Summer break', startDate: '2026-06-01', endDate: '2026-08-10' });
-    await breakStore.deleteBreak(id);
-    expect(H.queue.map((q) => q.kind)).toEqual(['upsert_break', 'upsert_break', 'upsert_break']);
+    const cut = breakStore.removeBreak(id);
+    // StudyDesk#528: written here only; the caller sends it when the undo window closes.
+    expect(H.queue).toHaveLength(2);
+    cut.undo();
+    expect(breakStore.getBreaks().find((b) => b.id === id)).toMatchObject({ name: 'Summer break', deletedAt: null });
+    breakStore.removeBreak(id);
+    expect(H.queue.map((q) => q.kind)).toEqual(['upsert_break', 'upsert_break']);
     expect(H.queue[1].payload).toMatchObject({ id, name: 'Summer break', endDate: '2026-08-10' });
-    expect(H.queue[2].payload.deletedAt).toBeTruthy();
+    expect(cut.entry.deletedAt).toBeTruthy();
     expect(JSON.parse(store.get('sd-breaks')).entries.find((b) => b.id === id).deletedAt).toBeTruthy();
   });
 

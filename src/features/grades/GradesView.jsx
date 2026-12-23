@@ -305,13 +305,6 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     if (ok) archiveSem(sem);
   }
 
-  async function askDelete(g, course) {
-    const ok = await confirm(t('gv2.deleteGradeBody', { course: course?.name || '' }), {
-      title: t('gv2.deleteGradeTitle'), confirmLabel: t('gv2.deleteGrade'),
-    });
-    if (ok) delGrade(g.id);
-  }
-
   function courseFigures(s) {
     const own = grades.filter((g) => g.subjectId === s.id);
     const eff = subjectEffectiveGrade(own, s.kindWeights);
@@ -338,7 +331,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           return (
             <ListRow key={g.id} label={t('gv2.gradeLabel', { grade: label ?? g.grade, date })}
               onEdit={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }}
-              onDelete={() => askDelete(g, s)}
+              onDelete={() => delGrade(g.id)}
               editLabel={t('common.edit')} deleteLabel={t('common.delete')}>
               <span className="gv2-g">{label ?? fmtNum(g.grade, 2)}{label && <small>{fmtNum(g.grade, 2)}</small>}</span>
               <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>

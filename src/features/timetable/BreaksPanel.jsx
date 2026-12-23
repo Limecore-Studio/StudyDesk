@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { liveBreaks, breakLength } from '../../lib/breaks.js';
 import { breakProblems, messages } from '../../lib/formChecks.js';
-import { getBreaks, subscribeBreaks, saveBreak, deleteBreak, refreshBreaks } from '../../lib/breakStore.js';
+import { getBreaks, subscribeBreaks, saveBreak, removeBreak, refreshBreaks } from '../../lib/breakStore.js';
 import { flattenTerms } from '../../lib/timetable.js';
 import { formatLocale, fmtDateRange } from '../../lib/dates.js';
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
@@ -11,6 +11,8 @@ import { iso } from '../../lib/bidi.js';
 import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
 import { TextField } from '../../lib/kit/Fields.jsx';
 import { FormSheet } from '../../lib/kit/Overlay.jsx';
+import { RowActions } from '../../lib/kit/Menu.jsx';
+import { holdDelete } from '../../lib/heldDelete.js';
 import { useKitForm } from '../../lib/kit/hooks.js';
 import { useShellTier } from '../../lib/useShell.js';
 import '../../i18n/planFormStrings.js';
@@ -23,6 +25,12 @@ import '../../i18n/planFormStrings.js';
 // when it is off".
 
 const formatRange = fmtDateRange; // StudyDesk#376: moved to lib/dates.js
+
+// StudyDesk#528: gone at once, sent when the undo window closes.
+function deleteWithUndo(b, t) {
+  const cut = removeBreak(b.id);
+  if (cut) holdDelete({ title: t('done.deleted', { title: b.name }), name: b.name, ops: [['upsert_break', cut.entry]], onUndo: cut.undo });
+}
 
 function BreakForm({ draft, terms, onClose, onAdded, t }) {
   const tier = useShellTier();
@@ -44,7 +52,7 @@ function BreakForm({ draft, terms, onClose, onAdded, t }) {
   return (
     <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={t(draft.id ? 'pf.editBreak' : 'pf.newBreak')}
       onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}
-      onDelete={draft.id ? () => { void deleteBreak(draft.id); onClose(); } : undefined} deleteConfirm={false}
+      onDelete={draft.id ? () => { onClose(); deleteWithUndo(draft, t); } : undefined} deleteConfirm={false}
       deleteLabel={t('common.delete')}>
       <TextField label={t('breaks.name')} placeholder={t('breaks.namePlaceholder')} maxLength={80} value={v.name}
         onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
@@ -101,14 +109,7 @@ export default function BreaksPanel({ terms, showFlash }) {
                     {termName(b.termId) && <> · <bdi>{termName(b.termId)}</bdi></>}
                   </span>
                 </button>
-                <span className="tt-term-actions">
-                  <button type="button" onClick={() => setDraft(b)} title={t('common.edit')}>
-                    <Pencil size={12} strokeWidth={1.75} />
-                  </button>
-                  <button type="button" className="danger" onClick={() => void deleteBreak(b.id)} title={t('common.delete')}>
-                    <Trash2 size={12} strokeWidth={1.75} />
-                  </button>
-                </span>
+                <RowActions label={b.name} onEdit={() => setDraft(b)} onDelete={() => deleteWithUndo(b, t)} />
               </div>
             </li>
           ))}

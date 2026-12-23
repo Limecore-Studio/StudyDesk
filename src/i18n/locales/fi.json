@@ -1206,7 +1206,7 @@
     },
     "markedDone": "Tehty: {{title}}",
     "undo": "Kumoa",
-    "deleted": "Poistettu: {{title}}"
+    "deleted": "”{{title}}” poistettu"
   },
   "reportPrompt": {
     "title": "Lähetetäänkö virheraportteja?",

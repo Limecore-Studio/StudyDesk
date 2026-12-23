@@ -205,9 +205,13 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .done-kind{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);flex-shrink:0;align-self:center;}
 .done-list .action-item{align-items:center;}
 .done-open{display:block;margin:4px 0 18px;background:transparent;border:none;padding:6px 0;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
-.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;font-family:var(--font-mono);font-size:11px;border-radius:4px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:210;}
+.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;min-height:52px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding-block:0;padding-inline:18px 4px;font-family:var(--font-sans);font-size:14px;border-radius:8px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:210;}
 .undo-bar-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.undo-bar button{background:transparent;border:1px solid currentColor;color:inherit;font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:3px;cursor:pointer;flex-shrink:0;}
+/* StudyDesk#528: only the name is cut short, never "deleted". */
+.undo-bar-text--named{display:flex;white-space:pre;}
+.undo-bar-text--named bdi{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.undo-bar-text--named span{flex-shrink:0;}
+.undo-bar button{background:transparent;border:0;color:inherit;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;min-width:64px;min-height:48px;padding:0 14px;border-radius:6px;cursor:pointer;flex-shrink:0;}
 @media (max-width:768px){.undo-bar{bottom:calc(84px + env(safe-area-inset-bottom));}}
 
 /* StudyDesk#270 — a 48 dp hit area without changing the drawn size, so the
@@ -228,7 +232,7 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 
 /* StudyDesk#273 — the next block, offered when a focus block ends: a second
    row on the auto-save bar, and one line in the save sheet. */
-.undo-bar--next{flex-wrap:wrap;row-gap:6px;}
+.undo-bar--next{flex-wrap:wrap;row-gap:6px;padding-bottom:6px;}
 .undo-bar-next{flex-basis:100%;display:flex;align-items:center;gap:14px;min-width:0;opacity:0.9;}
 .undo-bar-next .undo-bar-text{flex:1;}
 .ss-next{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted);border-top:1px dashed var(--border2);padding-top:10px;margin:4px 0 8px;}

@@ -1195,7 +1195,7 @@
     },
     "markedDone": "Selesai: {{title}}",
     "undo": "Urungkan",
-    "deleted": "Dihapus: {{title}}"
+    "deleted": "“{{title}}” dihapus"
   },
   "reportPrompt": {
     "title": "Kirim laporan galat?",

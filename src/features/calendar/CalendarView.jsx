@@ -47,6 +47,7 @@ import CoursePicker from '../../lib/CoursePicker.jsx';
 import { parseLocalDate, toLocalISO, addDays, fmtTime, fmtDateFull, formatLocale } from '../../lib/dates.js';
 import { downloadIcs } from '../../lib/ics.js';
 import * as outbox from '../../lib/outbox.js';
+import { holdDelete, putBack } from '../../lib/heldDelete.js';
 import '../../styles/calendar.css';
 import { LessonRows, FreeWindowRows } from './DayRows.jsx';
 import { minutesClock } from '../../lib/minutesClock.js';
@@ -1456,12 +1457,15 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
   }, [plan, confirm, dispatch, session, showFlash, t]);
 
   const deletePlan = useCallback(() => {
-    if (!plan?.id) return;
-    dispatch({ type: 'DELETE_PLANNED', id: plan.id });
-    if (session) outbox.enqueue('delete_planned', { id: plan.id });
+    const row = (state.plannedSessions || []).find((p) => p.id === plan?.id);
+    if (!row) return;
+    // StudyDesk#528: gone at once, sent when the undo window closes.
+    const restore = putBack('plannedSessions', state.plannedSessions, row);
+    dispatch({ type: 'DELETE_PLANNED', id: row.id });
+    const name = row.title || state.courses?.[row.subjectId]?.name;
+    holdDelete({ title: name ? t('done.deleted', { title: name }) : t('cal.planDeleted'), name, ops: [['delete_planned', { id: row.id }]], restore });
     setPlan(null);
-    showFlash?.(t('cal.planDeleted'));
-  }, [plan, dispatch, session, showFlash, t]);
+  }, [plan, state.plannedSessions, state.courses, dispatch, t]);
 
   /** Turn a plan into a real study session. This is the ONLY path by which a
    *  planned block contributes to any study statistic — the session row is
@@ -1515,12 +1519,13 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
   }, [dispatch, session, showFlash, t]);
 
   const deleteCommitment = useCallback(() => {
-    if (!commitment?.id) return;
-    dispatch({ type: 'DELETE_COMMITMENT', id: commitment.id });
-    if (session) outbox.enqueue('delete_commitment', { id: commitment.id });
+    const row = (state.commitments || []).find((c) => c.id === commitment?.id);
+    if (!row) return;
+    const restore = putBack('commitments', state.commitments, row);
+    dispatch({ type: 'DELETE_COMMITMENT', id: row.id });
+    holdDelete({ title: t('done.deleted', { title: row.title }), name: row.title, ops: [['delete_commitment', { id: row.id }]], restore });
     setCommitment(null);
-    showFlash?.(t('cm.deleted'));
-  }, [commitment, dispatch, session, showFlash, t]);
+  }, [commitment, state.commitments, dispatch, t]);
 
   const dismissPlan = useCallback(() => {
     if (!plan?.id) return;

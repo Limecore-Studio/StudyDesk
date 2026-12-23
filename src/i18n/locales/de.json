@@ -1206,7 +1206,7 @@
     },
     "markedDone": "Erledigt: {{title}}",
     "undo": "Rückgängig",
-    "deleted": "Gelöscht: {{title}}"
+    "deleted": "„{{title}}“ gelöscht"
   },
   "reportPrompt": {
     "title": "Fehlerberichte senden?",

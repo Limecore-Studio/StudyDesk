@@ -59,24 +59,24 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
   const sections = <>
     <Section id="assignments" label={t('av.pl.assignments')} onAdd={onAddAsgn} collapsed={collapsed} onToggle={toggleSection}>
     {openAsgns.length===0&&<EmptyState icon="check" text={t('pf.emptyAsgn')} actionLabel={t('pf.addAssignment')} onAction={onAddAsgn}/>}
-    <div className="sd-list-tile">{openAsgns.map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</div>
-    {state.assignments.filter(a=>a.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completed',{count:state.assignments.filter(a=>a.done).length})}</summary>{state.assignments.filter(a=>a.done).sort(byDueDesc).map(a=><AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</details>}
+    <div className="sd-list-tile">{openAsgns.map(a=><AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</div>
+    {state.assignments.filter(a=>a.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completed',{count:state.assignments.filter(a=>a.done).length})}</summary>{state.assignments.filter(a=>a.done).sort(byDueDesc).map(a=><AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} onSelect={selectA(a.id)} selected={isSel('a',a.id)}/>)}</details>}
     </Section>
     {/* v1.15 Item 1 removed this section's own calendar; #381 (C1) drops the
         "Calendar →" button that replaced it: the List / Calendar / Timetable
         switcher right above is the one way there. */}
     <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} collapsed={collapsed} onToggle={toggleSection}>
-    {openExams.map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
+    {openExams.map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
     {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
-    {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch}/>)}</details>}
+    {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch}/>)}</details>}
     </Section>
   </>;
   return <div className="sd-page-plan">
     {wide ? <ListDetail tier={tier} listWidth={420} list={<>
       {sections}
     </>} detail={sel && (sel.kind === 'a'
-      ? (() => { const a = state.assignments.find((x) => x.id === sel.id); return a && <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} detail/>; })()
-      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} detail/>; })())}
+      ? (() => { const a = state.assignments.find((x) => x.id === sel.id); return a && <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} detail/>; })()
+      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} detail/>; })())}
       empty={null}/> : <>
       {sections}
     </>}
