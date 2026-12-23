@@ -12,7 +12,8 @@
 // grades" off five points is not a feature, it is a lie with a chart on it.
 
 import { gpaCredits } from './gpa.js';
-import { parseLocalDate, toLocalISO, addDays } from './dates.js';
+import { parseLocalDate, addDays } from './dates.js';
+import { preferredDayStart, studyDayKey, todayStudyDayKey } from './studyDay.js';
 import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
 import { courseAverage } from './courseAverage.js';
@@ -74,11 +75,13 @@ export function gradeSeries(state) {
  *  Returns a dense array — every day present, zeros included — because a
  *  heatmap with missing days silently compresses the calendar and the gaps
  *  ARE the information. */
-export function studyHeatmap(state, days = 182, today = toLocalISO(new Date()), weekStart = 1) {
+export function studyHeatmap(state, days = 182, today = todayStudyDayKey(preferredDayStart()), weekStart = 1) {
+  // The study day, as in Log and the streak (StudyDesk#54, 2.0.1).
+  const dayStart = preferredDayStart();
   const byDay = new Map();
   for (const s of state.studySessions || []) {
     if (s.deletedAt || !s.startedAt) continue;
-    const iso = toLocalISO(new Date(s.startedAt));
+    const iso = studyDayKey(s.startedAt, dayStart);
     byDay.set(iso, (byDay.get(iso) || 0) + (Number(s.durationMinutes) || 0));
   }
   const start = startOfWeek(addDays(today, -(days - 1)), weekStart);
@@ -131,9 +134,10 @@ export function pearson(xs, ys) {
  *  particular result is the thing a student can act on.
  */
 export function studyVsGrades(state, windowDays = 21) {
+  const dayStart = preferredDayStart();
   const sessions = (state.studySessions || [])
     .filter((s) => !s.deletedAt && s.startedAt)
-    .map((s) => ({ iso: toLocalISO(new Date(s.startedAt)), subjectId: s.subjectId, minutes: Number(s.durationMinutes) || 0 }));
+    .map((s) => ({ iso: studyDayKey(s.startedAt, dayStart), subjectId: s.subjectId, minutes: Number(s.durationMinutes) || 0 }));
 
   const pairs = [];
   for (const g of state.grades || []) {

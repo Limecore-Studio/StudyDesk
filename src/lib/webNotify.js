@@ -89,6 +89,8 @@ function writeFired(map) {
  * and it is pure, so it can be checked without a browser or a clock.
  */
 export function dueReminders(plans, prefs, courses, now, labels) {
+  // The time is part of each key (2.0.1): a block moved to later after its
+  // reminder is owed one at its new time.
   const out = [];
   const lead = Number.isFinite(prefs?.lead) ? prefs.lead : null;
   const wantStart = !!prefs?.atStart;
@@ -112,11 +114,11 @@ export function dueReminders(plans, prefs, courses, now, labels) {
       // undone plan every 30 s, so only reminders actually due get a title.
       const leadAt = at - lead * 60_000;
       if (leadAt <= now && now - leadAt <= GRACE_MS) {
-        out.push({ key: `${p.id}:lead`, at: leadAt, title: labels.soon(at), body });
+        out.push({ key: `${p.id}:lead:${leadAt}`, at: leadAt, title: labels.soon(at), body });
       }
     }
     if (wantStart) {
-      out.push({ key: `${p.id}:start`, at, title: labels.now, body });
+      out.push({ key: `${p.id}:start:${at}`, at, title: labels.now, body });
     }
   }
   // Only what is due right now, and not so long ago that it has stopped being

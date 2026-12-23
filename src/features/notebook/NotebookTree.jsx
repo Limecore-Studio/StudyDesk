@@ -29,9 +29,16 @@ export default function NotebookTree({
   const { t } = useTranslation();
 
   const notesFor = (courseId) => notes
-    .filter((n) => !n.deletedAt && (n.courseId || null) === (courseId || null))
+    .filter((n) => !n.deletedAt && n.courseId === courseId)
     // Most recently edited first: in a revision session the note you want is
     // almost always the one you were last in.
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
+  // 2.0.1: courses are deleted and archived in place, so the note keeps their
+  // id. A note whose course is not listed is shown as unfiled, not nowhere.
+  const listed = new Set(courses.map((c) => c.id));
+  const unfiled = notes
+    .filter((n) => !n.deletedAt && !listed.has(n.courseId))
     .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
 
   const scoped = scopedCourseId ? courses.find((c) => c.id === scopedCourseId) : null;
@@ -118,10 +125,9 @@ export default function NotebookTree({
         </div>
       )}
 
-      {/* Unfiled notes. A note whose course was deleted lands here rather than
-          disappearing — the FK is ON DELETE SET NULL precisely so a term of
+      {/* Unfiled notes, and those of a deleted or archived course: a term of
           revision survives the course being cleaned up at the end of a jakso. */}
-      {notesFor(null).length > 0 && (
+      {unfiled.length > 0 && (
         <div>
           <button
             type="button"
@@ -131,9 +137,9 @@ export default function NotebookTree({
           >
             <span className="nb-chev" aria-hidden="true">{expanded.has(null) ? '▾' : '▸'}</span>
             <span className="nb-course-name">{t('nb.unfiled')}</span>
-            <span className="nb-course-count">{notesFor(null).length}</span>
+            <span className="nb-course-count">{unfiled.length}</span>
           </button>
-          {expanded.has(null) && notesFor(null).map((n) => (
+          {expanded.has(null) && unfiled.map((n) => (
             <button
               key={n.id}
               type="button"

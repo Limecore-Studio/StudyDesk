@@ -59,10 +59,11 @@ describe('every upsert_planned producer keeps the series (StudyDesk#238)', () =>
     while ((m = re.exec(src))) {
       calls += 1;
       const args = balanced(src, m.index + m[0].length - 1);
-      // `...plan` spreads the stored block (it carries seriesId); a `...form`
+      // `...plan` spreads the stored block (it carries seriesId), and `...block`
+      // is that with the editor's values over it; a `...form`
       // from the editor does not, so it has to be named.
       if (/\.\.\.form\b/.test(args)) expect(args).toMatch(/\bseriesId\b/);
-      else expect(args).toMatch(/\.\.\.plan\b|\bseriesId\b/);
+      else expect(args).toMatch(/\.\.\.(plan|block)\b|\bseriesId\b/);
     }
     expect(calls).toBeGreaterThanOrEqual(3);
   });

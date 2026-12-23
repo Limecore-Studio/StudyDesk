@@ -77,9 +77,9 @@ export function parseAxes(input) {
   for (const part of parts) {
     const ax = /^([xy])\s*=\s*(.+)$/i.exec(part);
     if (ax) {
-      // `x=t y=v` arrives as one comma-free part, so split on whitespace and
-      // re-read. Handles both `x=t y=v` and `x=t, y=v`.
-      for (const piece of part.split(/\s+/)) {
+      // `x=t y=v` arrives as one comma-free part, so split before the next
+      // axis and re-read. Only there: a name can have several words (2.0.1).
+      for (const piece of part.split(/\s+(?=[xy]\s*=)/i)) {
         const one = /^([xy])\s*=\s*(.+)$/i.exec(piece);
         if (!one) continue;
         if (one[1].toLowerCase() === 'x') x = one[2];

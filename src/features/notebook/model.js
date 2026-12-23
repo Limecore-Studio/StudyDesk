@@ -197,6 +197,33 @@ export function spliceDraft(blocks, focus, text) {
   return { blocks: next.map((b, i) => ({ ...b, id: i })), focus: focus + rebuilt.length - 1 };
 }
 
+/**
+ * The note changed under the open line (another device's edit arrived). Where
+ * the line is now, and what to do with its text (2.0.1). It used to be written
+ * back by position, over whichever line had come to stand there.
+ *
+ * `source` is what the draft was loaded from. Returns null when nothing moved,
+ * else `{ focus, action }`:
+ *   'keep'   the line is at `focus` now, the draft stays
+ *   'reload' the line is gone or was changed and nothing was typed: show what
+ *            stands at `focus` (-1 closes the editor)
+ *   'insert' the same, but something was typed: it becomes a line of its own
+ *            at `focus`, so neither text is lost
+ */
+export function followLine(blocks, focus, source, draft) {
+  const own = serializeBlock(parse(draft)[0]);
+  const at = blocks[focus] ? serializeBlock(blocks[focus]) : null;
+  if (at === source || at === own) return null;
+  let found = -1;
+  blocks.forEach((b, i) => {
+    if (serializeBlock(b) !== source) return;
+    if (found < 0 || Math.abs(i - focus) < Math.abs(found - focus)) found = i;
+  });
+  if (source !== '' && found >= 0) return { focus: found, action: 'keep' };
+  if (own === source) return { focus: at === null ? -1 : focus, action: 'reload' };
+  return { focus: Math.min(focus + 1, blocks.length), action: 'insert' };
+}
+
 export function numbering(blocks) {
   const out = new Map();
   const counters = [];
