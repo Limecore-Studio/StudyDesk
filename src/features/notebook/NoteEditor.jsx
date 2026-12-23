@@ -6,7 +6,7 @@
 // is typing into, so an IME's composition is never disturbed.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Block from './Block.jsx';
 import FormatBar from './FormatBar.jsx';
@@ -240,10 +240,14 @@ export default function NoteEditor({
     document.addEventListener('visibilitychange', onHide);
     // `pagehide` too, for the same reason App.jsx gives: a WebView that the OS
     // terminates outright does not reliably deliver `visibilitychange`.
-    window.addEventListener('pagehide', save);
+    // On a reload or a closed window React gets no later turn to render, so the
+    // state write in usePersistState would never run: flushSync makes it happen
+    // inside this event (StudyDesk#529).
+    const onPageHide = () => flushSync(save);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('pagehide', save);
+      window.removeEventListener('pagehide', onPageHide);
       // Unmount is the third way out — switching sub-tab, or the note being
       // swapped for another. `key={active.id}` in NotebookView makes changing
       // note an unmount, so this is what saves the line you were on when you
