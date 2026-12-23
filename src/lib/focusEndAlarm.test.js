@@ -64,4 +64,14 @@ describe('syncFocusEndAlarm', () => {
     await syncFocusEndAlarm(true);
     expect(H.calls.map((c) => c[0])).toEqual(['schedule', 'cancel']);
   });
+
+  // 2.0.1 - the alarm of a block set before the app was killed kept ringing.
+  it('the first sync of a new process cancels what the last one left', async () => {
+    vi.resetModules();
+    const fresh = await import('./focusEndAlarm.js');
+    timer({ running: false, mode: 'pomodoro', phase: 'focus', startedAt: null, secsAtStart: 600 });
+    await fresh.syncFocusEndAlarm(false);
+    await fresh.syncFocusEndAlarm(true);
+    expect(H.calls).toEqual([['cancel', FOCUS_END_ID]]);
+  });
 });

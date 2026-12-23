@@ -6,11 +6,11 @@
 // is typing into, so an IME's composition is never disturbed.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Block from './Block.jsx';
 import FormatBar from './FormatBar.jsx';
-import { BLOCK, parse, serialize, serializeBlock, numbering, spliceDraft } from './model.js';
+import { BLOCK, parse, serialize, serializeBlock, numbering, spliceDraft, followLine } from './model.js';
 import { toggleMark, clearMarks } from './inline.js';
 import {
   matchBlockRule, applyBlockRule, undoBlockRule,
@@ -88,14 +88,39 @@ export default function NoteEditor({
   // The guard is `focus !== draftFor`, not `focus` alone, so re-rendering for
   // any other reason does NOT clobber what the user has typed since.
   const [draftFor, setDraftFor] = useState(-1);
+  // The block text the draft was loaded from, and typed text whose line is gone
+  // (2.0.1, model.followLine).
+  const [draftSrc, setDraftSrc] = useState('');
+  const [orphan, setOrphan] = useState(null);
+  const [moves, setMoves] = useState(0);
+  const srcAt = focus >= 0 && blocks[focus] ? serializeBlock(blocks[focus]) : '';
+  if (orphan && orphan.blocks !== blocks) setOrphan(null);
   if (focus !== draftFor) {
     setDraftFor(focus);
-    setDraft(focus >= 0 && blocks[focus] ? serializeBlock(blocks[focus]) : '');
+    setDraft(srcAt);
+    setDraftSrc(srcAt);
     // `pendingUndo` is deliberately NOT cleared here. A ref must not be
     // written during render, and it does not need to be: the Backspace
     // handler already requires `p.at === focus`, so a record left over from
     // another block can never fire. Clearing it on the next keystroke is both
     // legal and more correct — see `onInput`.
+  } else if (focus >= 0 && srcAt !== draftSrc && !orphan) {
+    const moved = followLine(blocks, focus, draftSrc, draft);
+    if (!moved) {
+      setDraftSrc(srcAt);
+    } else if (moved.action === 'insert') {
+      setOrphan({ at: moved.focus, text: draft, blocks });
+      setFocus(moved.focus);
+      setDraftFor(moved.focus);
+      setDraftSrc(serializeBlock(parse(draft)[0]));
+    } else {
+      const src = blocks[moved.focus] ? serializeBlock(blocks[moved.focus]) : '';
+      setFocus(moved.focus);
+      setDraftFor(moved.focus);
+      setDraftSrc(src);
+      setMoves((n) => n + 1);
+      if (moved.action === 'reload') setDraft(src);
+    }
   }
 
   // Autosize: the textarea has to occupy exactly the height the rendered block
@@ -132,6 +157,8 @@ export default function NoteEditor({
   // before the frame and went in at 0 ("more" became "m-ore").
   const caretTo = useRef(null);
   const placeCaret = useCallback((offset) => { caretTo.current = offset; }, []);
+  // A line that moved is a new textarea: carry on at its end, not in front.
+  useLayoutEffect(() => { if (moves) placeCaret(Number.MAX_SAFE_INTEGER); }, [moves, placeCaret]);
   useLayoutEffect(() => {
     if (caretTo.current === null) return;
     const el = taRef.current;
@@ -140,16 +167,6 @@ export default function NoteEditor({
     caretTo.current = null;
     el.setSelectionRange(off, off);
   });
-
-  // A line opened by a tap or click gets its caret at the END, where carrying
-  // on writing starts, instead of at 0 in front of its own source (#132).
-  const openLine = useCallback((i) => {
-    // Already open: leave its caret alone. Setting one here would be held
-    // until some later render and land mid-word then (#128 review).
-    if (i === focus) return;
-    setFocus(i);
-    placeCaret(Number.MAX_SAFE_INTEGER);
-  }, [focus, placeCaret]);
 
   // ── Committing ──────────────────────────────────────────────────────────
   //
@@ -191,9 +208,41 @@ export default function NoteEditor({
     commit(next, nextFocus);
   }, [blocks, focus, commit]);
 
+  // Leave the open line for `nextFocus`. A line nobody changed is not written:
+  // that would stamp the note as edited here, over another device's copy.
+  const leaveLine = useCallback((nextFocus) => {
+    if (focus >= 0 && draft !== srcAt) commitDraft(draft, nextFocus);
+    else setFocus(nextFocus);
+  }, [focus, draft, srcAt, commitDraft]);
+
   const blurToRead = useCallback(() => {
-    if (focus >= 0) commitDraft(draft, -1);
-  }, [focus, draft, commitDraft]);
+    if (focus >= 0) leaveLine(-1);
+  }, [focus, leaveLine]);
+
+  // A line opened by a tap or click gets its caret at the END, where carrying
+  // on writing starts, instead of at 0 in front of its own source (#132).
+  //
+  // The line being left is saved here (2.0.1): the tapped block prevents the
+  // default mousedown, so the textarea gets no blur and its text was lost.
+  const openLine = useCallback((i) => {
+    // Already open: leave its caret alone. Setting one here would be held
+    // until some later render and land mid-word then (#128 review).
+    if (i === focus) return;
+    leaveLine(i);
+    placeCaret(Number.MAX_SAFE_INTEGER);
+  }, [focus, leaveLine, placeCaret]);
+
+  // In the same commit that found the line gone, before anything is painted or
+  // typed: what was typed becomes a line of its own.
+  const placed = useRef(null);
+  useLayoutEffect(() => {
+    if (!orphan || placed.current === orphan) return;
+    placed.current = orphan;
+    const next = [...orphan.blocks];
+    next.splice(orphan.at, 0, parse(orphan.text)[0]);
+    placeCaret(Number.MAX_SAFE_INTEGER);
+    onChange(serialize(next.map((b, i) => ({ ...b, id: i }))));
+  }, [orphan, onChange, placeCaret]);
 
   // ── The note has no Save button, so autosave has to be total ────────────
   //
@@ -240,10 +289,14 @@ export default function NoteEditor({
     document.addEventListener('visibilitychange', onHide);
     // `pagehide` too, for the same reason App.jsx gives: a WebView that the OS
     // terminates outright does not reliably deliver `visibilitychange`.
-    window.addEventListener('pagehide', save);
+    // On a reload or a closed window React gets no later turn to render, so the
+    // state write in usePersistState would never run: flushSync makes it happen
+    // inside this event (StudyDesk#529).
+    const onPageHide = () => flushSync(save);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('pagehide', save);
+      window.removeEventListener('pagehide', onPageHide);
       // Unmount is the third way out — switching sub-tab, or the note being
       // swapped for another. `key={active.id}` in NotebookView makes changing
       // note an unmount, so this is what saves the line you were on when you
@@ -381,7 +434,7 @@ export default function NoteEditor({
     // (§11's third shortcut).
     if (e.key === 'Escape') {
       e.preventDefault();
-      commitDraft(draft, -1);
+      leaveLine(-1);
       el.blur();
       return;
     }
@@ -502,7 +555,7 @@ export default function NoteEditor({
       e.preventDefault();
       commitDraft(draft, focus + 1);
     }
-  }, [draft, blocks, focus, commit, commitDraft, onChange, onInsertPhoto, placeCaret]);
+  }, [draft, blocks, focus, commit, commitDraft, leaveLine, onChange, onInsertPhoto, placeCaret]);
 
   // ── Bar actions ─────────────────────────────────────────────────────────
 

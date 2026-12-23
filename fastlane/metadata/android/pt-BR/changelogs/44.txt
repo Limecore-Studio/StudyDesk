@@ -1,0 +1,5 @@
+Pequenas correções.
+
+Ao importar seu horário de novo, as aulas que já tinham mudado são reconhecidas, também em um segundo dispositivo, em vez de serem adicionadas duas vezes. O caderno mantém a linha que você está escrevendo quando a página recarrega ou a janela é fechada.
+
+O timer não registra mais tempo que você não estudou. As aulas da semana A e da semana B aparecem lado a lado. Os calendários assinados se atualizam sozinhos quando você abre o app.

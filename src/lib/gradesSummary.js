@@ -23,6 +23,14 @@ export function archivedTermAverages(history) {
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }
 
+/** Which way is better for the averages shown: 'up' or 'down'. With report
+ *  grades on they are report grades, so it is theirs, not the points scale's
+ *  (2.0.1; as in lib/gradeTrend.js). */
+export function betterDirection(mode, scale, report) {
+  if (report) return report.best < report.worst ? 'down' : 'up';
+  return mode === 'custom' ? (scale.direction || 'up') : 'up';
+}
+
 /**
  * Current average against the newest archived term:
  * { delta (absolute), better: true | false | null (equal), term } or null.

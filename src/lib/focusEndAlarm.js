@@ -37,7 +37,9 @@ function readTimer() {
   }
 }
 
-let scheduledAt = null;
+// `undefined`: not known yet. An alarm set before the app was killed can still
+// be armed, so the first sync cancels it (2.0.1).
+let scheduledAt;
 let chain = Promise.resolve();
 
 /** Bring the alarm in line with the timer: scheduled for the countdown's end
@@ -50,7 +52,7 @@ export function syncFocusEndAlarm(hidden) {
     // Within two seconds is the same end: a resume re-anchors startedAt.
     if (at === scheduledAt || (at && scheduledAt && Math.abs(at - scheduledAt) < 2000)) return;
     try {
-      if (scheduledAt) await LocalNotifications.cancel({ notifications: [{ id: FOCUS_END_ID }] });
+      if (scheduledAt || (scheduledAt === undefined && !at)) await LocalNotifications.cancel({ notifications: [{ id: FOCUS_END_ID }] });
       scheduledAt = null;
       if (!at) return;
       const isBreak = rec.phase === 'short' || rec.phase === 'long';

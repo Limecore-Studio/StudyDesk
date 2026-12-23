@@ -107,8 +107,8 @@ describe('guard: no path makes a second session for a kept block', () => {
   it('the calendar sheet offers neither Start nor Log on a kept block', () => {
     const src = readFileSync(join(import.meta.dirname, '..', 'features', 'calendar', 'CalendarView.jsx'), 'utf8');
     const editor = src.slice(src.indexOf('function PlanEditor'));
-    expect(editor).toMatch(/\{onStart && draft\.status !== 'kept'[^(]*\(\s*<button[^>]*onClick=\{onStart\}/);
-    expect(editor).toMatch(/\{draft\.status !== 'kept' && \(\s*<button[^>]*onClick=\{onLog\}/);
+    expect(editor).toMatch(/\{onStart && draft\.status !== 'kept'[^(]*\(\s*<button[^>]*onClick=\{act\(onStart\)\}/);
+    expect(editor).toMatch(/\{draft\.status !== 'kept' && \(\s*<button[^>]*onClick=\{act\(onLog\)\}/);
   });
 });
 

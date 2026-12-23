@@ -132,7 +132,7 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
                     <input type="checkbox" checked={remove.has(e.id)} onChange={() => toggle(e.id)} />
                     <span className="tti-day">{days[e.weekday]}</span>
                     <span className="tti-time">{iso(`${String(e.startsAt).slice(0, 5)}–${String(e.endsAt).slice(0, 5)}`)}</span>
-                    <span className="tti-title">{e.title}{e.room ? ` · ${e.room}` : ''}</span>
+                    <span className="tti-title">{e.title || courses.find((c) => c.id === e.subjectId)?.name}{e.room ? ` · ${e.room}` : ''}</span>
                   </label>
                 ))}
               </fieldset>

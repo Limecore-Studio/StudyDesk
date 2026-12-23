@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm } from './gradesSummary.js';
+import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm, betterDirection } from './gradesSummary.js';
 // Labels isolate each part (FSI … PDI) so a year range keeps its order in RTL.
 const plain = (l) => l.split(' ').map((p) => `\u2068${p}\u2069`).join(' ');
 
@@ -48,5 +48,18 @@ describe('grades summary (#377)', () => {
     expect(currentTerm(terms, '2026-12-11')?.name).toBe('Autumn 2026');
     expect(currentTerm(terms, '2027-03-01')?.name).toBe('2026/27');
     expect(currentTerm([], '2026-12-11')).toBeNull();
+  });
+});
+
+describe('betterDirection (2.0.1)', () => {
+  it('follows the report grades when they are on: 1 is best, whatever the points say', () => {
+    const points = { min: 0, max: 15, direction: 'up' };
+    expect(betterDirection('custom', points, { best: 1, worst: 6 })).toBe('down');
+    expect(betterDirection('custom', points, { best: 10, worst: 4 })).toBe('up');
+    expect(betterDirection('custom', points, null)).toBe('up');
+    expect(betterDirection('custom', { direction: 'down' }, null)).toBe('down');
+    expect(betterDirection('ib', points, null)).toBe('up');
+    const older = [{ value: 3, label: 'Spring' }];
+    expect(deltaVsLastTerm(1, older, betterDirection('custom', points, { best: 1, worst: 6 }))).toMatchObject({ delta: 2, better: true });
   });
 });

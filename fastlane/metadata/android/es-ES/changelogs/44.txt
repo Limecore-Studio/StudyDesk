@@ -1,0 +1,5 @@
+Pequeñas correcciones.
+
+Al volver a importar tu horario, las clases que ya habían cambiado se reconocen, también en un segundo dispositivo, en vez de añadirse dos veces. El cuaderno conserva la línea que estás escribiendo cuando la página se recarga o se cierra la ventana.
+
+El temporizador ya no registra tiempo que no estudiaste. Las clases de la semana A y la semana B aparecen una al lado de la otra. Los calendarios suscritos se actualizan solos al abrir la app.

@@ -42,3 +42,13 @@ describe('CHOOSE_SCHOOL_SYSTEM', () => {
     expect(reducer(s, { type: 'RESET_AFTER_SIGNOUT' }).schoolSystem).toEqual({ id: 'dia', v: 1 });
   });
 });
+
+describe('sign-out and this device\'s settings (2.0.1)', () => {
+  it('keeps reminders and focus as they were set, and forgets the AI consent and the data', () => {
+    const mine = { notifEnabled: false, studyUntil: 1260 + 60, planRemindLead: 10, planRemindStart: false, focusChip: false, focusPin: true, autoSaveSessions: true };
+    const out = reducer({ ...INITIAL, ...mine, aiEnabled: true, grades: [{ id: 'g' }] }, { type: 'RESET_AFTER_SIGNOUT' });
+    expect(out).toMatchObject(mine);
+    expect(out.aiEnabled).toBe(false);
+    expect(out.grades).toEqual([]);
+  });
+});

@@ -45,6 +45,22 @@ export function toSuperscript(chars) {
   return String(chars).split('').map((c) => SUP[c] ?? c).join('');
 }
 
+/** Digits right before the final sign, split into an atom count and a charge.
+ *  One digit is the charge when `ion` (`Fe2+`, `[...]2+`), else the count
+ *  (`NH4+`). With more, the last one is the charge (`SO42-`, `Hg22+`). */
+function splitTail(rest, ion) {
+  const m = /^(\d+)([+-])$/.exec(rest);
+  if (!m) return null;
+  const [, digits, sign] = m;
+  if (digits.length > 1) return { count: digits.slice(0, -1), size: digits.slice(-1), sign };
+  return ion ? { count: '', size: digits, sign } : { count: digits, size: '', sign };
+}
+
+function pushTail(out, { count, size, sign }) {
+  if (count) out.push({ kind: 'count', text: toSubscript(count), value: Number(count) });
+  out.push({ kind: 'charge', text: toSuperscript(size + sign), value: Number(size || 1) * (sign === '+' ? 1 : -1) });
+}
+
 /**
  * Tokenise one chemical species (no coefficients, no arrows).
  *
@@ -91,6 +107,9 @@ export function tokeniseSpecies(input) {
       out.push(...inner);
       out.push({ kind: 'close', text: close });
       i = j + 1;
+      // `[Cu(NH3)4]2+`: the number after a complex ion is its charge.
+      const tail = splitTail(src.slice(i), open === '[');
+      if (tail) { pushTail(out, tail); i = src.length; continue; }
       const mult = /^(\d+)/.exec(src.slice(i));
       if (mult) {
         out.push({ kind: 'count', text: toSubscript(mult[1]), value: Number(mult[1]) });
@@ -146,16 +165,10 @@ export function tokeniseSpecies(input) {
     // tallied a +1 charge, which is wrong twice over and silently — the
     // equation would simply refuse to balance and the student would go looking
     // for their own mistake.
-    const trailingCharge = /^(\d+)([+-])$/.exec(src.slice(i));
-    if (trailingCharge) {
-      out.push({
-        kind: 'charge',
-        text: toSuperscript(`${trailingCharge[1]}${trailingCharge[2]}`),
-        value: Number(trailingCharge[1]) * (trailingCharge[2] === '+' ? 1 : -1),
-      });
-      i = src.length;
-      continue;
-    }
+    // That holds for a one-element ion only. In `NH4+` and `NO3-` the digit
+    // counts atoms and the charge is 1 (2.0.1).
+    const tail = splitTail(src.slice(i), out.length === 1);
+    if (tail) { pushTail(out, tail); i = src.length; continue; }
 
     const count = /^(\d+)/.exec(src.slice(i));
     if (count) {
