@@ -1,0 +1,3 @@
+Pequenas correções.
+
+Ao importar seu horário de novo, as aulas que já tinham mudado são reconhecidas, também em um segundo dispositivo, em vez de serem adicionadas duas vezes. O caderno mantém a linha que você está escrevendo quando a página recarrega ou a janela é fechada.

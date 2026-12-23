@@ -1,0 +1,3 @@
+Perbaikan kecil.
+
+Saat kamu mengimpor jadwal lagi, pelajaran yang pernah berubah kini dikenali, juga di perangkat kedua, dan tidak ditambahkan dua kali. Buku catatan menyimpan baris yang sedang kamu ketik saat halaman dimuat ulang atau jendela ditutup.

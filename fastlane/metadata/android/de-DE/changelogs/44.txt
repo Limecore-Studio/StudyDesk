@@ -1,0 +1,3 @@
+Kleine Korrekturen.
+
+Beim erneuten Import des Stundenplans werden früher geänderte Stunden jetzt erkannt, auch auf einem zweiten Gerät, statt doppelt angelegt zu werden. Das Notizbuch behält die Zeile, die du gerade schreibst, wenn die Seite neu lädt oder das Fenster geschlossen wird.
