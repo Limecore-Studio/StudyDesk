@@ -77,6 +77,8 @@
 .kit-scrim{position:fixed;inset:0;z-index:240;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;}
 [data-mode] .kit-scrim,[data-theme=slate] .kit-scrim{background:rgba(0,0,0,.5);}
 .kit-sheet{display:flex;flex-direction:column;width:100%;max-height:90vh;background:var(--surface);color:var(--text);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);outline:none;}
+/* Clear of the phone's status bar and navigation bar (kitSafeArea.test.js). */
+.kit-sheet--full,.kit-sheet--side{padding-top:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));}
 .kit-sheet--full{max-height:none;height:100%;border-radius:0;}
 .kit-scrim.kit-scrim--above{z-index:248;}
 .kit-scrim--center{align-items:center;padding:20px;}
@@ -87,7 +89,8 @@
 .kit-sheet-head{display:flex;align-items:center;gap:4px;padding:8px 8px 0 20px;padding-inline:20px 8px;min-height:56px;flex:none;}
 .kit-sheet-title{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25;}
 .kit-sheet-body{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:20px;}
-.kit-sheet-bar{flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface);flex-wrap:wrap;}
+.kit-sheet-bar{flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));border-top:1px solid var(--border);background:var(--surface);flex-wrap:wrap;}
+.kit-sheet:not(.kit-sheet--dialog)>.kit-sheet-body:last-child{padding-bottom:calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));}
 .kit-sheet-bar .kit-btn--primary{flex:1;}
 @media (min-width:769px){.kit-sheet-bar{justify-content:flex-end;}.kit-sheet-bar .kit-btn--primary{flex:none;}}
 .kit-form-delete{align-self:flex-start;}
