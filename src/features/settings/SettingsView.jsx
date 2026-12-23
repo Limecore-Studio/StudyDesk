@@ -460,7 +460,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
     return pushBackLayer(() => setPage(null));
   }, [wide, pageSel]);
   // A new page starts at its top.
-  useEffect(() => { document.querySelector('.sv3-page')?.scrollIntoView?.({ block: 'start' }); }, [pageSel]);
+  // Scroll the whole column: scrolling the page into view hid Back under the top bar.
+  useEffect(() => { document.querySelector('.sv3-page')?.closest('.main')?.scrollTo?.(0, 0); }, [pageSel]);
   // Help's links to a section further down Settings open that section's page.
   const openAnchor = (anchor) => {
     setPage(anchor === 'sv2-feeds' ? 'calendar' : 'about');
