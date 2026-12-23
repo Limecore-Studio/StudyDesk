@@ -16,7 +16,6 @@
 .gv2-avg-val.is-empty{color:var(--muted);}
 .gv2-delta{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding-bottom:8px;}
 .gv2-delta svg{flex:none;}
-.gv2-delta-n{font-family:var(--font-mono);font-size:13px;color:var(--text);}
 .gv2-summary-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .gv2-summary{flex:1 1 220px;min-height:48px;display:flex;align-items:center;gap:6px;padding:0 4px;margin-inline-start:-4px;border:none;background:none;color:var(--muted);font:inherit;font-size:14px;text-align:start;cursor:pointer;border-radius:8px;}
 .gv2-summary:hover{background:var(--press);color:var(--text);}
@@ -85,7 +84,6 @@
   .gv2-grows .gv2-date{grid-column:3;grid-row:2;}
 }
 .gv2-none{font-size:14px;color:var(--muted);padding:8px 12px;}
-.gv2-hint{font-size:13px;color:var(--muted);margin-top:12px;}
 .gv2-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
 .gv2-form-rail{margin:-4px 0 12px;}
 
@@ -110,10 +108,11 @@
 /* StudyDesk#412 — weights by kind of grade */
 .gv2-kw{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--border);}
 .gv2-kw-note{margin:4px 0;font-size:13px;line-height:1.45;color:var(--muted);}
-.gv2-kw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;}
-.gv2-kw-row input{width:88px;min-height:40px;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;font-size:15px;color:var(--text);text-align:end;}
+.gv2-kw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;font-size:15px;}
+.gv2-kw-row input{width:88px;min-height:48px;background:var(--surface);border:1px solid var(--field-border);border-radius:7px;padding:6px 10px;font-size:15px;color:var(--text);text-align:end;}
 [dir=rtl] .gv2-kw-row input{text-align:left;}
 .gv2-kw-actions{display:flex;gap:8px;margin-top:8px;}
+@media (max-width:768px){.gv2-kw-actions .kit-btn--primary{flex:1;}}
 .gv2-kw-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:14px;}
 .gv2-kw-list li{display:flex;justify-content:space-between;gap:12px;}
 .gv2-kind{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);}

@@ -16,7 +16,7 @@
 -- tables, which is the other half of the same advice for definer functions.
 -- The function bodies are unchanged.
 --
--- NOT APPLIED. The owner applies it. Idempotent: safe to run twice.
+-- Applied 2026-10-16. Idempotent: safe to run twice.
 
 alter function public.purge_soft_deleted(interval) set search_path = pg_catalog, public, pg_temp;
 alter function public.soft_deleted_pending(interval) set search_path = pg_catalog, public, pg_temp;

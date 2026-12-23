@@ -65,6 +65,10 @@ const lookup = (key) =>
 const exists = (key) =>
   lookup(key) !== undefined || lookup(`${key}_one`) !== undefined || lookup(`${key}_other`) !== undefined;
 
+// StudyDesk#528 — and the ask.* strings (i18n/askStrings.js).
+const ASK = JSON.parse(readFileSync(join(SRC, 'i18n/askStrings.json'), 'utf8'));
+en.ask = ASK.en;
+
 describe('i18n keys', () => {
   it('every literal t() key resolves in en.json', () => {
     const missing = [];
@@ -122,6 +126,7 @@ describe('i18n plurals', () => {
       if (HELP[lng]) tree.help = HELP[lng];
       if (PF[lng]) tree.pf = PF[lng];
       if (TTI[lng]) tree.tti = TTI[lng]; // StudyDesk#446
+      if (ASK[lng]) tree.ask = ASK[lng]; // StudyDesk#528
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();

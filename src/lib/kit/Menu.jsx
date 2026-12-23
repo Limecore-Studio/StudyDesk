@@ -121,14 +121,16 @@ export function Menu({ anchorRef, items, onClose, width, search, searchLabel, ro
   );
 }
 
-/** The ⋯ on a row: Edit and Delete… (always visible on a phone, on hover/focus on desktop). */
-export function RowActions({ label, onEdit, onDelete, editLabel, deleteLabel }) {
+/** The ⋯ on a row: `items`, Edit and Delete (always visible on a phone, on hover/focus on desktop). */
+export function RowActions({ label, items: extra = [], onEdit, onDelete, editLabel, deleteLabel }) {
   const { t } = useTranslation();
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
   const items = [
+    ...extra,
     ...(onEdit ? [{ label: editLabel || t('common.edit'), onSelect: onEdit }] : []),
-    { label: deleteLabel || t('common.delete'), onSelect: onDelete, danger: true },
+    // StudyDesk#528: delete is last, in the danger colour, with the bin.
+    ...(onDelete ? [{ label: deleteLabel || t('common.delete'), onSelect: onDelete, danger: true, mark: <Icon name="trash" size={18} /> }] : []),
   ];
   return (
     <>

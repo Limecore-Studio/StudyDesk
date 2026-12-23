@@ -1,9 +1,7 @@
 -- v1.24 (StudyDesk#352) — the official (report-card) GPA a user enters for a
 -- past term or school year, shown next to the calculated one.
 --
--- NOT APPLIED. Written for review; the lead gets the owner's approval and
--- applies it (CLAUDE.md §2: schema DDL needs explicit approval). Until it is
--- applied the client keeps the figures on the device: a pull that finds no
+-- Applied 2026-12-08, after the owner's approval. Where it is missing the client keeps the figures on the device: a pull that finds no
 -- table returns nothing, and a queued write fails and retries like any other
 -- write to a table that does not exist yet.
 --

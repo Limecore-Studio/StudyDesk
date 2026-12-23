@@ -1,6 +1,6 @@
 -- StudyDesk v2 (#412): kinds of grades, with weights per course.
 --
--- ── DRAFT. NOT APPLIED. Needs the owner's approval before it runs. ───────
+-- ── Applied 2026-12-19, after the owner's approval. ──────────────────────
 -- The app already tolerates the columns being absent: sync.js `upsertGrade` /
 -- `upsertSubject` retry without them on PGRST204, and a grade or weight set
 -- before the migration lands stays local until the next push after it.

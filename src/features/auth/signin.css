@@ -71,6 +71,11 @@
   .si-submit:not(:disabled):hover { background: var(--si-accent-hover); color: var(--si-on); }
   .si-input:not(:disabled, :focus, [aria-invalid=true]):hover { border-color: var(--si-ink); }
 }
+/* StudyDesk#528: below the Nexus button, Google is outlined like the rest. */
+.si .si-way--google.is-quiet { background: transparent; border-color: var(--si-field); color: var(--si-ink); }
+@media (hover: hover) {
+  .si .si-way--google.is-quiet:not(:disabled):hover { background: var(--si-hover); border-color: var(--si-hover-line); color: var(--si-ink); }
+}
 .si .si-guest { min-height: 68px; }
 .si-guest .si-way-text { display: flex; flex-direction: column; gap: 2px; }
 .si-guest-line { font-size: .8125rem; line-height: 1.4; font-weight: 400; color: var(--si-muted); text-wrap: balance; }

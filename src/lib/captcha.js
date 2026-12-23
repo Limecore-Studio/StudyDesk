@@ -25,6 +25,8 @@
 // hCaptcha integration. The SECRET key is not here and must never be: it goes
 // in the Supabase dashboard (Auth -> Bot and Abuse Protection) and nowhere else.
 
+import i18n from 'i18next';
+
 export const HCAPTCHA_SITEKEY = 'd11a811a-cac6-4a62-86a8-c476d5bc4fba';
 
 const SCRIPT_SRC = 'https://js.hcaptcha.com/1/api.js?render=explicit&onload=__sdHcaptchaReady';
@@ -32,6 +34,15 @@ const MEMO_KEY = 'studydesk-captcha-required';
 
 let scriptPromise = null;
 let widgetId = null;
+let widgetHost = null;
+let widgetLang = null;
+
+// hCaptcha follows the browser's language unless told the app's (StudyDesk#524).
+const HCAPTCHA_CODES = { pt: 'pt-BR', zh: 'zh-CN' };
+const appLanguage = () => {
+  const lang = String(i18n.language || 'en').slice(0, 2);
+  return HCAPTCHA_CODES[lang] || lang;
+};
 
 function remembersRequirement() {
   try {
@@ -70,7 +81,13 @@ function loadScript() {
 
 async function ensureWidget() {
   const hcaptcha = await loadScript();
-  if (widgetId !== null) return hcaptcha;
+  const hl = appLanguage();
+  if (widgetId !== null && widgetLang === hl) return hcaptcha;
+  // The language is fixed when a widget is made: make another.
+  if (widgetId !== null) {
+    hcaptcha.remove(widgetId);
+    widgetHost.remove();
+  }
 
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
@@ -81,7 +98,9 @@ async function ensureWidget() {
   host.style.cssText = 'position:fixed;bottom:0;left:0;width:0;height:0;overflow:hidden';
   document.body.appendChild(host);
 
-  widgetId = hcaptcha.render(host, { sitekey: HCAPTCHA_SITEKEY, size: 'invisible' });
+  widgetId = hcaptcha.render(host, { sitekey: HCAPTCHA_SITEKEY, size: 'invisible', hl });
+  widgetHost = host;
+  widgetLang = hl;
   return hcaptcha;
 }
 

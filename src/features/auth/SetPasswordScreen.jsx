@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clearStoredSession, supabase } from '../../lib/supabase.js';
 import { translateAuthError } from '../../lib/authErrors.js';
-import { abandonRecovery, endRecovery } from '../../lib/passwordRecovery.js';
+import { abandonRecovery, finishRecovery } from '../../lib/passwordRecovery.js';
 import { meetsPasswordRule } from '../../lib/passwordPolicy.js';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import { focusProblem } from './signInForm.js';
@@ -48,7 +48,7 @@ export default function SetPasswordScreen() {
       if (error) throw error;
       // Only now is the session an ordinary one. Clearing the flag is what
       // hands the app back — App.jsx is subscribed to this module.
-      endRecovery();
+      finishRecovery();
     } catch (e2) {
       setErr(translateAuthError(e2, t, 'si.errSetPw'));
     } finally {
@@ -81,7 +81,7 @@ export default function SetPasswordScreen() {
         <div className="si-group">
           {err && <Msg kind="error">{err}</Msg>}
           {/* Not disabled on an incomplete form — see the header comment. */}
-          <Submit label={t('si.savePw')} busy={loading} />
+          <Submit label={t('si.savePw')} busyLabel={t('si.saving')} busy={loading} />
           <LinkBtn onClick={onSignOut} disabled={loading}>{t('si.signOutInstead')}</LinkBtn>
         </div>
       </form>

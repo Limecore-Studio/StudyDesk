@@ -17,11 +17,12 @@
 // One delete is held at a time: a second one queues the first straight away.
 
 import * as outbox from './outbox.js';
-import { UNDO_MS } from './doneList.js';
+import { UNDO_MS, pausableTimeout } from './doneList.js';
+import { keepFocusNear } from './keepFocus.js';
 
 const KEY = 'sd-held-delete';
 
-let held = null;          // { key, title, ops: [kind, payload][], restore, userId, timer }
+let held = null;          // { key, title, name, ops: [kind, payload][], restore, onUndo, userId, timer }
 let currentUser = null;   // set by App; the account a commit may queue for
 const listeners = new Set();
 const notify = () => { for (const l of listeners) l(); };
@@ -40,16 +41,34 @@ function store(userId, ops) {
 
 /**
  * Delete locally now (the caller has dispatched), queue the server delete
- * later. `ops` are the outbox entries the delete needs, as [kind, payload];
- * `restore` is the reducer action that puts the row back.
+ * later. `ops` are the outbox entries the delete needs, as [kind, payload].
+ * Undo gets the row back with `restore` (a reducer action) or `onUndo` (for
+ * what is not in the reducer). `name` is the part of `title` that may be cut
+ * short in the bar.
  */
-export function holdDelete({ title, ops, restore }) {
+export function holdDelete({ title, name, ops, restore, onUndo }) {
   commitHeldDelete();
+  keepFocusNear();
   const userId = currentUser;
-  held = { key: Date.now(), title, ops: ops || [], restore, userId, timer: null };
+  held = { key: Date.now(), title, name, ops: ops || [], restore, onUndo, userId, timer: null };
   store(userId, held.ops);
-  held.timer = setTimeout(commitHeldDelete, UNDO_MS);
+  held.timer = pausableTimeout(commitHeldDelete, UNDO_MS);
   notify();
+}
+
+/** The restore action for a row about to be removed, with its place in `rows`. */
+export function putBack(list, rows, row) {
+  const index = (rows || []).findIndex((r) => r.id === row.id);
+  return { type: 'RESTORE_DELETED', list, row, index: index < 0 ? undefined : index };
+}
+
+/** The bar is hovered or holds focus: the window waits. */
+export function pauseHeldDelete() {
+  held?.timer.pause();
+}
+
+export function resumeHeldDelete() {
+  held?.timer.resume();
 }
 
 /** The window closed, the app was hidden, or another delete came: queue it. */
@@ -57,7 +76,7 @@ export function commitHeldDelete() {
   if (!held) return;
   const h = held;
   held = null;
-  clearTimeout(h.timer);
+  h.timer.cancel();
   // Queued only for the account that deleted, and only while it is still the
   // one signed in: a delete made as a guest has nothing to push, and after an
   // account switch the queue belongs to someone else.
@@ -73,15 +92,16 @@ export function undoHeldDelete() {
   if (!held) return null;
   const h = held;
   held = null;
-  clearTimeout(h.timer);
+  h.timer.cancel();
   store(null, []);
   notify();
-  return h.restore;
+  h.onUndo?.();
+  return h.restore || null;
 }
 
 /** What the undo bar shows, or null. */
 export function heldDeleteOffer() {
-  return held ? { key: held.key, title: held.title } : null;
+  return held ? { key: held.key, title: held.title, name: held.name } : null;
 }
 
 export function onHeldDelete(fn) {
@@ -121,7 +141,7 @@ if (typeof window !== 'undefined') window.addEventListener('pagehide', commitHel
 
 /** Test seam. */
 export function __resetHeldDeleteForTest() {
-  if (held) clearTimeout(held.timer);
+  held?.timer.cancel();
   held = null;
   currentUser = null;
   listeners.clear();

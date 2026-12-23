@@ -51,10 +51,6 @@
       "failed": "Nexus से साइन इन नहीं हो सका। सामान्य तरीके से साइन इन करें।"
     }
   },
-  "app": {
-    "name": "StudyDesk",
-    "tagline": "अपनी पढ़ाई की योजना बनाएँ। आगे रहें।"
-  },
   "common": {
     "save": "सहेजें",
     "cancel": "रद्द करें",
@@ -86,7 +82,6 @@
     "delete": "विषय मिटाएँ",
     "deleteConfirm": "सारा डेटा मिटाएँ?",
     "yesDelete": "हाँ, मिटाएँ",
-    "no": "नहीं",
     "colorSwatch": "रंग: {{name}}",
     "colorCustom": "कोई भी रंग चुनें",
     "colorNone": "कोई रंग नहीं",
@@ -211,7 +206,6 @@
     "exportDone": "{{name}} सहेजा गया",
     "exportFailed": "एक्सपोर्ट विफल: {{msg}}",
     "privacyPolicy": "गोपनीयता नीति",
-    "dangerZone": "संवेदनशील क्षेत्र",
     "deleteAccount": "मेरा खाता हटाएँ",
     "deletingAccount": "हटाया जा रहा है…",
     "deleteGuestDone": "इस डिवाइस का डेटा मिटा दिया गया। हटाने के लिए कोई खाता नहीं था।",
@@ -415,10 +409,6 @@
     "gradeDeleted": "ग्रेड मिटाया गया",
     "archived": "“{{name}}” संग्रहित किया",
     "restored": "“{{name}}” पुनर्स्थापित किया",
-    "ibAverage": "IB औसत",
-    "gpa": "GPA",
-    "ibScale": "भारित 1–7 स्केल",
-    "usScale": "4.0 स्केल",
     "addGrade": "+ ग्रेड जोड़ें",
     "showArchived": "संग्रहित दिखाएँ ({{count}})",
     "hideArchived": "संग्रहित छिपाएँ ({{count}})",
@@ -428,8 +418,6 @@
     "noGradesBody": "कोई ग्रेड दर्ज करें और आपका GPA अपडेट हो जाएगा।",
     "addFirstGrade": "+ अपना पहला ग्रेड जोड़ें",
     "noSemester": "(कोई सेमेस्टर नहीं)",
-    "archiveSemester": "सेमेस्टर संग्रहित करें",
-    "archivedBanner": "संग्रहित — आपके GPA में शामिल नहीं",
     "restore": "पुनर्स्थापित करें",
     "cr": "{{count}} क्रेडिट",
     "grades_one": "{{count}} ग्रेड",
@@ -482,13 +470,7 @@
     "weightBlocksNoneAria": "इस कोर्स में {{n}} भारित ग्रेड",
     "reportScale": "रिपोर्ट ग्रेड {{best}}–{{worst}} · {{best}} सबसे अच्छा",
     "reportProjection": "एक कोर्स दो रिपोर्ट ग्रेड के बीच है, इसलिए यह एक अनुमान है",
-    "reportBetween": "दो ग्रेड के ठीक बीच: शिक्षक तय करते हैं",
-    "fGradeCustom": "ग्रेड ({{min}}–{{max}})",
-    "reportMethod": "रिपोर्ट ग्रेड",
-    "reportBasisWhole": "Ø {{value}}",
-    "reportBasisPoints": "Ø {{value}} अंक",
-    "reportBasisWholeTitle": "पूर्ण ग्रेड का औसत (हर ग्रेड पहले बदला जाता है)। अंकों का औसत: {{points}}",
-    "reportBasisPointsTitle": "अंकों का औसत, पूरे अंक तक पूर्णांकित और बदला गया"
+    "fGradeCustom": "ग्रेड ({{min}}–{{max}})"
   },
   "sv": {
     "today": "आज",
@@ -664,11 +646,8 @@
       "addTopic": "कोई विषय जोड़ें…",
       "add": "जोड़ें",
       "topicsCount": "{{done}}/{{total}} विषय",
-      "studyStart": "पढ़ाई शुरू:",
       "studyFor": "{{label}} के लिए पढ़ें",
-      "prepareFor": "{{label}} की तैयारी करें",
       "topicMore": " (+{{n}} और)",
-      "examDate": "परीक्षा की तारीख",
       "examToday": "परीक्षा आज",
       "examTomorrow": "परीक्षा कल",
       "examInDays": "परीक्षा {{n}} दिन में",
@@ -689,14 +668,12 @@
       "examSubject": "परीक्षा / विषय",
       "examTitlePh": "जैसे कैलकुलस II मध्यावधि",
       "examDate": "परीक्षा की तारीख़",
-      "difficultyLabel": "कठिनाई",
       "examNotesPh": "शामिल विषय, प्रारूप, किस पर ध्यान देना है...",
       "addCourse": "विषय जोड़ें",
       "typeCustomPh": "प्रकार का नाम दें (जैसे प्रस्तुति)",
       "repeatUntil": "तक",
       "examRepeatSummary": "{{count}} परीक्षाएँ, आख़िरी {{until}} को",
-      "asgnRepeatSummary": "{{count}} असाइनमेंट, आख़िरी की तारीख़ {{until}}",
-      "nextWeek": "अगले हफ़्ते"
+      "asgnRepeatSummary": "{{count}} असाइनमेंट, आख़िरी की तारीख़ {{until}}"
     },
     "act": {
       "addManually": "मैन्युअल जोड़ें",
@@ -798,8 +775,6 @@
     "due": "नियत",
     "focus": "एकाग्रता {{n}}/5",
     "dayEmpty": "इस दिन कुछ नहीं है।",
-    "pickADay": "दिन चुनें",
-    "pickADayHint": "सामग्री देखने के लिए तारीख़ चुनें",
     "loggedTotal": "{{total}} दर्ज",
     "sessionMoved": "सत्र स्थानांतरित",
     "exportIcs": "निर्यात",
@@ -819,7 +794,6 @@
     "planned": "नियोजित",
     "planNew": "नई योजना",
     "planNewTitle": "अध्ययन ब्लॉक की योजना बनाएँ",
-    "planEditTitle": "अध्ययन ब्लॉक संपादित करें",
     "planNoCourse": "कोई विषय नहीं",
     "planTitle": "लेबल",
     "planTitlePlaceholder": "जैसे निबंध का मसौदा",
@@ -864,10 +838,9 @@
     "trends": "रुझान",
     "gradeTrend": "अंकों का रुझान",
     "gradeTrendSub": "प्रति पाठ्यक्रम चालू भारित औसत",
-    "nGrades": "{{n}} अंक",
+    "nGrades_one": "{{count}} अंक",
+    "nGrades_other": "{{count}} अंक",
     "gradeWas": "अंक {{grade}}",
-    "meanNow": "औसत {{mean}}",
-    "noGrades": "अभी तक कोई अंक दर्ज नहीं।",
     "heatmap": "अध्ययन समय",
     "heatmapSub": "पिछले छह महीनों में {{total}}",
     "noStudy": "कोई अध्ययन नहीं",
@@ -876,7 +849,6 @@
     "busiest": "सबसे व्यस्त दिन {{total}}",
     "correlation": "अध्ययन समय बनाम अंक",
     "correlationSub": "प्रत्येक अंक से {{days}} दिन पहले के अध्ययन मिनट",
-    "noPairs": "तुलना के लिए अभी पर्याप्त अंक और सत्र नहीं हैं।",
     "nPoints": "{{n}} डेटा बिंदु",
     "rValue": "r = {{r}} · {{n}} बिंदु",
     "caveat": "एक पाठ्यक्रम में आमतौर पर कुछ ही अंक होते हैं, इसलिए ये आँकड़े अधिक से अधिक कमज़ोर संकेत हैं — और सहसंबंध कारण नहीं होता। इन्हें देखने का संकेत मानें, फ़ैसला नहीं।",
@@ -904,15 +876,12 @@
       "semester": "जैसे शरद",
       "period": "जैसे अवधि 1"
     },
-    "newTerm": "नया {{level}}",
     "editTerm": "अवधि संपादित करें",
     "fName": "नाम",
     "fStarts": "आरंभ",
     "fEnds": "समाप्ति",
     "datesHint": "तारीख़ें ख़ाली छोड़ें तो ऊपर के स्तर की तारीख़ें लागू होंगी। तारीख़ वाले सेमेस्टर के भीतर की अवधि पूरे सेमेस्टर तक चलती है, जब तक आप उसे यहाँ सीमित न करें।",
-    "errName": "इस अवधि को नाम दें।",
     "errDates": "समाप्ति तिथि आरंभ तिथि से पहले है।",
-    "errTime": "मान्य समय दर्ज करें।",
     "errOrder": "समाप्ति समय आरंभ समय के बाद होना चाहिए।",
     "errIdentity": "विषय चुनें या लेबल लिखें।",
     "termSaved": "अवधि सहेजी गई",
@@ -926,7 +895,6 @@
     "editLesson": "कक्षा संपादित करें",
     "noCourse": "कोई विषय नहीं",
     "fLabel": "लेबल",
-    "labelPlaceholder": "वैकल्पिक — विषय के नाम की जगह",
     "fDay": "दिन",
     "fDays": "दिन",
     "errNoDays": "कम से कम एक दिन चुनें।",
@@ -940,7 +908,8 @@
     "lesson": "कक्षा",
     "lessonSaved": "कक्षा सहेजी गई",
     "lessonDeleted": "कक्षा हटाई गई",
-    "lessonsToday": "{{n}} कक्षाएँ",
+    "lessonsToday_one": "{{count}} कक्षा",
+    "lessonsToday_other": "{{count}} कक्षाएँ",
     "addOn": "{{day}} को कक्षा जोड़ें",
     "warnNoDates": "इस अवधि की आरंभ तिथि नहीं है, इसलिए इसकी कक्षाएँ कैलेंडर में नहीं दिखेंगी। यहाँ या ऊपर के स्तर पर तिथि जोड़ें।",
     "sections": "समय-सारणी अनुभाग",
@@ -950,7 +919,6 @@
     "repeatOdd": "सप्ताह A (विषम)",
     "repeatEven": "सप्ताह B (सम)",
     "repeatNote": "इस अवधि की शुरुआत से गिना जाता है, इसलिए अवधि का सप्ताह 1 ही सप्ताह A है।",
-    "fScope": "दायरा",
     "scopeNote": "स्थानांतरित। यह कक्षा चुने गए सत्र के अंतर्गत दिखेगी।",
     "scopeParityNote": "स्थानांतरित। सप्ताह A/B उस सत्र की शुरुआत से गिना जाता है जिससे कक्षा जुड़ी है, इसलिए सप्ताह बदल जाएंगे।"
   },
@@ -970,8 +938,6 @@
     "countTitle": "{{n}} संलग्नक"
   },
   "cm": {
-    "newTitle": "नई प्रतिबद्धता",
-    "editTitle": "प्रतिबद्धता संपादित करें",
     "fTitle": "यह क्या है",
     "titlePlaceholder": "जैसे फ़ुटबॉल अभ्यास",
     "fRepeat": "दोहराव",
@@ -990,8 +956,6 @@
     "created": "प्रतिबद्धता जोड़ी गई",
     "deleted": "प्रतिबद्धता हटाई गई",
     "deleteSeries": "शृंखला हटाएँ",
-    "errTitle": "इस प्रतिबद्धता को नाम दें।",
-    "errDate": "तारीख़ चुनें।",
     "committedTotal": "{{total}} तय",
     "addBlocker": "ब्लॉकर जोड़ें",
     "addBlockerHint": "अभ्यास, काम, या कुछ भी जो समय लेता है पर पढ़ाई नहीं है।"
@@ -1120,11 +1084,9 @@
     "resizeBox": "बॉक्स का आकार बदलें"
   },
   "feed": {
-    "title": "कैलेंडर फ़ीड",
     "subscribe": "सदस्यता लें",
     "refresh": "ताज़ा करें",
     "syncing": "सिंक हो रहा है…",
-    "remove": "फ़ीड हटाएँ",
     "urlLabel": "फ़ीड का पता",
     "courseLabel": "इसमें रखें",
     "noCourse": "कोई विषय नहीं",
@@ -1236,7 +1198,6 @@
     "earlier": "पहले",
     "empty": "अभी तक कुछ भी पूरा नहीं किया गया।",
     "restored": "आपकी सूची में वापस",
-    "untick": "निशान हटाएँ: {{title}}",
     "kind": {
       "action": "काम",
       "assignment": "असाइनमेंट",
@@ -1244,7 +1205,7 @@
     },
     "markedDone": "पूरा: {{title}}",
     "undo": "पूर्ववत करें",
-    "deleted": "हटाया गया: {{title}}"
+    "deleted": "“{{title}}” हटाया गया"
   },
   "reportPrompt": {
     "title": "त्रुटि रिपोर्ट भेजें?",

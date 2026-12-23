@@ -40,6 +40,7 @@ export function ConfirmProvider({ children }) {
   const resolver = useRef(null);
 
   const titleId = useId();
+  const msgId = useId();
   const opener = useRef(null);
   const cardRef = useRef(null);
   const confirm = useCallback((message, opts = {}) => {
@@ -84,11 +85,12 @@ export function ConfirmProvider({ children }) {
       {pending && (
         /* Dismissing by backdrop is a cancel, matching the native dialog. */
         <div className="cfd-backdrop" onClick={() => settle(false)}>
-          <div ref={cardRef} className="cfd-card" role={pending.alert ? 'alertdialog' : 'dialog'} aria-modal="true"
+          <div ref={cardRef} className="cfd-card" role="alertdialog" aria-modal="true"
             aria-labelledby={pending.title ? titleId : undefined} aria-label={pending.title ? undefined : pending.message}
+            aria-describedby={pending.title && pending.message ? msgId : undefined}
             onClick={(e) => e.stopPropagation()}>
             {pending.title && <h2 className="cfd-title" id={titleId}>{pending.title}</h2>}
-            {pending.message && <p className="cfd-msg">{pending.message}</p>}
+            {pending.message && <p className="cfd-msg" id={msgId}>{pending.message}</p>}
             <div className="cfd-actions">
               {/* `alert: true` (limecore#136): a notice with OK only. */}
               {!pending.alert && (

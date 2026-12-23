@@ -16,4 +16,3 @@ export const LEVEL_NAME = [null, 'easy', 'medium', 'medium', 'hard', 'brutal'];
 export const NAME_LEVEL = { easy: 1, medium: 3, hard: 4, brutal: 5 };
 export const examLevel = (e) => e.level || NAME_LEVEL[e.difficulty] || 3;
 
-export const DIFFICULTY_COLORS = { easy: '#2e7d52', medium: '#d4860a', hard: '#c0392b', brutal: '#6d3fa0' };

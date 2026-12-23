@@ -38,7 +38,8 @@
     "doRemove_other": "Remove {{count}} lessons",
     "removed_one": "Removed {{count}} lesson.",
     "removed_other": "Removed {{count}} lessons.",
-    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them."
+    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them.",
+    "reading": "Reading…"
   },
   "de": {
     "open": "Stundenplan importieren",
@@ -79,7 +80,8 @@
     "doRemove_other": "{{count}} Stunden entfernen",
     "removed_one": "{{count}} Stunde entfernt.",
     "removed_other": "{{count}} Stunden entfernt.",
-    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind."
+    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind.",
+    "reading": "Wird gelesen…"
   },
   "fi": {
     "open": "Tuo lukujärjestys",
@@ -120,22 +122,23 @@
     "doRemove_other": "Poista {{count}} oppituntia",
     "removed_one": "{{count}} oppitunti poistettu.",
     "removed_other": "{{count}} oppituntia poistettu.",
-    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne."
+    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne.",
+    "reading": "Luetaan…"
   },
   "fr": {
     "open": "Importer l’emploi du temps",
-    "title": "Importe ton emploi du temps",
-    "intro": "Importe tes cours depuis l’appli d’emploi du temps de ton école, en fichier iCalendar (.ics) ou en lien. Dans WebUntis : Profil → Accès aux données → Publier le calendrier, puis copie le lien iCal. Aucun mot de passe scolaire n’est demandé ni conservé.",
+    "title": "Importez votre emploi du temps",
+    "intro": "Importez vos cours depuis l’appli d’emploi du temps de votre école, en fichier iCalendar (.ics) ou en lien. Dans WebUntis : Profil → Accès aux données → Publier le calendrier, puis copiez le lien iCal. Aucun mot de passe scolaire n’est demandé ni conservé.",
     "file": "Choisir un fichier .ics",
-    "linkLabel": "Ou colle le lien",
+    "linkLabel": "Ou collez le lien",
     "read": "Lire",
     "privacy": "Le lien sert une seule fois à lire l’emploi du temps et n’est pas conservé.",
     "err": {
       "invalid": "Ceci ne ressemble pas à un lien.",
-      "cors": "Ton navigateur ne permet pas de lire ce lien ici. Enregistre le fichier .ics et choisis-le, ou utilise l’appli Android.",
-      "forbidden": "Le serveur de l’école a refusé le lien. Publie à nouveau le calendrier et copie le nouveau lien.",
+      "cors": "Votre navigateur ne permet pas de lire ce lien ici. Enregistrez le fichier .ics et choisissez-le, ou utilisez l’appli Android.",
+      "forbidden": "Le serveur de l’école a refusé le lien. Publiez à nouveau le calendrier et copiez le nouveau lien.",
       "failed": "L’emploi du temps n’a pas pu être lu.",
-      "notCalendar": "Ce n’est pas un fichier de calendrier. Copie le lien iCal ou choisis de nouveau le fichier .ics."
+      "notCalendar": "Ce n’est pas un fichier de calendrier. Copiez le lien iCal ou choisissez de nouveau le fichier .ics."
     },
     "none": "Aucun cours hebdomadaire trouvé. {{events}} événements lus : {{outside}} hors des dates de cette période, {{oneOff}} ponctuels, {{other}} annulés, sur la journée ou illisibles.",
     "found_one": "{{count}} cours hebdomadaire trouvé",
@@ -148,20 +151,21 @@
     "do_other": "Importer {{count}} cours",
     "done_one": "{{count}} cours importé.",
     "done_other": "{{count}} cours importés.",
-    "noneOutside": "Aucun des {{outside}} cours du fichier ne tombe dans les dates de cette période. Choisis la période à laquelle appartient l’emploi du temps, ou efface ses dates, puis réessaie.",
+    "noneOutside": "Aucun des {{outside}} cours du fichier ne tombe dans les dates de cette période. Choisissez la période à laquelle appartient l’emploi du temps, ou effacez ses dates, puis réessayez.",
     "noneEmpty": "Ce fichier ne contient aucun événement.",
     "tagNew": "nouveau",
     "tagUpdated": "modifie un cours",
     "tagSame": "déjà présent",
-    "upToDate": "Ton emploi du temps contient déjà ces cours.",
+    "upToDate": "Votre emploi du temps contient déjà ces cours.",
     "goneTitle": "Plus dans le fichier",
     "tooMany": "Seuls les {{count}} premiers cours sont affichés ; le fichier en contient davantage.",
-    "goneNote": "Ces cours ont été importés auparavant. Coche ceux à supprimer ; les autres restent.",
+    "goneNote": "Ces cours ont été importés auparavant. Cochez ceux à supprimer ; les autres restent.",
     "doRemove_one": "Supprimer {{count}} cours",
     "doRemove_other": "Supprimer {{count}} cours",
     "removed_one": "{{count}} cours supprimé.",
     "removed_other": "{{count}} cours supprimés.",
-    "parityNote": "Cette période n’a pas de dates : vérifie les semaines paires et impaires après les avoir saisies."
+    "parityNote": "Cette période n’a pas de dates : vérifiez les semaines paires et impaires après les avoir saisies.",
+    "reading": "Lecture…"
   },
   "es": {
     "open": "Importar horario",
@@ -202,22 +206,23 @@
     "doRemove_other": "Quitar {{count}} clases",
     "removed_one": "{{count}} clase quitada.",
     "removed_other": "{{count}} clases quitadas.",
-    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas."
+    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas.",
+    "reading": "Leyendo…"
   },
   "pt": {
     "open": "Importar horário",
-    "title": "Importa o teu horário",
-    "intro": "Importa as tuas aulas da app de horários da escola, como ficheiro iCalendar (.ics) ou ligação. No WebUntis: Perfil → Acesso a dados → Publicar o calendário e copia a ligação iCal. Nenhuma palavra-passe da escola é pedida nem guardada.",
-    "file": "Escolher um ficheiro .ics",
-    "linkLabel": "Ou cola a ligação",
+    "title": "Importe o seu horário",
+    "intro": "Importe as suas aulas do app de horários da escola, como arquivo iCalendar (.ics) ou link. No WebUntis: Perfil → Acesso a dados → Publicar o calendário e copie o link iCal. Nenhuma senha da escola é pedida nem guardada.",
+    "file": "Escolher um arquivo .ics",
+    "linkLabel": "Ou cole o link",
     "read": "Ler",
-    "privacy": "A ligação é usada uma vez para ler o horário e não é guardada.",
+    "privacy": "O link é usado uma vez para ler o horário e não é guardado.",
     "err": {
-      "invalid": "Isto não parece uma ligação.",
-      "cors": "O teu navegador não permite ler esta ligação aqui. Guarda o ficheiro .ics e escolhe-o, ou usa a app Android.",
-      "forbidden": "O servidor da escola recusou a ligação. Publica o calendário de novo e copia a nova ligação.",
+      "invalid": "Isto não parece um link.",
+      "cors": "O seu navegador não permite ler este link aqui. Salve o arquivo .ics e escolha-o, ou use o app Android.",
+      "forbidden": "O servidor da escola recusou o link. Publique o calendário de novo e copie o novo link.",
       "failed": "Não foi possível ler o horário.",
-      "notCalendar": "Isto não é um ficheiro de calendário. Copia a ligação iCal ou escolhe o ficheiro .ics novamente."
+      "notCalendar": "Isto não é um arquivo de calendário. Copie o link iCal ou escolha o arquivo .ics novamente."
     },
     "none": "Não foram encontradas aulas semanais. Foram lidos {{events}} eventos: {{outside}} fora das datas deste período, {{oneOff}} pontuais, {{other}} cancelados, de dia inteiro ou ilegíveis.",
     "found_one": "{{count}} aula semanal encontrada",
@@ -230,20 +235,21 @@
     "do_other": "Importar {{count}} aulas",
     "done_one": "{{count}} aula importada.",
     "done_other": "{{count}} aulas importadas.",
-    "noneOutside": "Nenhuma das {{outside}} aulas do ficheiro cai dentro das datas deste período. Escolhe o período a que o horário pertence, ou apaga as suas datas, e tenta de novo.",
-    "noneEmpty": "Esse ficheiro não tem eventos.",
+    "noneOutside": "Nenhuma das {{outside}} aulas do arquivo cai dentro das datas deste período. Escolha o período ao qual o horário pertence, ou apague as datas dele, e tente de novo.",
+    "noneEmpty": "Esse arquivo não tem eventos.",
     "tagNew": "nova",
     "tagUpdated": "altera uma aula",
     "tagSame": "já existe",
-    "upToDate": "O teu horário já tem estas aulas.",
-    "goneTitle": "Já não estão no ficheiro",
-    "tooMany": "Só as primeiras {{count}} aulas são mostradas; o ficheiro tem mais.",
-    "goneNote": "Foram importadas antes. Marca as que queres remover; as outras ficam.",
+    "upToDate": "O seu horário já tem estas aulas.",
+    "goneTitle": "Não estão mais no arquivo",
+    "tooMany": "Só as primeiras {{count}} aulas são mostradas; o arquivo tem mais.",
+    "goneNote": "Foram importadas antes. Marque as que quer remover; as outras ficam.",
     "doRemove_one": "Remover {{count}} aula",
     "doRemove_other": "Remover {{count}} aulas",
     "removed_one": "{{count}} aula removida.",
     "removed_other": "{{count}} aulas removidas.",
-    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires."
+    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires.",
+    "reading": "Lendo…"
   },
   "id": {
     "open": "Impor jadwal",
@@ -279,7 +285,8 @@
     "goneNote": "Ini diimpor sebelumnya. Centang yang ingin dihapus; sisanya tetap.",
     "doRemove_other": "Hapus {{count}} pelajaran",
     "removed_other": "{{count}} pelajaran dihapus.",
-    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi."
+    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi.",
+    "reading": "Membaca…"
   },
   "hi": {
     "open": "टाइमटेबल आयात करें",
@@ -320,7 +327,8 @@
     "doRemove_other": "{{count}} पाठ हटाएँ",
     "removed_one": "{{count}} पाठ हटाया गया।",
     "removed_other": "{{count}} पाठ हटाए गए।",
-    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।"
+    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।",
+    "reading": "पढ़ा जा रहा है…"
   },
   "ar": {
     "open": "استيراد الجدول",
@@ -381,7 +389,8 @@
     "removed_few": "حُذفت {{count}} حصص.",
     "removed_many": "حُذفت {{count}} حصة.",
     "removed_other": "حُذفت {{count}} حصة.",
-    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها."
+    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها.",
+    "reading": "جارٍ القراءة…"
   },
   "zh": {
     "open": "导入课程表",
@@ -417,6 +426,7 @@
     "goneNote": "这些是之前导入的。勾选要删除的课程，其余保留。",
     "doRemove_other": "删除 {{count}} 节课",
     "removed_other": "已删除 {{count}} 节课。",
-    "parityNote": "本学段没有日期，请在设置日期后核对单双周。"
+    "parityNote": "本学段没有日期，请在设置日期后核对单双周。",
+    "reading": "正在读取…"
   }
 }

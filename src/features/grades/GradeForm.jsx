@@ -92,7 +92,6 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
     return true;
   }
 
-  const course = everyCourse.find((c) => c.id === v.subjectId);
   return (
     <FormSheet
       title={isEdit ? t('gv.mEdit') : t('gv.mAdd')}
@@ -102,7 +101,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
       dirty={form.dirty}
       deleteLabel={t('gv2.deleteGrade')}
       onDelete={isEdit ? onDelete : undefined}
-      deleteConfirm={{ title: t('gv2.deleteGradeTitle'), message: t('gv2.deleteGradeBody', { course: course?.name || '' }) }}
+      deleteConfirm={false}
     >
       <PickerField label={t('gv.fCourse')} value={v.subjectId} options={courseOptions}
         onChange={(x) => set('subjectId', x)} onBlur={() => blur('subjectId')} error={errors.subjectId} />

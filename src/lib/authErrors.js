@@ -47,6 +47,9 @@ const CODE_KEYS = {
   otp_expired: 'auth.errOtp',
   over_request_rate_limit: 'auth.errRateLimited',
   over_email_send_rate_limit: 'auth.errRateLimited',
+  // StudyDesk#524: both in passwordStrings.json.
+  same_password: 'auth.pwSame',
+  captcha_failed: 'auth.errCaptcha',
 };
 
 /** Lower-cased message fragments -> `auth.*` i18n keys, for code-less errors. */

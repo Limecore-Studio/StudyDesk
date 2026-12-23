@@ -86,18 +86,20 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
   return (
     <Sheet title={t('tti.title')} onClose={onClose}
       actions={acts > 0
-        ? <button type="button" className="kit-btn" onClick={() => onImport(plan, [...remove])}>{changes ? t('tti.do', { count: changes }) : t('tti.doRemove', { count: remove.size })}</button>
+        ? <button type="button" className="kit-btn kit-btn--primary" onClick={() => onImport(plan, [...remove])}>{changes ? t('tti.do', { count: changes }) : t('tti.doRemove', { count: remove.size })}</button>
         : <button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.close')}</button>}>
       <div className="tti">
         <p className="tti-note">{t('tti.intro')}</p>
         {/* StudyDesk#446: a button, so the keyboard reaches it. */}
-        <button type="button" className="kit-btn kit-btn--quiet tti-file" onClick={() => fileRef.current?.click()}>{t('tti.file')}</button>
+        <button type="button" className="kit-btn tti-file" onClick={() => fileRef.current?.click()}>{t('tti.file')}</button>
         <input ref={fileRef} type="file" accept=".ics,text/calendar" onChange={onFile} hidden />
         <label className="tti-lbl">{t('tti.linkLabel')}
           <span className="tti-row">
             <input className="tti-in" type="url" dir="ltr" inputMode="url" autoComplete="off" spellCheck={false} value={url}
               onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-            <button type="button" className="kit-btn kit-btn--quiet" disabled={busy || !url.trim()} onClick={onUrl}>{t('tti.read')}</button>
+            <button type="button" className="kit-btn" disabled={busy || !url.trim()} onClick={onUrl} aria-busy={busy || undefined}>
+              <span className="tti-swap"><span aria-hidden={busy}>{t('tti.read')}</span><span aria-hidden={!busy}>{t('tti.reading')}</span></span>
+            </button>
           </span>
         </label>
         <p className="tti-note">{t('tti.privacy')}</p>

@@ -23,7 +23,8 @@
   "loading": "Loading…",
   "pickOne": "Pick one.",
   "chooseDate": "Choose a date",
-  "print": "Print"
+  "print": "Print",
+  "optional": "{{label}} (optional)"
  },
  "fi": {
   "back": "Takaisin",
@@ -49,7 +50,8 @@
   "loading": "Ladataan…",
   "pickOne": "Valitse yksi.",
   "chooseDate": "Valitse päivä",
-  "print": "Tulosta"
+  "print": "Tulosta",
+  "optional": "{{label}} (valinnainen)"
  },
  "de": {
   "back": "Zurück",
@@ -75,7 +77,8 @@
   "loading": "Wird geladen…",
   "pickOne": "Bitte eine Option wählen.",
   "chooseDate": "Datum wählen",
-  "print": "Drucken"
+  "print": "Drucken",
+  "optional": "{{label}} (optional)"
  },
  "es": {
   "back": "Atrás",
@@ -101,7 +104,8 @@
   "loading": "Cargando…",
   "pickOne": "Elige una opción.",
   "chooseDate": "Elegir una fecha",
-  "print": "Imprimir"
+  "print": "Imprimir",
+  "optional": "{{label}} (opcional)"
  },
  "fr": {
   "back": "Retour",
@@ -127,7 +131,8 @@
   "loading": "Chargement…",
   "pickOne": "Choisissez une option.",
   "chooseDate": "Choisir une date",
-  "print": "Imprimer"
+  "print": "Imprimer",
+  "optional": "{{label}} (facultatif)"
  },
  "pt": {
   "back": "Voltar",
@@ -153,7 +158,8 @@
   "loading": "Carregando…",
   "pickOne": "Escolha uma opção.",
   "chooseDate": "Escolher uma data",
-  "print": "Imprimir"
+  "print": "Imprimir",
+  "optional": "{{label}} (opcional)"
  },
  "id": {
   "back": "Kembali",
@@ -179,7 +185,8 @@
   "loading": "Memuat…",
   "pickOne": "Pilih salah satu.",
   "chooseDate": "Pilih tanggal",
-  "print": "Cetak"
+  "print": "Cetak",
+  "optional": "{{label}} (opsional)"
  },
  "hi": {
   "back": "वापस",
@@ -205,7 +212,8 @@
   "loading": "लोड हो रहा है…",
   "pickOne": "एक चुनें।",
   "chooseDate": "तारीख़ चुनें",
-  "print": "प्रिंट करें"
+  "print": "प्रिंट करें",
+  "optional": "{{label}} (वैकल्पिक)"
  },
  "zh": {
   "back": "返回",
@@ -231,7 +239,8 @@
   "loading": "加载中…",
   "pickOne": "请选择一项。",
   "chooseDate": "选择日期",
-  "print": "打印"
+  "print": "打印",
+  "optional": "{{label}}（可选）"
  },
  "ar": {
   "back": "رجوع",
@@ -257,6 +266,7 @@
   "loading": "جارٍ التحميل…",
   "pickOne": "اختر خيارًا واحدًا.",
   "chooseDate": "اختر تاريخًا",
-  "print": "طباعة"
+  "print": "طباعة",
+  "optional": "{{label}} (اختياري)"
  }
 }

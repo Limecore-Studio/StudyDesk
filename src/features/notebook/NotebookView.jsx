@@ -31,6 +31,7 @@ import TimerPill from '../timer/TimerPill.jsx';
 import { readTimerSnapshot, subscribeTimer } from '../../lib/timerSnapshot.js';
 import { fmtTime, fmtDate, fmtDateFull, toLocalISO } from '../../lib/dates.js';
 import { Menu } from '../../lib/kit/Menu.jsx';
+import { useConfirm } from '../../lib/useConfirm.js';
 
 // "Edited 14:30" today, "Edited 3 Oct" this year, the full date before that.
 // The header used a bare `toLocaleString()`, seconds included, which read as a
@@ -57,6 +58,10 @@ function newId() {
 
 export default function NotebookView({ state, dispatch, onDeleteNote, onOpenTimer, onNoteOpenChange }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
+  async function askDelete(id) {
+    if (await confirm(t('nb.confirmDelete'), { title: t('nb.delete'), confirmLabel: t('common.delete'), danger: true })) onDeleteNote(id);
+  }
 
   // The desktop format row and the "?" sheet (StudyDesk#113, formatSlot.js).
   const wide = useMediaQuery(WIDE);
@@ -333,9 +338,7 @@ export default function NotebookView({ state, dispatch, onDeleteNote, onOpenTime
             <button
               type="button"
               className="nb-head-delete"
-              onClick={() => {
-                if (window.confirm(t('nb.confirmDelete'))) onDeleteNote(active.id);
-              }}
+              onClick={() => { void askDelete(active.id); }}
               aria-label={t('nb.delete')}
               title={t('nb.delete')}
             >

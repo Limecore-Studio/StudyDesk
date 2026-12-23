@@ -91,6 +91,15 @@ Deno.serve((req: Request) =>
       if (cur.error || !cur.data) return null;
       return { erase_after: cur.data.erase_after, created: false };
     },
+    // The same counter the AI limits use. If it can't be read the notice is
+    // sent: the holder of the address should rather hear twice than not at all.
+    noticeAllowed: async (userId, limit) => {
+      const { data, error } = await admin.rpc('check_ai_rate_limit', {
+        p_bucket: `delete-notice:user:${userId}`, p_limit: limit, p_window: '1 day',
+      });
+      if (error) console.error('[delete-account] notice limit check failed', { message: error.message });
+      return error ? true : data !== false;
+    },
     sendNotice,
     workerSecretOk: async (secret) => {
       const { data, error } = await admin.rpc('erasure_worker_secret_ok', { p_secret: secret });

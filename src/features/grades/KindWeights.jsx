@@ -28,17 +28,18 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
       <div className="gv2-kw" role="group" aria-label={t('sys.wkTitle')}>
         <div className="gv2-ghead-label">{t('sys.wkTitle')}</div>
         <p className="gv2-kw-note">{t('sys.wkBody')}</p>
-        {Object.keys(draft).map((k) => (
+        {Object.keys(draft).map((k, i) => (
           <label key={k} className="gv2-kw-row">
             <span>{t(`sys.kind.${k}`)}</span>
-            <NumberInput min="0" step="1" value={draft[k]}
+            {/* StudyDesk#528: "Set weights" lands in the first field. */}
+            <NumberInput min="0" step="1" value={draft[k]} autoFocus={i === 0}
               aria-label={t('sys.wkAria', { kind: t(`sys.kind.${k}`) })}
               onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
           </label>
         ))}
         <div className="gv2-kw-actions">
-          <button type="button" className="kit-btn" onClick={save}>{t('sys.wkSave')}</button>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setDraft(null)}>{t('common.cancel')}</button>
+          <button type="button" className="kit-btn kit-btn--primary" onClick={save}>{t('sys.wkSave')}</button>
+          <button type="button" className="kit-btn" onClick={() => setDraft(null)}>{t('common.cancel')}</button>
         </div>
       </div>
     );
@@ -60,8 +61,8 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
     <div className="gv2-kw">
       <div className="gv2-ghead">
         <span className="gv2-ghead-label">{t('sys.wkTitle')}</span>
-        <button type="button" className="kit-btn kit-btn--quiet" onClick={edit}>{weights ? t('sys.wkEdit') : t('sys.wkSet')}</button>
-        {weights && <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onSave(null)}>{t('sys.wkClear')}</button>}
+        <button type="button" className="kit-btn" onClick={edit}>{weights ? t('sys.wkEdit') : t('sys.wkSet')}</button>
+        {weights && <button type="button" className="kit-btn" onClick={() => onSave(null)}>{t('sys.wkClear')}</button>}
       </div>
       {!weights && <p className="gv2-kw-note">{t('sys.wkOff')}</p>}
       {weights && (

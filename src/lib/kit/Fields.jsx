@@ -115,7 +115,9 @@ export function ChipGroup({ label, options, value, onChange, multi, error, helpe
     <Field label={label} helper={helper} error={error} labelAs="span">
       {(a) => (
         <div className={'kit-chips' + (multi ? ' kit-chips--multi' : '')} role={multi ? 'group' : 'radiogroup'}
-          aria-labelledby={a.id + '-l'} aria-describedby={a['aria-describedby']} aria-invalid={a['aria-invalid']}>
+          aria-labelledby={a.id + '-l'} aria-describedby={a['aria-describedby']} aria-invalid={a['aria-invalid']}
+          // So FormSheet can move focus to a group with an error.
+          tabIndex={a['aria-invalid'] ? -1 : undefined}>
           {options.map((o, i) => (
             <button key={o.value} type="button" className="kit-chip" role={multi ? 'checkbox' : 'radio'} aria-checked={on(o.value)}
               tabIndex={multi || on(o.value) || (value == null && i === 0) ? 0 : -1}

@@ -20,11 +20,12 @@ import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
 import { assignmentAttachmentOps } from "./lib/childDeletes.js";
-import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
+import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, pauseHeldDelete, resumeHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
 import { pastSessionDraft } from "./lib/pastSession.js";
 import { isOpenPlan, nextPlanStartAt, nextPlanSoon, planSaveSteps, planToOffer } from "./lib/planRun.js";
 import { timerPlanId } from "./lib/timerSnapshot.js";
-import { onUndoOffer, UNDO_MS } from "./lib/doneList.js";
+import { onUndoOffer, pausableTimeout, UNDO_MS } from "./lib/doneList.js";
+import UndoBar, { UndoText } from "./lib/UndoBar.jsx";
 import "./styles/notebook.css";
 import ActionsView from "./features/actions/ActionsView.jsx";
 import { daysUntil } from "./lib/deadlines.js";
@@ -288,12 +289,19 @@ export default function App() {
   // StudyDesk#267 — "Deleted · Undo" while a one-tap delete waits to be pushed.
   const [heldDel, setHeldDel] = useState(null);
   useEffect(() => onHeldDelete(() => setHeldDel(heldDeleteOffer())), []);
+  // The windows of the tick and auto-save bars, so the bar can hold them.
+  const offerTimer = useRef(null);
+  const autoTimer = useRef(null);
+  const holdTimer = (ref) => (on) => ref.current?.[on ? "pause" : "resume"]();
   useEffect(() => {
     if (!undoOffer) return undefined;
-    const id = setTimeout(() => setUndoOffer(null), UNDO_MS);
-    return () => clearTimeout(id);
+    const timer = pausableTimeout(() => setUndoOffer(null), UNDO_MS);
+    offerTimer.current = timer;
+    return timer.cancel;
   }, [undoOffer]);
   const [showAddCourse, setShowAddCourse] = useState(false);
+  // StudyDesk#528: the open Settings page, for the top bar on a phone.
+  const [settingsPage, setSettingsPage] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
   const [showAddAsgn, setShowAddAsgn] = useState(false);
   const [showAddExam, setShowAddExam] = useState(false);
@@ -750,10 +758,11 @@ export default function App() {
       release();
       setAutoSaved((cur) => (cur === autoSaved ? null : cur));
     };
-    const id = setTimeout(flush, UNDO_MS);
+    const timer = pausableTimeout(flush, UNDO_MS);
+    autoTimer.current = timer;
     const onHide = () => { if (document.visibilityState === "hidden") flush(); };
     document.addEventListener("visibilitychange", onHide);
-    return () => { clearTimeout(id); document.removeEventListener("visibilitychange", onHide); };
+    return () => { timer.cancel(); document.removeEventListener("visibilitychange", onHide); };
   }, [autoSaved, session]);
   const undoAutoSave = (thenEdit) => {
     const a = autoSaved;
@@ -1130,7 +1139,7 @@ export default function App() {
           <div className="sidebar-logo-wrap">
             <img src="/logo.png" alt="StudyDesk" className="sidebar-logo" />
             <div className="rail-hide">
-              <div className="sidebar-wordmark">Studydesk</div>
+              <div className="sidebar-wordmark">StudyDesk</div>
               <div className="sidebar-sub">{t('av.chrome.subtitle')}</div>
             </div>
           </div>
@@ -1203,7 +1212,7 @@ export default function App() {
             notesTucked ? t('nav.notebook')
             : state.view==="actions" ? t('topbar.nextUp')
             : state.view==="status" ? (state.courses[state.activeCourse]?.name || t('nav.plan'))
-            : state.view==="settings" ? t('av.chrome.settings')
+            : state.view==="settings" ? (settingsPage || t('av.chrome.settings'))
             : activeView?.label
           }</h1>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -1392,7 +1401,7 @@ export default function App() {
               onOpenTimer={()=>{ setTimerSub("timer"); dispatch({type:"SET_VIEW",view:"timer"}); }}
             />
           )}
-          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
+          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} onPage={setSettingsPage}/>}
           </Suspense>
           </div>
         </div>
@@ -1469,19 +1478,19 @@ export default function App() {
     {onboarded && session?.user && !guest && <Suspense fallback={null}><ReportPromptCard/></Suspense>}
     {flash&&<div className="flash">{flash}</div>}
     {heldDel&&(
-      <div className="undo-bar" role="status" key={heldDel.key}>
-        <span className="undo-bar-text">{heldDel.title}</span>
+      <UndoBar key={heldDel.key} onHold={(on)=>(on ? pauseHeldDelete : resumeHeldDelete)()}>
+        <UndoText title={heldDel.title} name={heldDel.name}/>
         <button type="button" onClick={()=>{ const r = undoHeldDelete(); if (r) dispatch(r); }}>{t('done.undo')}</button>
-      </div>
+      </UndoBar>
     )}
     {undoOffer&&!heldDel&&(
-      <div className="undo-bar" role="status" key={undoOffer.key}>
+      <UndoBar key={undoOffer.key} onHold={holdTimer(offerTimer)}>
         <span className="undo-bar-text">{t('done.markedDone', { title: undoOffer.title })}</span>
         <button type="button" onClick={()=>{ dispatch(undoOffer.undo); setUndoOffer(null); }}>{t('done.undo')}</button>
-      </div>
+      </UndoBar>
     )}
     {autoSaved&&!undoOffer&&!heldDel&&(
-      <div className={"undo-bar"+(autoSaved.next?" undo-bar--next":"")} role="status" key={autoSaved.key}>
+      <UndoBar key={autoSaved.key} className={autoSaved.next?" undo-bar--next":""} onHold={holdTimer(autoTimer)}>
         <span className="undo-bar-text">{t('av.flash.logged', { n: autoSaved.pending.durationMinutes })}</span>
         <button type="button" onClick={()=>undoAutoSave(true)}>{t('common.edit')}</button>
         <button type="button" onClick={()=>undoAutoSave(false)}>{t('done.undo')}</button>
@@ -1490,7 +1499,7 @@ export default function App() {
           <span className="undo-bar-text">{t('timer.nextBlock', { title: autoSaved.next.title, time: autoSaved.next.time })}</span>
           <button type="button" onClick={()=>openPlanStart(autoSaved.next.id)}>{t('timer.startNow')}</button>
         </div>}
-      </div>
+      </UndoBar>
     )}
     {loadFailed&&(
       <div className="flash flash--notice" role="status">

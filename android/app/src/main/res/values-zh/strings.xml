@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">添加一项作业</string>
     <string name="shortcut_today_short">今天</string>
     <string name="shortcut_today_long">打开“接下来”</string>
+    <string name="widget_next_up_label">接下来</string>
+    <string name="widget_upcoming_label">即将到来</string>
+    <string name="widget_nothing_due">没有到期项，尽情享受。</string>
+    <string name="widget_next_up_description">接下来最该学的一件事。</string>
+    <string name="widget_upcoming_description">按顺序列出作业和考试。</string>
 </resources>

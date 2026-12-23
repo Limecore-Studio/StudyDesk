@@ -73,10 +73,6 @@
      highlight palette states. A 12%-alpha violet over #16140f is a smudge;
      a dark violet-brown reads as a mark. */
   --exam-bg: #2a2135;
-  --exam-bg-strong: #332942;
-  --info-bg: #182633;
-  --info-soft: #141e28;
-  --info-soft-border: #2c4358;
   --success-soft: #16241c;
   --success-border: #2f5b42;
   --success-border-weak: #24422f;
@@ -98,7 +94,6 @@
   --accent: #ede7da;
   --accent-on: #16140f;
   --on-solid: #16140f;
-  --focus-ring: #7a7268;
   --focus: #ede7da; --danger-fill: #b8382a; --sel-bg: #2a251f; --press: rgba(237,231,218,0.08); --field-border: #70665c;
 
   /* Pomodoro phases. `--phase-focus` is the token whose literal shipped the
@@ -195,10 +190,6 @@
   --exam: #b593d6;
 
   --exam-bg: #221b2c;
-  --exam-bg-strong: #2a2136;
-  --info-bg: #121d28;
-  --info-soft: #0d151d;
-  --info-soft-border: #24384a;
   --success-soft: #101b15;
   --success-border: #274c37;
   --success-border-weak: #1d3627;
@@ -217,7 +208,6 @@
   --accent: #ede7da;
   --accent-on: #000000;
   --on-solid: #000000;
-  --focus-ring: #6e675e;
   --focus: #ede7da; --danger-fill: #b8382a; --sel-bg: #1c1915; --press: rgba(237,231,218,0.08); --field-border: #625f58;
 
   --phase-focus: #ede7da;

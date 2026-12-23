@@ -15,7 +15,6 @@
       "failed": "Not passed",
       "open": "Not decided yet"
     },
-    "add": "Add",
     "remove": "Remove",
     "dia": {
       "blockI": "Block I: the half-years",
@@ -48,7 +47,8 @@
       "targetRow": "Grade {{note}}: {{total}} points in all, so {{sum}} across the five exams",
       "targetOut": "Grade {{note}}: out of reach with this Block I",
       "targetWait": "Enter all {{need}} half-years to see what the exams must reach.",
-      "targetOutExams": "Grade {{note}}: out of reach with these exam results"
+      "targetOutExams": "Grade {{note}}: out of reach with these exam results",
+      "halfShort": "Half {{n}}"
     },
     "ib": {
       "subject": "Subject {{n}}",
@@ -88,7 +88,8 @@
       "total": "{{points}} UCAS Tariff points",
       "note": "A levels only; AS and other qualifications are not counted."
     },
-    "estimate": "This is an estimate. StudyDesk does not promise any grades."
+    "estimate": "This is an estimate. StudyDesk does not promise any grades.",
+    "removeNamed": "Remove {{course}}"
   },
   "de": {
     "title": "Endergebnis",
@@ -106,7 +107,6 @@
       "failed": "Nicht bestanden",
       "open": "Noch nicht entschieden"
     },
-    "add": "Hinzufügen",
     "remove": "Entfernen",
     "dia": {
       "blockI": "Block I: die Halbjahre",
@@ -139,7 +139,8 @@
       "targetRow": "Note {{note}}: {{total}} Punkte insgesamt, also {{sum}} über die fünf Prüfungen",
       "targetOut": "Note {{note}}: mit diesem Block I nicht erreichbar",
       "targetWait": "Trage alle {{need}} Halbjahre ein, um zu sehen, was die Prüfungen erreichen müssen.",
-      "targetOutExams": "Note {{note}}: mit diesen Prüfungsergebnissen nicht erreichbar"
+      "targetOutExams": "Note {{note}}: mit diesen Prüfungsergebnissen nicht erreichbar",
+      "halfShort": "Halbj. {{n}}"
     },
     "ib": {
       "subject": "Fach {{n}}",
@@ -179,7 +180,8 @@
       "total": "{{points}} UCAS-Tariff-Punkte",
       "note": "Nur A-Levels; AS und andere Abschlüsse zählen nicht."
     },
-    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten."
+    "estimate": "Das ist eine Schätzung. StudyDesk verspricht keine Noten.",
+    "removeNamed": "{{course}} entfernen"
   },
   "fi": {
     "title": "Lopputulos",
@@ -197,7 +199,6 @@
       "failed": "Ei läpi",
       "open": "Ei vielä ratkennut"
     },
-    "add": "Lisää",
     "remove": "Poista",
     "dia": {
       "blockI": "Lohko I: lukuvuosipuoliskot",
@@ -230,7 +231,8 @@
       "targetRow": "Arvosana {{note}}: {{total}} pistettä yhteensä, eli {{sum}} viidestä kokeesta",
       "targetOut": "Arvosana {{note}}: ei saavutettavissa tällä lohko I:llä",
       "targetWait": "Syötä kaikki {{need}} puoliskoa nähdäksesi, mitä kokeilta vaaditaan.",
-      "targetOutExams": "Arvosana {{note}}: ei saavutettavissa näillä koetuloksilla"
+      "targetOutExams": "Arvosana {{note}}: ei saavutettavissa näillä koetuloksilla",
+      "halfShort": "Puolisko {{n}}"
     },
     "ib": {
       "subject": "Aine {{n}}",
@@ -270,14 +272,15 @@
       "total": "{{points}} UCAS Tariff -pistettä",
       "note": "Vain A-levelit; AS-kokeita ja muita tutkintoja ei lasketa."
     },
-    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja."
+    "estimate": "Tämä on arvio. StudyDesk ei lupaa mitään arvosanoja.",
+    "removeNamed": "Poista {{course}}"
   },
   "fr": {
     "title": "Résultat final",
     "local": "Conservé sur cet appareil uniquement.",
     "vOfficial": "Règles lues dans le texte officiel. La source figure sous Système scolaire dans les réglages.",
-    "vSecondary": "Non confirmé. Ces règles viennent de guides d’établissements, pas du texte officiel. Vérifie-les avant de te fier au résultat.",
-    "vConvention": "Une convention, pas une règle officielle : les écoles diffèrent. Vérifie la politique de ton école.",
+    "vSecondary": "Non confirmé. Ces règles viennent de guides d’établissements, pas du texte officiel. Vérifiez-les avant de vous fier au résultat.",
+    "vConvention": "Une convention, pas une règle officielle : les écoles diffèrent. Vérifiez la politique de votre école.",
     "st": {
       "ok": "remplie",
       "fail": "non remplie",
@@ -288,7 +291,6 @@
       "failed": "Non réussi",
       "open": "Pas encore décidé"
     },
-    "add": "Ajouter",
     "remove": "Retirer",
     "dia": {
       "blockI": "Bloc I : les semestres",
@@ -320,8 +322,9 @@
       "targets": "Ce qu’il faut",
       "targetRow": "Note {{note}} : {{total}} points au total, donc {{sum}} sur les cinq épreuves",
       "targetOut": "Note {{note}} : hors d’atteinte avec ce bloc I",
-      "targetWait": "Saisis les {{need}} semestres pour voir ce que les épreuves doivent atteindre.",
-      "targetOutExams": "Note {{note}} : hors de portée avec ces résultats d’examen"
+      "targetWait": "Saisissez les {{need}} semestres pour voir ce que les épreuves doivent atteindre.",
+      "targetOutExams": "Note {{note}} : hors de portée avec ces résultats d’examen",
+      "halfShort": "Sem. {{n}}"
     },
     "ib": {
       "subject": "Matière {{n}}",
@@ -345,7 +348,7 @@
       }
     },
     "us": {
-      "intro": "Calculé à partir de tes cours et de leurs crédits. Choisis le niveau de chaque cours.",
+      "intro": "Calculé à partir de vos cours et de leurs crédits. Choisissez le niveau de chaque cours.",
       "level": "Niveau",
       "regular": "Standard",
       "honors": "Honors",
@@ -353,15 +356,16 @@
       "unweighted": "GPA non pondéré",
       "weighted": "GPA pondéré",
       "credits": "{{n}} crédits",
-      "none": "Ajoute des cours avec crédits et notes pour voir ton GPA."
+      "none": "Ajoutez des cours avec crédits et notes pour voir votre GPA."
     },
     "al": {
-      "intro": "Choisis la note de chaque A level (jusqu’à 6).",
+      "intro": "Choisissez la note de chaque A level (jusqu’à 6).",
       "add": "Ajouter un A level",
       "total": "{{points}} points du Tariff UCAS",
       "note": "A levels uniquement ; les AS et autres qualifications ne sont pas comptés."
     },
-    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note."
+    "estimate": "Ceci est une estimation. StudyDesk ne promet aucune note.",
+    "removeNamed": "Retirer {{course}}"
   },
   "es": {
     "title": "Resultado final",
@@ -379,7 +383,6 @@
       "failed": "No aprobado",
       "open": "Aún sin decidir"
     },
-    "add": "Añadir",
     "remove": "Quitar",
     "dia": {
       "blockI": "Bloque I: los semestres",
@@ -412,7 +415,8 @@
       "targetRow": "Nota {{note}}: {{total}} puntos en total, es decir {{sum}} entre los cinco exámenes",
       "targetOut": "Nota {{note}}: fuera de alcance con este bloque I",
       "targetWait": "Introduce los {{need}} semestres para ver lo que deben alcanzar los exámenes.",
-      "targetOutExams": "Nota {{note}}: fuera de alcance con estos resultados de examen"
+      "targetOutExams": "Nota {{note}}: fuera de alcance con estos resultados de examen",
+      "halfShort": "Sem. {{n}}"
     },
     "ib": {
       "subject": "Asignatura {{n}}",
@@ -452,14 +456,15 @@
       "total": "{{points}} puntos del Tariff UCAS",
       "note": "Solo A levels; los AS y otras titulaciones no cuentan."
     },
-    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota."
+    "estimate": "Esto es una estimación. StudyDesk no promete ninguna nota.",
+    "removeNamed": "Quitar {{course}}"
   },
   "pt": {
     "title": "Resultado final",
-    "local": "Guardado apenas neste dispositivo.",
-    "vOfficial": "Regras lidas no texto oficial. A fonte está em Sistema escolar, nas Definições.",
-    "vSecondary": "Não confirmado. Estas regras vêm de guias de escolas, não do texto oficial. Confirma-as antes de confiares no resultado.",
-    "vConvention": "Uma convenção, não uma regra oficial: as escolas diferem. Confirma a política da tua escola.",
+    "local": "Salvo apenas neste aparelho.",
+    "vOfficial": "Regras lidas no texto oficial. A fonte está em Sistema escolar, nas Configurações.",
+    "vSecondary": "Não confirmado. Estas regras vêm de guias de escolas, não do texto oficial. Confirme-as antes de confiar no resultado.",
+    "vConvention": "Uma convenção, não uma regra oficial: as escolas diferem. Confirme a política da sua escola.",
     "st": {
       "ok": "cumprida",
       "fail": "não cumprida",
@@ -470,7 +475,6 @@
       "failed": "Não aprovado",
       "open": "Ainda não decidido"
     },
-    "add": "Adicionar",
     "remove": "Remover",
     "dia": {
       "blockI": "Bloco I: os semestres",
@@ -478,7 +482,7 @@
       "course": "Nome da disciplina",
       "half": "Semestre {{n}}",
       "addCourse": "Adicionar uma disciplina",
-      "entered": "{{n}} de {{need}} introduzidos",
+      "entered": "{{n}} de {{need}} informados",
       "eI": "Bloco I: {{points}} de 600",
       "eIProj": "Cerca de {{points}} de 600 se o resto correr assim",
       "blockII": "Bloco II: os cinco exames",
@@ -502,8 +506,9 @@
       "targets": "O que é preciso",
       "targetRow": "Nota {{note}}: {{total}} pontos no total, ou seja {{sum}} nos cinco exames",
       "targetOut": "Nota {{note}}: fora de alcance com este bloco I",
-      "targetWait": "Introduz os {{need}} semestres para ver o que os exames têm de atingir.",
-      "targetOutExams": "Nota {{note}}: fora de alcance com estes resultados de exame"
+      "targetWait": "Informe os {{need}} semestres para ver o que os exames precisam atingir.",
+      "targetOutExams": "Nota {{note}}: fora de alcance com estes resultados de exame",
+      "halfShort": "Sem. {{n}}"
     },
     "ib": {
       "subject": "Disciplina {{n}}",
@@ -527,7 +532,7 @@
       }
     },
     "us": {
-      "intro": "Calculado a partir das tuas disciplinas e dos seus créditos. Escolhe o nível de cada uma.",
+      "intro": "Calculado a partir das suas disciplinas e dos créditos delas. Escolha o nível de cada uma.",
       "level": "Nível",
       "regular": "Regular",
       "honors": "Honors",
@@ -535,15 +540,16 @@
       "unweighted": "GPA não ponderado",
       "weighted": "GPA ponderado",
       "credits": "{{n}} créditos",
-      "none": "Adiciona disciplinas com créditos e notas para ver o teu GPA."
+      "none": "Adicione disciplinas com créditos e notas para ver o seu GPA."
     },
     "al": {
-      "intro": "Escolhe a nota de cada A level (até 6).",
+      "intro": "Escolha a nota de cada A level (até 6).",
       "add": "Adicionar um A level",
       "total": "{{points}} pontos do Tariff UCAS",
       "note": "Apenas A levels; AS e outras qualificações não contam."
     },
-    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota."
+    "estimate": "Isto é uma estimativa. O StudyDesk não promete nenhuma nota.",
+    "removeNamed": "Remover {{course}}"
   },
   "id": {
     "title": "Hasil akhir",
@@ -561,7 +567,6 @@
       "failed": "Tidak lulus",
       "open": "Belum diputuskan"
     },
-    "add": "Tambah",
     "remove": "Hapus",
     "dia": {
       "blockI": "Blok I: semester",
@@ -594,7 +599,8 @@
       "targetRow": "Nilai {{note}}: {{total}} poin total, jadi {{sum}} dari lima ujian",
       "targetOut": "Nilai {{note}}: tak terjangkau dengan Blok I ini",
       "targetWait": "Isi semua {{need}} semester untuk melihat target ujian.",
-      "targetOutExams": "Nilai {{note}}: tidak terjangkau dengan hasil ujian ini"
+      "targetOutExams": "Nilai {{note}}: tidak terjangkau dengan hasil ujian ini",
+      "halfShort": "Sem. {{n}}"
     },
     "ib": {
       "subject": "Mata pelajaran {{n}}",
@@ -634,7 +640,8 @@
       "total": "{{points}} poin UCAS Tariff",
       "note": "Hanya A level; AS dan kualifikasi lain tidak dihitung."
     },
-    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun."
+    "estimate": "Ini hanya perkiraan. StudyDesk tidak menjanjikan nilai apa pun.",
+    "removeNamed": "Hapus {{course}}"
   },
   "hi": {
     "title": "अंतिम परिणाम",
@@ -652,7 +659,6 @@
       "failed": "अनुत्तीर्ण",
       "open": "अभी तय नहीं"
     },
-    "add": "जोड़ें",
     "remove": "हटाएँ",
     "dia": {
       "blockI": "खंड I: अर्धवर्ष",
@@ -685,7 +691,8 @@
       "targetRow": "ग्रेड {{note}}: कुल {{total}} अंक, यानी पाँच परीक्षाओं में {{sum}}",
       "targetOut": "ग्रेड {{note}}: इस खंड I के साथ पहुँच से बाहर",
       "targetWait": "परीक्षाओं का लक्ष्य देखने के लिए सभी {{need}} अर्धवर्ष भरें।",
-      "targetOutExams": "ग्रेड {{note}}: इन परीक्षा परिणामों के साथ पहुँच से बाहर"
+      "targetOutExams": "ग्रेड {{note}}: इन परीक्षा परिणामों के साथ पहुँच से बाहर",
+      "halfShort": "अर्धवर्ष {{n}}"
     },
     "ib": {
       "subject": "विषय {{n}}",
@@ -725,7 +732,8 @@
       "total": "{{points}} UCAS टैरिफ़ अंक",
       "note": "केवल A level; AS और अन्य योग्यताएँ नहीं गिनी जातीं।"
     },
-    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।"
+    "estimate": "यह एक अनुमान है। StudyDesk किसी भी ग्रेड का वादा नहीं करता।",
+    "removeNamed": "{{course}} हटाएँ"
   },
   "ar": {
     "title": "النتيجة النهائية",
@@ -743,7 +751,6 @@
       "failed": "غير ناجح",
       "open": "لم يُحسم بعد"
     },
-    "add": "إضافة",
     "remove": "إزالة",
     "dia": {
       "blockI": "الكتلة الأولى: الفصول",
@@ -776,7 +783,8 @@
       "targetRow": "المعدل {{note}}: {{total}} نقطة إجمالاً، أي {{sum}} في الامتحانات الخمسة",
       "targetOut": "المعدل {{note}}: بعيد المنال بهذه الكتلة الأولى",
       "targetWait": "أدخل الفصول الـ {{need}} كلها لترى ما يجب أن تبلغه الامتحانات.",
-      "targetOutExams": "المعدل {{note}}: غير ممكن بنتائج الامتحانات هذه"
+      "targetOutExams": "المعدل {{note}}: غير ممكن بنتائج الامتحانات هذه",
+      "halfShort": "الفصل {{n}}"
     },
     "ib": {
       "subject": "المادة {{n}}",
@@ -816,7 +824,8 @@
       "total": "{{points}} نقطة في تعرفة UCAS",
       "note": "A levels فقط؛ لا تُحتسب AS والمؤهلات الأخرى."
     },
-    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات."
+    "estimate": "هذا تقدير فقط. لا يَعِد StudyDesk بأي درجات.",
+    "removeNamed": "إزالة {{course}}"
   },
   "zh": {
     "title": "最终成绩",
@@ -834,7 +843,6 @@
       "failed": "未通过",
       "open": "尚未确定"
     },
-    "add": "添加",
     "remove": "移除",
     "dia": {
       "blockI": "第一部分：各学期",
@@ -867,7 +875,8 @@
       "targetRow": "成绩 {{note}}：共 {{total}} 分，即五门考试合计 {{sum}}",
       "targetOut": "成绩 {{note}}：以当前第一部分无法达到",
       "targetWait": "填满全部 {{need}} 个学期，即可看到考试需要达到的分数。",
-      "targetOutExams": "成绩 {{note}}：以当前考试结果无法达到"
+      "targetOutExams": "成绩 {{note}}：以当前考试结果无法达到",
+      "halfShort": "第 {{n}} 学期"
     },
     "ib": {
       "subject": "科目 {{n}}",
@@ -907,6 +916,7 @@
       "total": "{{points}} UCAS Tariff 分",
       "note": "仅限 A level；AS 及其他资格不计入。"
     },
-    "estimate": "这只是估算。StudyDesk 不保证任何成绩。"
+    "estimate": "这只是估算。StudyDesk 不保证任何成绩。",
+    "removeNamed": "移除{{course}}"
   }
 }
