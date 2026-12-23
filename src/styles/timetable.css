@@ -218,6 +218,10 @@
   font-family: var(--font-mono); font-size: 9px; color: var(--muted);
   display: flex; gap: 5px; min-width: 0;
 }
+.tt-lesson-week {
+  position: absolute; inset-block-end: 2px; inset-inline-end: 3px;
+  font-family: var(--font-mono); font-size: 9px; line-height: 1.2; color: var(--muted);
+}
 .tt-lesson-room { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 700px) {

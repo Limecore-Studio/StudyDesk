@@ -56,7 +56,16 @@ function loadItems() {
   return v && typeof v === 'object' ? v : {};
 }
 
-export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
+// 2.0.1: feeds are also refreshed in the background, when the app opens or comes
+// back, not only while this page is open. Both ask here first: one refresh of a
+// feed at a time, and one that failed is not asked again for half an hour.
+const RETRY_MS = 30 * 60 * 1000;
+const polling = new Set();
+const triedAt = new Map();
+const mayPoll = (feed) => isDue(feed) && !polling.has(feed.id) && !(Date.now() - triedAt.get(feed.id) < RETRY_MS);
+
+/** The Settings page, or with `background` just its refreshing (App.jsx). */
+export default function CalendarFeeds({ state, dispatch, session, showFlash, background = false }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const sectionRef = useRef(null);
@@ -294,16 +303,20 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   // background fetch they did not request would be alarming rather than
   // useful. The error is still recorded and shown on the row.
   useEffect(() => {
-    const due = loadFeeds().filter((f) => isDue(f));
-    if (!due.length) return;
     let cancelled = false;
-    (async () => {
-      for (const feed of due) {
+    const poll = async () => {
+      if (document.visibilityState === 'hidden') return;
+      for (const feed of loadFeeds()) {
         if (cancelled) return;
-        await doRefresh(feed, { quiet: true });
+        if (!mayPoll(feed)) continue;
+        polling.add(feed.id);
+        triedAt.set(feed.id, Date.now());
+        try { await doRefresh(feed, { quiet: true }); } finally { polling.delete(feed.id); }
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    void poll();
+    document.addEventListener('visibilitychange', poll);
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', poll); };
   }, [doRefresh]);
 
   const onAdd = async () => {
@@ -375,6 +388,8 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     // To the next feed, else the section itself (its button is disabled).
     setTimeout(() => (after?.querySelector('.kit-row-more') || sectionRef.current)?.focus(), 0);
   };
+
+  if (background) return null;
 
   return (
     <div className="sv2-section" ref={sectionRef} tabIndex={-1}>

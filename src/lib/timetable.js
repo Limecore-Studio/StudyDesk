@@ -462,3 +462,25 @@ export function dayAndMinuteOf(startsAt) {
   if (Number.isNaN(d.getTime())) return null;
   return { iso: toLocalISO(d), minutes: d.getHours() * 60 + d.getMinutes() };
 }
+
+/** 2.0.1 — lessons of one day that overlap (week A and week B in the same
+ *  slot, or two that clash) side by side instead of on top of each other.
+ *  `items` are `{ from, to }` in minutes; the answer is each one's
+ *  `{ lane, lanes }`, in the same order. */
+export function lessonLanes(items) {
+  const order = items.map((x, i) => ({ ...x, i })).sort((a, b) => a.from - b.from || b.to - a.to || a.i - b.i);
+  const out = new Array(items.length);
+  let group = [];
+  let ends = [];
+  const close = () => { for (const x of group) out[x.i].lanes = ends.length; group = []; ends = []; };
+  for (const x of order) {
+    if (ends.length && x.from >= Math.max(...ends)) close();
+    let lane = ends.findIndex((end) => end <= x.from);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = x.to;
+    out[x.i] = { lane, lanes: 1 };
+    group.push(x);
+  }
+  close();
+  return out;
+}

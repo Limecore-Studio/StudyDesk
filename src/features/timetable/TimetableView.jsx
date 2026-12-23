@@ -22,7 +22,7 @@ import { shortenLabels } from '../../lib/courseLabels.js';
 import {
   TERM_LEVELS, childLevel, childrenOf, termIndex, resolveTermRange,
   descendantTermIds, timeToMinutes, minutesToTime, minutesToSqlTime, flattenTerms,
-  planSeriesWrite, entriesInSeries,
+  planSeriesWrite, entriesInSeries, lessonLanes,
 } from '../../lib/timetable.js';
 import { resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { formatLocale, parseLocalDate, fmtDateRange } from '../../lib/dates.js';
@@ -258,6 +258,11 @@ function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
 
 // ── Weekly grid ────────────────────────────────────────────────────────────
 
+const withLanes = (list) => {
+  const at = lessonLanes(list);
+  return list.map((x, i) => ({ ...x, ...at[i] }));
+};
+
 function WeekGrid({ entries, courses, weekStart, locale, onAdd, onEdit, t }) {
   const labels = weekdayLabels(weekStart, locale);
   const cols = labels.map((label, i) => ({ label, weekday: (weekStart + i) % 7 }));
@@ -348,7 +353,7 @@ function WeekGrid({ entries, courses, weekStart, locale, onAdd, onEdit, t }) {
             }}
           >
             {hours.map((h) => <div key={h} className="tt-grid-line" />)}
-            {parsed.filter((x) => x.e.weekday === c.weekday).map(({ e, from: s, to: en }) => {
+            {withLanes(parsed.filter((x) => x.e.weekday === c.weekday)).map(({ e, from: s, to: en, lane, lanes }) => {
               const course = e.subjectId ? courses[e.subjectId] : null;
               const live = course && !course.deletedAt ? course : null;
               const color = e.color || live?.color || null;
@@ -360,11 +365,18 @@ function WeekGrid({ entries, courses, weekStart, locale, onAdd, onEdit, t }) {
                   style={{
                     top: `${top(s)}%`,
                     height: `${height(en - s)}%`,
+                    ...(lanes > 1 && {
+                      insetInlineStart: `calc(${(100 * lane) / lanes}% + 1px)`,
+                      insetInlineEnd: `calc(${(100 * (lanes - 1 - lane)) / lanes}% + 1px)`,
+                    }),
                     '--tt-color': color || 'var(--border2)',
                     '--tt-wash': color ? `${color}18` : 'var(--surface2)',
                   }}
                   onClick={(ev) => { ev.stopPropagation(); onEdit(e); }}
                 >
+                  {e.weekParity ? (
+                    <span className="tt-lesson-week" title={t(e.weekParity === 1 ? 'tt.repeatOdd' : 'tt.repeatEven')}>{(locale.startsWith('ar') ? ['أ', 'ب'] : ['A', 'B'])[e.weekParity - 1]}</span>
+                  ) : null}
                   <span className="tt-lesson-title" title={displayName(e)}>{shortName(e)}</span>
                   <span className="tt-lesson-meta">
                     {/* The time hides on a phone and the room does not. The

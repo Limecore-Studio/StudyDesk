@@ -40,6 +40,7 @@
 // The live GPA on the Grades tab is the current (active) courses only and is
 // not touched; Stats → GPA trend stays the calculated history of grades.
 
+import { parseDecimal } from './numberText.js';
 import { overallAverage, subjectEffectiveGrade } from './gpa.js';
 
 const NAMESPACE = 'b1d6a2e4-5f3c-4a8e-9d27-6c0e1f4b7a93';
@@ -66,9 +67,7 @@ export async function officialId(userId, scope, schoolYear, period) {
 
 /** A figure as typed: a finite number with at most 2 decimals, or null. */
 export function parseOfficial(text) {
-  const s = String(text ?? '').trim().replace(',', '.');
-  if (!s) return null;
-  const n = Number(s);
+  const n = parseDecimal(text); // any keyboard's digits, as in the other number fields
   if (!Number.isFinite(n) || Math.abs(n) > 99999.99) return null;
   return Math.round(n * 100) / 100;
 }

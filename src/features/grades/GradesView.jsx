@@ -36,7 +36,7 @@ import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
 import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
 import { gpaHistory } from '../../lib/gpaOfficial.js';
-import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm } from '../../lib/gradesSummary.js';
+import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm, betterDirection } from '../../lib/gradesSummary.js';
 import { toLocalISO, fmtDate } from '../../lib/dates.js';
 import { fmtNum } from '../../lib/units.js';
 import { useShellTier } from '../../lib/useShell.js';
@@ -124,7 +124,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.courses, state.grades, mode, state.customScale],
   );
-  const direction = mode === 'custom' ? (scale.direction || 'up') : 'up';
+  const direction = betterDirection(mode, scale, report);
   const hasGrades = grades.some((g) => activeCoursesMap[g.subjectId]);
   const hasAverage = hasGrades && gpa !== null; // StudyDesk#442
   const delta = hasAverage ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
