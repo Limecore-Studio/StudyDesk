@@ -135,7 +135,7 @@ export default function CountersPanel({ state }) {
         </div>
         <div className="ctr-keys">
           <button type="button" className="ctr-key" aria-label={t('ctr.minus', { step: fmt(step), unit: c.unit })}
-            onClick={() => void bump(c.id, today, -step)}>−</button>
+            disabled={value <= 0} onClick={() => void bump(c.id, today, -Math.min(step, value))}>−</button>
           <button type="button" className="ctr-key ctr-key--plus" aria-label={t('ctr.plus', { step: fmt(step), unit: c.unit })}
             onClick={() => void bump(c.id, today, step)}>+</button>
         </div>

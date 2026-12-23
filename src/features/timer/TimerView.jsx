@@ -116,11 +116,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       const corrected = _saved.secsAtStart - elapsed;
       return corrected > 0 ? corrected : 0;
     }
-    return _saved.secsLeft || FOCUS_SECS;
+    // 2.0.1: a stopwatch at 0 is a stopwatch at 0. `||` alone read it as
+    // "nothing saved" and brought it back at 25:00.
+    if (_saved.mode === 'stopwatch') return _saved.secsLeft || 0;
+    return _saved.secsLeft || (_saved.customFocus ? _saved.customFocus * 60 : FOCUS_SECS);
   })();
   const [secsLeft, setSecsLeft] = useState(_initSecs);
   // If timer ran out while away, don't auto-resume
-  const [running, setRunning] = useState(_saved.running && _initSecs > 0 ? true : false);
+  const [running, setRunning] = useState(Boolean(_saved.running) && (_initSecs > 0 || _saved.mode === 'stopwatch'));
   // v1.18.1 (StudyDesk#149): ...but do finish it (see the effect below
   // handlePhaseEnd). Read once, from the state this mount restored.
   const [endedAway] = useState(() => (finishedWhileAway(_saved, _now) ? _saved.startedAt : null));
@@ -540,9 +543,12 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       return;
     }
     const m = clampFocus(typed);
+    // 2.0.1: the length already in force changes nothing. Tapping the lit chip,
+    // or leaving the minutes field, reset a paused block with nothing offered.
+    if (m === customFocus) { setCustomText(String(m)); return; }
     // StudyDesk#246: a paused, part-done block is offered for saving first,
     // as Stop, Skip and a mode switch do; resetting the clock used to drop it.
-    if (phase === "focus" && m !== customFocus && secsLeft < customFocus*60) harvestFocus();
+    if (phase === "focus" && secsLeft < customFocus*60) harvestFocus();
     setCustomFocus(m);
     setCustomText(String(m));
     if (phase === "focus") setSecsLeft(m*60);
@@ -613,6 +619,17 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     if (startRequest.label) setTask(startRequest.label);
     setPlanId(startRequest.planId);
     phaseStartedAtRef.current = null;
+    if (running) {
+      // 2.0.1: with a block already on the clock `running` does not change, so
+      // the running effect does not run again and the new block kept the old
+      // one's deadline and had no run of its own.
+      const now = Date.now();
+      startedAtRef.current = now;
+      secsAtStartRef.current = m * 60;
+      phaseStartedAtRef.current = now;
+      runIdRef.current = crypto.randomUUID();
+      setOrigin(focusDeviceId());
+    }
     setRunning(true);
     onStartHandled?.();
   // harvestFocus reads this render's clock, which is the point; listing it

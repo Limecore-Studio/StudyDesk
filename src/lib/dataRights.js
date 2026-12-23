@@ -223,6 +223,9 @@ async function buildExport(state, session) {
   // StudyDesk#443: what was typed into the final-result calculator.
   let diploma = null;
   try { diploma = JSON.parse(localStorage.getItem('sd-diploma') || 'null'); } catch { diploma = null; }
+  // 2.0.1: holidays and breaks; a guest's are only here.
+  let breaks = null;
+  try { breaks = JSON.parse(localStorage.getItem('sd-breaks') || 'null')?.entries ?? null; } catch { breaks = null; }
   return {
     schemaVersion: EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
@@ -259,6 +262,7 @@ async function buildExport(state, session) {
     commitments: state.commitments || [],
     counters,
     gpaOfficial,
+    breaks,
     diploma,
     ...(server ? { server } : {}),
     ...(files ? { files } : {}),

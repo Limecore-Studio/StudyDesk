@@ -1,0 +1,3 @@
+Small fixes.
+
+Importing your timetable again now recognises lessons that changed before, also on a second device, instead of adding them twice. The notebook keeps the line you are typing when the page reloads or the window closes.

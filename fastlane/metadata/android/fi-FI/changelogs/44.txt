@@ -1,0 +1,3 @@
+Pieniä korjauksia.
+
+Kun tuot lukujärjestyksen uudelleen, aiemmin muuttuneet oppitunnit tunnistetaan myös toisella laitteella, eikä niitä lisätä kahdesti. Muistikirja säilyttää rivin, jota olet kirjoittamassa, kun sivu ladataan uudelleen tai ikkuna suljetaan.

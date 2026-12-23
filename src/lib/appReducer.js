@@ -671,7 +671,15 @@ export function reducer(state, action) {
     // it records one person's consent to send their notes to Google. Carrying
     // it across a sign-out would opt the next person in on a device they just
     // signed into, having never been asked. It falls back to INITIAL's false.
-    case "RESET_AFTER_SIGNOUT": return { ...INITIAL, gradeMode: state.gradeMode, customScale: state.customScale, schoolSystem: state.schoolSystem };
+    //
+    // 2.0.1: the reminder and focus settings stay too. They are the device's,
+    // and a sign-out turned reminders back on for someone who had them off.
+    case "RESET_AFTER_SIGNOUT": {
+      const next = { ...INITIAL };
+      for (const k of ['gradeMode', 'customScale', 'schoolSystem', 'notifEnabled', 'studyUntil', 'planRemindLead',
+        'planRemindStart', 'focusChip', 'focusPin', 'autoSaveSessions']) if (state[k] !== undefined) next[k] = state[k];
+      return next;
+    }
 
     default: return state;
   }
