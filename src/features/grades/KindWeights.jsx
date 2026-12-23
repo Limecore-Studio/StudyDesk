@@ -37,8 +37,8 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
           </label>
         ))}
         <div className="gv2-kw-actions">
-          <button type="button" className="kit-btn" onClick={save}>{t('sys.wkSave')}</button>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setDraft(null)}>{t('common.cancel')}</button>
+          <button type="button" className="kit-btn kit-btn--primary" onClick={save}>{t('sys.wkSave')}</button>
+          <button type="button" className="kit-btn" onClick={() => setDraft(null)}>{t('common.cancel')}</button>
         </div>
       </div>
     );
@@ -60,8 +60,8 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
     <div className="gv2-kw">
       <div className="gv2-ghead">
         <span className="gv2-ghead-label">{t('sys.wkTitle')}</span>
-        <button type="button" className="kit-btn kit-btn--quiet" onClick={edit}>{weights ? t('sys.wkEdit') : t('sys.wkSet')}</button>
-        {weights && <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onSave(null)}>{t('sys.wkClear')}</button>}
+        <button type="button" className="kit-btn" onClick={edit}>{weights ? t('sys.wkEdit') : t('sys.wkSet')}</button>
+        {weights && <button type="button" className="kit-btn" onClick={() => onSave(null)}>{t('sys.wkClear')}</button>}
       </div>
       {!weights && <p className="gv2-kw-note">{t('sys.wkOff')}</p>}
       {weights && (

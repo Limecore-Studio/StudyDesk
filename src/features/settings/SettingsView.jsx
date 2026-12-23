@@ -914,7 +914,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         </>)}
         {show('account') && session && (
           <div className="sv2-section sv3-signout">
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={onSignOut} disabled={signingOut}>
+            <button type="button" className="kit-btn" onClick={onSignOut} disabled={signingOut}>
               {signingOut ? t('settings.signingOut') : t('settings.signOut')}
             </button>
           </div>

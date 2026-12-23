@@ -380,7 +380,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </div>
         <div className="gv2-ghead">
           <span className="gv2-ghead-label">{t('gv.grades', { count: f.own.length })}</span>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+          <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
         </div>
         {gradeRows(s, f.own)}
         <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
@@ -409,7 +409,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         {!wide && isOpen && (
           <div className="gv2-open">
             {gradeRows(s, f.own)}
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+            <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
             <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
           </div>
         )}
@@ -464,7 +464,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv2.setupTitle')}</div>
           <div className="gv2-card-body">{t('gv2.setupBody')}</div>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
+          <button type="button" className="kit-btn" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
         </div>
       )}
 
@@ -473,9 +473,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
           <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
           {/* StudyDesk#465: a phone has no sidebar to add it from. */}
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
+          <button type="button" className="kit-btn" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
           {/* Someone whose courses are all in the past still has a way forward. */}
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+          <button type="button" className="kit-btn" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
         </div>
       )}
       {subjects.length > 0 && !hasGrades && (
