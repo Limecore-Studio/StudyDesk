@@ -300,6 +300,8 @@ export default function App() {
     return timer.cancel;
   }, [undoOffer]);
   const [showAddCourse, setShowAddCourse] = useState(false);
+  // StudyDesk#528: the open Settings page, for the top bar on a phone.
+  const [settingsPage, setSettingsPage] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
   const [showAddAsgn, setShowAddAsgn] = useState(false);
   const [showAddExam, setShowAddExam] = useState(false);
@@ -1210,7 +1212,7 @@ export default function App() {
             notesTucked ? t('nav.notebook')
             : state.view==="actions" ? t('topbar.nextUp')
             : state.view==="status" ? (state.courses[state.activeCourse]?.name || t('nav.plan'))
-            : state.view==="settings" ? t('av.chrome.settings')
+            : state.view==="settings" ? (settingsPage || t('av.chrome.settings'))
             : activeView?.label
           }</h1>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -1399,7 +1401,7 @@ export default function App() {
               onOpenTimer={()=>{ setTimerSub("timer"); dispatch({type:"SET_VIEW",view:"timer"}); }}
             />
           )}
-          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
+          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} onPage={setSettingsPage}/>}
           </Suspense>
           </div>
         </div>
