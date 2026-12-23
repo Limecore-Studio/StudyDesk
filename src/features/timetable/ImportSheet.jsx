@@ -97,7 +97,9 @@ export default function ImportSheet({ term, termStart, termEnd = null, weekStart
           <span className="tti-row">
             <input className="tti-in" type="url" dir="ltr" inputMode="url" autoComplete="off" spellCheck={false} value={url}
               onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-            <button type="button" className="kit-btn" disabled={busy || !url.trim()} onClick={onUrl}>{t('tti.read')}</button>
+            <button type="button" className="kit-btn" disabled={busy || !url.trim()} onClick={onUrl} aria-busy={busy || undefined}>
+              <span className="tti-swap"><span aria-hidden={busy}>{t('tti.read')}</span><span aria-hidden={!busy}>{t('tti.reading')}</span></span>
+            </button>
           </span>
         </label>
         <p className="tti-note">{t('tti.privacy')}</p>

@@ -375,6 +375,10 @@
 /* StudyDesk#414 — the import sheet */
 .tti{display:flex;flex-direction:column;gap:10px;}
 .tti-note{font-size:13px;color:var(--muted);margin:0;}
+/* StudyDesk#528: "Read it" and "Reading…" share a cell, so the width holds. */
+.tti-swap{display:grid;}
+.tti-swap>span{grid-area:1/1;}
+.tti-swap>[aria-hidden="true"]{visibility:hidden;}
 .tti-err{font-size:14px;color:var(--danger);margin:0;}
 .tti-found{font-size:15px;margin:4px 0 0;}
 .tti-lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);}
