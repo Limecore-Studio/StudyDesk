@@ -1,0 +1,3 @@
+Tu sistema escolar.
+
+Elige tu sistema escolar: DIA, IB, A-levels o EE. UU. Las notas, sus tipos y las medias siguen sus reglas, y una calculadora estima tu resultado final. Importa tu horario desde un archivo .ics o un enlace. Pondera por separado exámenes, pruebas y trabajo en clase; un peso de 0 nunca cuenta. Todos los temas son gratis. Nuevo icono e inicio de sesión. Si también usas Nexus Command Center, actualiza ambas apps.

@@ -1,0 +1,3 @@
+Seu sistema escolar.
+
+Escolha seu sistema escolar: DIA, IB, A-levels ou EUA. Notas, tipos de nota e médias seguem as regras dele, e uma calculadora estima seu resultado final. Importe sua grade de aulas de um arquivo .ics ou link. Dê pesos separados a provas, testes e participação; peso 0 nunca conta. Todos os temas agora são grátis. Novo ícone e nova tela de login. Se você também usa o Nexus Command Center, atualize os dois apps.
