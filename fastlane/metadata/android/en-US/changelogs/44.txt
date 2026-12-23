@@ -1,3 +1,5 @@
 Small fixes.
 
 Importing your timetable again now recognises lessons that changed before, also on a second device, instead of adding them twice. The notebook keeps the line you are typing when the page reloads or the window closes.
+
+The timer no longer logs time you did not study. Week A and week B lessons sit side by side. Subscribed calendars update by themselves when you open the app.

@@ -1,3 +1,5 @@
 Pieniä korjauksia.
 
 Kun tuot lukujärjestyksen uudelleen, aiemmin muuttuneet oppitunnit tunnistetaan myös toisella laitteella, eikä niitä lisätä kahdesti. Muistikirja säilyttää rivin, jota olet kirjoittamassa, kun sivu ladataan uudelleen tai ikkuna suljetaan.
+
+Ajastin ei enää kirjaa aikaa, jota et opiskellut. Viikon A ja viikon B oppitunnit näkyvät vierekkäin. Tilatut kalenterit päivittyvät itsestään, kun avaat sovelluksen.
