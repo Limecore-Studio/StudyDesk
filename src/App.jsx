@@ -109,6 +109,7 @@ const FdroidUpdateNote = lazy(() => import("./features/update/FdroidUpdateNote.j
 // StudyDesk#260 — "StudyDesk is on your computer too", once per account.
 const ComputerAppsNote = lazy(() => import("./features/update/ComputerAppsNote.jsx"));
 // limecore#136 (v1.23): the cancel banner for a scheduled account deletion.
+const CalendarFeeds = lazy(() => import("./features/settings/CalendarFeeds.jsx"));
 const PendingDeletionBanner = lazy(() => import("./features/account/PendingDeletionBanner.jsx"));
 const GradesView = lazy(() => import("./features/grades/GradesView.jsx"));
 const SessionsView = lazy(() => import("./features/sessions/SessionsView.jsx"));
@@ -1265,6 +1266,11 @@ export default function App() {
               one way to stop it is here, not behind a Settings visit. */}
           {session?.user && !guest && (
             <Suspense fallback={null}><PendingDeletionBanner userId={session.user.id} showFlash={showFlash} /></Suspense>
+          )}
+          {/* 2.0.1 — subscribed calendars refresh on their own, once this
+              device has the account's rows to compare with. */}
+          {(guest || pulledOnce) && localStorage.getItem('studydesk-calendar-feeds') && (
+            <Suspense fallback={null}><CalendarFeeds background state={state} dispatch={dispatch} session={session} showFlash={showFlash} /></Suspense>
           )}
           <Suspense fallback={null}><FdroidUpdateNote signedIn={!!session && !guest} /></Suspense>
           {state.view==="actions" && session?.user && !guest && Capacitor.isNativePlatform() && (

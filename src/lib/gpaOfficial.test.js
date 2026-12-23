@@ -40,6 +40,10 @@ describe('officialKey / officialId', () => {
 });
 
 describe('parseOfficial', () => {
+  it("reads any keyboard's digits (2.0.1)", () => {
+    for (const s of ['٣٫٥', '۳٫۵', '３.５']) expect(parseOfficial(s)).toBe(3.5);
+  });
+
   it('accepts a decimal comma and rounds to two places', () => {
     expect(parseOfficial('8,756')).toBe(8.76);
     expect(parseOfficial(' 3.5 ')).toBe(3.5);

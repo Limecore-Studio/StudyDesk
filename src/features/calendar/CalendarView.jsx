@@ -520,7 +520,10 @@ function WeekSheet({ days, byDay, lessonsByDay, commitmentsByDay, locale, onOpen
     const dur = Math.max(SNAP_MIN, drag.item.durationMinutes || SNAP_MIN);
     // Clamped so a block cannot be dragged past midnight in either direction
     // and silently land on the wrong calendar day.
-    const targetMin = Math.max(0, Math.min(24 * 60 - dur, drag.startMin + deltaMin));
+    // A block that already runs past midnight keeps its start (2.0.1): a
+    // sideways drag or a wobble rewrote 23:00 as 22:00.
+    const latest = Math.max(24 * 60 - dur, drag.startMin);
+    const targetMin = Math.max(0, Math.min(latest, drag.startMin + deltaMin));
 
     const rawShift = Math.round(dx / g.colW) * (g.rtl ? -1 : 1);
     const baseIdx = days.findIndex((d) => d.iso === drag.iso);
@@ -986,6 +989,9 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
 // someone drags by accident and hits Escape — and an accidental drag is the
 // most likely gesture on a surface where dragging is also how you move things.
 
+// What the editor can change on a block that exists.
+const PLAN_FIELDS = ['subjectId', 'title', 'notes', 'iso', 'startMin', 'durationMinutes'];
+
 function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, onDismiss, onStart, onClose, t }) {
   const tier = useShellTier();
   const isNew = !draft.id;
@@ -1006,9 +1012,10 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
   const horizon = isNew && repeatWeeks && v.date ? repeatHorizon(v.date, draft.terms) : null;
   const occurrences = horizon ? occurrenceDates(v.date, repeatWeeks, horizon).length : 1;
 
-  const submit = () => {
-    if (!form.submit(['date', 'start', 'duration'])) return false;
-    onSave({
+  // What the form says now, or null while a field is wrong (it is marked).
+  const read = () => {
+    if (!form.submit(['date', 'start', 'duration'])) return null;
+    return {
       id: draft.id,
       subjectId: v.subjectId || null,
       title: v.title.trim(),
@@ -1017,8 +1024,18 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
       startMin: Math.min(24 * 60 - 1, timeToMinutes(v.start)),
       repeatWeeks: isNew ? repeatWeeks : 0,
       durationMinutes: parseWhole(v.duration),
-    });
-    return true;
+    };
+  };
+  const submit = () => {
+    const values = read();
+    if (values) onSave(values);
+    return Boolean(values);
+  };
+  // 2.0.1: Start, Log it and Dismiss act on what is on screen. They used the
+  // stored block, so a length typed just before was dropped.
+  const act = (fn) => () => {
+    const values = read();
+    if (values) fn(values);
   };
 
   return (
@@ -1060,15 +1077,15 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
               block's one session, so a kept block offers neither Start nor
               Log: Log on a kept block is how a duplicate session got in. */}
           {onStart && draft.status !== 'kept' && draft.status !== 'dismissed' && (
-            <button type="button" className="kit-btn kit-btn--primary" onClick={onStart}>{t('pr.start')}</button>
+            <button type="button" className="kit-btn kit-btn--primary" onClick={act(onStart)}>{t('pr.start')}</button>
           )}
           {/* "Log it" writes a REAL study session and links this block to it.
               The plan row itself is never counted as study, here or in NCC. */}
           {draft.status !== 'kept' && (
-            <button type="button" className="kit-btn" onClick={onLog}>{t('cal.planLogIt')}</button>
+            <button type="button" className="kit-btn" onClick={act(onLog)}>{t('cal.planLogIt')}</button>
           )}
           {draft.status !== 'dismissed' && draft.status !== 'kept' && (
-            <button type="button" className="kit-btn" onClick={onDismiss}>{t('cal.planDismiss')}</button>
+            <button type="button" className="kit-btn" onClick={act(onDismiss)}>{t('cal.planDismiss')}</button>
           )}
           {/* Only the ones still owed, and only forward. */}
           {draft.laterCount > 1 && (
@@ -1399,10 +1416,14 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
     });
   }, [session]);
 
+  const editPlan = useCallback((block, startsAt) => {
+    dispatch({ type: 'EDIT_PLANNED', id: block.id, subjectId: block.subjectId, startsAt, durationMinutes: block.durationMinutes, title: block.title, notes: block.notes });
+  }, [dispatch]);
+
   const savePlan = useCallback((form) => {
     const startsAt = localTimestamp(form.iso, form.startMin).toISOString();
     if (form.id) {
-      dispatch({ type: 'EDIT_PLANNED', id: form.id, subjectId: form.subjectId, startsAt, durationMinutes: form.durationMinutes, title: form.title, notes: form.notes });
+      editPlan(form, startsAt);
       const prev = (state.plannedSessions || []).find((p) => p.id === form.id);
       // StudyDesk#238: the editor's form has no seriesId; the stored block does.
       pushPlan({ ...form, startsAt, fulfilledBy: prev?.fulfilledBy ?? null, dismissedAt: prev?.dismissedAt ?? null, seriesId: prev?.seriesId ?? null });
@@ -1434,7 +1455,7 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
         : t('cal.planCreated'));
     }
     setPlan(null);
-  }, [dispatch, pushPlan, showFlash, state.plannedSessions, state.academicTerms, t]);
+  }, [dispatch, editPlan, pushPlan, showFlash, state.plannedSessions, state.academicTerms, t]);
 
   // v1.14 Item 7a — "stop repeating": drop this block and every LATER one in
   // the same series that is still owed. `laterInSeries` refuses the resolved
@@ -1471,22 +1492,24 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
    *  planned block contributes to any study statistic — the session row is
    *  what counts, and `fulfilled_by` merely records which intention it
    *  answered. */
-  const logPlan = useCallback(() => {
+  const logPlan = useCallback((form) => {
     if (!plan?.id) return;
+    const block = { ...plan, ...form };
     const sessionId = crypto.randomUUID();
-    const startedAt = localTimestamp(plan.iso, plan.startMin).toISOString();
-    dispatch({ type: 'ADD_SESSION', id: sessionId, subjectId: plan.subjectId || null, startedAt, durationMinutes: plan.durationMinutes, notes: plan.notes || null });
+    const startedAt = localTimestamp(block.iso, block.startMin).toISOString();
+    editPlan(block, startedAt);
+    dispatch({ type: 'ADD_SESSION', id: sessionId, subjectId: block.subjectId || null, startedAt, durationMinutes: block.durationMinutes, notes: block.notes || null });
     dispatch({ type: 'RESOLVE_PLANNED', id: plan.id, fulfilledBy: sessionId });
     if (session) {
-      outbox.enqueue('log_session', { id: sessionId, subjectId: plan.subjectId || null, startedAt, durationMinutes: plan.durationMinutes, notes: plan.notes || null });
+      outbox.enqueue('log_session', { id: sessionId, subjectId: block.subjectId || null, startedAt, durationMinutes: block.durationMinutes, notes: block.notes || null });
       // Queued AFTER the session, because `fulfilled_by` is a foreign key onto
       // `study_sessions` — the drain is oldest-first, so the row it points at
       // is written before the pointer is.
-      pushPlan({ ...plan, startsAt: startedAt, fulfilledBy: sessionId, dismissedAt: null });
+      pushPlan({ ...block, startsAt: startedAt, fulfilledBy: sessionId, dismissedAt: null });
     }
     setPlan(null);
     showFlash?.(t('cal.planLogged'));
-  }, [plan, dispatch, session, pushPlan, showFlash, t]);
+  }, [plan, dispatch, session, editPlan, pushPlan, showFlash, t]);
 
   // ── Commitments ──────────────────────────────────────────────────────────
   const [commitment, setCommitment] = useState(null);
@@ -1527,14 +1550,17 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
     setCommitment(null);
   }, [commitment, state.commitments, dispatch, t]);
 
-  const dismissPlan = useCallback(() => {
+  const dismissPlan = useCallback((form) => {
     if (!plan?.id) return;
+    const block = { ...plan, ...form };
+    const startsAt = localTimestamp(block.iso, block.startMin).toISOString();
+    editPlan(block, startsAt);
     const dismissedAt = new Date().toISOString();
     dispatch({ type: 'RESOLVE_PLANNED', id: plan.id, dismissedAt });
-    pushPlan({ ...plan, startsAt: localTimestamp(plan.iso, plan.startMin).toISOString(), fulfilledBy: null, dismissedAt });
+    pushPlan({ ...block, startsAt, fulfilledBy: null, dismissedAt });
     setPlan(null);
     showFlash?.(t('cal.planDismissed'));
-  }, [plan, dispatch, pushPlan, showFlash, t]);
+  }, [plan, dispatch, editPlan, pushPlan, showFlash, t]);
 
   const openItem = useCallback((item) => {
     setSelected(item.iso);
@@ -1631,8 +1657,14 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
     }
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); setSelected((s) => addDays(s || anchor, 7)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setSelected((s) => addDays(s || anchor, -7)); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      // The sheet follows (2.0.1): only `selected` moved, so a new block was
+      // dated on a day that was not on screen.
+      const next = addDays(selected || anchor, e.key === 'ArrowDown' ? 7 : -7);
+      setSelected(next);
+      setAnchor(next);
+    }
     else if (e.key === 't' || e.key === 'T') { setAnchor(todayIso()); setSelected(todayIso()); }
     else if (e.key === 'm' || e.key === 'M') setMode('month');
     else if (e.key === 'w' || e.key === 'W') setMode('week');
@@ -1771,7 +1803,11 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
           onDeleteSeries={deletePlanSeries}
           onLog={logPlan}
           onDismiss={dismissPlan}
-          onStart={onStartPlan ? () => { const id = plan.id; setPlan(null); onStartPlan(id); } : null}
+          onStart={onStartPlan ? (form) => {
+            const stored = PLAN_FIELDS.every((k) => (form[k] || '') === (plan[k] || ''));
+            if (stored) setPlan(null); else savePlan(form);
+            onStartPlan(plan.id);
+          } : null}
           onClose={() => setPlan(null)}
           t={t}
         />

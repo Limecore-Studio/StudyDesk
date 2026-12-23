@@ -256,3 +256,14 @@ describe('export includes what only this device has (StudyDesk#443)', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("a guest's export (2.0.1)", () => {
+  it('has the holidays and breaks, which are kept only on this device', async () => {
+    const entries = [{ id: 'b1', name: 'Christmas', startsOn: '2026-12-21', endsOn: '2027-01-06' }];
+    vi.stubGlobal('localStorage', { getItem: (k) => (k === 'sd-breaks' ? JSON.stringify({ entries }) : null), setItem() {}, removeItem() {} });
+    h.write.mockClear();
+    await downloadExport({ courses: {} }, null);
+    expect(JSON.parse(h.write.mock.calls[0][0].data).breaks).toEqual(entries);
+    vi.unstubAllGlobals();
+  });
+});
