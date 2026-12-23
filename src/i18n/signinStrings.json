@@ -41,7 +41,11 @@
     "show": "Show password",
     "hide": "Hide password",
     "line": "Plan your work, study and track your grades.",
-    "addsLine": "Your courses, grades and study time on all your devices."
+    "addsLine": "Your courses, grades and study time on all your devices.",
+    "confirming": "Confirming…",
+    "sending": "Sending…",
+    "saving": "Saving…",
+    "nexusOpening": "Opening Nexus…"
   },
   "fi": {
     "back": "Takaisin",
@@ -85,7 +89,11 @@
     "show": "Näytä salasana",
     "hide": "Piilota salasana",
     "line": "Suunnittele työsi, opiskele ja seuraa arvosanojasi.",
-    "addsLine": "Kurssisi, arvosanasi ja opiskeluaikasi kaikilla laitteillasi."
+    "addsLine": "Kurssisi, arvosanasi ja opiskeluaikasi kaikilla laitteillasi.",
+    "confirming": "Vahvistetaan…",
+    "sending": "Lähetetään…",
+    "saving": "Tallennetaan…",
+    "nexusOpening": "Avataan Nexusta…"
   },
   "de": {
     "back": "Zurück",
@@ -129,7 +137,11 @@
     "show": "Passwort anzeigen",
     "hide": "Passwort verbergen",
     "line": "Plane deine Aufgaben, lerne und behalte deine Noten im Blick.",
-    "addsLine": "Deine Kurse, Noten und Lernzeit auf allen deinen Geräten."
+    "addsLine": "Deine Kurse, Noten und Lernzeit auf allen deinen Geräten.",
+    "confirming": "Wird bestätigt…",
+    "sending": "Wird gesendet…",
+    "saving": "Wird gespeichert…",
+    "nexusOpening": "Nexus wird geöffnet…"
   },
   "es": {
     "back": "Atrás",
@@ -173,7 +185,11 @@
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña",
     "line": "Planifica tus tareas, estudia y sigue tus notas.",
-    "addsLine": "Tus asignaturas, notas y tiempo de estudio en todos tus dispositivos."
+    "addsLine": "Tus asignaturas, notas y tiempo de estudio en todos tus dispositivos.",
+    "confirming": "Confirmando…",
+    "sending": "Enviando…",
+    "saving": "Guardando…",
+    "nexusOpening": "Abriendo Nexus…"
   },
   "fr": {
     "back": "Retour",
@@ -217,7 +233,11 @@
     "show": "Afficher le mot de passe",
     "hide": "Masquer le mot de passe",
     "line": "Planifiez votre travail, étudiez et suivez vos notes.",
-    "addsLine": "Vos cours, vos notes et votre temps d’étude sur tous vos appareils."
+    "addsLine": "Vos cours, vos notes et votre temps d’étude sur tous vos appareils.",
+    "confirming": "Confirmation…",
+    "sending": "Envoi…",
+    "saving": "Enregistrement…",
+    "nexusOpening": "Ouverture de Nexus…"
   },
   "pt": {
     "back": "Voltar",
@@ -261,7 +281,11 @@
     "show": "Mostrar senha",
     "hide": "Ocultar senha",
     "line": "Planeje suas tarefas, estude e acompanhe suas notas.",
-    "addsLine": "Suas disciplinas, notas e tempo de estudo em todos os seus aparelhos."
+    "addsLine": "Suas disciplinas, notas e tempo de estudo em todos os seus aparelhos.",
+    "confirming": "Confirmando…",
+    "sending": "Enviando…",
+    "saving": "Salvando…",
+    "nexusOpening": "Abrindo Nexus…"
   },
   "id": {
     "back": "Kembali",
@@ -305,7 +329,11 @@
     "show": "Tampilkan kata sandi",
     "hide": "Sembunyikan kata sandi",
     "line": "Rencanakan tugas, belajar, dan pantau nilaimu.",
-    "addsLine": "Mata pelajaran, nilai, dan waktu belajarmu di semua perangkatmu."
+    "addsLine": "Mata pelajaran, nilai, dan waktu belajarmu di semua perangkatmu.",
+    "confirming": "Mengonfirmasi…",
+    "sending": "Mengirim…",
+    "saving": "Menyimpan…",
+    "nexusOpening": "Membuka Nexus…"
   },
   "hi": {
     "back": "वापस",
@@ -349,7 +377,11 @@
     "show": "पासवर्ड दिखाएँ",
     "hide": "पासवर्ड छिपाएँ",
     "line": "अपने काम की योजना बनाएँ, पढ़ें और अपने ग्रेड देखें।",
-    "addsLine": "आपके विषय, ग्रेड और पढ़ाई का समय आपके सभी डिवाइसों पर।"
+    "addsLine": "आपके विषय, ग्रेड और पढ़ाई का समय आपके सभी डिवाइसों पर।",
+    "confirming": "पुष्टि हो रही है…",
+    "sending": "भेजा जा रहा है…",
+    "saving": "सहेजा जा रहा है…",
+    "nexusOpening": "Nexus खुल रहा है…"
   },
   "zh": {
     "back": "返回",
@@ -393,7 +425,11 @@
     "show": "显示密码",
     "hide": "隐藏密码",
     "line": "规划任务、学习并跟踪成绩。",
-    "addsLine": "你的课程、成绩和学习时间同步到所有设备。"
+    "addsLine": "你的课程、成绩和学习时间同步到所有设备。",
+    "confirming": "正在确认…",
+    "sending": "正在发送…",
+    "saving": "正在保存…",
+    "nexusOpening": "正在打开 Nexus…"
   },
   "ar": {
     "back": "رجوع",
@@ -437,6 +473,10 @@
     "show": "إظهار كلمة المرور",
     "hide": "إخفاء كلمة المرور",
     "line": "خطّط لواجباتك وادرس وتابع درجاتك.",
-    "addsLine": "موادك ودرجاتك ووقت دراستك على كل أجهزتك."
+    "addsLine": "موادك ودرجاتك ووقت دراستك على كل أجهزتك.",
+    "confirming": "جارٍ التأكيد…",
+    "sending": "جارٍ الإرسال…",
+    "saving": "جارٍ الحفظ…",
+    "nexusOpening": "جارٍ فتح Nexus…"
   }
 }

@@ -209,7 +209,6 @@
     "exportDone": "Enregistré : {{name}}",
     "exportFailed": "Échec de l’export : {{msg}}",
     "privacyPolicy": "Politique de confidentialité",
-    "dangerZone": "Zone sensible",
     "deleteAccount": "Supprimer mon compte",
     "deletingAccount": "Suppression…",
     "deleteGuestDone": "Les données de cet appareil ont été effacées. Il n’y avait aucun compte à supprimer.",
@@ -803,7 +802,6 @@
     "planned": "Planifié",
     "planNew": "Nouveau créneau",
     "planNewTitle": "Planifier une session d'étude",
-    "planEditTitle": "Modifier la session planifiée",
     "planNoCourse": "Aucun cours",
     "planTitle": "Libellé",
     "planTitlePlaceholder": "ex. Brouillon de dissertation",
@@ -886,15 +884,12 @@
       "semester": "ex. Automne",
       "period": "ex. Période 1"
     },
-    "newTerm": "Nouvelle {{level}}",
     "editTerm": "Modifier la période",
     "fName": "Nom",
     "fStarts": "Début",
     "fEnds": "Fin",
     "datesHint": "Laissez les dates vides pour reprendre celles du niveau supérieur. Une période dans un semestre daté couvre ce semestre, sauf si vous la restreignez ici.",
-    "errName": "Donnez un nom à cette période.",
     "errDates": "La date de fin précède la date de début.",
-    "errTime": "Saisissez une heure valide.",
     "errOrder": "L'heure de fin doit suivre l'heure de début.",
     "errIdentity": "Choisissez un cours ou saisissez un libellé.",
     "termSaved": "Période enregistrée",
@@ -908,7 +903,6 @@
     "editLesson": "Modifier le cours",
     "noCourse": "Aucun cours",
     "fLabel": "Libellé",
-    "labelPlaceholder": "Facultatif — remplace le nom du cours",
     "fDay": "Jour",
     "fDays": "Jours",
     "errNoDays": "Choisissez au moins un jour.",
@@ -933,7 +927,6 @@
     "repeatOdd": "Semaine A (impaires)",
     "repeatEven": "Semaine B (paires)",
     "repeatNote": "Compté depuis le début de cette période : la semaine 1 de la période est la semaine A.",
-    "fScope": "Rattachement",
     "scopeNote": "Déplacé. Ce cours apparaîtra sous la période choisie.",
     "scopeParityNote": "Déplacé. La semaine A/B se compte depuis le début de la période à laquelle le cours est rattaché : les semaines concernées vont changer."
   },
@@ -953,8 +946,6 @@
     "countTitle": "{{n}} pièces jointes"
   },
   "cm": {
-    "newTitle": "Nouvel engagement",
-    "editTitle": "Modifier l'engagement",
     "fTitle": "De quoi s'agit-il",
     "titlePlaceholder": "ex. Entraînement de football",
     "fRepeat": "Répétition",
@@ -973,8 +964,6 @@
     "created": "Engagement ajouté",
     "deleted": "Engagement supprimé",
     "deleteSeries": "Supprimer la série",
-    "errTitle": "Donnez un nom à cet engagement.",
-    "errDate": "Choisissez une date.",
     "committedTotal": "{{total}} pris",
     "addBlocker": "Ajouter un créneau bloqué",
     "addBlockerHint": "Entraînement, travail, tout ce qui prend du temps sans être du travail scolaire."
@@ -1225,7 +1214,7 @@
     },
     "markedDone": "Terminé : {{title}}",
     "undo": "Annuler",
-    "deleted": "Supprimé : {{title}}"
+    "deleted": "« {{title}} » supprimé"
   },
   "reportPrompt": {
     "title": "Envoyer des rapports d’erreur ?",

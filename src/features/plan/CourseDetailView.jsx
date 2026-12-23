@@ -106,13 +106,13 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
 
       <SectionHeader label={t('av.pl.assignments')} addLabel={t('pf.add')} onAdd={onAddAsgn} />
       {open.length === 0 && <EmptyState icon="check" text={t('pf.emptyAsgn')} actionLabel={t('pf.addAssignment')} onAction={onAddAsgn} />}
-      {open.map(a => <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
+      {open.map(a => <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
       {done.length > 0 && (
         <details style={{ marginBottom: 16 }}>
           <summary style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", cursor: "pointer", padding: "8px 0" }}>
             {t('av.pl.completed', { count: done.length })}
           </summary>
-          {done.map(a => <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
+          {done.map(a => <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
         </details>
       )}
       {/* Assignments, exams and Next Up tasks for this course, by the day they
@@ -125,7 +125,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
       {/* "Exams", as on Plan: this section never held a calendar. */}
       <SectionHeader label={t('cal.statExams')} addLabel={t('pf.add')} onAdd={onAddExam} />
       {openExams.length === 0 && <EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam} />}
-      {openExams.map(e => <ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} />)}
+      {openExams.map(e => <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} />)}
     </div>
   );
 

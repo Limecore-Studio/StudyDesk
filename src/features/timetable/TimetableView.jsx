@@ -13,9 +13,9 @@
 //
 // A lesson is NOT a study session and is never written to `study_sessions`.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2, CalendarRange } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
 import BreaksPanel from './BreaksPanel.jsx';
 import { shortenLabels } from '../../lib/courseLabels.js';
@@ -28,16 +28,19 @@ import { resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { formatLocale, parseLocalDate, fmtDateRange } from '../../lib/dates.js';
 import * as outbox from '../../lib/outbox.js';
 import '../../styles/timetable.css';
-import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
 import { attendanceOps } from '../../lib/childDeletes.js';
 import { rememberImported } from '../../lib/timetableImport.js';
-import { Sheet } from '../../lib/kit/Overlay.jsx';
+import { Sheet, FormSheet } from '../../lib/kit/Overlay.jsx';
+import { TextField, ChipGroup } from '../../lib/kit/Fields.jsx';
+import { useKitForm } from '../../lib/kit/hooks.js';
+import { useShellTier } from '../../lib/useShell.js';
+import { termProblems, lessonProblems, messages } from '../../lib/formChecks.js';
 import { EmptyState } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import '../../i18n/planFormStrings.js';
 import { iso } from '../../lib/bidi.js';
-import { PickerField } from '../../lib/kit/Pickers.jsx';
+import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import { RowActions } from '../../lib/kit/Menu.jsx';
 import { useConfirm } from '../../lib/useConfirm.js';
@@ -130,224 +133,126 @@ function TermNode({ term, terms, depth, selectedId, onSelect, onAdd, onEdit, onD
 }
 
 function TermForm({ draft, onSave, onClose, t }) {
-  const [name, setName] = useState(draft.name || '');
-  const [startsOn, setStartsOn] = useState(draft.startsOn || '');
-  const [endsOn, setEndsOn] = useState(draft.endsOn || '');
-  const [err, setErr] = useState('');
+  const tier = useShellTier();
+  const validate = useCallback((v) => messages(termProblems(v), t), [t]);
+  const form = useKitForm({ name: draft.name || '', startsOn: draft.startsOn || '', endsOn: draft.endsOn || '' }, validate);
+  const { values: v, set, blur, errors } = form;
 
   const submit = () => {
-    const trimmed = name.trim();
-    if (!trimmed) { setErr(t('tt.errName')); return; }
-    // The DB carries the same check. Catching it here means the user gets a
-    // sentence instead of a constraint violation surfacing five retries deep
-    // in the outbox with no screen to show it on.
-    if (startsOn && endsOn && endsOn < startsOn) { setErr(t('tt.errDates')); return; }
-    onSave({ ...draft, name: trimmed, startsOn, endsOn });
+    if (!form.submit(['name', 'endsOn'])) return false;
+    onSave({ ...draft, name: v.name.trim(), startsOn: v.startsOn, endsOn: v.endsOn });
+    return true;
   };
+  const dateField = (key, label, extra) => (
+    <>
+      <DateField label={t('kit.optional', { label })} value={v[key]} quick={false} onChange={(x) => set(key, x)} {...extra} />
+      {v[key] && (
+        <button type="button" className="kit-btn kit-btn--text kit-clear" onClick={() => set(key, '')}>
+          {t('pf.clearDate')}<span className="kit-sr">: {label}</span>
+        </button>
+      )}
+    </>
+  );
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">
-          {draft.id ? t('tt.editTerm') : t('tt.newTerm', { level: t(`tt.level.${draft.level}`) })}
-        </div>
-        <div className="input-group">
-          <div className="input-label">{t('tt.fName')}</div>
-          <input
-            type="text" value={name} autoFocus
-            onChange={(e) => { setName(e.target.value); setErr(''); }}
-            placeholder={t(`tt.namePlaceholder.${draft.level}`)}
-            {...enterSubmit(submit)}
-          />
-        </div>
-        <div className="tt-form-row">
-          <div className="input-group">
-            <div className="input-label">{t('tt.fStarts')}</div>
-            <DateInput type="date" value={startsOn} onChange={(e) => { setStartsOn(e.target.value); setErr(''); }} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('tt.fEnds')}</div>
-            <DateInput type="date" value={endsOn} onChange={(e) => { setEndsOn(e.target.value); setErr(''); }} />
-          </div>
-        </div>
-        <div className="tt-hint">{t('tt.datesHint')}</div>
-        {err && <div className="tt-error">{err}</div>}
-        <div className="plan-actions">
-          <button className="btn" onClick={submit}>{t('common.save')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-        </div>
-      </div>
-    </div>
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'}
+      title={draft.id ? t('tt.editTerm') : t(NEW_TERM[draft.level])}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}>
+      <TextField label={t('tt.fName')} placeholder={t(`tt.namePlaceholder.${draft.level}`)} value={v.name}
+        onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
+      {dateField('startsOn', t('tt.fStarts'))}
+      {dateField('endsOn', t('tt.fEnds'), { error: errors.endsOn, helper: t('tt.datesHint') })}
+    </FormSheet>
   );
 }
+
+const NEW_TERM = { year: 'pf.newYear', semester: 'pf.newSemester', period: 'pf.newPeriod' };
 
 // ── Lesson form ────────────────────────────────────────────────────────────
 
 function LessonForm({ draft, courses, terms, onSave, onDelete, onClose, t }) {
-  const [subjectId, setSubjectId] = useState(draft.subjectId || '');
-  // v1.14 Item 6b (#51) — "there's no way to move a lesson between the year,
-  // the semester and the jakso without deleting it and typing it in again".
-  // The scope is a foreign key, so moving one is an edit; what made it
-  // impossible was that the editor had no field for it and `saveLesson`
-  // hard-wired whichever term the sidebar happened to have selected.
-  const [termId, setTermId] = useState(draft.termId || '');
-  // v1.14 Item 6a — the weekday is a SET now. `draft.weekdays` is supplied by
-  // the caller, which knows whether this lesson is already part of a series;
-  // falling back to the single weekday keeps every existing lesson working.
-  const [weekdays, setWeekdays] = useState(
-    () => new Set((draft.weekdays && draft.weekdays.length ? draft.weekdays : [draft.weekday]).map(Number)),
-  );
-  const [title, setTitle] = useState(draft.title || '');
-  const [start, setStart] = useState(clock(draft.startMin));
-  const [end, setEnd] = useState(clock(draft.endMin));
-  const [room, setRoom] = useState(draft.room || '');
-  // v1.13 — '' is "every week" and maps to null on save. A select rather than
-  // a checkbox pair: "every week / week A / week B" is one choice with three
-  // answers, and two checkboxes would allow the meaningless both-and-neither.
-  const [parity, setParity] = useState(draft.weekParity ? String(draft.weekParity) : '');
-  const [err, setErr] = useState('');
+  const tier = useShellTier();
   const locale = formatLocale();
   const weekStart = resolveWeekStart(locale);
   const labels = weekdayLabels(weekStart, locale);
   const termOptions = flattenTerms(terms);
-  const moved = !!draft.id && !!termId && termId !== draft.termId;
+  const validate = useCallback((v) => messages(lessonProblems(v), t), [t]);
+  // v1.14 Item 6a — the weekday is a SET. `draft.weekdays` is supplied by the
+  // caller, which knows whether this lesson is already part of a series;
+  // falling back to the single weekday keeps every existing lesson working.
+  // Kept in the locale's week order, which is the order the chips return.
+  const given = (draft.weekdays && draft.weekdays.length ? draft.weekdays : [draft.weekday]).map(Number);
+  const week = labels.map((label, i) => ({ value: (weekStart + i) % 7, label }));
+  const form = useKitForm({
+    subjectId: draft.subjectId || '',
+    weekdays: week.map((d) => d.value).filter((d) => given.includes(d)),
+    start: clock(draft.startMin),
+    end: clock(draft.endMin),
+    room: draft.room || '',
+    // v1.13 — '' is "every week" and maps to null on save. One choice with
+    // three answers: every week, week A, week B.
+    parity: draft.weekParity ? String(draft.weekParity) : '',
+    // v1.14 Item 6b (#51) — the scope is a foreign key, so moving a lesson
+    // between year, semester and period is an edit.
+    termId: draft.termId || '',
+    title: draft.title || '',
+  }, validate);
+  const { values: v, set, blur, errors } = form;
+  const moved = !!draft.id && !!v.termId && v.termId !== draft.termId;
 
   const submit = () => {
-    const s = timeToMinutes(start), e = timeToMinutes(end);
-    if (s === null || e === null) { setErr(t('tt.errTime')); return; }
-    if (e <= s) { setErr(t('tt.errOrder')); return; }
-    // The DB requires a subject OR a non-blank title. Enforced here so the row
-    // is never queued in a shape the server is certain to reject.
-    if (!subjectId && !title.trim()) { setErr(t('tt.errIdentity')); return; }
-    // A lesson on no days is not a lesson. Refused here rather than saved as a
-    // deletion: `planSeriesWrite` would otherwise be asked to remove every day
-    // in the series through the Save button, which is not what Save means.
-    if (weekdays.size === 0) { setErr(t('tt.errNoDays')); return; }
+    if (!form.submit(['subjectId', 'weekdays', 'start', 'end'])) return false;
     onSave({
       ...draft,
-      termId: termId || draft.termId,
-      subjectId: subjectId || null,
-      title: title.trim(),
-      weekdays: [...weekdays].sort((a, b) => a - b),
-      startsAt: minutesToSqlTime(s),
-      endsAt: minutesToSqlTime(e),
-      room: room.trim(),
-      weekParity: parity === '1' || parity === '2' ? Number(parity) : null,
+      termId: v.termId || draft.termId,
+      subjectId: v.subjectId || null,
+      title: v.title.trim(),
+      weekdays: [...v.weekdays].sort((a, b) => a - b),
+      startsAt: minutesToSqlTime(timeToMinutes(v.start)),
+      endsAt: minutesToSqlTime(timeToMinutes(v.end)),
+      room: v.room.trim(),
+      weekParity: v.parity === '1' || v.parity === '2' ? Number(v.parity) : null,
     });
+    return true;
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">{draft.id ? t('tt.editLesson') : t('tt.newLesson')}</div>
-        <div className="input-group">
-          <PickerField label={t('sv.fCourse')} value={subjectId}
-            options={[{value:'',label:t('tt.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
-            onChange={(v) => { setSubjectId(v); setErr(''); }} />
-        </div>
-        <div className="input-group">
-          <div className="input-label">{t('tt.fLabel')}</div>
-          <input
-            type="text" value={title}
-            onChange={(e) => { setTitle(e.target.value); setErr(''); }}
-            placeholder={t('tt.labelPlaceholder')}
-          />
-        </div>
-        {/* Full width, above the times: seven toggles do not fit in a third of
-            a row, and the day set is the first thing you check when you open
-            this form. */}
-        <div className="input-group">
-            <div className="input-label">{t('tt.fDays')}</div>
-            {/* v1.14 Item 6a — toggles, not a <select multiple>. Seven items is
-                small enough to show at once, and a multi-select on a phone
-                hides the very thing this control exists to make obvious: which
-                days this lesson runs on.
-
-                Rendered in the LOCALE's week order but carrying the real
-                `getDay()` value, so a Monday-first user picks Monday from the
-                left and still stores 1. */}
-            <div className="tt-daypick" role="group" aria-label={t('tt.fDays')}>
-              {labels.map((label, i) => {
-                const dayValue = (weekStart + i) % 7;
-                const on = weekdays.has(dayValue);
-                return (
-                  <button
-                    key={dayValue}
-                    type="button"
-                    className={'tt-daypick-btn' + (on ? ' on' : '')}
-                    aria-pressed={on}
-                    onClick={() => {
-                      setErr('');
-                      setWeekdays((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(dayValue)) next.delete(dayValue); else next.add(dayValue);
-                        return next;
-                      });
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-        </div>
-        <div className="tt-form-row">
-          <div className="input-group">
-            <div className="input-label">{t('tt.fStart')}</div>
-            <DateInput type="time" step="300" value={start} onChange={(e) => { setStart(e.target.value); setErr(''); }} />
-          </div>
-          <div className="input-group">
-            <div className="input-label">{t('tt.fEnd')}</div>
-            <DateInput type="time" step="300" value={end} onChange={(e) => { setEnd(e.target.value); setErr(''); }} />
-          </div>
-        </div>
-        <div className="input-group">
-          <div className="input-label">{t('tt.fRoom')}</div>
-          <input type="text" value={room} onChange={(e) => setRoom(e.target.value)} placeholder={t('tt.roomPlaceholder')} />
-        </div>
-        {/* v1.13 — alternating weeks. Counted from the start of the term this
-            lesson's schedule is attached to, which is what the note below
-            says out loud: without it, "week A" is a label with no anchor and
-            two users will read it two different ways. */}
-        <div className="input-group">
-          <PickerField label={t('tt.fRepeat')} value={parity}
-            options={[{value:'',label:t('tt.repeatEvery')},{value:'1',label:t('tt.repeatOdd')},{value:'2',label:t('tt.repeatEven')}]}
-            onChange={setParity} />
-          {parity && <div className="tt-hint">{t('tt.repeatNote')}</div>}
-        </div>
-        {/* Only when there is an existing lesson to move. On a NEW one the
-            scope is the term the user is looking at, and offering to file it
-            somewhere else invites creating a lesson that then vanishes from
-            the grid they created it on. */}
-        {draft.id && termOptions.length > 1 && (
-          <div className="input-group">
-            <PickerField label={t('tt.fScope')} value={termId}
-              options={termOptions.map(({term,depth})=>({value:term.id,label:`${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}`}))}
-              onChange={setTermId} />
-            {/* The one consequence that is not obvious. Parity is counted from
-                the START OF THE TERM the lesson hangs off, so the same "week
-                A" lands on different weeks under a different term — see
-                weekParityOf. Said here rather than discovered a fortnight
-                later. */}
-            {moved && parity && <div className="tt-hint">{t('tt.scopeParityNote')}</div>}
-            {moved && !parity && <div className="tt-hint">{t('tt.scopeNote')}</div>}
-          </div>
-        )}
-        {err && <div className="tt-error">{err}</div>}
-        <div className="plan-actions">
-          <button className="btn" onClick={submit}>{t('common.save')}</button>
-          <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>
-          {draft.id && (
-            <button className="btn-danger-text plan-delete" onClick={onDelete}>
-              <Trash2 size={13} strokeWidth={1.75} />{' '}
-              {draft.weekdays && draft.weekdays.length > 1
-                ? t('tt.deleteSeries', { count: draft.weekdays.length })
-                : t('common.delete')}
-            </button>
-          )}
-        </div>
+    <FormSheet variant={tier === 'phone' ? 'full' : 'dialog'} title={draft.id ? t('tt.editLesson') : t('tt.newLesson')}
+      onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}
+      // StudyDesk#528: removeLesson asks, with the days that go.
+      onDelete={draft.id ? onDelete : undefined} deleteConfirm={false}
+      deleteLabel={draft.weekdays && draft.weekdays.length > 1
+        ? t('tt.deleteSeries', { count: draft.weekdays.length })
+        : t('common.delete')}>
+      <PickerField label={t('sv.fCourse')} value={v.subjectId}
+        options={[{ value: '', label: t('tt.noCourse') }, ...courses.map((c) => ({ value: c.id, label: c.name, mark: c.color }))]}
+        onChange={(x) => set('subjectId', x)} error={errors.subjectId} />
+      <ChipGroup multi label={t('tt.fDays')} options={week} value={v.weekdays}
+        onChange={(x) => { set('weekdays', x); blur('weekdays'); }} error={errors.weekdays} />
+      <div className="kit-pair">
+        <TextField as={DateInput} type="time" step="300" label={t('tt.fStart')} value={v.start}
+          onChange={(x) => set('start', x)} onBlur={() => blur('start')} error={errors.start} />
+        <TextField as={DateInput} type="time" step="300" label={t('tt.fEnd')} value={v.end}
+          onChange={(x) => set('end', x)} onBlur={() => blur('end')} error={errors.end} />
       </div>
-    </div>
+      <TextField label={t('kit.optional', { label: t('tt.fRoom') })} placeholder={t('tt.roomPlaceholder')} value={v.room}
+        onChange={(x) => set('room', x)} />
+      {/* v1.13 — alternating weeks, counted from the start of the term this
+          lesson's schedule is attached to; the helper says that out loud. */}
+      <PickerField label={t('tt.fRepeat')} value={v.parity}
+        options={[{ value: '', label: t('tt.repeatEvery') }, { value: '1', label: t('tt.repeatOdd') }, { value: '2', label: t('tt.repeatEven') }]}
+        onChange={(x) => set('parity', x)} helper={v.parity ? t('tt.repeatNote') : undefined} />
+      {/* Only when there is an existing lesson to move. On a NEW one the scope
+          is the term the user is looking at. Parity is counted from the start
+          of the term a lesson hangs off, so moving it says what changes. */}
+      {draft.id && termOptions.length > 1 && (
+        <PickerField label={t('pf.term')} value={v.termId}
+          options={termOptions.map(({ term, depth }) => ({ value: term.id, label: `${'\u00a0\u00a0'.repeat(depth)}${depth ? '\u2514 ' : ''}${iso(term.name)}` }))}
+          onChange={(x) => set('termId', x)} helper={moved ? t(v.parity ? 'tt.scopeParityNote' : 'tt.scopeNote') : undefined} />
+      )}
+      <TextField label={t('kit.optional', { label: t('tt.fLabel') })} helper={t('pf.insteadOfCourse')} value={v.title}
+        onChange={(x) => set('title', x)} />
+    </FormSheet>
   );
 }
 
@@ -756,7 +661,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
               ))}
             </ul>
             {/* StudyDesk#365: holidays and breaks sit under the terms. */}
-            <BreaksPanel terms={terms} />
+            <BreaksPanel terms={terms} showFlash={showFlash} />
           </aside>
         </Sheet>
       )}

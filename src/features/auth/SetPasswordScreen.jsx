@@ -81,7 +81,7 @@ export default function SetPasswordScreen() {
         <div className="si-group">
           {err && <Msg kind="error">{err}</Msg>}
           {/* Not disabled on an incomplete form — see the header comment. */}
-          <Submit label={t('si.savePw')} busy={loading} />
+          <Submit label={t('si.savePw')} busyLabel={t('si.saving')} busy={loading} />
           <LinkBtn onClick={onSignOut} disabled={loading}>{t('si.signOutInstead')}</LinkBtn>
         </div>
       </form>

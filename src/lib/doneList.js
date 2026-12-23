@@ -68,7 +68,35 @@ export function toggleFor(item) {
 // something off offers an undo here; App shows it for a few seconds. One at a
 // time: a second tick replaces the first offer.
 
-export const UNDO_MS = 5000;
+export const UNDO_MS = 8000;
+
+/** StudyDesk#528 — the undo window stops while the bar is hovered or holds
+ *  focus, and starts again with at least this much left. */
+export const UNDO_RESUME_MS = 3000;
+
+export function pausableTimeout(fn, ms) {
+  let left = ms;
+  let started = Date.now();
+  let id = setTimeout(fn, left);
+  return {
+    pause() {
+      if (id == null) return;
+      clearTimeout(id);
+      id = null;
+      left -= Date.now() - started;
+    },
+    resume() {
+      if (id != null) return;
+      left = Math.max(left, UNDO_RESUME_MS);
+      started = Date.now();
+      id = setTimeout(fn, left);
+    },
+    cancel() {
+      clearTimeout(id);
+      id = null;
+    },
+  };
+}
 let listener = null;
 
 /** Called by App with a setter; returns the unsubscribe. */

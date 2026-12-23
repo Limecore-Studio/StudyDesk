@@ -35,7 +35,8 @@
    the six-language layout is unchanged; the half-row is the scroll cue. */
 .ob-lang{font-family:var(--font-display);font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:3px;padding:12px 12px;cursor:pointer;text-align:start;transition:border-color 0.15s,background 0.15s,transform 0.12s var(--ease-settle);-webkit-tap-highlight-color:transparent;}
 .ob-lang:hover{transform:translateY(-1px);}
-.ob-lang.on{border-color:var(--text);background:var(--surface2);box-shadow:inset 2px 0 0 var(--danger);}
+.ob-lang.on{border-color:var(--text);background:var(--surface2);box-shadow:inset 3px 0 0 var(--text);}
+[dir="rtl"] .ob-lang.on{box-shadow:inset -3px 0 0 var(--text);}
 .ob-notif-box{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:20px;text-align:center;}
 .ob-notif-icon{font-size:30px;margin-bottom:8px;}
 .ob-notif-title{font-family:var(--font-display);font-size:18px;font-weight:600;margin-bottom:8px;}

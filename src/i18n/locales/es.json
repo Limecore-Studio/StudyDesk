@@ -209,7 +209,6 @@
     "exportDone": "Guardado: {{name}}",
     "exportFailed": "Error al exportar: {{msg}}",
     "privacyPolicy": "Política de privacidad",
-    "dangerZone": "Zona de riesgo",
     "deleteAccount": "Eliminar mi cuenta",
     "deletingAccount": "Eliminando…",
     "deleteGuestDone": "Se borraron los datos de este dispositivo. No había ninguna cuenta que eliminar.",
@@ -803,7 +802,6 @@
     "planned": "Planificado",
     "planNew": "Nuevo plan",
     "planNewTitle": "Planificar un bloque de estudio",
-    "planEditTitle": "Editar bloque de estudio",
     "planNoCourse": "Sin asignatura",
     "planTitle": "Etiqueta",
     "planTitlePlaceholder": "p. ej. Borrador del ensayo",
@@ -886,15 +884,12 @@
       "semester": "p. ej. Otoño",
       "period": "p. ej. Periodo 1"
     },
-    "newTerm": "Nuevo {{level}}",
     "editTerm": "Editar periodo",
     "fName": "Nombre",
     "fStarts": "Empieza",
     "fEnds": "Termina",
     "datesHint": "Deja las fechas en blanco para usar las del nivel superior. Un periodo dentro de un semestre con fechas dura ese semestre salvo que lo acotes aquí.",
-    "errName": "Ponle un nombre a este periodo.",
     "errDates": "La fecha de fin es anterior a la de inicio.",
-    "errTime": "Introduce una hora válida.",
     "errOrder": "La hora de fin debe ser posterior a la de inicio.",
     "errIdentity": "Elige una asignatura o escribe una etiqueta.",
     "termSaved": "Periodo guardado",
@@ -908,7 +903,6 @@
     "editLesson": "Editar clase",
     "noCourse": "Sin asignatura",
     "fLabel": "Etiqueta",
-    "labelPlaceholder": "Opcional — sustituye el nombre de la asignatura",
     "fDay": "Día",
     "fDays": "Días",
     "errNoDays": "Elige al menos un día.",
@@ -933,7 +927,6 @@
     "repeatOdd": "Semana A (impares)",
     "repeatEven": "Semana B (pares)",
     "repeatNote": "Se cuenta desde el inicio de este periodo, así que la semana 1 del periodo es la semana A.",
-    "fScope": "Ámbito",
     "scopeNote": "Movida. La clase aparecerá bajo el periodo elegido.",
     "scopeParityNote": "Movida. La semana A/B se cuenta desde el inicio del periodo al que pertenece la clase, así que las semanas cambiarán."
   },
@@ -953,8 +946,6 @@
     "countTitle": "{{n}} adjuntos"
   },
   "cm": {
-    "newTitle": "Nuevo compromiso",
-    "editTitle": "Editar compromiso",
     "fTitle": "Qué es",
     "titlePlaceholder": "p. ej. Entrenamiento de fútbol",
     "fRepeat": "Repetición",
@@ -973,8 +964,6 @@
     "created": "Compromiso añadido",
     "deleted": "Compromiso eliminado",
     "deleteSeries": "Eliminar serie",
-    "errTitle": "Ponle un nombre al compromiso.",
-    "errDate": "Elige una fecha.",
     "committedTotal": "{{total}} comprometido",
     "addBlocker": "Añadir bloqueo",
     "addBlockerHint": "Entrenamientos, trabajo, cualquier cosa que ocupe tiempo pero no sea estudiar."
@@ -1225,7 +1214,7 @@
     },
     "markedDone": "Hecho: {{title}}",
     "undo": "Deshacer",
-    "deleted": "Eliminado: {{title}}"
+    "deleted": "“{{title}}” eliminado"
   },
   "reportPrompt": {
     "title": "¿Enviar informes de errores?",

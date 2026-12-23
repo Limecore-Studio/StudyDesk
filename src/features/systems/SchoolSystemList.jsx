@@ -61,14 +61,27 @@ export default function SchoolSystemList({ value, onChoose, onChooseNone, withDe
   // "Something else" is only marked once it has been picked: no system chosen
   // is also what every existing install looks like, and nothing was decided.
   const [pickedNone, setPickedNone] = useState(false);
+  const none = pickedNone && value === null;
+  // StudyDesk#528: one Tab stop, and the arrow keys move the choice, as radios do.
+  const stop = none ? SYSTEMS.length : Math.max(0, SYSTEMS.findIndex((s) => s.id === value));
+  const onKey = (e) => {
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const radios = [...e.currentTarget.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
+    const rtl = document.documentElement.dir === 'rtl';
+    const step = e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1;
+    const next = radios[(radios.indexOf(e.currentTarget) + step + radios.length) % radios.length];
+    next.focus();
+    next.click();
+  };
   return (
     <div className="sys-list" role="radiogroup" aria-label={t('sys.settingsLabel')}>
-      {SYSTEMS.map((s) => {
+      {SYSTEMS.map((s, i) => {
         const on = value === s.id;
         const { mode, custom } = scaleOfSystem(s);
         return (
           <div key={s.id} className={`sys-opt${on ? ' on' : ''}`}>
-            <button type="button" role="radio" aria-checked={on} className="sys-opt-btn" onClick={() => { setPickedNone(false); onChoose(s); }}>
+            <button type="button" role="radio" aria-checked={on} className="sys-opt-btn" tabIndex={i === stop ? 0 : -1} onKeyDown={onKey} onClick={() => { setPickedNone(false); onChoose(s); }}>
               <span className="sys-opt-name">{systemName(t, s)}</span>
               <span className="sys-opt-sub">
                 {[regionNames(s, lng), describeScale(scaleFor(mode, custom), t)].filter(Boolean).join(' · ')}
@@ -79,8 +92,8 @@ export default function SchoolSystemList({ value, onChoose, onChooseNone, withDe
         );
       })}
       {onChooseNone && (
-        <div className={`sys-opt${pickedNone && value === null ? ' on' : ''}`}>
-          <button type="button" role="radio" aria-checked={pickedNone && value === null} className="sys-opt-btn" onClick={() => { setPickedNone(true); onChooseNone(); }}>
+        <div className={`sys-opt${none ? ' on' : ''}`}>
+          <button type="button" role="radio" aria-checked={none} className="sys-opt-btn" tabIndex={stop === SYSTEMS.length ? 0 : -1} onKeyDown={onKey} onClick={() => { setPickedNone(true); onChooseNone(); }}>
             <span className="sys-opt-name">{t('sys.other')}</span>
             <span className="sys-opt-sub">{t('sys.otherNote')}</span>
           </button>

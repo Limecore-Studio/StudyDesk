@@ -513,7 +513,7 @@ export default function AuthGate() {
           {codeField(t('si.codeValid'))}
           <div className="si-group">
             {messages}
-            <Submit label={t('si.confirm')} busy={busy === 'form'} disabled={waiting} />
+            <Submit label={t('si.confirm')} busyLabel={t('si.confirming')} busy={busy === 'form'} disabled={waiting} />
             {resend(onResend)}
           </div>
         </form>
@@ -529,7 +529,7 @@ export default function AuthGate() {
           {emailField}
           <div className="si-group">
             {messages}
-            <Submit label={t('si.sendCode')} busy={busy === 'form'} disabled={waiting} />
+            <Submit label={t('si.sendCode')} busyLabel={t('si.sending')} busy={busy === 'form'} disabled={waiting} />
           </div>
         </form>
       </SignInPage>
@@ -547,7 +547,7 @@ export default function AuthGate() {
           {codeField(hint)}
           <div className="si-group">
             {messages}
-            <Submit label={t('si.continue')} busy={busy === 'form'} disabled={waiting} />
+            <Submit label={t('si.continue')} busyLabel={t('si.confirming')} busy={busy === 'form'} disabled={waiting} />
             {resend(() => onResetRequest())}
           </div>
         </form>
@@ -565,7 +565,7 @@ export default function AuthGate() {
             <Way kind="nexus" label={t('auth.nexusOpen')} onClick={() => void openNexus()} disabled={waiting} />
           </>
         ) : (
-          <Way kind="nexus" label={t('auth.nexus')} onClick={onNexus} busy={busy === 'nexus'} disabled={waiting} />
+          <Way kind="nexus" label={t(busy === 'nexus' ? 'si.nexusOpening' : 'auth.nexus')} onClick={onNexus} busy={busy === 'nexus'} disabled={waiting} />
         ))}
         <Way kind="google" quiet={nexusAvailable} label={t(busy === 'google' ? 'si.googleOpening' : 'auth.google')} onClick={onGoogle} busy={busy === 'google'} disabled={waiting} />
         <Way kind="email" label={t('si.email')} onClick={() => go(returning ? 'signin' : 'create')} disabled={waiting} />

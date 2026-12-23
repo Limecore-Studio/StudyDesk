@@ -305,13 +305,6 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     if (ok) archiveSem(sem);
   }
 
-  async function askDelete(g, course) {
-    const ok = await confirm(t('gv2.deleteGradeBody', { course: course?.name || '' }), {
-      title: t('gv2.deleteGradeTitle'), confirmLabel: t('gv2.deleteGrade'),
-    });
-    if (ok) delGrade(g.id);
-  }
-
   function courseFigures(s) {
     const own = grades.filter((g) => g.subjectId === s.id);
     const eff = subjectEffectiveGrade(own, s.kindWeights);
@@ -338,7 +331,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           return (
             <ListRow key={g.id} label={t('gv2.gradeLabel', { grade: label ?? g.grade, date })}
               onEdit={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }}
-              onDelete={() => askDelete(g, s)}
+              onDelete={() => delGrade(g.id)}
               editLabel={t('common.edit')} deleteLabel={t('common.delete')}>
               <span className="gv2-g">{label ?? fmtNum(g.grade, 2)}{label && <small>{fmtNum(g.grade, 2)}</small>}</span>
               <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>
@@ -387,7 +380,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </div>
         <div className="gv2-ghead">
           <span className="gv2-ghead-label">{t('gv.grades', { count: f.own.length })}</span>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+          <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
         </div>
         {gradeRows(s, f.own)}
         <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
@@ -416,7 +409,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         {!wide && isOpen && (
           <div className="gv2-open">
             {gradeRows(s, f.own)}
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+            <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
             <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
           </div>
         )}
@@ -471,7 +464,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv2.setupTitle')}</div>
           <div className="gv2-card-body">{t('gv2.setupBody')}</div>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
+          <button type="button" className="kit-btn" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
         </div>
       )}
 
@@ -480,9 +473,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
           <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
           {/* StudyDesk#465: a phone has no sidebar to add it from. */}
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
+          <button type="button" className="kit-btn" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
           {/* Someone whose courses are all in the past still has a way forward. */}
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+          <button type="button" className="kit-btn" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
         </div>
       )}
       {subjects.length > 0 && !hasGrades && (

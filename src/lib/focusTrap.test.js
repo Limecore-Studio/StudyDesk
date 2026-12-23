@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { trapTab } from './focusTrap.js';
 import { trapStep } from './trapStep.js';
 
@@ -37,5 +37,24 @@ describe('focus trap (B4)', () => {
     trapTab({ key: 'Enter', preventDefault: () => { prevented = true; } }, { querySelectorAll: () => [a, b] });
     expect(prevented).toBe(false);
     delete globalThis.document;
+  });
+});
+
+describe('the undo bar in a sheet (StudyDesk#528)', () => {
+  const run = (active, shiftKey) => {
+    let went = null;
+    const el = (name) => ({ name, offsetParent: {}, focus: () => { went = name; } });
+    const all = { first: el('first'), last: el('last'), undo: el('undo') };
+    vi.stubGlobal('document', { activeElement: all[active], querySelector: () => all.undo });
+    trapTab({ key: 'Tab', shiftKey, preventDefault: () => {} }, { querySelectorAll: () => [all.first, all.last] });
+    vi.unstubAllGlobals();
+    return went;
+  };
+
+  it('is one more stop in the Tab circle, both ways', () => {
+    expect(run('last', false)).toBe('undo');
+    expect(run('undo', false)).toBe('first');
+    expect(run('first', true)).toBe('undo');
+    expect(run('undo', true)).toBe('last');
   });
 });

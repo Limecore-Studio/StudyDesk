@@ -105,7 +105,9 @@ export function Sheet({ open: isOpen = true, title, onClose, actions, children, 
 /**
  * onSubmit returns false (or a promise of false) when validation failed; the
  * first field with aria-invalid=true then gets focus and scrolls into view.
- * onDelete is called only after the confirm dialog says yes.
+ * onDelete is called only after the confirm dialog says yes. With
+ * `deleteConfirm={false}` it is called at once: the caller then asks its own
+ * question, or offers an undo (StudyDesk#528).
  */
 export function FormSheet({
   title, onClose, onSubmit, submitLabel, dirty, discardText,
@@ -141,6 +143,7 @@ export function FormSheet({
   };
 
   const remove = async () => {
+    if (deleteConfirm === false) { onDelete(); return; }
     const c = deleteConfirm || {};
     if (await confirm(c.message || '', { title: c.title, confirmLabel: c.confirmLabel || deleteLabel })) onDelete();
   };

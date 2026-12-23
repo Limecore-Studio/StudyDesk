@@ -38,7 +38,8 @@
     "doRemove_other": "Remove {{count}} lessons",
     "removed_one": "Removed {{count}} lesson.",
     "removed_other": "Removed {{count}} lessons.",
-    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them."
+    "parityNote": "This term has no dates, so check which weeks are odd and even after you set them.",
+    "reading": "Reading…"
   },
   "de": {
     "open": "Stundenplan importieren",
@@ -79,7 +80,8 @@
     "doRemove_other": "{{count}} Stunden entfernen",
     "removed_one": "{{count}} Stunde entfernt.",
     "removed_other": "{{count}} Stunden entfernt.",
-    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind."
+    "parityNote": "Dieser Abschnitt hat keine Daten. Prüfe nach dem Eintragen, welche Wochen ungerade und gerade sind.",
+    "reading": "Wird gelesen…"
   },
   "fi": {
     "open": "Tuo lukujärjestys",
@@ -120,7 +122,8 @@
     "doRemove_other": "Poista {{count}} oppituntia",
     "removed_one": "{{count}} oppitunti poistettu.",
     "removed_other": "{{count}} oppituntia poistettu.",
-    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne."
+    "parityNote": "Jaksolla ei ole päivämääriä, joten tarkista parittomat ja parilliset viikot, kun olet asettanut ne.",
+    "reading": "Luetaan…"
   },
   "fr": {
     "open": "Importer l’emploi du temps",
@@ -161,7 +164,8 @@
     "doRemove_other": "Supprimer {{count}} cours",
     "removed_one": "{{count}} cours supprimé.",
     "removed_other": "{{count}} cours supprimés.",
-    "parityNote": "Cette période n’a pas de dates : vérifiez les semaines paires et impaires après les avoir saisies."
+    "parityNote": "Cette période n’a pas de dates : vérifiez les semaines paires et impaires après les avoir saisies.",
+    "reading": "Lecture…"
   },
   "es": {
     "open": "Importar horario",
@@ -202,7 +206,8 @@
     "doRemove_other": "Quitar {{count}} clases",
     "removed_one": "{{count}} clase quitada.",
     "removed_other": "{{count}} clases quitadas.",
-    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas."
+    "parityNote": "Este periodo no tiene fechas; comprueba las semanas pares e impares cuando las pongas.",
+    "reading": "Leyendo…"
   },
   "pt": {
     "open": "Importar horário",
@@ -243,7 +248,8 @@
     "doRemove_other": "Remover {{count}} aulas",
     "removed_one": "{{count}} aula removida.",
     "removed_other": "{{count}} aulas removidas.",
-    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires."
+    "parityNote": "Este período não tem datas; confirma as semanas pares e ímpares depois de as definires.",
+    "reading": "Lendo…"
   },
   "id": {
     "open": "Impor jadwal",
@@ -279,7 +285,8 @@
     "goneNote": "Ini diimpor sebelumnya. Centang yang ingin dihapus; sisanya tetap.",
     "doRemove_other": "Hapus {{count}} pelajaran",
     "removed_other": "{{count}} pelajaran dihapus.",
-    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi."
+    "parityNote": "Periode ini belum punya tanggal, jadi periksa minggu ganjil dan genap setelah diisi.",
+    "reading": "Membaca…"
   },
   "hi": {
     "open": "टाइमटेबल आयात करें",
@@ -320,7 +327,8 @@
     "doRemove_other": "{{count}} पाठ हटाएँ",
     "removed_one": "{{count}} पाठ हटाया गया।",
     "removed_other": "{{count}} पाठ हटाए गए।",
-    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।"
+    "parityNote": "इस अवधि की तारीख़ें नहीं हैं, इसलिए तारीख़ें भरने के बाद विषम और सम सप्ताह जाँच लें।",
+    "reading": "पढ़ा जा रहा है…"
   },
   "ar": {
     "open": "استيراد الجدول",
@@ -381,7 +389,8 @@
     "removed_few": "حُذفت {{count}} حصص.",
     "removed_many": "حُذفت {{count}} حصة.",
     "removed_other": "حُذفت {{count}} حصة.",
-    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها."
+    "parityNote": "لا تواريخ لهذه الفترة، فتحقق من الأسابيع الفردية والزوجية بعد تحديدها.",
+    "reading": "جارٍ القراءة…"
   },
   "zh": {
     "open": "导入课程表",
@@ -417,6 +426,7 @@
     "goneNote": "这些是之前导入的。勾选要删除的课程，其余保留。",
     "doRemove_other": "删除 {{count}} 节课",
     "removed_other": "已删除 {{count}} 节课。",
-    "parityNote": "本学段没有日期，请在设置日期后核对单双周。"
+    "parityNote": "本学段没有日期，请在设置日期后核对单双周。",
+    "reading": "正在读取…"
   }
 }

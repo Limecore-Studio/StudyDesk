@@ -205,7 +205,6 @@
     "exportDone": "已保存 {{name}}",
     "exportFailed": "导出失败：{{msg}}",
     "privacyPolicy": "隐私政策",
-    "dangerZone": "危险区域",
     "deleteAccount": "删除我的账户",
     "deletingAccount": "正在删除…",
     "deleteGuestDone": "已清除此设备上的数据。没有需要删除的账户。",
@@ -792,7 +791,6 @@
     "planned": "已计划",
     "planNew": "新计划",
     "planNewTitle": "计划学习时段",
-    "planEditTitle": "编辑学习时段",
     "planNoCourse": "无课程",
     "planTitle": "标签",
     "planTitlePlaceholder": "例如：论文草稿",
@@ -874,15 +872,12 @@
       "semester": "例如 秋季",
       "period": "例如 第一学段"
     },
-    "newTerm": "新建{{level}}",
     "editTerm": "编辑学段",
     "fName": "名称",
     "fStarts": "开始",
     "fEnds": "结束",
     "datesHint": "留空则沿用上一级的日期。已设定日期的学期内的学段默认覆盖整个学期，除非在此缩小范围。",
-    "errName": "请为该学段命名。",
     "errDates": "结束日期早于开始日期。",
-    "errTime": "请输入有效时间。",
     "errOrder": "结束时间必须晚于开始时间。",
     "errIdentity": "请选择课程或填写标签。",
     "termSaved": "学段已保存",
@@ -896,7 +891,6 @@
     "editLesson": "编辑课程",
     "noCourse": "无课程",
     "fLabel": "标签",
-    "labelPlaceholder": "可选——覆盖课程名称",
     "fDay": "星期",
     "fDays": "上课日",
     "errNoDays": "请至少选择一天。",
@@ -920,7 +914,6 @@
     "repeatOdd": "A 周（单周）",
     "repeatEven": "B 周（双周）",
     "repeatNote": "从本学期开始计算，因此本学期第 1 周即 A 周。",
-    "fScope": "归属",
     "scopeNote": "已移动。这节课将显示在你选择的学段下。",
     "scopeParityNote": "已移动。A/B 周从课程所属学段的开始日算起，因此落在的周次会改变。"
   },
@@ -940,8 +933,6 @@
     "countTitle": "{{n}} 个附件"
   },
   "cm": {
-    "newTitle": "新建安排",
-    "editTitle": "编辑安排",
     "fTitle": "这是什么",
     "titlePlaceholder": "例如：足球训练",
     "fRepeat": "重复",
@@ -960,8 +951,6 @@
     "created": "安排已添加",
     "deleted": "安排已删除",
     "deleteSeries": "删除系列",
-    "errTitle": "请为该安排命名。",
-    "errDate": "请选择日期。",
     "committedTotal": "已占用 {{total}}",
     "addBlocker": "添加占用时段",
     "addBlockerHint": "训练、工作，任何占用时间但不算学习的事情。"
@@ -1210,7 +1199,7 @@
     },
     "markedDone": "已完成：{{title}}",
     "undo": "撤销",
-    "deleted": "已删除：{{title}}"
+    "deleted": "已删除“{{title}}”"
   },
   "reportPrompt": {
     "title": "发送错误报告吗？",
