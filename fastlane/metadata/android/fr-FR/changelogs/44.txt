@@ -1,3 +1,5 @@
 Petites corrections.
 
 Quand tu réimportes ton emploi du temps, les cours déjà modifiés sont reconnus, même sur un deuxième appareil, au lieu d’être ajoutés en double. Le carnet garde la ligne que tu écris quand la page se recharge ou que la fenêtre se ferme.
+
+Le minuteur n’enregistre plus de temps que tu n’as pas étudié. Les cours de semaine A et de semaine B s’affichent côte à côte. Les calendriers suivis se mettent à jour tout seuls à l’ouverture.

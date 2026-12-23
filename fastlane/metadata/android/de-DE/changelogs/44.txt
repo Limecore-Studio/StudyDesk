@@ -1,3 +1,5 @@
 Kleine Korrekturen.
 
 Beim erneuten Import des Stundenplans werden früher geänderte Stunden jetzt erkannt, auch auf einem zweiten Gerät, statt doppelt angelegt zu werden. Das Notizbuch behält die Zeile, die du gerade schreibst, wenn die Seite neu lädt oder das Fenster geschlossen wird.
+
+Der Timer trägt keine Zeit mehr ein, die du nicht gelernt hast. Stunden aus Woche A und Woche B stehen nebeneinander. Abonnierte Kalender aktualisieren sich von selbst, wenn du die App öffnest.
