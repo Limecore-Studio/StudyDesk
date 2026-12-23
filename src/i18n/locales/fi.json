@@ -206,7 +206,6 @@
     "exportDone": "Tallennettu {{name}}",
     "exportFailed": "Vienti epäonnistui: {{msg}}",
     "privacyPolicy": "Tietosuojaseloste",
-    "dangerZone": "Vaaravyöhyke",
     "deleteAccount": "Poista tilini",
     "deletingAccount": "Poistetaan…",
     "deleteGuestDone": "Tämän laitteen tiedot poistettiin. Poistettavaa tiliä ei ollut.",

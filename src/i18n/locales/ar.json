@@ -218,7 +218,6 @@
     "exportDone": "تم حفظ {{name}}",
     "exportFailed": "فشل التصدير: {{msg}}",
     "privacyPolicy": "سياسة الخصوصية",
-    "dangerZone": "منطقة خطرة",
     "deleteAccount": "حذف حسابي",
     "deletingAccount": "جارٍ الحذف…",
     "deleteGuestDone": "تم مسح بيانات هذا الجهاز. لم يكن هناك حساب لحذفه.",

@@ -35,6 +35,7 @@ import SchoolSystemList from '../systems/SchoolSystemList.jsx';
 import { getSystem, scaleMatchesSystem, chooseAction } from '../../systems/index.js';
 import { systemName } from '../systems/systemText.js';
 import '../../i18n/systemsStrings.js';
+import '../../i18n/deletionStrings.js';
 import { Palette, Globe, Bell, CalendarClock, Award, Rss, RefreshCw, ShieldCheck, Database, LifeBuoy, Info } from 'lucide-react';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { preferredDayStart, setPreferredDayStart, DAY_START_CHOICES } from '../../lib/studyDay.js';
@@ -220,8 +221,10 @@ const css = `
 .sv2-scale-dir{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .sv2-scale .sv2-note{flex:1 1 100%;margin:0;}
 .sv2-action{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;}
+.sv3-delete{display:flex;flex-direction:column;gap:12px;}
+.sv3-delete p{margin:0 0 8px;font-size:15px;line-height:1.55;}
+.sv3-delete-btn{color:var(--danger);border-color:var(--danger);}
 .sv2-danger{margin-top:20px;padding-top:16px;border-top:1px solid var(--danger-border);}
-.sv2-danger-title{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--danger);margin-bottom:6px;}
 .sv2-danger-btn{margin-top:12px;color:var(--danger);border-color:var(--danger-border);}
 .sv2-danger-btn:active{background:var(--danger-bg);}
 .sv2-signout{background:var(--danger);color:var(--danger-on);border:none;padding:10px 18px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:6px;font-weight:500;}
@@ -703,13 +706,16 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   // server schedules it and emails the address); this device is wiped and
   // signed out at once. Two confirmations for an account. A guest has no
   // account and no window, so one plain confirmation of what goes.
+  // StudyDesk#528: what goes, an export first, then delete: one page of its own.
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const onDeleteAccount = useCallback(async () => {
     // v1.18.1 (StudyDesk#169): never act on another tab's account (see onSignOut).
     if (isPageStale()) return reloadStalePage();
-    if (session) {
-      if (!(await confirm(t('deletion.confirm1')))) return;
-      if (!(await confirm(t('deletion.confirm2')))) return;
-    } else if (!(await confirm(t('deletion.guestConfirm')))) return;
+    // StudyDesk#528: one question. A guest's is about this device only.
+    const ok = await confirm(t(session ? 'deletion.confirmBody' : 'deletion.guestConfirm'), {
+      title: session ? t('deletion.confirmTitle') : t('settings.deleteAccount'), confirmLabel: t('common.delete'), danger: true,
+    });
+    if (!ok) return;
     setDeleting(true);
     try {
       const { deleted, eraseAfter } = await deleteAccount({
@@ -728,6 +734,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
         },
       });
+      setDeleteOpen(false);
       // limecore#102: say what actually happened. A scheduled deletion gets
       // a dialog, not a two-second flash: the date and the way back matter.
       if (deleted === 'scheduled') {
@@ -1646,16 +1653,21 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
             </button>
           </div>
           <div className="sv2-danger">
-            <div className="sv2-danger-title">{t('settings.dangerZone')}</div>
-            <div className="sv2-note">{session ? t('deletion.note') : t('deletion.guestNote')}</div>
-            <button
-              className="btn-outline sv2-danger-btn"
-              onClick={onDeleteAccount}
-              disabled={deleting}
-            >
-              {deleting ? t('settings.deletingAccount') : t('settings.deleteAccount')}
+            <button type="button" className="btn-outline sv2-danger-btn" onClick={() => setDeleteOpen(true)}>
+              {t('settings.deleteAccount')}
             </button>
           </div>
+          {deleteOpen && (
+            <Sheet title={t('settings.deleteAccount')} onClose={() => setDeleteOpen(false)}>
+              <div className="sv3-delete">
+                <p>{session ? t('deletion.note') : t('deletion.guestNote')}</p>
+                <button type="button" className="kit-btn" onClick={onExport}>{t('deletion.exportFirst')}</button>
+                <button type="button" className="kit-btn sv3-delete-btn" onClick={onDeleteAccount} disabled={deleting}>
+                  {deleting ? t('settings.deletingAccount') : t('settings.deleteAccount')}
+                </button>
+              </div>
+            </Sheet>
+          )}
         </div>
         </>)}
 

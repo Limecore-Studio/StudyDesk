@@ -206,7 +206,6 @@
     "exportDone": "Saved {{name}}",
     "exportFailed": "Export failed: {{msg}}",
     "privacyPolicy": "Privacy policy",
-    "dangerZone": "Danger zone",
     "deleteAccount": "Delete my account",
     "deletingAccount": "Deleting…",
     "deleteGuestDone": "This device's data was erased. There was no account to delete.",

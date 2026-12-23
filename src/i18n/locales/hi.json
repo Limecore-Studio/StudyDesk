@@ -206,7 +206,6 @@
     "exportDone": "{{name}} सहेजा गया",
     "exportFailed": "एक्सपोर्ट विफल: {{msg}}",
     "privacyPolicy": "गोपनीयता नीति",
-    "dangerZone": "संवेदनशील क्षेत्र",
     "deleteAccount": "मेरा खाता हटाएँ",
     "deletingAccount": "हटाया जा रहा है…",
     "deleteGuestDone": "इस डिवाइस का डेटा मिटा दिया गया। हटाने के लिए कोई खाता नहीं था।",

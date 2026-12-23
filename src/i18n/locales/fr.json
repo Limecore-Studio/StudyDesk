@@ -209,7 +209,6 @@
     "exportDone": "Enregistré : {{name}}",
     "exportFailed": "Échec de l’export : {{msg}}",
     "privacyPolicy": "Politique de confidentialité",
-    "dangerZone": "Zone sensible",
     "deleteAccount": "Supprimer mon compte",
     "deletingAccount": "Suppression…",
     "deleteGuestDone": "Les données de cet appareil ont été effacées. Il n’y avait aucun compte à supprimer.",

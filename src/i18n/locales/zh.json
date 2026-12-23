@@ -205,7 +205,6 @@
     "exportDone": "已保存 {{name}}",
     "exportFailed": "导出失败：{{msg}}",
     "privacyPolicy": "隐私政策",
-    "dangerZone": "危险区域",
     "deleteAccount": "删除我的账户",
     "deletingAccount": "正在删除…",
     "deleteGuestDone": "已清除此设备上的数据。没有需要删除的账户。",

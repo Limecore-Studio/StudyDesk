@@ -209,7 +209,6 @@
     "exportDone": "Salvo: {{name}}",
     "exportFailed": "Falha ao exportar: {{msg}}",
     "privacyPolicy": "Política de privacidade",
-    "dangerZone": "Zona de risco",
     "deleteAccount": "Apagar minha conta",
     "deletingAccount": "Apagando…",
     "deleteGuestDone": "Os dados deste dispositivo foram apagados. Não havia nenhuma conta para excluir.",

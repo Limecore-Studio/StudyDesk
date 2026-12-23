@@ -206,7 +206,6 @@
     "exportDone": "Gespeichert: {{name}}",
     "exportFailed": "Export fehlgeschlagen: {{msg}}",
     "privacyPolicy": "Datenschutzerklärung",
-    "dangerZone": "Gefahrenbereich",
     "deleteAccount": "Konto löschen",
     "deletingAccount": "Wird gelöscht…",
     "deleteGuestDone": "Die Daten dieses Geräts wurden gelöscht. Es gab kein Konto zu löschen.",
