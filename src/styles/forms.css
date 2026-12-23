@@ -62,6 +62,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .btn-outline:hover{color:var(--text);border-color:var(--text);}
 .btn-danger-text{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:16px;padding:2px 6px;transition:color 0.1s;}
 .btn-danger-text:hover{color:var(--danger);}
+/* StudyDesk#528: the × on a Next Up row is its own 44 px target. */
+.action-item .btn-danger-text::after{width:max(100%,44px);}
 .section-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
 /* order:1 puts the hairline BETWEEN the label and the action, so the button
    lands hard against the right edge. It used to render label -> button -> rule,
@@ -205,7 +207,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .done-kind{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);flex-shrink:0;align-self:center;}
 .done-list .action-item{align-items:center;}
 .done-open{display:block;margin:4px 0 18px;background:transparent;border:none;padding:6px 0;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
-.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;min-height:52px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding-block:0;padding-inline:18px 4px;font-family:var(--font-sans);font-size:14px;border-radius:8px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:210;}
+/* Above sheets (240-250): a break is deleted inside one, and Undo must be reachable. */
+.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;min-height:52px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding-block:0;padding-inline:18px 4px;font-family:var(--font-sans);font-size:14px;border-radius:8px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:252;}
 .undo-bar-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 /* StudyDesk#528: only the name is cut short, never "deleted". */
 .undo-bar-text--named{display:flex;white-space:pre;}

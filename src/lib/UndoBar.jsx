@@ -2,6 +2,7 @@
 // hovered with a mouse or holds focus; `onHold(true | false)` stops and starts
 // the caller's timer.
 import { useRef } from 'react';
+import { trapTab } from './focusTrap.js';
 
 export default function UndoBar({ onHold, className = '', children }) {
   const by = useRef({ hover: false, focus: false });
@@ -9,12 +10,16 @@ export default function UndoBar({ onHold, className = '', children }) {
     by.current[key] = on;
     onHold(by.current.hover || by.current.focus);
   };
+  // The bar goes when Undo is used; with a sheet open, focus returns to it.
+  const sheet = () => [...document.querySelectorAll('.kit-sheet')].pop();
   return (
     <div className={'undo-bar' + className} role="status" aria-live="polite"
+      onClick={(e) => { if (e.currentTarget.contains(document.activeElement)) sheet()?.focus({ preventScroll: true }); }}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') set('hover', true); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') set('hover', false); }}
       onFocus={() => set('focus', true)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) set('focus', false); }}>
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) set('focus', false); }}
+      onKeyDown={(e) => { const s = sheet(); if (s) trapTab(e, s); }}>
       {children}
     </div>
   );

@@ -91,7 +91,7 @@
 .kit-sheet-bar .kit-btn--primary{flex:1;}
 @media (min-width:769px){.kit-sheet-bar{justify-content:flex-end;}.kit-sheet-bar .kit-btn--primary{flex:none;}}
 .kit-form-delete{align-self:flex-start;}
-.kit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+.kit-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:12px;align-items:start;}
 .kit-clear{align-self:flex-start;margin-top:-12px;}
 .kit-row-actions{display:flex;flex-wrap:wrap;gap:8px;}
 body[data-kit-overlay] .mobile-tabbar{display:none;}

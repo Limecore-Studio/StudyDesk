@@ -8,8 +8,8 @@ const first = (el) => (el.matches(FOCUSABLE) ? el : el.querySelector(FOCUSABLE))
 
 export function keepFocusNear() {
   const el = typeof document === 'undefined' ? null : document.activeElement;
-  // In a sheet or a dialog, focus goes back to whatever opened it.
-  if (!el || el === document.body || el.closest?.('[role="dialog"], [role="alertdialog"]')) return;
+  if (!el || el === document.body) return;
+  const dialog = el.closest?.('[role="dialog"], [role="alertdialog"]');
   const chain = [];
   for (let node = el; node && node !== document.body; node = node.parentElement) {
     chain.push({ node, parent: node.parentElement, near: [node.nextElementSibling, node.previousElementSibling] });
@@ -17,6 +17,8 @@ export function keepFocusNear() {
   requestAnimationFrame(() => {
     // Still there, or focus has been put somewhere since: leave it.
     if (el.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+    // The sheet itself closed: focus goes back to whatever opened it.
+    if (dialog && !dialog.isConnected) return;
     // The outermost removed element is not always the row, so try each level.
     for (const { node, near } of chain) {
       if (node.isConnected) break;
