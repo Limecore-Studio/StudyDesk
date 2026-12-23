@@ -1139,7 +1139,7 @@ export default function App() {
           <div className="sidebar-logo-wrap">
             <img src="/logo.png" alt="StudyDesk" className="sidebar-logo" />
             <div className="rail-hide">
-              <div className="sidebar-wordmark">Studydesk</div>
+              <div className="sidebar-wordmark">StudyDesk</div>
               <div className="sidebar-sub">{t('av.chrome.subtitle')}</div>
             </div>
           </div>

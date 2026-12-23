@@ -28,10 +28,11 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
       <div className="gv2-kw" role="group" aria-label={t('sys.wkTitle')}>
         <div className="gv2-ghead-label">{t('sys.wkTitle')}</div>
         <p className="gv2-kw-note">{t('sys.wkBody')}</p>
-        {Object.keys(draft).map((k) => (
+        {Object.keys(draft).map((k, i) => (
           <label key={k} className="gv2-kw-row">
             <span>{t(`sys.kind.${k}`)}</span>
-            <NumberInput min="0" step="1" value={draft[k]}
+            {/* StudyDesk#528: "Set weights" lands in the first field. */}
+            <NumberInput min="0" step="1" value={draft[k]} autoFocus={i === 0}
               aria-label={t('sys.wkAria', { kind: t(`sys.kind.${k}`) })}
               onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
           </label>
