@@ -89,6 +89,5 @@ save('resources/icon.ico', ico(await Promise.all([16, 24, 32, 48, 64, 128, 256].
   // Below 48 px the three thin text lines blur; the favicon drawing has two heavier ones.
   size, data: await png(await draw(size < 48 ? 'favicon-color' : 'app-icon-light', size)),
 })))));
-save('Google Play Images/studydesk_icon_512.png', await sharp(await draw('app-icon-light-square', 512)).flatten({ background: '#F8E7D4' }).png({ compressionLevel: 9 }).toBuffer());
 
 console.log(`Wrote ${written.length} files:\n  ${written.join('\n  ')}`);
