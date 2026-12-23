@@ -10,9 +10,9 @@
 // connectivity and reports its own failure. Deletes DO queue — they carry only
 // ids. See `uploadAttachment` in `lib/sync.js`.
 
+import { quietly } from '../../lib/staleChunkReload.js';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as sync from '../../lib/sync.js';
 
 export function useAttachmentDrop({ assignmentId, dispatch, session, showFlash }) {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export function useAttachmentDrop({ assignmentId, dispatch, session, showFlash }
     setBusy((n) => n + list.length);
     for (const file of list) {
       try {
-        const row = await sync.uploadAttachment({ assignmentId, file });
+        const row = await (await quietly(() => import('../../lib/sync.js'))).uploadAttachment({ assignmentId, file });
         dispatch({ type: 'ADD_ATTACHMENT', attachment: row });
       } catch (e) {
         // Named failures get a sentence; anything else reports the real

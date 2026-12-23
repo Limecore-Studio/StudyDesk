@@ -20,7 +20,6 @@ import { wipeAccountLocalData } from '../../lib/accountWipe.js';
 import AiKeySection from './AiKeySection.jsx';
 import ProfileSection from './ProfileSection.jsx';
 import ChangeEmail from './ChangeEmail.jsx';
-import SupporterBlock from './SupporterBlock.jsx';
 import Appearance from './Appearance.jsx';
 import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
@@ -32,6 +31,12 @@ import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWh
 import '../../i18n/tickBgStrings.js'; // tickBg.* (StudyDesk#332, loaded on demand)
 import { WEB_APP_URL, DESKTOP_DOWNLOAD_URL } from '../../lib/computerApps.js';
 import { scaleFor, normalizeScale, describeScale, SCALE_PRESETS } from '../../lib/gradeScale.js';
+import SchoolSystemList from '../systems/SchoolSystemList.jsx';
+import { getSystem, scaleMatchesSystem, chooseAction } from '../../systems/index.js';
+import { systemName } from '../systems/systemText.js';
+import '../../i18n/systemsStrings.js';
+import '../../i18n/deletionStrings.js';
+import { Palette, Globe, Bell, CalendarClock, Award, Rss, RefreshCw, ShieldCheck, Database, LifeBuoy, Info } from 'lucide-react';
 import { preferredWeekStart, setPreferredWeekStart, resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { preferredDayStart, setPreferredDayStart, DAY_START_CHOICES } from '../../lib/studyDay.js';
 import { preferredDueWindow, setPreferredDueWindow, DUE_WINDOW_CHOICES } from '../../lib/dueWindow.js';
@@ -55,6 +60,7 @@ import { pushBackLayer } from '../../lib/backNav.js';
 import '../../i18n/settingsPageStrings.js'; // sv3.* (loaded on demand)
 import '../../i18n/kitStrings.js'; // kit.back
 import { TimeField, PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
 
 // Product names, the same in every language.
 const APP_NAMES = { ncc: 'NCC', limelog: 'LimeLog', studydesk: 'StudyDesk' };
@@ -96,8 +102,11 @@ const css = `
 .sv3-account-text,.sv3-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .sv3-account-name{font-family:var(--font-display);font-size:19px;line-height:1.25;overflow-wrap:anywhere;}
 .sv3-account-mail{font-family:var(--font-mono);font-size:13px;color:var(--muted);overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;text-align:start;}
-.sv3-signin{align-self:flex-start;margin-top:-12px;}
 .sv3-group{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.sv3-section{display:flex;flex-direction:column;gap:8px;}
+.sv3-signin{align-self:flex-start;margin-block:4px 8px;}
+.sv3-group-title{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin:0;padding-inline:4px;}
+.sv3-row-icon{flex:none;color:var(--muted);}
 .sv3-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:10px 16px;border:none;background:var(--surface);color:var(--text);font:inherit;text-align:start;cursor:pointer;}
 .sv3-row-title{font-size:16px;line-height:22px;}
 .sv3-row-value{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.4;color:var(--muted);}
@@ -212,8 +221,10 @@ const css = `
 .sv2-scale-dir{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .sv2-scale .sv2-note{flex:1 1 100%;margin:0;}
 .sv2-action{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;}
+.sv3-delete{display:flex;flex-direction:column;gap:12px;}
+.sv3-delete p{margin:0 0 8px;font-size:15px;line-height:1.55;}
+.sv3-delete-btn{color:var(--danger);border-color:var(--danger);}
 .sv2-danger{margin-top:20px;padding-top:16px;border-top:1px solid var(--danger-border);}
-.sv2-danger-title{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--danger);margin-bottom:6px;}
 .sv2-danger-btn{margin-top:12px;color:var(--danger);border-color:var(--danger-border);}
 .sv2-danger-btn:active{background:var(--danger-bg);}
 .sv2-signout{background:var(--danger);color:var(--danger-on);border:none;padding:10px 18px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:6px;font-weight:500;}
@@ -234,9 +245,6 @@ const css = `
    useful. */
 /* v1.13 Tier 3 — the calendar-feed panel. A disclosure, because the feature
    has to be invisible until asked for. */
-.sv2-disclosure{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:start;}
-.sv2-disclosure-chev{font-size:10px;color:var(--muted2);}
-.sv2-disclosure-body{margin-top:12px;}
 .feed-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
 .feed-row:last-of-type{border-bottom:none;}
 .feed-row-main{flex:1;min-width:0;}
@@ -279,23 +287,10 @@ const css = `
 .sv2-swatch{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);cursor:pointer;padding:0;transition:box-shadow .15s;}
 .sv2-swatch--on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text);}
 
-/* v1.12 Items 6b/6c - supporter badge + Ko-fi alt-email self-link. */
-.sv2-supporter{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--accent,#2e7d52);border-radius:10px;background:color-mix(in srgb,var(--accent,#2e7d52) 7%,transparent);}
-.sv2-supporter-mark{font-size:20px;line-height:1;color:var(--accent,#2e7d52);}
-.sv2-supporter-title{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text);}
-.sv2-supporter-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
-/* A disclosure, not a field in everyone's face: most users are not supporters
-   and should not be nagged, but someone who paid and sees nothing will look. */
+/* A quiet text-button disclosure (used by ChangeEmail). */
 .sv2-linkish{display:inline-block;margin-top:12px;background:none;border:none;padding:0;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .sv2-linkish:hover{color:var(--text);}
 .sv2-kofi-link{margin-top:10px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;}
-/* The Ko-fi email's code field (limecore#55): the sign-in code field's look
-   (mono, spaced digits) at Settings scale, full width like that one. */
-.sv2-code-input{font-size:18px;font-weight:700;letter-spacing:0.3em;text-indent:0.3em;text-align:center;}
-/* Secondary actions under the Ko-fi field sit as a row of the same quiet
-   links as the disclosure itself, so the outlined button stays the one thing
-   to press and the amber button is left meaning "remove". */
-.sv2-kofi-links{display:flex;flex-wrap:wrap;gap:0 18px;}
 .sv2-linkish:disabled{opacity:0.5;cursor:default;text-decoration:none;}
 /* width:auto overrides the width:100% this input now inherits from the
    shared control selector in forms.css. That inheritance is correct for a
@@ -443,7 +438,7 @@ function InfoNote({ children }) {
   );
 }
 
-export default function SettingsView({ state, dispatch, showFlash, session, onGo }) {
+export default function SettingsView({ state, dispatch, showFlash, session, onGo, onPage }) {
   // StudyDesk#330 — "What can StudyDesk do?" and the tour replay.
   const [showHelp, setShowHelp] = useState(false);
   const go = onGo || (() => {});
@@ -465,7 +460,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
     return pushBackLayer(() => setPage(null));
   }, [wide, pageSel]);
   // A new page starts at its top.
-  useEffect(() => { document.querySelector('.sv3-page')?.scrollIntoView?.({ block: 'start' }); }, [pageSel]);
+  // Scroll the whole column: scrolling the page into view hid Back under the top bar.
+  useEffect(() => { document.querySelector('.sv3-page')?.closest('.main')?.scrollTo?.(0, 0); }, [pageSel]);
   // Help's links to a section further down Settings open that section's page.
   const openAnchor = (anchor) => {
     setPage(anchor === 'sv2-feeds' ? 'calendar' : 'about');
@@ -653,8 +649,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
       // clear the outbox + reset reducer state BEFORE the auth round-trip so a
       // queued retry can't replay user A's writes against the next user, and a
       // shared device shows no residue.
-      // v1.12 Items 5 and 9: the entitlement (a paid perk) and the cached
-      // avatar URL go too. v1.18.1: one list for every wipe, calendar feeds
+      // v1.12 Item 9: the cached avatar URL goes too. v1.18.1: one list for every wipe, calendar feeds
       // included (src/lib/accountWipe.js).
       wipeAccountLocalData();
       dispatch({ type: 'RESET_AFTER_SIGNOUT' });
@@ -712,13 +707,16 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
   // server schedules it and emails the address); this device is wiped and
   // signed out at once. Two confirmations for an account. A guest has no
   // account and no window, so one plain confirmation of what goes.
+  // StudyDesk#528: what goes, an export first, then delete: one page of its own.
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const onDeleteAccount = useCallback(async () => {
     // v1.18.1 (StudyDesk#169): never act on another tab's account (see onSignOut).
     if (isPageStale()) return reloadStalePage();
-    if (session) {
-      if (!(await confirm(t('deletion.confirm1')))) return;
-      if (!(await confirm(t('deletion.confirm2')))) return;
-    } else if (!(await confirm(t('deletion.guestConfirm')))) return;
+    // StudyDesk#528: one question. A guest's is about this device only.
+    const ok = await confirm(t(session ? 'deletion.confirmBody' : 'deletion.guestConfirm'), {
+      title: session ? t('deletion.confirmTitle') : t('settings.deleteAccount'), confirmLabel: t('common.delete'), danger: true,
+    });
+    if (!ok) return;
     setDeleting(true);
     try {
       const { deleted, eraseAfter } = await deleteAccount({
@@ -737,6 +735,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
         },
       });
+      setDeleteOpen(false);
       // limecore#102: say what actually happened. A scheduled deletion gets
       // a dialog, not a two-second flash: the date and the way back matter.
       if (deleted === 'scheduled') {
@@ -796,59 +795,78 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
 
   const weekStartName = weekStartPref === null ? autoDayName : dayNames[weekStartPref];
   const scaleNow = scaleFor(mode, state.customScale);
-  const scaleShort = mode === 'us' ? t('sv3.scaleUs') : mode === 'custom'
+  // v2 (StudyDesk#411): a chosen school system names the row; the scale only
+  // does when there is none.
+  const chosenSystem = getSystem(state.schoolSystem?.id);
+  const scaleShort = chosenSystem ? systemName(t, chosenSystem) : mode === 'us' ? t('sv3.scaleUs') : mode === 'custom'
     ? t('sv3.scaleCustom', { min: scaleNow.min, max: scaleNow.max }) : t('sv3.scaleIb');
   const syncDot = outboxStatus.pending === 0 ? 'var(--success)' : outboxStatus.stuck > 0 ? 'var(--danger)' : 'var(--warning)';
   const TITLES = {
     account: t('sv3.account'), notifications: t('sv3.notifications'), appearance: t('sv3.appearance'),
     language: t('settings.language'), study: t('sv3.study'), grades: t('settings.gradesLbl'),
-    calendar: t('sv3.calendar'), sync: t('sv3.sync'), privacy: t('sv3.privacy'), help: t('sv3.help'), about: t('settings.about'),
+    calendar: t('sv3.calendar'), sync: t('sv3.sync'), privacy: t('sv3.privacy'), data: t('settings.yourData'),
+    help: t('sv3.help'), about: t('settings.about'),
   };
   const pageTitle = TITLES[page] || '';
-  // Four groups, values under the titles so long translations wrap rather
-  // than collide with the chevron. Sync is for signed-in users only.
+  // StudyDesk#528: on a phone the top bar names the open page, once.
+  useEffect(() => {
+    onPage?.(wide ? null : pageTitle || null);
+    return () => onPage?.(null);
+  }, [onPage, wide, pageTitle]);
+  // The four groups every Limecore app uses, values under the titles so long
+  // translations wrap rather than collide with the chevron. The account card
+  // heads "You". Sync is for signed-in users only.
   const GROUPS = [
-    [['notifications', state.notifEnabled ? t('sv3.remindersOn') : t('sv3.remindersOff')], ['appearance'], ['language', LANGUAGE_NAMES[currentLang]]],
-    [['study', t('sv3.weekStarts', { day: weekStartName })], ['grades', scaleShort], ['calendar']],
-    [session && ['sync', outboxStatus.pending === 0 ? t('settings.allSynced') : t('settings.pendingCount', { count: outboxStatus.pending }), syncDot], ['privacy', t('sv3.privacyValue')]],
-    [['help', t('sv3.helpValue')], ['about', t('sv3.aboutValue', { v: appVersion })]],
+    ['groupYou', [['appearance', Palette], ['language', Globe, LANGUAGE_NAMES[currentLang]], ['notifications', Bell, state.notifEnabled ? t('sv3.remindersOn') : t('sv3.remindersOff')]]],
+    ['groupStudy', [['study', CalendarClock, t('sv3.weekStarts', { day: weekStartName })], ['grades', Award, scaleShort], ['calendar', Rss]]],
+    ['groupData', [session && ['sync', RefreshCw, outboxStatus.pending === 0 ? t('settings.allSynced') : t('settings.pendingCount', { count: outboxStatus.pending }), syncDot], ['privacy', ShieldCheck, t('sv3.privacyValue')], ['data', Database, t('sv3.dataValue')]]],
+    ['groupMore', [['help', LifeBuoy, t('sv3.helpValue')], ['about', Info, t('sv3.aboutValue', { v: appVersion })]]],
   ];
   const menu = (
     <nav className="sv3-menu" aria-label={t('sv3.title')}>
-      <button type="button" className="sv3-account" aria-current={page === 'account' ? 'page' : undefined} onClick={() => setPage('account')}>
-        <span className="sv2-avatar sv3-avatar" style={session ? account.tintStyle : undefined}>
-          {session ? <AccountAvatar avatar={account} session={session}/> : <GuestAvatar/>}
-        </span>
-        <span className="sv3-account-text">
-          <span className="sv3-account-name">{session ? (account.displayName || userEmail) : t('settings.guest')}</span>
-          {session && account.displayName && <span className="sv3-account-mail">{userEmail}</span>}
-          <span className="sv3-row-value">
-            <span className="sv2-dot" style={{ background: session ? 'var(--success)' : 'var(--muted2)' }} />
-            {session ? t('settings.signedInProvider', { provider }) : t('settings.localOnly')}
-          </span>
-        </span>
-        <Icon name="chevRight" className="kit-flip" />
-      </button>
-      {!session && (
-        <button type="button" className="kit-btn kit-btn--primary sv3-signin" onClick={onSignIn}>{t('sv3.signInCard')}</button>
-      )}
-      {GROUPS.map((g, i) => (
-        <div className="sv3-group" key={i}>
-          {g.filter(Boolean).map(([id, value, dot]) => (
-            <button key={id} type="button" className="sv3-row" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>
-              <span className="sv3-row-text">
-                <span className="sv3-row-title">{TITLES[id]}</span>
-                {value && (
-                  <span className="sv3-row-value">
-                    {dot && <span className="sv2-dot" style={{ background: dot }} />}
-                    {value}
-                  </span>
-                )}
+      {GROUPS.map(([name, rows], i) => (
+        <section className="sv3-section" key={name} aria-labelledby={`sv3-${name}`}>
+          <h2 className="sv3-group-title" id={`sv3-${name}`}>{t(`sv3.${name}`)}</h2>
+          {i === 0 && (<>
+            <button type="button" className="sv3-account" aria-current={page === 'account' ? 'page' : undefined} onClick={() => setPage('account')}>
+              <span className="sv2-avatar sv3-avatar" style={session ? account.tintStyle : undefined}>
+                {session ? <AccountAvatar avatar={account} session={session}/> : <GuestAvatar/>}
+              </span>
+              <span className="sv3-account-text">
+                <span className="sv3-account-name">{session ? (account.displayName || userEmail) : t('settings.guest')}</span>
+                {session && account.displayName && <span className="sv3-account-mail">{userEmail}</span>}
+                <span className="sv3-row-value">
+                  <span className="sv2-dot" style={{ background: session ? 'var(--success)' : 'var(--muted2)' }} />
+                  {session ? t('settings.signedInProvider', { provider }) : t('settings.localOnly')}
+                </span>
               </span>
               <Icon name="chevRight" className="kit-flip" />
             </button>
-          ))}
-        </div>
+            {!session && (
+              <button type="button" className="kit-btn kit-btn--primary sv3-signin" onClick={onSignIn}>{t('sv3.signInCard')}</button>
+            )}
+          </>)}
+          <div className="sv3-group">
+            {rows.filter(Boolean).map((row) => {
+              const [id, Glyph, value, dot] = row;
+              return (
+                <button key={id} type="button" className="sv3-row" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>
+                  <Glyph className="sv3-row-icon" size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span className="sv3-row-text">
+                    <span className="sv3-row-title">{TITLES[id]}</span>
+                    {value && (
+                      <span className="sv3-row-value">
+                        {dot && <span className="sv2-dot" style={{ background: dot }} />}
+                        {value}
+                      </span>
+                    )}
+                  </span>
+                  <Icon name="chevRight" className="kit-flip" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
       ))}
     </nav>
   );
@@ -861,12 +879,11 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {page && (
           <div className="sv2-wrap sv3-page">
             <div className="sv3-page-head">
-              {!wide && (
+              {wide ? <h2 className="sv3-page-title">{pageTitle}</h2> : (
                 <button type="button" className="kit-ic-btn" onClick={() => setPage(null)} aria-label={t('kit.back')} title={t('kit.back')}>
                   <Icon name="back" className="kit-flip" />
                 </button>
               )}
-              <h2 className="sv3-page-title">{pageTitle}</h2>
             </div>
         {/* ── Account hero ── */}
         {show('account') && (<>
@@ -905,7 +922,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         </>)}
         {show('account') && session && (
           <div className="sv2-section sv3-signout">
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={onSignOut} disabled={signingOut}>
+            <button type="button" className="kit-btn" onClick={onSignOut} disabled={signingOut}>
               {signingOut ? t('settings.signingOut') : t('settings.signOut')}
             </button>
           </div>
@@ -913,7 +930,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
 
         {/* ── Appearance (v1.13) ──
             Above Language because it is the setting people come to Settings
-            for, and because the supporter themes need to be seen. ── */}
+            for, and because the themes need to be seen. ── */}
         {show('appearance') && (<>
         <Appearance />
         </>)}
@@ -1222,6 +1239,9 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               <p className="sv2-stopped-body">
                 {t('settings.queueStoppedBody', { count: outboxStatus.stuck })}
               </p>
+              {outboxStatus.courseHeld && (
+                <p className="sv2-stopped-body">{t('settings.courseDeleteHeld')}</p>
+              )}
               {outboxStatus.stuckKinds?.length > 0 && (
                 <div className="sv2-stopped-meta">
                   {t('settings.queueStoppedWhat', {
@@ -1444,6 +1464,18 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('grades') && (<>
         <div className="sv2-section" id="sv-grades">
           <div className="sv2-section-title">{t('settings.gradesLbl')}</div>
+          {/* v2 (StudyDesk#411) — the school system first: it sets the scale
+              below, which stays editable for anything it does not cover. */}
+          <div className="sv2-row-label">{t('sys.settingsLabel')}</div>
+          <SchoolSystemList
+            value={chosenSystem ? chosenSystem.id : null}
+            onChoose={(sys) => dispatch(chooseAction(sys))}
+            onChooseNone={() => dispatch({ type: 'CHOOSE_SCHOOL_SYSTEM', system: null })}
+          />
+          {chosenSystem && !scaleMatchesSystem(chosenSystem, mode, state.customScale) && (
+            <InfoNote>{t('sys.edited')}</InfoNote>
+          )}
+          {grades.length > 0 && <InfoNote>{t('sys.changeWarn')}</InfoNote>}
           <PickerField
             label={t('settings.gradeScale')}
             value={mode}
@@ -1495,22 +1527,22 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               </div>
               <label className="sv2-scale-field">
                 <span>{t('settings.scaleMin')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.min}
+                <NumberInput
+                  step="0.5" value={scaleDraft.min}
                   onChange={(e) => setScale({ min: e.target.value })}
                 />
               </label>
               <label className="sv2-scale-field">
                 <span>{t('settings.scaleMax')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.max}
+                <NumberInput
+                  step="0.5" value={scaleDraft.max}
                   onChange={(e) => setScale({ max: e.target.value })}
                 />
               </label>
               <label className="sv2-scale-field">
                 <span>{t('settings.scalePass')}</span>
-                <input
-                  type="number" step="0.5" value={scaleDraft.passMark}
+                <NumberInput
+                  step="0.5" value={scaleDraft.passMark}
                   onChange={(e) => setScale({ passMark: e.target.value })}
                 />
               </label>
@@ -1595,17 +1627,12 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
              the user has to request is a right most of them never exercise. */}
         {show('privacy') && (<>
         <div className="sv2-section">
-          <div className="sv2-section-title">{t('settings.yourData')}</div>
-          <InfoNote>{t('settings.yourDataNote')}</InfoNote>
           {/* v1.22 (limecore#122): on the user's own Gemini key. */}
           <AiKeySection enabled={state.aiEnabled} dispatch={dispatch} />
           {/* v1.16 (limecore#16) — off by default, accounts only; the note is
               the consent text the privacy policy (NCC#50) relies on. */}
           <ErrorReportsRow />
           <div className="sv2-action">
-            <button className="btn-outline" onClick={onExport}>
-              {t('settings.exportData')}
-            </button>
             <a
               className="btn-outline"
               href="https://limecore.dev/privacy"
@@ -1615,17 +1642,33 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               {t('settings.privacyPolicy')}
             </a>
           </div>
-          <div className="sv2-danger">
-            <div className="sv2-danger-title">{t('settings.dangerZone')}</div>
-            <div className="sv2-note">{session ? t('deletion.note') : t('deletion.guestNote')}</div>
-            <button
-              className="btn-outline sv2-danger-btn"
-              onClick={onDeleteAccount}
-              disabled={deleting}
-            >
-              {deleting ? t('settings.deletingAccount') : t('settings.deleteAccount')}
+        </div>
+        </>)}
+
+        {show('data') && (<>
+        <div className="sv2-section">
+          <InfoNote>{t('settings.yourDataNote')}</InfoNote>
+          <div className="sv2-action">
+            <button className="btn-outline" onClick={onExport}>
+              {t('settings.exportData')}
             </button>
           </div>
+          <div className="sv2-danger">
+            <button type="button" className="btn-outline sv2-danger-btn" onClick={() => setDeleteOpen(true)}>
+              {t('settings.deleteAccount')}
+            </button>
+          </div>
+          {deleteOpen && (
+            <Sheet title={t('settings.deleteAccount')} onClose={() => setDeleteOpen(false)}>
+              <div className="sv3-delete">
+                <p>{session ? t('deletion.note') : t('deletion.guestNote')}</p>
+                <button type="button" className="kit-btn" onClick={onExport}>{t('deletion.exportFirst')}</button>
+                <button type="button" className="kit-btn sv3-delete-btn" onClick={onDeleteAccount} disabled={deleting}>
+                  {deleting ? t('settings.deletingAccount') : t('settings.deleteAccount')}
+                </button>
+              </div>
+            </Sheet>
+          )}
         </div>
         </>)}
 
@@ -1653,13 +1696,8 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         </>)}
 
         {/* ── Support ──
-            Was "a link out, nothing more. No entitlements, no supporter-only
-            features, no webhook." That stopped being true in v1.12: the Ko-fi
-            webhook, the matcher and the entitlement reader all ship, so this
-            section now also shows a supporter their badge (Item 6c) and offers
-            the alt-email self-link (Item 6b).
-            Still true, and worth keeping true: nothing here GATES the app. A
-            user who never clicks any of it loses no functionality. */}
+            A link out, nothing more (v2, StudyDesk#418): no entitlements, no
+            supporter badge, no Ko-fi email linking. Nothing here gates the app. */}
         {show('help') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.support')}</div>
@@ -1674,7 +1712,6 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
               {t('settings.supportDev')}
             </a>
           </div>
-          <SupporterBlock session={session} showFlash={showFlash} />
           {/* Sits with Ko-fi rather than in its own section because the two are
               about to be connected: Ko-fi's Discord bot maps a membership tier
               onto a Discord role. Same shape as the link above — an ordinary

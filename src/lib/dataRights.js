@@ -11,8 +11,6 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { supabase, readStoredSession, clearStoredSession } from './supabase.js';
 import { readOwner } from './deviceOwner.js';
 import { selectAll } from './selectAll.js';
-import { removeForUser } from './userStorage.js';
-import { AVATAR_BUCKET, AVATAR_FILE } from './profile.js';
 
 const EXPORT_SCHEMA_VERSION = 1;
 
@@ -94,6 +92,7 @@ export const SERVER_TABLES = [
   { table: 'watchlist_items' },
   { table: 'recurring_rules' },
   { table: 'goals' },
+  { table: 'roadmaps' }, // v2 (NCC#450), applied 2026-12-19
   { table: 'tasks' },
   { table: 'task_shares', orderBy: ['user_id'] },
   { table: 'habits' },
@@ -221,6 +220,9 @@ async function buildExport(state, session) {
   // v1.24 (StudyDesk#352): the official GPA figures this device holds.
   let gpaOfficial = null;
   try { gpaOfficial = JSON.parse(localStorage.getItem('sd-gpa-official') || 'null')?.entries ?? null; } catch { gpaOfficial = null; }
+  // StudyDesk#443: what was typed into the final-result calculator.
+  let diploma = null;
+  try { diploma = JSON.parse(localStorage.getItem('sd-diploma') || 'null'); } catch { diploma = null; }
   return {
     schemaVersion: EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
@@ -257,11 +259,14 @@ async function buildExport(state, session) {
     commitments: state.commitments || [],
     counters,
     gpaOfficial,
+    diploma,
     ...(server ? { server } : {}),
     ...(files ? { files } : {}),
     settings: {
       gradeMode: state.gradeMode ?? null,
       customScale: state.customScale ?? null,
+      // StudyDesk#443: a guest's has no other place to be read from.
+      schoolSystem: state.schoolSystem ?? null,
       language: (() => {
         try { return localStorage.getItem('limecore_lang'); } catch { return null; }
       })(),
@@ -365,27 +370,9 @@ export async function deleteAccount({ clearLocal }) {
     return { deleted: 'local' };
   }
 
-  // v1.12 Item 9 — remove the avatar object BEFORE the account goes.
-  //
-  // `auth.admin.deleteUser` cascades DATABASE rows; it does not touch Storage.
-  // An avatar left behind would be an orphaned object nobody can ever reach or
-  // delete, since the RLS policy keys on a `auth.uid()` that no longer exists —
-  // exactly the second orphan class the plan says not to create alongside
-  // AUDIT-NCC-V15-1. Done here rather than in the Edge Function because the
-  // user is still authenticated at this moment, so their own delete policy
-  // applies and no deploy is required.
-  //
-  // Deliberately not fatal: erasure of the account must not be blocked by a
-  // storage hiccup. A failure here leaves one 256 KB object, which is a
-  // housekeeping problem; a failure to delete the account is a GDPR one.
-  // v1.18.1 (limecore#61): the Edge Function now also removes the user's
-  // files from every bucket (attachments included) before deleting the
-  // account, on the same terms. This stays for a function not yet redeployed.
-  try {
-    await removeForUser(AVATAR_BUCKET, AVATAR_FILE);
-  } catch (e) {
-    console.warn('[delete-account] avatar removal failed, continuing:', e?.message || e);
-  }
+  // The profile picture and every other file of the user's go when the account
+  // is really erased (supabase/functions/delete-account/userFiles.js), not
+  // here: a deletion can be cancelled for 7 days (limecore#150).
 
   // limecore#136 (v1.23): the server never erases at once. It records the
   // request, emails the account address and answers

@@ -40,7 +40,7 @@
 // The live GPA on the Grades tab is the current (active) courses only and is
 // not touched; Stats → GPA trend stays the calculated history of grades.
 
-import { overallAverage } from './gpa.js';
+import { overallAverage, subjectEffectiveGrade } from './gpa.js';
 
 const NAMESPACE = 'b1d6a2e4-5f3c-4a8e-9d27-6c0e1f4b7a93';
 
@@ -124,9 +124,11 @@ function gpaCredits(credits) {
   return Number.isFinite(n) && n >= 0 ? n : 1;
 }
 
-/** The term's weight: credits of its courses that have grades. */
+/** The term's weight: credits of its courses that have a grade that counts
+ *  (not only weight 0, or a kind weighted 0: those add nothing to the average). */
 export function termWeight(courses, grades) {
-  const graded = (courses || []).filter((c) => (grades || []).some((g) => g.subjectId === c.id && !g.deletedAt));
+  const graded = (courses || []).filter((c) => subjectEffectiveGrade(
+    (grades || []).filter((g) => g.subjectId === c.id && !g.deletedAt), c.kindWeights) != null);
   const w = graded.reduce((s, c) => s + gpaCredits(c.credits), 0);
   return w > 0 ? w : graded.length;
 }

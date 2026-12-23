@@ -28,6 +28,13 @@ const HELP = JSON.parse(readFileSync(join(SRC, 'i18n/helpStrings.json'), 'utf8')
 // StudyDesk#381 — the pf.* bundle carries plurals too (pf.credits).
 const PF = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8'));
 en.help = HELP.en;
+// StudyDesk#411 — and the sys.* strings (i18n/systemsStrings.js).
+en.sys = JSON.parse(readFileSync(join(SRC, 'i18n/systemsStrings.json'), 'utf8')).en;
+// StudyDesk#413 — and the dip.* strings (i18n/diplomaStrings.js).
+en.dip = JSON.parse(readFileSync(join(SRC, 'i18n/diplomaStrings.json'), 'utf8')).en;
+// StudyDesk#414 — and the tti.* strings (i18n/ttImportStrings.js).
+const TTI = JSON.parse(readFileSync(join(SRC, 'i18n/ttImportStrings.json'), 'utf8'));
+en.tti = TTI.en;
 // StudyDesk#332 — and the tickBg.* strings (i18n/tickBgStrings.js).
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
 // v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
@@ -38,6 +45,8 @@ en.an2 = JSON.parse(readFileSync(join(SRC, 'i18n/trendsStrings.json'), 'utf8')).
 en.sv3 = JSON.parse(readFileSync(join(SRC, 'i18n/settingsPageStrings.json'), 'utf8')).en;
 // StudyDesk#381 — the pf.* form strings (i18n/planFormStrings.js).
 en.pf = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8')).en;
+// limecore#147 — and the si.* strings of the sign-in screens (i18n/signinStrings.js).
+en.si = JSON.parse(readFileSync(join(SRC, 'i18n/signinStrings.json'), 'utf8')).en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
@@ -55,6 +64,10 @@ const lookup = (key) =>
 // A plural key is called by its base name and stored as `_one`/`_other`.
 const exists = (key) =>
   lookup(key) !== undefined || lookup(`${key}_one`) !== undefined || lookup(`${key}_other`) !== undefined;
+
+// StudyDesk#528 — and the ask.* strings (i18n/askStrings.js).
+const ASK = JSON.parse(readFileSync(join(SRC, 'i18n/askStrings.json'), 'utf8'));
+en.ask = ASK.en;
 
 describe('i18n keys', () => {
   it('every literal t() key resolves in en.json', () => {
@@ -112,6 +125,8 @@ describe('i18n plurals', () => {
       if (ARCHIVE[lng]) tree.archive = ARCHIVE[lng];
       if (HELP[lng]) tree.help = HELP[lng];
       if (PF[lng]) tree.pf = PF[lng];
+      if (TTI[lng]) tree.tti = TTI[lng]; // StudyDesk#446
+      if (ASK[lng]) tree.ask = ASK[lng]; // StudyDesk#528
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();

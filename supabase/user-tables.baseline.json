@@ -199,6 +199,11 @@
       "table": "kofi_alt_email_sends",
       "owner": "user_id",
       "createdIn": "nexus-command-center:20261127130000_kofi_alt_email_send_caps.sql"
+    },
+    {
+      "table": "roadmaps",
+      "owner": "user_id",
+      "createdIn": "nexus-command-center:20261218_goals_roadmaps_task_links.sql"
     }
   ],
   "excluded": [

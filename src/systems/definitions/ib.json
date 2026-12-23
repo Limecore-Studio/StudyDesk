@@ -1,0 +1,136 @@
+{
+  "id": "ib",
+  "version": 1,
+  "order": 2,
+  "name": "IB Diploma",
+  "regions": [],
+  "checkedOn": "2026-12-19",
+  "scale": {
+    "mode": "ib",
+    "custom": null
+  },
+  "kinds": {
+    "ids": [
+      "exam",
+      "test",
+      "oral",
+      "project",
+      "homework",
+      "other"
+    ],
+    "defaultWeights": null
+  },
+  "diploma": {
+    "engine": "ib45",
+    "params": {
+      "subjects": 6,
+      "totalMax": 45,
+      "coreMatrix": {
+        "A": {
+          "A": 3,
+          "B": 3,
+          "C": 2,
+          "D": 2,
+          "E": null
+        },
+        "B": {
+          "A": 3,
+          "B": 2,
+          "C": 2,
+          "D": 1,
+          "E": null
+        },
+        "C": {
+          "A": 2,
+          "B": 2,
+          "C": 1,
+          "D": 0,
+          "E": null
+        },
+        "D": {
+          "A": 2,
+          "B": 1,
+          "C": 0,
+          "D": 0,
+          "E": null
+        },
+        "E": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null
+        }
+      },
+      "rules": {
+        "minTotal": 24,
+        "maxTwos": 3,
+        "maxThreesOrBelow": 4,
+        "hlMin": 12,
+        "hlCounted": 3,
+        "slMin": 9,
+        "slMin2": 5
+      },
+      "structure": {
+        "note": "Hints for a future subject-group check; the calculator does not enforce them.",
+        "groups": [
+          "languageLiterature",
+          "languageAcquisition",
+          "individualsSocieties",
+          "sciences",
+          "mathematics"
+        ],
+        "atLeastOneOfEach": true,
+        "twoLanguageLiteratureMayReplaceAcquisition": true,
+        "interdisciplinaryCountsForTwoGroups": true
+      },
+      "bilingual": {
+        "note": "Not computed: needs the language of each subject.",
+        "minGrade": 3
+      }
+    }
+  },
+  "verification": {
+    "scale": "official",
+    "structure": "official",
+    "kinds": "convention",
+    "diploma": "official"
+  },
+  "sources": [
+    {
+      "id": "ib-dp-passing",
+      "title": "DP passing criteria",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "text supplied by the owner on 2026-12-19; page not dated",
+      "url": "https://ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/dp-passing-criteria/",
+      "note": "The page answers automated requests with a bot check, so it was read from text the owner copied from it on 2026-12-19. It gives the 1-7 grades, the 45-point maximum, the TOK/EE points matrix, CAS and the passing conditions (see the final-result calculator). Check the address is the page the owner copied.",
+      "covers": [
+        "scale",
+        "diploma",
+        "structure"
+      ],
+      "sections": [
+        "To achieve an IB Diploma, candidates must meet the DP passing criteria"
+      ]
+    },
+    {
+      "id": "ib-dp-general-regulations",
+      "title": "General regulations: Diploma Programme (part B1 of Diploma Programme Assessment procedures 2026)",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Assessment procedures 2026",
+      "url": null,
+      "note": "Read from a copy of the IB's web version saved by the owner on 2026-12-19; no public address was recorded. It confirms the structure of the Diploma (subjects plus the core) and the form of the results. The passing criteria are on the page above.",
+      "covers": [
+        "structure"
+      ],
+      "sections": [
+        "Article 2.3 (the subjects plus the core: EE and TOK assessed, CAS completed)",
+        "Article 8 (six subjects plus the core; HL, the core and one SL taught over two years; anticipated SL subjects)",
+        "Article 11 (form of the results; DP Course Results when the requirements are not met)"
+      ]
+    }
+  ],
+  "conventionNotes": {
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades → the course → Weights by kind."
+  }
+}

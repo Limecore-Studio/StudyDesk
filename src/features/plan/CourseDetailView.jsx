@@ -7,6 +7,7 @@ import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
 import { fmtDuration, fmtHours, fmtMins, fmtNum } from "../../lib/units.js";
+import { subjectEffectiveGrade } from "../../lib/gpa.js";
 import { COURSE_BACK } from "../../lib/backNav.js";
 import { SectionHeader, EmptyState } from "../../lib/kit/Layout.jsx";
 import { Menu } from "../../lib/kit/Menu.jsx";
@@ -52,10 +53,9 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
   // the honest number here — converting would need the GPA machinery and would
   // say something different from what the Grades screen already shows.
   const grades = (state.grades || []).filter(g => !g.deletedAt && g.subjectId === ac);
-  const wSum = grades.reduce((n, g) => n + (Number(g.weight) || 0), 0);
-  const mean = wSum > 0
-    ? grades.reduce((n, g) => n + Number(g.grade) * (Number(g.weight) || 0), 0) / wSum
-    : null;
+  // v2 (StudyDesk#412): with weights by kind of grade the same number the
+  // Grades screen shows; without, the plain weighted mean as before.
+  const mean = subjectEffectiveGrade(grades, state.courses?.[ac]?.kindWeights);
 
   // #381 (C2): no tile that says nothing. Three tiles, and Average as a
   // fourth only once the course has a grade; the grid takes as many columns
@@ -106,13 +106,13 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
 
       <SectionHeader label={t('av.pl.assignments')} addLabel={t('pf.add')} onAdd={onAddAsgn} />
       {open.length === 0 && <EmptyState icon="check" text={t('pf.emptyAsgn')} actionLabel={t('pf.addAssignment')} onAction={onAddAsgn} />}
-      {open.map(a => <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
+      {open.map(a => <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
       {done.length > 0 && (
         <details style={{ marginBottom: 16 }}>
           <summary style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", cursor: "pointer", padding: "8px 0" }}>
             {t('av.pl.completed', { count: done.length })}
           </summary>
-          {done.map(a => <AsgnItem key={a.id} asgn={a} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
+          {done.map(a => <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} />)}
         </details>
       )}
       {/* Assignments, exams and Next Up tasks for this course, by the day they
@@ -125,7 +125,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
       {/* "Exams", as on Plan: this section never held a calendar. */}
       <SectionHeader label={t('cal.statExams')} addLabel={t('pf.add')} onAdd={onAddExam} />
       {openExams.length === 0 && <EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam} />}
-      {openExams.map(e => <ExamCard key={e.id} exam={e} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} />)}
+      {openExams.map(e => <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} />)}
     </div>
   );
 

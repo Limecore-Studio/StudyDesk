@@ -100,7 +100,7 @@
 .lockin-preset{background:transparent;color:rgba(250,248,244,0.5);border:1px solid rgba(250,248,244,0.2);padding:6px 14px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;border-radius:99px;cursor:pointer;transition:all 0.1s;}
 .lockin-preset.active{background:rgba(250,248,244,0.12);color:var(--lockin-ink);border-color:rgba(250,248,244,0.4);}
 .lockin-preset:disabled{opacity:0.3;cursor:not-allowed;}
-/* The custom-minutes field is an <input type=number> wearing the .lockin-preset
+/* The custom-minutes field is an <input> wearing the .lockin-preset
    pill, so it restates the pill's look at the scoped specificity (see #86 above). */
 .lockin-wrap input.lockin-preset-input{background:transparent;border:1px dashed rgba(250,248,244,0.2);border-radius:99px;color:var(--lockin-ink);padding:6px 14px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;width:62px;min-height:0;text-align:center;outline:none;}
 .lockin-wrap input.lockin-preset-input:focus{outline:none;border-style:solid;border-color:rgba(250,248,244,0.6);}

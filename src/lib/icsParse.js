@@ -43,6 +43,39 @@ function unfold(text) {
     .replace(/\n[ \t]/g, '');
 }
 
+/** A fetched or picked file's bytes → text. RFC 5545 folds by OCTETS, so a fold
+ *  can fall inside a multi-byte character ("ö"): the folds are removed before
+ *  decoding, or that character arrives garbled (StudyDesk#438). */
+export function decodeIcs(buffer) {
+  const b = new Uint8Array(buffer);
+  const out = new Uint8Array(b.length);
+  let n = 0;
+  for (let i = 0; i < b.length; i++) {
+    if (b[i] === 13 || b[i] === 10) {
+      const after = i + (b[i] === 13 && b[i + 1] === 10 ? 2 : 1);
+      if (b[after] === 32 || b[after] === 9) { i = after; continue; }
+    }
+    out[n++] = b[i];
+  }
+  return new TextDecoder().decode(out.subarray(0, n));
+}
+
+/** `DTSTART` + `DURATION` → the end, for events that carry no `DTEND`. */
+function endOf(start, duration) {
+  const m = /^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i.exec(duration);
+  if (!m || !start?.time) return null;
+  const [w, d, h, min] = [1, 2, 3, 4].map((i) => Number(m[i] || 0));
+  const minutes = ((w * 7 + d) * 24 + h) * 60 + min;
+  if (!minutes) return null;
+  const [y, mo, day] = start.iso.split('-').map(Number);
+  const [hh, mm] = start.time.split(':').map(Number);
+  const at = new Date(y, mo - 1, day, hh, mm + minutes);
+  const pad = (n) => String(n).padStart(2, '0');
+  const end = { iso: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, allDay: false, time: `${pad(at.getHours())}:${pad(at.getMinutes())}` };
+  if (start.utc !== undefined) end.utc = start.utc + minutes * 60000;
+  return end;
+}
+
 /** RFC 5545 §3.3.11, in reverse. Order matters for the same reason it does in
  *  `esc()`: `\\n` must become a newline before `\\\\` becomes a backslash, or
  *  an escaped backslash followed by an n turns into a line break. */
@@ -130,6 +163,8 @@ export function parseIcsDate(value, params = {}) {
       iso: `${local.getFullYear()}-${pad(local.getMonth() + 1)}-${pad(local.getDate())}`,
       allDay: false,
       time: `${pad(local.getHours())}:${pad(local.getMinutes())}`,
+      // The instant, for a reader of the calendar's own zone (timetableImport.js).
+      utc: at.getTime(),
     };
   }
 
@@ -154,6 +189,7 @@ export function parseIcs(text) {
   const lines = unfold(text).split('\n');
   const events = [];
   let calendarName = null;
+  let timezone = null;
   let errors = 0;
 
   let current = null;
@@ -170,10 +206,12 @@ export function parseIcs(text) {
     if (!parsed) continue;
     const { name, params, value } = parsed;
 
+    // Component names are case-insensitive (StudyDesk#438).
+    const component = name === 'BEGIN' || name === 'END' ? value.trim().toUpperCase() : null;
     if (name === 'BEGIN') {
-      if (value === 'VEVENT' && !current && ignoreDepth === 0) {
+      if (component === 'VEVENT' && !current && ignoreDepth === 0) {
         current = { uid: null, summary: null, description: null, location: null, url: null };
-      } else if (current || value !== 'VCALENDAR') {
+      } else if (current || component !== 'VCALENDAR') {
         ignoreDepth++;
       }
       continue;
@@ -181,7 +219,8 @@ export function parseIcs(text) {
 
     if (name === 'END') {
       if (ignoreDepth > 0) { ignoreDepth--; continue; }
-      if (value === 'VEVENT' && current) {
+      if (component === 'VEVENT' && current) {
+        if (!current.end && current.duration) current.end = endOf(current.start, current.duration) ?? undefined;
         // A UID and a start are the minimum for an event to be usable: the
         // UID is what makes re-fetching idempotent, and without a date there
         // is nothing to put on a calendar.
@@ -199,6 +238,7 @@ export function parseIcs(text) {
       // feed calls itself, and showing it back is how a user confirms they
       // pasted the right URL.
       if (name === 'X-WR-CALNAME') calendarName = unescapeText(value);
+      if (name === 'X-WR-TIMEZONE') timezone = value.trim();
       continue;
     }
 
@@ -210,6 +250,7 @@ export function parseIcs(text) {
       case 'URL': current.url = value.trim(); break;
       case 'DTSTART': current.start = parseIcsDate(value, params); break;
       case 'DTEND': current.end = parseIcsDate(value, params); break;
+      case 'DURATION': current.duration = value.trim(); break;
       // Many LMS feeds publish a deadline as a zero-length VEVENT with only
       // DUE set, or as a VTODO-shaped VEVENT. Reading DUE as a start when
       // there is no DTSTART is what makes those feeds work at all.
@@ -218,12 +259,14 @@ export function parseIcs(text) {
       // Recorded, not expanded. See `toFeedItems` for why the count matters
       // more than the value does right now.
       case 'RRULE': current.rrule = value.trim(); break;
+      // Marks one occurrence of a repeating event that was moved or changed.
+      case 'RECURRENCE-ID': current.recurrenceId = value.trim(); break;
       case 'LAST-MODIFIED': current.lastModified = value.trim(); break;
       default: break;
     }
   }
 
-  return { events, name: calendarName, errors };
+  return { events, name: calendarName, timezone, errors };
 }
 
 /**
@@ -318,6 +361,9 @@ export function mergeFeedItems(existing, incoming) {
     // feature offers.
     next.set(item.uid, { ...before, ...item });
   }
+
+  // StudyDesk#490: a feed that suddenly has no events removes nothing.
+  if (!next.size) return { items: Array.from(prev.values()), added, updated, removed: 0, changes };
 
   let removed = 0;
   for (const uid of prev.keys()) if (!next.has(uid)) removed++;

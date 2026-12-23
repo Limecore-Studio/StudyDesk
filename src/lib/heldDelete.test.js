@@ -113,3 +113,76 @@ describe('RESTORE_DELETED', () => {
     expect(reducer(s, { type: 'RESTORE_DELETED', list: 'courses', row: { id: 'x' } })).toBe(s);
   });
 });
+
+// StudyDesk#528 (SD-9)
+describe('the undo window (SD-9)', () => {
+  it('is 8 seconds, waits while held, and restarts with at least 3 left', () => {
+    expect(UNDO_MS).toBe(8000);
+    hold();
+    vi.advanceTimersByTime(7000);
+    HD.pauseHeldDelete();
+    vi.advanceTimersByTime(60000);
+    expect(H.queued).toEqual([]);
+    HD.resumeHeldDelete();
+    vi.advanceTimersByTime(2999);
+    expect(H.queued).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(H.queued).toHaveLength(1);
+  });
+
+  it('keeps what was left when that is more than 3 seconds', () => {
+    hold();
+    vi.advanceTimersByTime(1000);
+    HD.pauseHeldDelete();
+    HD.pauseHeldDelete();
+    HD.resumeHeldDelete();
+    HD.resumeHeldDelete();
+    vi.advanceTimersByTime(6999);
+    expect(H.queued).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(H.queued).toHaveLength(1);
+  });
+
+  it('leaving the app while the bar is held still queues it', () => {
+    hold();
+    HD.pauseHeldDelete();
+    document.visibilityState = 'hidden';
+    docListeners.visibilitychange();
+    document.visibilityState = 'visible';
+    expect(H.queued).toHaveLength(1);
+  });
+
+  it('Undo runs onUndo, for what is not in the reducer', () => {
+    const onUndo = vi.fn();
+    HD.holdDelete({ title: 'x', ops: [['upsert_break', { id: 'b1' }]], onUndo });
+    expect(HD.undoHeldDelete()).toBeNull();
+    expect(onUndo).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(UNDO_MS);
+    expect(H.queued).toEqual([]);
+  });
+});
+
+describe('Undo puts the row back where it was (SD-9)', () => {
+  const rows = [{ id: 'x' }, { id: 'y', notes: 'n', done: true }, { id: 'z' }];
+  for (const [list, type] of [['actions', 'DELETE_ACTION'], ['plannedSessions', 'DELETE_PLANNED'], ['commitments', 'DELETE_COMMITMENT'], ['assignments', 'DELETE_ASSIGNMENT'], ['exams', 'DELETE_EXAM']]) {
+    it(`${list}: same place, same row`, () => {
+      const restore = HD.putBack(list, rows, rows[1]);
+      const gone = reducer({ ...INITIAL, [list]: rows }, { type, id: 'y' });
+      expect(gone[list].map((r) => r.id)).toEqual(['x', 'z']);
+      expect(reducer(gone, restore)[list]).toEqual(rows);
+    });
+  }
+
+  it('without the list it still comes back', () => {
+    const restore = HD.putBack('assignments', undefined, asg);
+    expect(reducer({ ...INITIAL, assignments: [] }, restore).assignments).toEqual([asg]);
+  });
+
+  it('a pull inside the window does not bring back a planned block or a blocker', () => {
+    HD.holdDelete({ title: 'p', ops: [['delete_planned', { id: 'p1' }]] });
+    const live = { id: 'p1', deleted_at: null };
+    expect(withoutQueuedDeletes({ plannedSessions: [live] }, HD.heldDeleteItems()).plannedSessions).toEqual([]);
+    HD.holdDelete({ title: 'c', ops: [['delete_commitment', { id: 'p1' }]] });
+    expect(withoutQueuedDeletes({ commitments: [live] }, HD.heldDeleteItems()).commitments).toEqual([]);
+  });
+});

@@ -6,6 +6,7 @@
 // These helpers translate one direction (DB → local) and reconcile via LWW
 // using updated_at / updatedAt timestamps.
 
+import { cleanKind, cleanKindWeights } from './courseAverage.js';
 import { normalizeDueTime } from './dueAt.js';
 
 function newer(remoteIso, localIso) {
@@ -52,6 +53,8 @@ function mergeSubject(localCourse, remoteRow) {
     // v1.5 — school_year groups periods for the history view (nullable).
     schoolYear: remoteRow.school_year ?? null,
     color: remoteRow.color || null,
+    // v2 (StudyDesk#412): weights by kind of grade; null = none.
+    kindWeights: cleanKindWeights(remoteRow.kind_weights),
     // v1.2 — Null means active; ISO string means archived at that moment.
     archivedAt: remoteRow.archived_at || null,
     // v1.18.1 (StudyDesk#163) — when it was last archived or restored.
@@ -74,7 +77,15 @@ function mergeSubject(localCourse, remoteRow) {
       notes: localCourse.notes ?? [],
     }
     : localCourse;
-  return withNewerArchive(merged, remote, localCourse);
+  return withNewerArchive(learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote), remote, localCourse);
+}
+
+// A row stored by a build that did not know a column has the field `undefined`
+// with the server's own `updated_at`, so the local copy would win every pull
+// and never learn the value. It takes the server's, whichever side wins. An
+// explicit null is a user's choice and stays.
+function learned(merged, local, field, column, remote) {
+  return local[field] === undefined && column !== undefined ? { ...merged, [field]: remote[field] } : merged;
 }
 
 // v1.18.1 (StudyDesk#163) — the archive is last-writer-wins on its own stamp,
@@ -105,13 +116,15 @@ function mergeGrade(localGrade, remoteRow) {
     subjectId: remoteRow.subject_id,
     grade: Number(remoteRow.grade),
     weight: remoteRow.weight != null ? Number(remoteRow.weight) : 1,
+    // v2 (StudyDesk#412): the kind of grade; null for every older row.
+    kind: cleanKind(remoteRow.kind),
     date: remoteRow.date || null,
     updatedAt: remoteRow.updated_at || null,
     deletedAt: remoteRow.deleted_at || null,
   };
   if (!localGrade) return remote;
   if (remoteWins(remote, localGrade)) return remote;
-  return localGrade;
+  return learned(localGrade, localGrade, 'kind', remoteRow.kind, remote);
 }
 
 function mergeSession(localSession, remoteRow) {
@@ -498,8 +511,11 @@ export function applyRemotePull(state, remote) {
     return Array.from(byId.values());
   };
 
-  const assignments = mergeList(state.assignments, remote.assignments, mergeAssignment);
-  const exams = mergeList(state.exams, remote.exams, mergeExam);
+  // NCC#471: a course deleted elsewhere takes its homework and exams with it
+  // (the push diff and the reconciler queue their tombstones).
+  const kept = (x) => !courses[x.courseId]?.deletedAt;
+  const assignments = mergeList(state.assignments, remote.assignments, mergeAssignment).filter(kept);
+  const exams = mergeList(state.exams, remote.exams, mergeExam).filter(kept);
   // Only manual to-dos live in state.actions; the Actions view derives its
   // suggestions from assignments/exams at render time and never persists them,
   // so there is nothing extra to filter out here.

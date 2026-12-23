@@ -26,6 +26,8 @@ import { useTranslation } from 'react-i18next';
 import CoursePicker from '../../lib/CoursePicker.jsx';
 import { COURSE_COLORS } from '../../lib/courseColors.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
+import NumberInput from '../../lib/NumberInput.jsx';
+import { parseDecimal } from '../../lib/numberText.js';
 
 export default function PastCourseModal({ courses, onCreate, onClose }) {
   const { t } = useTranslation();
@@ -46,7 +48,7 @@ export default function PastCourseModal({ courses, onCreate, onClose }) {
   const submit = () => {
     const trimmed = name.trim();
     if (!trimmed) { setErr(t('gv.pcErrName')); return; }
-    const cr = parseFloat(credits);
+    const cr = parseDecimal(credits);
     // Zero credits is a real answer — a pass/fail seminar that counts for
     // nothing towards the GPA — so only a negative or unparseable value is
     // rejected.
@@ -82,8 +84,8 @@ export default function PastCourseModal({ courses, onCreate, onClose }) {
         <div className="modal-grid">
           <div className="input-group">
             <div className="input-label">{t('gv.pcCredits')}</div>
-            <input
-              type="number" step="0.5" min="0" value={credits}
+            <NumberInput
+              step="0.5" min="0" value={credits}
               onChange={(e) => { setCredits(e.target.value); setErr(''); }}
             />
           </div>

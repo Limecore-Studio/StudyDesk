@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Añadir una tarea</string>
     <string name="shortcut_today_short">Hoy</string>
     <string name="shortcut_today_long">Abrir A continuación</string>
+    <string name="widget_next_up_label">A continuación</string>
+    <string name="widget_upcoming_label">Próximamente</string>
+    <string name="widget_nothing_due">Nada pendiente. Disfrútalo.</string>
+    <string name="widget_next_up_description">Lo siguiente que toca estudiar.</string>
+    <string name="widget_upcoming_description">Tareas y exámenes, en orden.</string>
 </resources>

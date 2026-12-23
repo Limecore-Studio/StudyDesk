@@ -14,8 +14,10 @@
 // and a hint handler would cost the startup bundle what a pull on open does
 // not.
 
+import { quietly } from './staleChunkReload.js';
 import { supabase } from './supabase.js';
 import * as outbox from './outbox.js';
+import { heldDeleteItems } from './heldDelete.js';
 import { isPageStale, localDataEpoch } from './deviceOwner.js';
 import { stampNow } from './serverClock.js';
 import { mergeBreaks, unsyncedBreaks } from './breaks.js';
@@ -98,23 +100,32 @@ export async function saveBreak({ id, name, startDate, endDate, termId }) {
   return entry.id;
 }
 
-/** Delete a break: a tombstone, so the delete reaches every device. */
-export async function deleteBreak(id) {
+/**
+ * Delete a break: a tombstone, so the delete reaches every device. Written here
+ * only: the caller holds `entry` for the undo window (lib/heldDelete.js), and
+ * `undo` puts the break back.
+ */
+export function removeBreak(id) {
   const cur = current().find((b) => b.id === id);
-  if (!cur) return;
+  if (!cur) return null;
   const stamp = stampNow();
-  await write({ ...cur, updatedAt: stamp, deletedAt: stamp });
+  const entry = { ...cur, updatedAt: stamp, deletedAt: stamp };
+  const put = (b) => commit([...current().filter((x) => x.id !== id), b]);
+  put(entry);
+  return { entry, undo: () => put(cur) };
 }
 
 /** Pull the server's breaks, keep the newer of each, push what it lacks. */
 export async function refreshBreaks() {
   if (!(await signedIn())) return;
   const epoch = loadedEpoch;
-  const { pullBreaks } = await import('./breakSync.js');
+  const { pullBreaks } = await quietly(() => import('./breakSync.js'));
   const pulled = await pullBreaks();
   if (pulled == null || localDataEpoch() !== epoch) return;
   const local = current();
   const merged = mergeBreaks(local, pulled);
   if (JSON.stringify(merged) !== JSON.stringify(local)) commit(merged);
-  for (const b of unsyncedBreaks(local, pulled)) outbox.enqueue('upsert_break', b);
+  // A delete still in its undo window is not sent from here.
+  const held = new Set(heldDeleteItems().map((i) => i.payload?.id));
+  for (const b of unsyncedBreaks(local, pulled)) if (!held.has(b.id)) outbox.enqueue('upsert_break', b);
 }

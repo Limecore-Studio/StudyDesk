@@ -1,43 +1,33 @@
 // Appearance — the two axes, in one section, in the order they matter.
 //
 //   LIGHTING (free, v1.13):  Light · Dark · Black
-//   CHARACTER (supporter):   Studio · Stacks · Slate
+//   CHARACTER (free, v2):    Studio · Stacks · Slate
 //
 // Why lighting comes first: it is the choice every user has and the one they
-// came here for. The supporter row sits below it, visible to everyone,
-// because a perk nobody can see is not a perk — but it is not the first thing
-// a free user has to scroll past to turn the lights down.
+// came here for. Since v2 (StudyDesk#418) every theme is free for everyone, so
+// nothing here is locked and nothing reads an entitlement.
+// `appearance.characterNote` says what a character theme does to lighting.
 //
-// ── The one consequence the build plan asked us to handle ────────────────
-// Supporters bought Stacks and Slate partly BECAUSE they offered a dark
-// option, and v1.13 gives that away. `appearance.characterNote` is the line
-// that answers it, and it is placed under the supporter row rather than in a
-// changelog so it is read next to the thing it is about. The claim it makes
-// has to stay true: these themes have to keep earning their price on type,
-// rules and marks rather than on not-being-bright.
-//
-// Selecting a paid theme deliberately does NOT clear the mode preference —
+// Selecting a character theme deliberately does NOT clear the mode preference —
 // see activeMode() in lib/theme.js. Turning the theme back off restores the
 // dark mode the user was in, rather than dropping them onto a cream page.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
-import { Lock } from 'lucide-react';
 import {
   MODES,
   THEMES,
   WIDGET_PALETTES,
   WIDGET_PALETTE_AUTO,
   activeTheme,
-  isPaidTheme,
+  isCharacterTheme,
   preferredMode,
   preferredWidgetPalette,
   setPreferredMode,
   setPreferredTheme,
   setPreferredWidgetPalette,
 } from '../../lib/theme.js';
-import { isEntitled } from '../../lib/entitlement.js';
 import { UI_SCALES, preferredUiScale, setUiScale } from '../../lib/uiPrefs.js';
 
 // v1.20 (StudyDesk#159) — size and font. Same option tiles as the rows above,
@@ -75,27 +65,19 @@ const HAS_WIDGETS = Capacitor.getPlatform() === 'android';
 // v1.15 (Item 14) — swatch and name only. Every option used to carry its own
 // descriptive line as well, up to ten of them stacked on one screen; the
 // swatch already says what "Dark" or "Black" looks like. What still needs
-// words is said once, under its group (the character and locked notes).
-// A locked supporter theme gets a lock mark instead of a "Supporters" line,
-// the way LimeLog's ThemeCard does it.
-function Option({ id, label, active, locked = false, onSelect }) {
-  const { t } = useTranslation();
+// words is said once, under its group (the character note).
+function Option({ id, label, active, onSelect }) {
   return (
     <button
       type="button"
       className={`theme-option${active ? ' active' : ''}`}
-      onClick={locked ? undefined : () => onSelect(id)}
-      disabled={locked}
+      onClick={() => onSelect(id)}
       aria-pressed={active}
-      aria-label={locked ? t('appearance.lockedAria', { name: label }) : undefined}
     >
       <span className={`theme-swatch ${SWATCH[id]}`} aria-hidden="true">
         <span /><span /><span /><span />
       </span>
-      <span className="theme-option-name">
-        {label}
-        {locked && <Lock className="theme-option-lock" size={12} strokeWidth={2} aria-hidden="true" />}
-      </span>
+      <span className="theme-option-name">{label}</span>
     </button>
   );
 }
@@ -103,25 +85,10 @@ function Option({ id, label, active, locked = false, onSelect }) {
 export default function Appearance() {
   const { t } = useTranslation();
 
-  // Two pieces of state for two genuinely different questions:
-  //   `mode`  — what the user PREFERS (survives a paid theme being on)
-  //   `theme` — what is actually RESOLVED (a lapsed supporter shows free)
+  //   `mode`  — what the user PREFERS (survives a character theme being on)
+  //   `theme` — what is actually RESOLVED
   const [mode, setMode] = useState(() => preferredMode());
   const [theme, setTheme] = useState(() => activeTheme());
-  const [entitled, setEntitled] = useState(() => isEntitled());
-
-  // Entitlement can resolve after this mounts — SupporterBlock refreshes it
-  // on the same screen — so re-read on the event rather than only at mount.
-  // Without this the supporter rows stay disabled until a remount, which on
-  // the Settings screen means until the user navigates away and back.
-  useEffect(() => {
-    const reread = () => {
-      setEntitled(isEntitled());
-      setTheme(activeTheme());
-    };
-    window.addEventListener('studydesk-entitlement-change', reread);
-    return () => window.removeEventListener('studydesk-entitlement-change', reread);
-  }, []);
 
   const chooseMode = useCallback((next) => {
     setPreferredMode(next);
@@ -132,7 +99,7 @@ export default function Appearance() {
     setPreferredTheme(next);
     setTheme(activeTheme());
     // The mode preference is untouched by the write above, but the RESOLVED
-    // mode changes when a paid theme goes on or off, so re-read it for the
+    // mode changes when a character theme goes on or off, so re-read it for the
     // active-state highlight in the lighting row.
     setMode(preferredMode());
   }, []);
@@ -144,7 +111,7 @@ export default function Appearance() {
     setWidgetPalette(setPreferredWidgetPalette(next));
   }, []);
 
-  const paidActive = isPaidTheme(theme);
+  const characterActive = isCharacterTheme(theme);
 
   const [uiScale, setUiScaleState] = useState(() => preferredUiScale());
   const chooseScale = useCallback((next) => { setUiScale(next); setUiScaleState(next); }, []);
@@ -171,7 +138,7 @@ export default function Appearance() {
             />
           ))}
         </div>
-        {paidActive && (
+        {characterActive && (
           <div className="theme-locked-note">{t('appearance.lightingInThemeNote')}</div>
         )}
       </div>
@@ -186,18 +153,11 @@ export default function Appearance() {
               id={id}
               label={t(`appearance.theme.${id}`)}
               active={theme === id}
-              // A lapsed or never-supporter can see the themes and cannot
-              // apply them. Locked rather than hidden: the perk has to be
-              // visible to be a reason to support.
-              locked={isPaidTheme(id) && !entitled}
               onSelect={chooseTheme}
             />
           ))}
         </div>
         <div className="theme-character-note">{t('appearance.characterNote')}</div>
-        {!entitled && (
-          <div className="theme-locked-note">{t('appearance.lockedNote')}</div>
-        )}
       </div>
 
       {/* ── Size (v1.20, #159) ── */}

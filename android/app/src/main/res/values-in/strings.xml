@@ -7,4 +7,9 @@
     <string name="shortcut_add_long">Tambahkan tugas</string>
     <string name="shortcut_today_short">Hari ini</string>
     <string name="shortcut_today_long">Buka Berikutnya</string>
+    <string name="widget_next_up_label">Berikutnya</string>
+    <string name="widget_upcoming_label">Mendatang</string>
+    <string name="widget_nothing_due">Tidak ada tenggat. Nikmati saja.</string>
+    <string name="widget_next_up_description">Satu hal untuk dipelajari berikutnya.</string>
+    <string name="widget_upcoming_description">Tugas dan ujian, berurutan.</string>
 </resources>

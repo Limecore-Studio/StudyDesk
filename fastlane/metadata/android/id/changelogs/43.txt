@@ -1,0 +1,3 @@
+Sistem sekolahmu.
+
+Pilih sistem sekolahmu: DIA, IB, A-level, atau AS. Nilai, jenis nilai, dan rata-rata mata pelajaran mengikuti aturannya, dan kalkulator memperkirakan hasil akhirmu. Impor jadwal dari berkas .ics atau tautan. Beri bobot terpisah untuk ujian, tes, dan tugas kelas; bobot 0 tidak pernah dihitung. Semua tema kini gratis. Ikon dan layar masuk baru. Jika kamu juga memakai Nexus Command Center, perbarui keduanya.

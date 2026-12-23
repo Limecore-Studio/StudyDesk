@@ -1,0 +1,99 @@
+{
+  "id": "us",
+  "version": 1,
+  "order": 4,
+  "name": "US high school (GPA)",
+  "regions": [
+    "US"
+  ],
+  "checkedOn": "2026-12-18",
+  "scale": {
+    "mode": "us",
+    "custom": null
+  },
+  "kinds": {
+    "ids": [
+      "exam",
+      "test",
+      "quiz",
+      "homework",
+      "project",
+      "oral",
+      "other"
+    ],
+    "defaultWeights": null
+  },
+  "diploma": {
+    "engine": "gpa",
+    "params": {
+      "scaleMax": 4.0,
+      "ladder": [
+        {
+          "min": 93,
+          "points": 4.0
+        },
+        {
+          "min": 90,
+          "points": 3.7
+        },
+        {
+          "min": 87,
+          "points": 3.3
+        },
+        {
+          "min": 83,
+          "points": 3.0
+        },
+        {
+          "min": 80,
+          "points": 2.7
+        },
+        {
+          "min": 77,
+          "points": 2.3
+        },
+        {
+          "min": 73,
+          "points": 2.0
+        },
+        {
+          "min": 70,
+          "points": 1.7
+        },
+        {
+          "min": 67,
+          "points": 1.3
+        },
+        {
+          "min": 60,
+          "points": 1.0
+        }
+      ],
+      "levels": [
+        {
+          "id": "regular",
+          "bonus": 0
+        },
+        {
+          "id": "honors",
+          "bonus": 0.5
+        },
+        {
+          "id": "ap",
+          "bonus": 1.0
+        }
+      ]
+    }
+  },
+  "verification": {
+    "scale": "convention",
+    "kinds": "convention",
+    "diploma": "convention"
+  },
+  "sources": [],
+  "conventionNotes": {
+    "scale": "The United States has no federal or national grading standard. 0-100 percent grades turned into 4.0 points with the common A+ to F ladder (93 = 4.0 ... 60 = 1.0) is the usual convention and is what StudyDesk's US mode has always used. Schools differ (plus/minus, weighted AP and honors courses), so every figure should be checked against the school's own transcript policy.",
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades \u2192 the course \u2192 Weights by kind. (The common US syllabus split, for example tests 50% / homework 20% / quizzes 20% / participation 10%, is set by each teacher.)",
+    "diploma": "There is no official US standard. The percent-to-points ladder is the common letter-grade one, the same the app already uses for its average and NCC uses too. The honors (+0.5) and AP/IB (+1.0) bonuses are a widespread convention that many schools use but others do not; check your school's own policy."
+  }
+}

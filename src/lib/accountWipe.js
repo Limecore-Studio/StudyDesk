@@ -6,7 +6,6 @@
 // feed's ICS address is a private capability URL whose poll then imported the
 // previous account's deadlines into the next one.
 import * as outbox from './outbox.js';
-import { clearEntitlement } from './entitlement.js';
 import { clearAvatarCache } from './profile.js';
 import { markLocalDataReplaced } from './deviceOwner.js';
 import { clearAiSettings } from './aiKey.js';
@@ -14,11 +13,17 @@ import { clearAiSettings } from './aiKey.js';
 export const ACCOUNT_LOCAL_KEYS = [
   'studydesk-calendar-feeds',
   'studydesk-calendar-feed-items',
+  // StudyDesk#506: the rows removing a feed deleted (lib/feedRevive.js).
+  'studydesk-calendar-removed',
   'sd-timer',
   // v1.20 (StudyDesk#156): progress counters (lib/counterStore.js).
   'sd-counters',
   // v1.24 (StudyDesk#352): official GPA figures (lib/gpaOfficialStore.js).
   'sd-gpa-official',
+  // v2 (StudyDesk#413): the final-result calculator's typed input.
+  'sd-diploma',
+  // v2 (StudyDesk#432): which timetable lessons came from an import.
+  'sd-tt-imported',
   // v1.22 (limecore#113): the once-a-day app_opens guard is this account's;
   // left behind, the next account's first open that day was never recorded.
   'studydesk.lastAppOpen',
@@ -26,11 +31,14 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-error-reports',
   // v1.24 (StudyDesk#365): holidays and breaks (lib/breakStore.js).
   'sd-breaks',
+  // v2 (StudyDesk#418): the supporter perks are gone and nothing writes the
+  // cached entitlement any more, but a device that updates from an older
+  // version still holds one. It is cleared on the next sign-out like the rest.
+  'studydesk.entitlement',
 ];
 
 export function wipeAccountLocalData() {
   outbox.clear();
-  clearEntitlement();
   clearAvatarCache();
   // v1.22 (limecore#122): the AI key is this person's, and so is the consent
   // it carries (RESET_AFTER_SIGNOUT turns the switch off).

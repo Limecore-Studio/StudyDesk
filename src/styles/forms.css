@@ -62,25 +62,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .btn-outline:hover{color:var(--text);border-color:var(--text);}
 .btn-danger-text{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:16px;padding:2px 6px;transition:color 0.1s;}
 .btn-danger-text:hover{color:var(--danger);}
-.btn-red{background:var(--danger);color:var(--danger-on);border:none;padding:8px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:opacity 0.1s;}
-.btn-red:hover{opacity:0.85;}
-
-/* v1.10 — destructive confirmation, used by the course-delete step.
-   Its own block rather than another item in the footer row: the question needs
-   a full line to sit on, and squeezing it in beside Save/Cancel is what made it
-   "not quite fit". Tinted panel so the state is obvious without a modal-on-modal. */
-.confirm-delete{margin-top:12px;padding:14px;border:1px solid var(--confirm-border);background:var(--confirm-bg);border-radius:5px;}
-.confirm-delete-q{font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;line-height:1.5;color:var(--danger);text-transform:uppercase;text-align:center;margin-bottom:12px;}
-.confirm-delete-actions{display:flex;gap:8px;}
-/* Both answers to the same geometry — the size difference was two classes
-   disagreeing, not a decision. Colour carries the weight instead. Wrapping is
-   left on: the longest translation of "Yes, delete" is not English. */
-/* The transparent border is not decoration: .btn-outline carries a 1px border
-   and .btn-red carries none, which left the two 2px apart even under flex:1.
-   Matching the box makes them identical rather than nearly so. */
-.confirm-delete-actions>.btn-red,
-.confirm-delete-actions>.btn-outline{flex:1;padding:9px 12px;font-size:10px;text-align:center;white-space:normal;box-sizing:border-box;}
-.confirm-delete-actions>.btn-red{border:1px solid transparent;}
+/* StudyDesk#528: the × on a Next Up row is its own 44 px target. */
+.action-item .btn-danger-text::after{width:max(100%,44px);}
 .section-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
 /* order:1 puts the hairline BETWEEN the label and the action, so the button
    lands hard against the right edge. It used to render label -> button -> rule,
@@ -88,12 +71,16 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    its section name was - three buttons, three positions, on one screen. */
 .section-label::after{content:'';flex:1;height:1px;background:var(--border);order:1;}
 .section-label .btn,.section-label .btn-outline{order:2;flex:0 0 auto;}
-.asgn-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
+.asgn-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;box-shadow:var(--shadow);}
 .asgn-item.done{opacity:0.45;}
-.asgn-check{width:17px;height:17px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
-.asgn-check:hover{border-color:var(--text);}
-.asgn-check.checked{background:var(--text);border-color:var(--text);}
-.asgn-check.checked::after{content:'';display:block;width:4px;height:7px;border:2px solid var(--bg);border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px);}
+/* StudyDesk#528 (SD-5): lib/Tick.jsx. 22px drawn, 48px target. */
+.tick{position:relative;flex:none;width:22px;height:22px;margin:0;padding:0;appearance:none;background:transparent;border:1.5px solid var(--field-border);border-radius:4px;color:var(--bg);display:grid;place-items:center;cursor:pointer;}
+.tick::before{content:"";position:absolute;inset:-13px;}
+.tick:hover{border-color:var(--text);}
+.tick:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+.tick[aria-checked=true]{background:var(--text);border-color:var(--text);}
+.tick .kit-ic{visibility:hidden;}
+.tick[aria-checked=true] .kit-ic{visibility:visible;}
 .asgn-body{flex:1;min-width:0;}
 .asgn-title{font-size:14px;font-weight:500;margin-bottom:4px;}
 .asgn-title.done{text-decoration:line-through;color:var(--muted);}
@@ -108,13 +95,12 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .plan-row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .asgn-item .asgn-body{cursor:pointer;border-radius:4px;}
 .asgn-item .asgn-body:focus-visible{outline:2px solid var(--focus,var(--text));outline-offset:4px;}
-.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:40px;height:40px;margin-block:-8px;}
+.asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:44px;height:44px;margin-block:-10px;}
 .plan-sec{margin-bottom:8px;}
 .plan-sec .kit-empty{margin-block:4px 16px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
-.tag-exam{background:var(--exam-bg);color:var(--exam);}
-.action-item{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
+.action-item{display:flex;align-items:flex-start;gap:14px;min-height:48px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
 .action-item.done{opacity:0.4;}
 .action-item.suggested{border-style:dashed;background:rgba(26,92,158,0.04);}
 .action-text{flex:1;font-size:13px;line-height:1.5;}
@@ -123,8 +109,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .bucket-header{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
 .bucket-header::after{content:'';flex:1;height:1px;background:var(--border);}
 .bucket-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.32);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeOverlay 200ms var(--ease-paper);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
-.modal{background:rgba(250,248,244,0.82);backdrop-filter:blur(16px) saturate(1.05);-webkit-backdrop-filter:blur(16px) saturate(1.05);border:1px solid var(--border);border-top:1px solid rgba(250,248,244,0.95);border-radius:8px;padding:28px;width:500px;max-width:calc(94vw / var(--ui-zoom, 1));max-height:calc(90vh / var(--ui-zoom, 1));overflow-y:auto;box-shadow:0 12px 36px rgba(26,24,20,0.18),0 1px 0 rgba(255,255,255,0.7) inset;animation:slideModal 280ms var(--ease-settle);}
+.modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.32);z-index:245;display:flex;align-items:center;justify-content:center;animation:fadeOverlay 200ms var(--ease-paper);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px;width:500px;max-width:calc(94vw / var(--ui-zoom, 1));max-height:calc(90vh / var(--ui-zoom, 1));overflow-y:auto;box-shadow:0 12px 36px rgba(26,24,20,0.18),0 1px 0 rgba(255,255,255,0.7) inset;animation:slideModal 280ms var(--ease-settle);}
 @keyframes fadeOverlay{from{opacity:0;}to{opacity:1;}}
 @keyframes slideModal{from{opacity:0;transform:translateY(10px) scale(0.98);}to{opacity:1;transform:translateY(0) scale(1);}}
 @keyframes page-turn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
@@ -143,7 +129,7 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    on top of whatever modal holds the field, so it sits one layer above them.
    Same paper modal, same mono labels; the chosen day takes the ink fill the
    primary button uses, today gets a hairline ring. */
-.dtp-overlay{z-index:200;}
+.dtp-overlay{z-index:250;}
 .modal.dtp{width:340px;padding:20px 18px 18px;}
 .dtp-section{margin-bottom:14px;}
 .dtp-section .input-label{margin:10px 0 6px;}
@@ -181,9 +167,10 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 [dir="rtl"] .rtl-mirror{display:inline-block;transform:scaleX(-1);}
 [dir="rtl"] .course-card-chevron{transform:scaleX(-1);}
 [dir="rtl"] .course-card-chevron.open{transform:scaleX(-1) rotate(-90deg);}
-.flash{position:fixed;bottom:24px;inset-inline-end:24px;background:var(--text);color:var(--bg);padding:10px 18px;font-family:var(--font-mono);font-size:11px;border-radius:4px;animation:fadeup 0.2s ease;z-index:200;}
+.flash{position:fixed;bottom:24px;inset-inline-end:24px;background:var(--text);color:var(--bg);padding:10px 18px;font-family:var(--font-mono);font-size:11px;border-radius:4px;animation:fadeup 0.2s ease;z-index:255;}
 /* v1.18.1 (StudyDesk#161) — the account-switch notice: stays until closed. */
 .flash--notice{display:flex;align-items:flex-start;gap:12px;max-width:min(420px,calc(calc(100vw / var(--ui-zoom, 1)) - 28px));line-height:1.5;}
+.flash__action{background:none;border:1px solid currentColor;border-radius:4px;color:inherit;font:inherit;padding:2px 8px;cursor:pointer;white-space:nowrap;}
 .flash__close{background:none;border:0;color:inherit;font:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 2px;}
 @keyframes fadeup{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 @media(max-width:768px){
@@ -219,20 +206,17 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .done-empty{font-size:13px;color:var(--muted);padding:6px 0 10px;}
 .done-kind{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);flex-shrink:0;align-self:center;}
 .done-list .action-item{align-items:center;}
-button.asgn-check{padding:0;background:transparent;appearance:none;}
-button.asgn-check.checked{background:var(--text);}
 .done-open{display:block;margin:4px 0 18px;background:transparent;border:none;padding:6px 0;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
-.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;font-family:var(--font-mono);font-size:11px;border-radius:4px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:210;}
+/* Above sheets (240-250): a break is deleted inside one, and Undo must be reachable. */
+.undo-bar{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;min-height:52px;max-width:calc(calc(100vw / var(--ui-zoom, 1)) - 32px);background:var(--text);color:var(--bg);padding-block:0;padding-inline:18px 4px;font-family:var(--font-sans);font-size:14px;border-radius:8px;box-shadow:var(--shadow-md);animation:fadeup 0.2s ease;z-index:252;}
 .undo-bar-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.undo-bar button{background:transparent;border:1px solid currentColor;color:inherit;font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:3px;cursor:pointer;flex-shrink:0;}
+/* StudyDesk#528: only the name is cut short, never "deleted". */
+.undo-bar-text--named{display:flex;white-space:pre;}
+.undo-bar-text--named bdi{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.undo-bar-text--named span{flex-shrink:0;}
+.undo-bar button{background:transparent;border:0;color:inherit;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;min-width:64px;min-height:48px;padding:0 14px;border-radius:6px;cursor:pointer;flex-shrink:0;}
 @media (max-width:768px){.undo-bar{bottom:calc(84px + env(safe-area-inset-bottom));}}
 
-/* StudyDesk#269 — Add Assignment at 360 px. Quick dates use the outline
-   button; the footer sticks to the bottom of the scrolling modal so Save is
-   never under the keyboard. Its paper matches the surface it covers. */
-.quick-dates{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;}
-.quick-dates .btn-outline.active{background:var(--text);color:var(--bg);border-color:var(--text);}
-.modal-footer-sticky{display:flex;gap:8px;position:sticky;bottom:-28px;margin:4px -28px -28px;padding:12px 28px 20px;background:var(--surface);border-top:1px solid var(--border);z-index:1;}
 /* StudyDesk#270 — a 48 dp hit area without changing the drawn size, so the
    notebook keeps its small controls: an invisible box centred on each one.
    It grows UPWARD AND DOWNWARD ONLY. These controls sit in rows beside other
@@ -240,7 +224,7 @@ button.asgn-check.checked{background:var(--text);}
    box grown sideways covered its neighbour: the later sibling wins the tap, so
    a tap meant for ✎ deleted the assignment. The avatar stands alone at the end
    of the top bar, 12 px from the pill, so it grows 6 px each way. Rows whose
-   controls stack closer than 48 px give them room (quick dates, below). */
+   controls stack closer than 48 px give them room. */
 .btn-sm,.btn-danger-text,.timer-pill,.topbar-avatar{position:relative;}
 .btn-sm::after,.btn-danger-text::after,.timer-pill::after{
   content:"";position:absolute;inset:50% auto auto 50%;
@@ -251,7 +235,7 @@ button.asgn-check.checked{background:var(--text);}
 
 /* StudyDesk#273 — the next block, offered when a focus block ends: a second
    row on the auto-save bar, and one line in the save sheet. */
-.undo-bar--next{flex-wrap:wrap;row-gap:6px;}
+.undo-bar--next{flex-wrap:wrap;row-gap:6px;padding-bottom:6px;}
 .undo-bar-next{flex-basis:100%;display:flex;align-items:center;gap:14px;min-width:0;opacity:0.9;}
 .undo-bar-next .undo-bar-text{flex:1;}
 .ss-next{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted);border-top:1px dashed var(--border2);padding-top:10px;margin:4px 0 8px;}
@@ -260,13 +244,13 @@ button.asgn-check.checked{background:var(--text);}
    every tier, width min(100% - 40px, 400px), title as a question in the
    display face, the destructive verb on --danger-fill with white text,
    48 px buttons that stack full-width when they don't fit side by side. */
-.cfd-backdrop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.4);}
+.cfd-backdrop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.4);}
 :where([data-mode],[data-theme=slate]) .cfd-backdrop{background:rgba(0,0,0,0.5);}
-.cfd-card{width:min(100%,400px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);box-sizing:border-box;}
+.cfd-card{width:min(100%,400px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,0.22);box-sizing:border-box;max-height:100%;overflow-y:auto;overflow-wrap:anywhere;}
 .cfd-title{font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25;color:var(--text);margin:0 0 8px;}
 .cfd-msg{font-size:15px;line-height:1.5;color:var(--muted);margin:0 0 20px;white-space:pre-line;}
 .cfd-actions{display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;}
-.cfd-btn{flex:1 1 auto;min-height:48px;padding:0 18px;font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--field-border);color:var(--text);}
+.cfd-btn{flex:1 1 0;min-width:max-content;min-height:48px;padding:0 18px;font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--field-border);color:var(--text);}
 .cfd-btn:hover{background:var(--press);}
 .cfd-btn--go{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
 .cfd-btn--go:hover{background:color-mix(in srgb,var(--danger-fill),#000 10%);}
@@ -282,3 +266,6 @@ button.asgn-check.checked{background:var(--text);}
 .asgn-item--detail .asgn-notes { -webkit-line-clamp: unset; display: block; white-space: pre-wrap; margin-top: 10px; }
 .exam-card--detail .exam-card-header { cursor: default; }
 .exam-card--detail .exam-card-title { font-size: 20px; }
+/* lib/NumberInput.jsx (StudyDesk#515): "-5" must not read "5-" in Arabic. */
+input[data-num]{direction:ltr;}
+:where([dir=rtl]) input[data-num]{text-align:right;}

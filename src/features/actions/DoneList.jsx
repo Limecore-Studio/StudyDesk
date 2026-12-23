@@ -4,6 +4,7 @@
 import { useTranslation } from 'react-i18next';
 import { addDays, fmtDateFull, toLocalISO } from '../../lib/dates.js';
 import { doneItems, groupByDay, toggleFor } from '../../lib/doneList.js';
+import { Tick } from '../../lib/Tick.jsx';
 
 export default function DoneList({ state, dispatch, courseId = null, onClose, showFlash }) {
   const { t } = useTranslation();
@@ -29,13 +30,7 @@ export default function DoneList({ state, dispatch, courseId = null, onClose, sh
               const c = it.courseId ? state.courses?.[it.courseId] : null;
               return (
                 <div key={`${it.kind}:${it.id}`} className="action-item done">
-                  <button
-                    type="button"
-                    className="asgn-check checked"
-                    onClick={() => untick(it)}
-                    aria-label={t('done.untick', { title: it.title })}
-                    title={t('done.untick', { title: it.title })}
-                  />
+                  <Tick checked label={it.title} onChange={() => untick(it)} />
                   <div className="action-text done">{it.title}</div>
                   {c && <span className="asgn-course" style={{ background: c.color + '18', color: c.color }}>{c.name}</span>}
                   <span className="done-kind">{t(`done.kind.${it.kind}`)}</span>

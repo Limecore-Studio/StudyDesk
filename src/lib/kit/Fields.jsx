@@ -30,8 +30,9 @@ export function Field({ label, helper, error, children, labelAs, hideLabel }) {
   );
 }
 
-export function TextField({ label, helper, error, value, onChange, onBlur, multiline, ...rest }) {
-  const Tag = multiline ? 'textarea' : 'input';
+/** `as`: a drop-in for `<input>`, such as lib/NumberInput.jsx. */
+export function TextField({ label, helper, error, value, onChange, onBlur, multiline, as, ...rest }) {
+  const Tag = as || (multiline ? 'textarea' : 'input');
   return (
     <Field label={label} helper={helper} error={error}>
       <Tag className="kit-input" type={multiline ? undefined : rest.type || 'text'} value={value ?? ''}
@@ -114,7 +115,9 @@ export function ChipGroup({ label, options, value, onChange, multi, error, helpe
     <Field label={label} helper={helper} error={error} labelAs="span">
       {(a) => (
         <div className={'kit-chips' + (multi ? ' kit-chips--multi' : '')} role={multi ? 'group' : 'radiogroup'}
-          aria-labelledby={a.id + '-l'} aria-describedby={a['aria-describedby']} aria-invalid={a['aria-invalid']}>
+          aria-labelledby={a.id + '-l'} aria-describedby={a['aria-describedby']} aria-invalid={a['aria-invalid']}
+          // So FormSheet can move focus to a group with an error.
+          tabIndex={a['aria-invalid'] ? -1 : undefined}>
           {options.map((o, i) => (
             <button key={o.value} type="button" className="kit-chip" role={multi ? 'checkbox' : 'radio'} aria-checked={on(o.value)}
               tabIndex={multi || on(o.value) || (value == null && i === 0) ? 0 : -1}

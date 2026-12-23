@@ -11,9 +11,10 @@
 //    term… sit in the term header's ⋯, the one archive entry point;
 //  - grade rows open edit on tap, delete by swipe or ⋯, and ask first.
 
+import { keepUnknown } from '../../lib/gradeWeight.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { calculateGPA, overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
+import { overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
 import { scaleFor } from '../../lib/gradeScale.js';
 import { activeReport, reportBasis, reportText, stepLabel, subjectReport } from '../../lib/reportGrade.js';
 import * as outbox from '../../lib/outbox.js';
@@ -25,6 +26,12 @@ import PastCourseModal from './PastCourseModal.jsx';
 import ArchiveTermModal from './ArchiveTermModal.jsx';
 import PeriodHistory from './PeriodHistory.jsx';
 import GradeForm from './GradeForm.jsx';
+import KindWeights from './KindWeights.jsx';
+import DiplomaSheet from '../systems/DiplomaSheet.jsx';
+import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
+import { getSystem } from '../../systems/index.js';
+import { engineFor } from '../../systems/diploma/index.js';
+import { KIND_IDS, effectiveWeights } from '../../lib/courseAverage.js';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
 import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
@@ -83,7 +90,7 @@ function Spark({ points }) {
   );
 }
 
-export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick }) {
+export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const wide = tier !== 'phone';
@@ -103,15 +110,11 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     for (const s of activeSubjects) map[s.id] = s;
     return map;
   }, [activeSubjects]);
-  const subjectAggregates = useMemo(
-    () => subjectsWithEffectiveGrades(activeCoursesMap, state.grades || []),
-    [activeCoursesMap, state.grades],
-  );
   const report = mode === 'custom' ? activeReport(scale) : null;
   const overall = useMemo(
-    () => (report ? overallAverage(activeCoursesMap, state.grades || [], mode, scale) : { value: calculateGPA(subjectAggregates, mode), projection: false }),
+    () => overallAverage(activeCoursesMap, state.grades || [], mode, scale),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeCoursesMap, state.grades, mode, state.customScale, subjectAggregates],
+    [activeCoursesMap, state.grades, mode, state.customScale],
   );
   const gpa = overall.value;
 
@@ -123,7 +126,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   );
   const direction = mode === 'custom' ? (scale.direction || 'up') : 'up';
   const hasGrades = grades.some((g) => activeCoursesMap[g.subjectId]);
-  const delta = hasGrades ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
+  const hasAverage = hasGrades && gpa !== null; // StudyDesk#442
+  const delta = hasAverage ? deltaVsLastTerm(gpa, archivedAvgs, direction) : null;
   const spark = delta ? sparkPoints([...archivedAvgs.map((a) => a.value), gpa], direction) : null;
   const term = currentTerm(state.academicTerms, toLocalISO(new Date()));
 
@@ -134,6 +138,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   const [showPastCourse, setShowPastCourse] = useState(false);
   const [showArchiveTerm, setShowArchiveTerm] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showDiploma, setShowDiploma] = useState(false);
 
   function onAddClick(subjectId) {
     if (allSubjects.length === 0) {
@@ -156,12 +161,16 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   // order to look at it.
   function createPastCourse(data) {
     const id = uid();
-    const stamp = new Date().toISOString();
+    // Server time, like the restore that may follow it (StudyDesk#481).
+    const stamp = stampNow();
     dispatch({ type: 'ADD_COURSE', id, ...data, archivedAt: stamp });
     if (session) {
       outbox.enqueue('upsert_subject', {
         id, name: data.name, color: data.color, credits: data.credits,
         semester: data.semester, schoolYear: data.schoolYear, archivedAt: stamp,
+        // StudyDesk#470: the archive keeps its own time, so a restore made
+        // before this is pushed still counts as the newer change.
+        archivedEditedAt: stamp,
       });
     }
     setShowPastCourse(false);
@@ -185,7 +194,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     showFlash(editing ? t('gv.gradeUpdated') : t('gv.gradeAdded'));
     if (session) {
       outbox.enqueue('upsert_grade', {
-        id, subjectId: payload.subjectId, grade: payload.grade, weight: payload.weight, date: payload.date,
+        id, subjectId: payload.subjectId, grade: payload.grade, weight: payload.weight, kind: payload.kind, date: payload.date,
       });
     }
   }
@@ -296,17 +305,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
     if (ok) archiveSem(sem);
   }
 
-  async function askDelete(g, course) {
-    const ok = await confirm(t('gv2.deleteGradeBody', { course: course?.name || '' }), {
-      title: t('gv2.deleteGradeTitle'), confirmLabel: t('gv2.deleteGrade'),
-    });
-    if (ok) delGrade(g.id);
-  }
-
   function courseFigures(s) {
     const own = grades.filter((g) => g.subjectId === s.id);
-    const eff = subjectEffectiveGrade(own);
-    const rep = report ? subjectReport(own, report) : null;
+    const eff = subjectEffectiveGrade(own, s.kindWeights);
+    const rep = report ? subjectReport(own, report, s.kindWeights) : null;
     const basis = rep ? reportBasis(rep, report) : null;
     return {
       own,
@@ -320,6 +322,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   function gradeRows(s, own) {
     const sorted = [...own].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (!sorted.length) return <div className="gv2-none">{t('gv.noGradesCourse')}</div>;
+    const weighed = effectiveWeights(own, s.kindWeights);
     return (
       <div className="gv2-grows">
         {sorted.map((g) => {
@@ -328,18 +331,40 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           return (
             <ListRow key={g.id} label={t('gv2.gradeLabel', { grade: label ?? g.grade, date })}
               onEdit={() => { setEditing(g); setShowAdd({ subjectId: g.subjectId }); }}
-              onDelete={() => askDelete(g, s)}
+              onDelete={() => delGrade(g.id)}
               editLabel={t('common.edit')} deleteLabel={t('common.delete')}>
               <span className="gv2-g">{label ?? fmtNum(g.grade, 2)}{label && <small>{fmtNum(g.grade, 2)}</small>}</span>
               <span className="gv2-w" title={t('gv.weightTitle', { w: g.weight })}>
-                <WeightBlocks items={own} activeId={g.id} compact />
+                {(weighed.find((w) => w.id === g.id)?.weight ?? 0) > 0
+                  ? <WeightBlocks items={weighed} activeId={g.id} compact />
+                  : ((Number(g.weight) === 0 || s.kindWeights?.[g.kind] === 0) && <span className="gv2-nc">{t('gv2.notCounted')}</span>)}
               </span>
+              <span className="gv2-kind">{g.kind ? t(`sys.kind.${g.kind}`, { defaultValue: g.kind }) : ''}</span>
               <span className="gv2-date">{date}</span>
             </ListRow>
           );
         })}
       </div>
     );
+  }
+
+  // StudyDesk#412 — the kinds on offer: the school system's, else the shared
+  // vocabulary.
+  const chosenSystem = getSystem(state.schoolSystem?.id);
+  const diplomaSystem = engineFor(chosenSystem) ? chosenSystem : null;
+  const kindIds = chosenSystem?.kinds?.ids ?? KIND_IDS;
+  function saveKindWeights(course, chosen) {
+    // Nothing set on a course whose weights have not been pulled yet: saving
+    // that would clear the ones on the server.
+    const weights = keepUnknown(chosen, course.kindWeights);
+    if (weights === undefined) return;
+    dispatch({ type: 'SET_COURSE_KIND_WEIGHTS', id: course.id, weights });
+    if (session) {
+      outbox.enqueue('upsert_subject', {
+        id: course.id, name: course.name, credits: course.credits, color: course.color,
+        semester: course.semester, schoolYear: course.schoolYear, kindWeights: weights,
+      });
+    }
   }
 
   function courseDetail(s) {
@@ -355,9 +380,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </div>
         <div className="gv2-ghead">
           <span className="gv2-ghead-label">{t('gv.grades', { count: f.own.length })}</span>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+          <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
         </div>
         {gradeRows(s, f.own)}
+        <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
       </div>
     );
   }
@@ -383,7 +409,8 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         {!wide && isOpen && (
           <div className="gv2-open">
             {gradeRows(s, f.own)}
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+            <button type="button" className="kit-btn" onClick={() => onAddClick(s.id)}><Icon name="plus" size={16} />{plain(t('gv.addGradeTo', { name: s.name }))}</button>
+            <KindWeights course={s} grades={f.own} kindIds={kindIds} onSave={(w) => saveKindWeights(s, w)} />
           </div>
         )}
       </div>
@@ -400,9 +427,9 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
       <section className="gv2-avg" aria-label={t('gv2.average')}>
         <div className="gv2-avg-label">{t('gv2.average')}</div>
         <div className="gv2-avg-row">
-          <div className={'gv2-avg-val' + (hasGrades ? '' : ' is-empty')} title={overall.projection ? t('gv.reportProjection') : undefined}>
+          <div className={'gv2-avg-val' + (hasAverage ? '' : ' is-empty')} title={overall.projection ? t('gv.reportProjection') : undefined}>
             {/* StudyDesk#276: 0.00 is not an average. */}
-            {hasGrades ? <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</> : '–'}
+            {hasAverage ? <>{overall.projection ? '≈' : ''}{fmtNum(gpa, 2)}</> : '–'}
           </div>
           {delta && (
             <div className="gv2-delta">
@@ -418,6 +445,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
             </div>
           )}
         </div>
+        {hasAverage && <p className="gv2-estimate">{t('dip.estimate')}</p>}
         <div className="gv2-summary-row">
           <button type="button" className="gv2-summary" aria-label={t('gv2.summaryAria', { summary })}
             onClick={() => openSettingsPage(dispatch, 'grades')}>
@@ -436,7 +464,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv2.setupTitle')}</div>
           <div className="gv2-card-body">{t('gv2.setupBody')}</div>
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
+          <button type="button" className="kit-btn" onClick={() => onGo('timetable')}>{t('gv2.setupBtn')}</button>
         </div>
       )}
 
@@ -444,8 +472,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
           <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
+          {/* StudyDesk#465: a phone has no sidebar to add it from. */}
+          <button type="button" className="kit-btn" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
           {/* Someone whose courses are all in the past still has a way forward. */}
-          <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+          <button type="button" className="kit-btn" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
         </div>
       )}
       {subjects.length > 0 && !hasGrades && (
@@ -472,12 +502,13 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </div>
       ))}
 
-      {(archivedSubjects.length > 0) && (
+      {(archivedSubjects.length > 0 || diplomaSystem) && (
         <div className="gv2-foot">
-          <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>
-          <button type="button" className="kit-btn kit-btn--text" aria-expanded={showArchived} onClick={() => setShowArchived((x) => !x)}>
+          {diplomaSystem && <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowDiploma(true)}>{t('dip.title')}</button>}
+          {archivedSubjects.length > 0 && <button type="button" className="kit-btn kit-btn--text" onClick={() => setShowHistory(true)}>{t('archive.gpaHistory')}</button>}
+          {archivedSubjects.length > 0 && <button type="button" className="kit-btn kit-btn--text" aria-expanded={showArchived} onClick={() => setShowArchived((x) => !x)}>
             {showArchived ? t('gv.hideArchived', { count: archivedSubjects.length }) : t('gv.showArchived', { count: archivedSubjects.length })}
-          </button>
+          </button>}
         </div>
       )}
 
@@ -519,6 +550,10 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         </Sheet>
       )}
 
+      {showDiploma && diplomaSystem && (
+        <DiplomaSheet system={diplomaSystem} courses={mode === 'us' ? subjectsWithEffectiveGrades(state.courses, grades) : []} onClose={() => setShowDiploma(false)} />
+      )}
+
       {showPastCourse && (
         <PastCourseModal courses={state.courses} onCreate={createPastCourse} onClose={() => setShowPastCourse(false)} />
       )}
@@ -527,6 +562,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
         <GradeForm
           mode={mode}
           scale={scale}
+          kindIds={kindIds}
           // v1.14 Item 8a — all courses, archived ones marked, so a grade
           // added from an archived course files against that course.
           subjects={activeSubjects}
@@ -534,7 +570,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
           allGrades={grades}
           initial={editing ? {
             id: editing.id,
-            subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, date: editing.date,
+            subjectId: editing.subjectId, grade: editing.grade, weight: editing.weight, kind: editing.kind, date: editing.date,
           } : { subjectId: showAdd.subjectId }}
           isEdit={!!editing}
           onSave={saveGrade}

@@ -1,0 +1,106 @@
+{
+  "id": "alevel",
+  "version": 1,
+  "order": 3,
+  "name": "A-levels",
+  "regions": [
+    "GB"
+  ],
+  "checkedOn": "2026-12-18",
+  "scale": {
+    "mode": "custom",
+    "custom": {
+      "min": 0,
+      "max": 6,
+      "passMark": 1,
+      "direction": "up",
+      "name": "A-levels",
+      "steps": [
+        {
+          "label": "A*",
+          "value": 6
+        },
+        {
+          "label": "A",
+          "value": 5
+        },
+        {
+          "label": "B",
+          "value": 4
+        },
+        {
+          "label": "C",
+          "value": 3
+        },
+        {
+          "label": "D",
+          "value": 2
+        },
+        {
+          "label": "E",
+          "value": 1
+        },
+        {
+          "label": "U",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "ids": [
+      "exam",
+      "test",
+      "oral",
+      "project",
+      "homework",
+      "other"
+    ],
+    "defaultWeights": null
+  },
+  "diploma": {
+    "engine": "tariff",
+    "params": {
+      "maxEntries": 6,
+      "grades": [
+        "A*",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "points": {
+        "A*": 56,
+        "A": 48,
+        "B": 40,
+        "C": 32,
+        "D": 24,
+        "E": 16
+      }
+    }
+  },
+  "verification": {
+    "scale": "secondary",
+    "kinds": "convention",
+    "diploma": "official"
+  },
+  "sources": [
+    {
+      "id": "ucas-tariff-2026",
+      "title": "UCAS Tariff tables 2026",
+      "publisher": "UCAS",
+      "edition": "2026 tables (spreadsheet), sheet TARIFF POINTS",
+      "url": "https://www.ucas.com/ucas-tariff-points",
+      "note": "A level A* 56, A 48, B 40, C 32, D 24, E 16 points. The grades A* to E and U (ungraded) are the A level grades used there; the 0-6 values this scale stores for them are StudyDesk's own, so that grades can be averaged. Only A levels are covered by the calculator; AS levels and other qualifications are not.",
+      "covers": [
+        "scale",
+        "diploma"
+      ],
+      "sections": []
+    }
+  ],
+  "conventionNotes": {
+    "kinds": "Kinds of grades are labels, not rules. No official text sets how a school weights exams against other work (it differs by school and by teacher), so no default weights are shipped: each course sets its own in Grades \u2192 the course \u2192 Weights by kind."
+  }
+}

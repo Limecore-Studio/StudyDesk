@@ -61,9 +61,9 @@ describe('weak_password from the server', () => {
     expect(translateAuthError({ code: 'weak_password', reasons: [], message: '' }, t)).toBe('<auth.pwReasonLength:10> <auth.pwReasonCharacters:10>');
   });
 
-  it('leaves same_password alone', () => {
+  it('does not take same_password for a weak one', () => {
     const e = { code: 'same_password', message: 'New password should be different from the old password.' };
-    expect(translateAuthError(e, t)).toBe(e.message);
+    expect(translateAuthError(e, t)).toBe('<auth.pwSame>');
   });
 });
 
@@ -76,6 +76,19 @@ describe('password strings (loaded on demand)', () => {
       expect([lng, Object.keys(strings).sort()]).toEqual([lng, keys]);
       expect([lng, strings.pwRuleLength]).toEqual([lng, expect.stringContaining('{{n}}')]);
       expect([lng, strings.pwReasonLength]).toEqual([lng, expect.stringContaining('{{n}}')]);
+    }
+  });
+});
+
+describe('sign-in strings (loaded on demand, limecore#147)', () => {
+  const all = JSON.parse(readFileSync(new URL('../i18n/signinStrings.json', import.meta.url), 'utf8'));
+  const holes = (text) => (text.match(/\{\{\w+\}\}/g) ?? []).sort();
+  it('every app language has every key, with the same placeholders', () => {
+    const keys = Object.keys(all.en).sort();
+    expect(Object.keys(all).sort()).toEqual(['ar', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'pt', 'zh']);
+    for (const [lng, strings] of Object.entries(all)) {
+      expect([lng, Object.keys(strings).sort()]).toEqual([lng, keys]);
+      for (const k of keys) expect([lng, k, holes(strings[k])]).toEqual([lng, k, holes(all.en[k])]);
     }
   });
 });

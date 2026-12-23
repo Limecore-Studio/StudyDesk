@@ -34,9 +34,20 @@
 // could block the app on a later launch for a recovery nobody is doing any
 // more. It is also why `SetPasswordScreen` carries a sign-out escape hatch —
 // no flag should be able to trap someone, however short its life.
+//
+// Android is the exception (StudyDesk#524): the system can close the app while
+// the user is in a password manager, and sessionStorage goes with it, so the
+// app reopened signed in with the old password still in place. There the flag
+// is also kept on the device, from the moment there is a recovery session
+// until the password is set or the user signs out. Only the flag: never the
+// password or the code.
+
+import { Capacitor } from '@capacitor/core';
 
 const KEY = 'studydesk-password-recovery';
 const EVENT = 'studydesk:password-recovery-changed';
+// Written when a password has been set, so other tabs leave the screen too.
+const DONE_KEY = 'studydesk-password-recovery-done';
 
 // The URL as it was when this module was first imported.
 //
@@ -77,10 +88,18 @@ let pending = read();
 
 function read() {
   try {
-    return sessionStorage.getItem(KEY) === '1';
+    if (sessionStorage.getItem(KEY) === '1') return true;
+    return Capacitor.isNativePlatform() && localStorage.getItem(KEY) === '1';
   } catch {
     return false;
   }
+}
+
+/** Android: keeps an open recovery across the app being closed. Called only
+ *  with a session in hand, so a code that was never accepted leaves nothing. */
+function keep() {
+  if (!pending || !Capacitor.isNativePlatform()) return;
+  try { localStorage.setItem(KEY, '1'); } catch { /* this run still asks */ }
 }
 
 function write(value) {
@@ -89,6 +108,9 @@ function write(value) {
     else sessionStorage.removeItem(KEY);
   } catch {
     /* in-memory `pending` still carries the flow through this page */
+  }
+  if (!value) {
+    try { localStorage.removeItem(KEY); } catch { /* private mode */ }
   }
 }
 
@@ -119,6 +141,61 @@ export function endRecovery() {
   pending = false;
   write(false);
   announce();
+}
+
+/** The new password is saved: leave, and tell the other tabs (web). */
+export function finishRecovery() {
+  endRecovery();
+  try { localStorage.setItem(DONE_KEY, String(Date.now())); } catch { /* private mode */ }
+}
+
+// The error a failed email link came back with, if the page was opened by one.
+let linkProblem = errorIn(INITIAL_URL);
+
+function errorIn(url) {
+  try {
+    const { search, hash } = new URL(url);
+    const params = new URLSearchParams(search);
+    for (const [k, v] of new URLSearchParams(hash.slice(1))) params.set(k, v);
+    return params.has('error') || params.has('error_code') ? params : null;
+  } catch {
+    return null;
+  }
+}
+
+/** For the sign-in screen: the parameters of a link that failed, or null.
+ *  Read them with `callbackErrorMessage`, which never shows their text. */
+export function linkError() {
+  return linkProblem;
+}
+
+/** Shown once: a reload, or a later sign-out, does not repeat it. */
+export function dismissLinkError() {
+  if (!linkProblem) return;
+  linkProblem = null;
+  try { window.history.replaceState(null, '', window.location.pathname); } catch { /* not a browser */ }
+}
+
+/**
+ * "Sign out instead". Offline, auth-js returns an error and keeps the session:
+ * it is removed here and App told, or the app would open signed in with the
+ * old password still in place.
+ *
+ * @param {import('@supabase/supabase-js').SupabaseClient['auth']} auth
+ * @param {() => Promise<void>} clearSession
+ */
+export async function abandonRecovery(auth, clearSession) {
+  // StudyDesk#246: this device only. A global sign-out here revoked every
+  // session in all three apps on every device, for someone who just chose
+  // not to change their password.
+  const error = await auth.signOut({ scope: 'local' }).then((r) => r?.error, (e) => e);
+  if (error) {
+    await clearSession();
+    // App drops the session; before endRecovery, so it never opens with it.
+    window.dispatchEvent(new CustomEvent('studydesk:signed-out-local'));
+    window.dispatchEvent(new CustomEvent('studydesk:sign-out-settled'));
+  }
+  endRecovery();
 }
 
 /**
@@ -152,11 +229,19 @@ export function watchForRecovery(supabase) {
   // came to change.
   if (looksLikeRecovery(INITIAL_URL)) beginRecovery();
 
-  supabase.auth.onAuthStateChange((event) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') beginRecovery();
     // A sign-out ends any flow: there is no longer a user whose password this
     // screen could be setting, and leaving the flag up would show the
     // set-password screen over the next person's sign-in.
     if (event === 'SIGNED_OUT') endRecovery();
+    else if (session) keep();
   });
+
+  // Another tab saved the new password (web).
+  if (typeof window !== 'undefined') {
+    window.addEventListener?.('storage', (e) => {
+      if (e.key === DONE_KEY && e.newValue) endRecovery();
+    });
+  }
 }

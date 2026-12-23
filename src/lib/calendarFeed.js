@@ -39,7 +39,7 @@
 // decision, and it is the right way round.
 
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import { parseIcs, toFeedItems, mergeFeedItems } from './icsParse.js';
+import { parseIcs, decodeIcs, toFeedItems, mergeFeedItems } from './icsParse.js';
 import { readJson, writeJson } from './localStore.js';
 
 const FEEDS_KEY = 'studydesk-calendar-feeds';
@@ -144,7 +144,7 @@ export function updateFeed(id, patch) {
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-async function fetchText(url) {
+export async function fetchText(url) {
   if (Capacitor.isNativePlatform()) {
     const res = await CapacitorHttp.get({
       url,
@@ -152,7 +152,8 @@ async function fetchText(url) {
       // servers return 406 for a strict Accept on a file they will happily
       // serve.
       headers: { Accept: 'text/calendar, text/plain, */*' },
-      responseType: 'text',
+      // Bytes (base64 over the bridge), so folds are undone before decoding.
+      responseType: 'arraybuffer',
       connectTimeout: 15000,
       readTimeout: 20000,
     });
@@ -162,7 +163,7 @@ async function fetchText(url) {
       err.status = res.status;
       throw err;
     }
-    return String(res.data ?? '');
+    return decodeIcs(Uint8Array.from(atob(String(res.data ?? '')), (c) => c.charCodeAt(0)));
   }
 
   let res;
@@ -182,7 +183,7 @@ async function fetchText(url) {
     err.status = res.status;
     throw err;
   }
-  return res.text();
+  return decodeIcs(await res.arrayBuffer());
 }
 
 /**
@@ -208,6 +209,11 @@ export async function refreshFeed(feed) {
     // most confusing possible answer to "I pasted the wrong link".
     if (!/BEGIN:VCALENDAR/i.test(text)) {
       return { ok: false, code: 'not-a-calendar' };
+    }
+    // StudyDesk#490: a file cut off on the way would read as most events gone.
+    const last = (word) => [...text.matchAll(new RegExp(`^\\uFEFF?${word}:VCALENDAR[ \\t]*\\r?$`, 'gim'))].pop()?.index ?? -1;
+    if (last('END') <= last('BEGIN')) {
+      return { ok: false, code: 'incomplete' };
     }
 
     const { events, name, errors } = parseIcs(text);

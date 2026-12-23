@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { pushBackLayer } from './backNav.js';
 import { formatLocale, toLocalISO } from './dates.js';
 import {
   formatTime, minuteOptions, monthGrid, parseTime, splitLocal, weekStartFor, withinBounds,
@@ -33,10 +34,13 @@ export default function PickerSheet({ type, value, min, max, step, onCancel, onS
   const dateMin = hasDate ? splitLocal(min).date || (type === 'date' ? min : '') : '';
   const dateMax = hasDate ? splitLocal(max).date || (type === 'date' ? max : '') : '';
 
+  // StudyDesk#528: it opens over form sheets, so Escape and Android Back close
+  // this and not the form under it (capture: before React sees the key).
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onCancel(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } };
+    window.addEventListener('keydown', onKey, true);
+    const popLayer = pushBackLayer(onCancel);
+    return () => { window.removeEventListener('keydown', onKey, true); popLayer(); };
   }, [onCancel]);
 
   const weekStart = weekStartFor(locale);

@@ -50,6 +50,7 @@
  * @param {number} [opts.now]
  * @returns {Array<{kind: string, payload: object}>}
  */
+import { assignmentAttachmentOps } from './childDeletes.js';
 import { heldIds } from './autoSaveHold.js';
 
 // StudyDesk#243. `purge_soft_deleted()` hard-deletes the tombstones of
@@ -143,6 +144,9 @@ export function findUnsynced(state, remote, opts = {}) {
         // now, which the next pull's archive merge took over the local archive.
         archivedAt: c.archivedAt ?? null,
         archivedEditedAt: c.archivedEditedAt ?? undefined,
+        // StudyDesk#440: a course repaired this way used to arrive without its
+        // weights by kind. Null here would clear the server's, so only send them.
+        kindWeights: c.kindWeights ?? undefined,
         updatedAt: c.updatedAt,
       },
     });
@@ -154,16 +158,41 @@ export function findUnsynced(state, remote, opts = {}) {
   // clear — the repair must not become a new source of the bug.
   const parentWillExist = (id) => !!id && (remoteSubjects.has(id) || pushedSubjects.has(id));
 
+  // NCC#471 — NCC deletes a course and leaves its assignments and exams to
+  // StudyDesk, their only writer. Tombstone the live ones (and their files),
+  // and push nothing new under such a course. `study_actions` stay, as in
+  // `deleteSubject`.
+  const goneSubjects = new Set((remote?.subjects || []).filter((r) => r.deleted_at).map((r) => r.id));
+  const orphaned = (rows) => (rows || []).filter((r) => !r.deleted_at && goneSubjects.has(r.subject_id) && !queued(r));
+  const orphanAssignments = orphaned(remote?.assignments);
+  // StudyDesk#488: the pull's tables are read one by one, so a row can have been
+  // moved to a live course before `subjects` was read. Each delete carries the
+  // course it was decided on and the push checks it (sync.js).
+  for (const r of orphanAssignments) out.push({ kind: 'delete_assignment', payload: { id: r.id, ifCourseId: r.subject_id } });
+  for (const r of orphaned(remote?.exams)) out.push({ kind: 'delete_exam', payload: { id: r.id, ifCourseId: r.subject_id } });
+  // Their files, and those of assignments already tombstoned under such a
+  // course (#469). Only here, never from a live, partial pull: the server's
+  // own row says which course the assignment is in now (#480). One with a
+  // change still queued on this device waits for the next pull.
+  const files = (remote?.attachments || []).filter((r) => !queued(r))
+    .map((r) => ({ id: r.id, storagePath: r.storage_path, assignmentId: r.assignment_id, deletedAt: r.deleted_at }));
+  const fileOwners = (remote?.assignments || []).filter((r) => goneSubjects.has(r.subject_id) && !queued(r));
+  // A file goes only once the server says its assignment is deleted (#488).
+  const ownerOf = new Map(files.map((f) => [f.id, f.assignmentId]));
+  for (const [kind, payload] of assignmentAttachmentOps(files, fileOwners.map((r) => r.id))) {
+    out.push({ kind, payload: { ...payload, ifAssignmentDeleted: ownerOf.get(payload.id) } });
+  }
+
   for (const e of state?.exams || []) {
     if (!e?.id || e.deletedAt || remoteExams.has(e.id) || queued(e) || maybePurged(e)) continue;
-    if (!parentWillExist(e.courseId)) continue;
+    if (!parentWillExist(e.courseId) || goneSubjects.has(e.courseId)) continue;
     // The exam itself: upsertExam (sync.js) picks the columns it sends (#389).
     out.push({ kind: 'upsert_exam', payload: e });
   }
 
   for (const a of state?.assignments || []) {
     if (!a?.id || a.deletedAt || remoteAssignments.has(a.id) || queued(a) || maybePurged(a)) continue;
-    if (!parentWillExist(a.courseId)) continue;
+    if (!parentWillExist(a.courseId) || goneSubjects.has(a.courseId)) continue;
     out.push({
       kind: 'upsert_assignment',
       payload: {
@@ -190,6 +219,7 @@ export function findUnsynced(state, remote, opts = {}) {
         subjectId: g.subjectId,
         grade: g.grade,
         weight: g.weight,
+        kind: g.kind ?? null,
         date: g.date,
         updatedAt: g.updatedAt,
       },
@@ -478,4 +508,42 @@ export function hasSyncedBefore(userId, outbox) {
 function markFullPull(userId) {
   if (!userId) return;
   try { localStorage.setItem(FULL_PULL_KEY, userId); } catch { /* best effort */ }
+}
+
+/**
+ * StudyDesk#496 — an assignment with no course here whose server row is in a
+ * live course (a feed set to "Not mapped" by an earlier build) gets that course
+ * back, keeping this device's other edits. If the user has deleted the course
+ * since and the delete is not sent yet, the course stays: they could not see
+ * the assignment was in it. Run on a full pull, before its merge.
+ *
+ * @returns {string[]} names of the courses kept from being deleted.
+ */
+export function repairCourseless(state, remote, outbox, dispatch) {
+  const rows = new Map((remote?.assignments || []).map((r) => [r.id, r]));
+  const subjects = new Map((remote?.subjects || []).map((s) => [s.id, s]));
+  if (!remote?.assignments || !remote?.subjects) return [];
+  const unsent = new Set(outbox.queuedItems().filter((i) => i.kind === 'delete_subject').map((i) => i.payload?.id));
+  const kept = new Set();
+  const give = [];
+  const push = [];
+  for (const a of state?.assignments || []) {
+    const r = a.courseId ? null : rows.get(a.id);
+    const subject = r && !r.deleted_at && subjects.get(r.subject_id);
+    if (!subject || subject.deleted_at) continue;
+    if (state.courses?.[r.subject_id]?.deletedAt) {
+      if (!unsent.has(r.subject_id)) continue;
+      kept.add(r.subject_id);
+    }
+    // Newer here: pushed, one tick past its own edit. Older: the merge takes
+    // the server's row.
+    const mine = Date.parse(a.updatedAt) > Date.parse(r.updated_at);
+    const row = { ...a, courseId: r.subject_id, updatedAt: mine ? new Date(Date.parse(a.updatedAt) + 1).toISOString() : a.updatedAt };
+    give.push(row);
+    if (mine) push.push({ kind: 'upsert_assignment', payload: row });
+  }
+  outbox.settleCourseless(kept);
+  if (give.length) dispatch({ type: 'REPAIR_COURSELESS', restore: [...kept], rows: give });
+  if (push.length) outbox.enqueueMany(push);
+  return [...kept].map((id) => subjects.get(id).name);
 }

@@ -41,7 +41,7 @@
 // error (the Settings panel shows the lastError; user can manually retry or
 // the next mutation triggers another drain). We never silently drop.
 
-import * as sync from './sync.js';
+import { quietly } from './staleChunkReload.js';
 import { readConsent } from './consent.js';
 import { writeJson } from './localStore.js';
 import { editStamp } from './editStamp.js';
@@ -255,8 +255,27 @@ function payloadChanged(prev, next) {
   }
 }
 
+// StudyDesk#440 — kinds whose push treats a field that is NOT there as "keep
+// what the server has" (sync.js upsertSubject: kindWeights, archivedAt,
+// archivedEditedAt, schoolYear; upsertGrade: kind; updateStudySession: a
+// patch). Their payloads are partial, so coalescing must keep a queued field
+// the newer payload leaves out, or that edit is lost without any error.
+// `undefined` = keep the queued value; an explicit null still clears. Every
+// other kind carries the whole row and is replaced as before.
+// upsert_timetable only omits `deletedAt` (a revival, #433): an edit queued
+// after it must not drop that.
+const KEEPS_OMITTED = new Set(['upsert_subject', 'upsert_grade', 'update_session', 'upsert_timetable']);
+
+function ontoQueued(kind, prev, next) {
+  if (!KEEPS_OMITTED.has(kind)) return next;
+  const out = { ...prev };
+  for (const [k, v] of Object.entries(next)) if (v !== undefined) out[k] = v;
+  return out;
+}
+
 /** Merge a new payload onto a queued item, deciding its failure budget. */
-function coalesceOnto(item, payload) {
+function coalesceOnto(item, next) {
+  const payload = ontoQueued(item.kind, item.payload, next);
   if (!payloadChanged(item.payload, payload)) {
     // Same work, already failed. Keep the budget and the quarantine.
     return { ...item, payload };
@@ -301,11 +320,40 @@ function dropSupersededMarks(items, clear) {
 }
 
 /** Fold one mutation into `items`, in memory. False for an unknown kind. */
+/** StudyDesk#506 — a row being brought back (`revive`) and the queue around it.
+ *  A delete of it not yet sent is superseded, as for a lesson (#433). Until the
+ *  revival is sent, later edits of the row carry it: sent first without it, they
+ *  would leave the row deleted and newer than the revival. A later delete by the
+ *  user ends it. */
+function settleRevival(items, kind, payload) {
+  const id = payload?.id;
+  const drop = (match) => {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (items[i].id !== inFlightId && items[i].payload?.id === id && match(items[i])) items.splice(i, 1);
+    }
+  };
+  if (kind === 'delete_assignment') {
+    if (!payload?.ifCourseId) drop((i) => i.kind === 'upsert_assignment' && i.payload.revive);
+    // A second delete of the row (the push diff's) keeps the recorded time.
+    const at = payload?.at ?? items.find((i) => i.kind === kind && i.payload?.id === id && i.payload.at)?.payload.at;
+    if (at) return { ...payload, at };
+  } else if (payload?.revive) {
+    drop((i) => i.kind === 'delete_assignment');
+  } else if (items.some((i) => i.kind === 'upsert_assignment' && i.payload?.id === id && i.payload.revive)) {
+    return { ...payload, revive: true };
+  }
+  return payload;
+}
+
 function addItem(items, kind, payload) {
   if (!KIND_DISPATCH[kind]) {
     console.error('[outbox] unknown kind:', kind);
     return false;
   }
+  // StudyDesk#496: the server has no assignment without a course, so none is
+  // ever queued. The row stays on this device.
+  if (isCourseless(kind, payload)) return false;
+  if (kind === 'upsert_assignment' || kind === 'delete_assignment') payload = settleRevival(items, kind, payload);
   // v1.16 (limecore#27, registry P6): stamp the EDIT, here, on every enqueue.
   // The push used to stamp the moment it was SENT, so a snapshot edited
   // offline won every conflict against newer edits made elsewhere. Stamping
@@ -315,6 +363,13 @@ function addItem(items, kind, payload) {
   const stamp = editStamp(kind, payload);
   if (stamp) payload = { ...payload, updatedAt: stamp };
   if (kind === 'delete_attendance') dropSupersededMarks(items, payload);
+  // StudyDesk#433: a lesson brought back supersedes its delete that has not
+  // been sent yet. Sent after it, the delete (stamped at send) would win.
+  if (kind === 'upsert_timetable' && payload?.deletedAt === null) {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (items[i].kind === 'delete_timetable' && items[i].payload?.id === payload.id && items[i].id !== inFlightId) items.splice(i, 1);
+    }
+  }
   const key = identityOf(kind, payload);
   const rowId = payload?.id;
   if (key && typeof rowId === 'string' && rowId) {
@@ -526,6 +581,51 @@ export function reviveFkChildren(items, parentId) {
   return { items: revived ? next : items, revived };
 }
 
+// StudyDesk#489 — kinds that can move a row to another course, and what
+// `deleteSubject` cascades to.
+const MOVES = {
+  upsert_grade: ['grades', 'subjectId', 'delete_grade'],
+  upsert_assignment: ['assignments', 'courseId', 'delete_assignment'],
+  upsert_exam: ['exams', 'courseId', 'delete_exam'],
+};
+
+// StudyDesk#496 — an earlier build could queue this; it can never be sent.
+const isCourseless = (kind, payload) => kind === 'upsert_assignment' && !payload?.courseId;
+
+/** Ids, by table, that queued edits are moving out of this course, quarantined
+ *  ones included. A row the user deleted afterwards no longer counts.
+ *
+ *  StudyDesk#496: also the assignments shown without a course here when it was
+ *  deleted (`keep`, and an unsendable course-less edit), which the server may
+ *  still hold in it. A full pull settles those (`settleCourseless`). */
+function movingOut(courseId, keep = []) {
+  const items = loadItems();
+  const out = { grades: [], assignments: [], exams: [] };
+  items.forEach((it, i) => {
+    const [table, field, gone] = MOVES[it.kind] || [];
+    const to = it.payload?.[field];
+    if (to === courseId || (!to && !isCourseless(it.kind, it.payload))) return;
+    if (items.slice(i + 1).some((o) => o.kind === gone && o.payload?.id === it.payload.id)) return;
+    out[table].push(it.payload.id);
+  });
+  const deleted = new Set(items.filter((i) => i.kind === 'delete_assignment').map((i) => i.payload?.id));
+  out.assignments.push(...keep.filter((id) => !deleted.has(id)));
+  return out;
+}
+
+/**
+ * StudyDesk#496 — after a full pull has given course-less rows their course
+ * back: nothing course-less is left to wait for. Drops the course deletes in
+ * `kept` (their course stays) and the edits that could never be sent.
+ */
+export function settleCourseless(kept) {
+  const items = loadItems();
+  const next = items
+    .filter((i) => !isCourseless(i.kind, i.payload) && !(i.kind === 'delete_subject' && kept.has(i.payload?.id)))
+    .map((i) => (i.payload?.keep ? { ...i, held: false, payload: { id: i.payload.id } } : i));
+  if (next.length !== items.length || next.some((i, n) => i !== items[n])) saveItems(next);
+}
+
 let draining = false;
 // StudyDesk#75 — set when `drain()` is called while a pass is running. The
 // pass's plan is a snapshot, so without this an item enqueued mid-pass (the
@@ -574,6 +674,13 @@ export async function drain(opts = {}) {
   draining = true;
   const pushed = new Set();
   try {
+    // The push code loads on demand (startup budget). Loaded before any item
+    // is attempted: a load that fails (the web, after a deploy) leaves the
+    // queue as it was, with no attempt used up and nothing quarantined.
+    if (!sync && loadItems().length) {
+      try { sync = await quietly(() => import('./sync.js')); }
+      catch (e) { console.warn('[outbox] sync failed to load:', e); return loadItems().length; }
+    }
     if (opts.force) {
       saveItems(loadItems().map((i) => ({ ...i, attempts: 0, quarantined: false })));
     }
@@ -618,6 +725,8 @@ async function drainPass(pushed) {
     // the parent they failed on lands (StudyDesk#75). They are NOT dropped: silent data loss is still worse than a stuck item,
     // and the Settings panel surfaces the count.
     if (item.quarantined) continue;
+    // StudyDesk#496: kept for `movingOut` until a full pull settles it.
+    if (isCourseless(item.kind, item.payload)) continue;
 
     const handler = KIND_DISPATCH[item.kind];
     if (!handler) {
@@ -643,6 +752,14 @@ async function drainPass(pushed) {
       saveItems(rest);
       saveMeta({ ...loadMeta(), lastSuccessAt: new Date().toISOString() });
     } catch (e) {
+      // StudyDesk#482: the push code did not load. Not this item's failure.
+      if (e?.chunkLoad) continue;
+      // StudyDesk#489: waiting for another item, not failing. Marked so that
+      // Settings can say why.
+      if (e?.held) {
+        saveItems(loadItems().map((i) => (i.id === id ? { ...i, held: true } : i)));
+        continue;
+      }
       const errMsg = (e && e.message) || String(e);
       const errCode = (e && typeof e.code === 'string') ? e.code : null;
       const attempts = (item.attempts || 0) + 1;
@@ -652,7 +769,7 @@ async function drainPass(pushed) {
       // kept overwriting `lastError` with whichever child ran last.
       const quarantined = attempts >= MAX_ATTEMPTS;
       const failed = {
-        ...item, attempts, quarantined,
+        ...item, held: false, attempts, quarantined,
         lastAttemptAt: new Date().toISOString(), lastError: errMsg, lastErrorCode: errCode,
       };
 
@@ -743,6 +860,8 @@ export function getStatus() {
     // drains, retried only when the user explicitly asks. Surfaced as a
     // needs-attention count rather than left to rotate invisibly.
     stuck: items.filter((i) => i.quarantined).length,
+    // StudyDesk#489 — a course deletion is waiting for one of them.
+    courseHeld: items.some((i) => i.held),
     // v1.13 Item 1a — the count alone said "something is stuck" and nothing
     // about WHAT, which is not enough to act on and not enough to report.
     // These two answer "what stopped, and since when", so Settings can say it
@@ -796,9 +915,12 @@ export function subscribe(listener) {
 // re-installs that wipe localStorage lose any pending items, which is the
 // only path to true data loss in this design.
 
+// sync.js, once `drain` has loaded it.
+let sync = null;
+
 // A handler whose push code loads on demand: one import call per module
 // instead of one per kind keeps the startup bundle small (check:bundle-size).
-const lazyOp = (load, fn) => (p) => load().then((m) => m[fn](p));
+const lazyOp = (load, fn) => (p) => quietly(load).then((m) => m[fn](p));
 const counterSync = () => import('./counterSync.js');
 
 const KIND_DISPATCH = {
@@ -806,7 +928,7 @@ const KIND_DISPATCH = {
   // sync.submitFeedback for why it is an INSERT rather than an UPSERT.
   submit_feedback: (p) => sync.submitFeedback(p),
   upsert_subject: (p) => sync.upsertSubject(p),
-  delete_subject: (p) => sync.deleteSubject(p.id),
+  delete_subject: (p) => sync.deleteSubject(p.id, movingOut(p.id, p.keep)),
   upsert_grade: (p) => sync.upsertGrade(p),
   delete_grade: (p) => sync.deleteGrade(p.id),
   log_session: (p) => sync.logStudySession(p),
@@ -817,9 +939,9 @@ const KIND_DISPATCH = {
   // still converges: the queued payload is a snapshot, and the newest write
   // wins on updated_at like everything else here.
   upsert_assignment: (p) => sync.upsertAssignment(p),
-  delete_assignment: (p) => sync.deleteAssignment(p.id),
+  delete_assignment: (p) => sync.deleteAssignment(p.id, p.ifCourseId, p.at),
   upsert_exam: (p) => sync.upsertExam(p),
-  delete_exam: (p) => sync.deleteExam(p.id),
+  delete_exam: (p) => sync.deleteExam(p.id, p.ifCourseId),
   upsert_action: (p) => sync.upsertAction(p),
   delete_action: (p) => sync.deleteAction(p.id),
   // Semester archive/restore: stored as a single batch op so a retry doesn't

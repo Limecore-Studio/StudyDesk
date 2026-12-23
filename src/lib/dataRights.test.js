@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   // StudyDesk#319: pick the file (name only), then write the data to it.
   pick: vi.fn(async () => ({ uri: 'content://picked/1' })),
   write: vi.fn(async () => ({ saved: true })),
+  removeForUser: vi.fn(async () => {}),
 }));
 
 vi.mock('@capacitor/core', () => ({
@@ -30,7 +31,7 @@ vi.mock('./supabase.js', () => ({
   clearStoredSession: h.cleared,
 }));
 vi.mock('./deviceOwner.js', () => ({ readOwner: () => h.owner }));
-vi.mock('./userStorage.js', () => ({ removeForUser: async () => {} }));
+vi.mock('./userStorage.js', () => ({ removeForUser: h.removeForUser }));
 vi.mock('./selectAll.js', () => ({ selectAll: async () => ({ data: [], error: null }) }));
 vi.mock('./profile.js', () => ({ AVATAR_BUCKET: 'avatars', AVATAR_FILE: 'avatar.webp' }));
 
@@ -105,6 +106,14 @@ describe('deleteAccount (limecore#102)', () => {
     expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(h.cleared).toHaveBeenCalledTimes(1);
     expect(clearLocal).toHaveBeenCalledTimes(1);
+  });
+
+  // limecore#150: a cancelled deletion used to have lost the picture already.
+  it('removes no file itself: the server does, when the account is erased', async () => {
+    h.getSession.mockResolvedValue({ data: { session: SESSION }, error: null });
+    h.invoke.mockResolvedValueOnce({ data: { scheduled: true, erase_after: '2026-12-29T10:00:00+00:00' }, error: null });
+    await deleteAccount({ clearLocal: vi.fn() });
+    expect(h.removeForUser).not.toHaveBeenCalled();
   });
 
   it('a failed delete throws and wipes nothing', async () => {
@@ -232,5 +241,18 @@ describe('deleteAccount is bounded (limecore#124)', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('export includes what only this device has (StudyDesk#443)', () => {
+  it('has the final-result calculator input and the school system', async () => {
+    const typed = { de: { halves: [12, 13] } };
+    vi.stubGlobal('localStorage', { getItem: (k) => (k === 'sd-diploma' ? JSON.stringify(typed) : null), setItem: () => {}, removeItem: () => {} });
+    h.write.mockClear();
+    await downloadExport({ courses: {}, schoolSystem: { id: 'ib' } }, null);
+    const out = JSON.parse(h.write.mock.calls[0][0].data);
+    expect(out.diploma).toEqual(typed);
+    expect(out.settings.schoolSystem).toEqual({ id: 'ib' });
+    vi.unstubAllGlobals();
   });
 });

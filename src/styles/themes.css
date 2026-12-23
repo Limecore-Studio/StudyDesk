@@ -1,5 +1,5 @@
-/* ── Paid alternate themes (v1.11) ─────────────────────────────────────────
-   Two supporter themes, implemented as additive token scopes over the same
+/* ── Character themes (v1.11; free for everyone since v2) ─────────────────────────────────────────
+   Two character themes, implemented as additive token scopes over the same
    custom-property names the free cream theme defines on bare `:root` in
    base.css. Component stylesheets are not edited to add a theme selector
    unless they carry a signature element that no token can express — those
@@ -57,8 +57,6 @@
   --ink: #2a4034;               /* buckram — headings, tabs, rules, primaries */
   --row-surface: #fbf8ee;
   --row-surface-done: #efeadb;
-  --rule-inner: #e2d8be;
-  --row-today: #f5eddc;
   --placeholder: #a39a85;
   --spine-w: 34px;
 
@@ -83,7 +81,6 @@
   --info: #17538d;
   --exam: #5a3c86;
   --exam-bg: #ece6f2;
-  --exam-bg-strong: #e3daee;
   --phase-short: #1f5c3b;
   --phase-long: #17538d;
 
@@ -119,7 +116,7 @@
   --nb-src:#6E6656;
   /* Radius 0, one value, no exceptions - expressed as a re-point of
      the free tier's scale rather than a sweep. */
-  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-pill: 0;
+  --r-pill: 0;
 }
 
 /* Card stock is coarser than writing paper: same grain hook, denser tile. */
@@ -190,7 +187,6 @@
   --frame: #5c4a33;             /* oak — the room around the board */
   --mark-dim: #c9d2cb;
   --dust-far: #5e6c64;
-  --dust-farther: #3e4c45;
   --glow: inset 0 0 60px rgba(255, 255, 255, 0.045);
 
   /* v1.13 — same pass as Stacks above, and this one contained a live bug.
@@ -220,10 +216,6 @@
   --exam: #c3a9d6;
 
   --exam-bg: #2b2434;
-  --exam-bg-strong: #332b3e;
-  --info-bg: #1c2833;
-  --info-soft: #19222a;
-  --info-soft-border: #33475a;
   --success-soft: #1b271f;
   --success-border: #3a5c46;
   --success-border-weak: #2c4535;
@@ -239,7 +231,6 @@
   --rule2: #2a352f;
   --chip-edge: rgba(239, 235, 223, 0.14);
   --on-solid: #1d2622;
-  --focus-ring: #6e7c74;
   --focus: #efebdf; --danger-fill: #a64646; --sel-bg: #2a3832; --press: rgba(239,235,223,0.08); --field-border: #6d716a;
   --selection: #3c4f45;
 
@@ -300,7 +291,7 @@
   /* One radius value. Nothing in this theme has a corner except the
      hand-drawn checkbox and the chalk rule caps, so 2px everywhere
      is indistinguishable from 2px in those two places alone. */
-  --r-sm: 2px; --r-md: 2px; --r-lg: 2px; --r-pill: 2px;
+  --r-pill: 2px;
 }
 
 /* Chalk dust rather than paper fibre: larger tile, lighter blend. */
@@ -432,9 +423,8 @@ html[data-theme="slate"] :where(.course-card, .exam-card) {
   text-transform: uppercase;
   color: var(--muted2);
 }
-/* The character/darkness line. Sits under the PAID group specifically — the
-   whole point is that a supporter reads it next to the thing they bought, not
-   buried in a changelog. */
+/* The character/darkness line. Sits under the character group so it is read
+   next to the thing it is about, not buried in a changelog. */
 .theme-character-note {
   margin-top: 10px;
   font-size: 12px;
@@ -452,7 +442,6 @@ html[data-theme="slate"] :where(.course-card, .exam-card) {
   font-weight: 600;
   line-height: 1.2;
 }
-.theme-option-lock { flex-shrink: 0; color: var(--muted2); }
 .theme-locked-note {
   margin-top: 10px;
   font-size: 12px;
@@ -512,7 +501,7 @@ html[data-theme="stacks"] .section-label::after {
    like a 2px rule that means nothing. */
 html[data-theme="stacks"] .asgn-item {
   align-items: stretch;
-  gap: 10px;
+  gap: 14px;
   padding: 9px 10px;
   margin-bottom: 0;
   background: var(--row-surface);
@@ -578,9 +567,11 @@ html[data-theme="stacks"] .asgn-item[data-stamp-kind="filed"]::after {
   font-size: 9px;
 }
 
-html[data-theme="stacks"] .asgn-check { order: 0; align-self: center; margin-top: 0; }
+html[data-theme="stacks"] .asgn-item > .tick { order: 0; align-self: center; }
 html[data-theme="stacks"] .asgn-body { order: 1; }
 html[data-theme="stacks"] .asgn-clip { order: 3; }
+/* Or the open files sit between the tick and the title. */
+html[data-theme="stacks"] .asgn-item > .at-panel { order: 5; }
 /* The row's ⋯ carries no `order`, so it defaults to 0 and would sit between
    the checkbox and the title once the other children are ordered. Pushed
    past the stamp so the row reads spine -> title -> stamp -> controls, which
@@ -590,10 +581,10 @@ html[data-theme="slate"] .asgn-item > .kit-row-more { align-self: center; }
 /* #381: the course's colour dot, suppressed like the swatch it replaced. */
 html[data-theme="stacks"] .plan-row-dot { display: none; }
 
-/* The stamp carries the date, so the free theme's due text would say it
-   twice. Course colour is suppressed for the same reason the spine exists:
+/* A row with a stamp carries the date, so the free theme's due text would say
+   it twice. Without one (StudyDesk#101) the due text stays. Course colour is suppressed for the same reason the spine exists:
    under Stacks a course is identified by its code, not by a swatch. */
-html[data-theme="stacks"] .asgn-due { display: none; }
+html[data-theme="stacks"] .asgn-item[data-stamp] .asgn-due { display: none; }
 html[data-theme="stacks"] .asgn-course {
   background: transparent !important;
   color: var(--muted) !important;
@@ -633,7 +624,7 @@ html[data-theme="slate"] :where(.asgn-item, .action-item) {
   box-shadow: none;
   padding: 6px 2px;
   margin-bottom: 11px;
-  gap: 11px;
+  gap: 14px;
 }
 
 /* 16px is a hard floor for Kalam: a chalk hand below that stops being
@@ -659,18 +650,18 @@ html[data-theme="slate"] .section-label::after {
 }
 
 /* The hand-drawn checkbox — one of only two places a corner is allowed. */
-html[data-theme="slate"] .asgn-check {
+html[data-theme="slate"] .tick {
   border: 2px solid var(--mark-dim);
   border-radius: 2px;
   transform: rotate(-1.5deg);
-  margin-top: 2px;
 }
-html[data-theme="slate"] .asgn-check.checked {
+html[data-theme="slate"] .asgn-item > .tick { margin-top: 2px; }
+html[data-theme="slate"] .tick[aria-checked=true] {
   background: transparent;
   border-color: var(--mark-dim);
+  color: var(--mark-dim);
   opacity: 0.4;
 }
-html[data-theme="slate"] .asgn-check.checked::after { border-color: var(--mark-dim); }
 
 /* THE SIGNATURE — the ghost. Nothing you finish leaves the board: completing
    an item wipes it in place to a faint, still-readable smear. The free theme
@@ -714,20 +705,6 @@ html[data-theme="slate"] .asgn-due { font-family: var(--font-mono); font-size: 1
    Slate answers it with rose for pressure and dust for everything else — a
    board has two chalks for this, not four.
    ══════════════════════════════════════════════════════════════════════════ */
-
-[data-theme="stacks"] {
-  --urgency-none: #8b8371;
-  --urgency-over: #8e3b2e;
-  --urgency-soon: #5a3c86;
-  --urgency-ok: #6e6656;
-}
-
-[data-theme="slate"] {
-  --urgency-none: #5e6c64;
-  --urgency-over: #d98e8e;
-  --urgency-soon: #d98e8e;
-  --urgency-ok: #7c8a82;
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
    Surfaces the token sweep alone does not reach
@@ -880,7 +857,7 @@ html[data-theme="stacks"] .btn-outline {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Notebook geometry, desktop tier — the two paid themes
+   Notebook geometry, desktop tier — the two character themes
    Here rather than in notebook.css because these are theme facts, and
    notebook.css carries no theme selector by design (§8, §10). A single
    `:root` override at this breakpoint would flatten both of the departures

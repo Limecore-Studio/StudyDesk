@@ -12,6 +12,7 @@
 // queue, retries, edit stamps). They are queued only while signed in; a
 // guest's counters stay on the device.
 
+import { quietly } from './staleChunkReload.js';
 import { supabase } from './supabase.js';
 import * as outbox from './outbox.js';
 import { isPageStale, localDataEpoch } from './deviceOwner.js';
@@ -145,10 +146,10 @@ export function refreshCounters() {
       // limecore#89: whether this account synced here BEFORE this pull. Read
       // now: the main pull's reconcile marks a full pull as it finishes, and
       // a guest's first sign-in must still rescue everything.
-      const { hasSyncedBefore, mayBePurged } = await import('./reconcile.js');
+      const { hasSyncedBefore, mayBePurged } = await quietly(() => import('./reconcile.js'));
       const { data } = await supabase.auth.getSession();
       const syncedBefore = hasSyncedBefore(data?.session?.user?.id, outbox);
-      const { pullCounters } = await import('./counterSync.js');
+      const { pullCounters } = await quietly(() => import('./counterSync.js'));
       const pulled = await pullCounters();
       // limecore#104: a pull that started for the previous account is
       // dropped, not merged into the next one's (empty) counters.

@@ -101,9 +101,11 @@ create extension if not exists pg_cron;
 -- pg_net is asynchronous: the result is in net._http_response (kept ~6 h),
 -- and the function's own logs say what was erased.
 -- StudyDesk#338: pg_net keeps each queued request, x-erasure-secret header
--- included, in its request queue until it is sent (seconds). Only privileged
--- database roles can read net.*; never grant anything on the net schema to
--- anon or authenticated, or that header becomes readable.
+-- included, in its request queue until it is sent (seconds). Supabase lets
+-- anon and authenticated read net.* inside the database, so what protects it
+-- is that the REST API does not expose the net schema (checked 2026-12-23,
+-- limecore#150). Never expose it, and never add a caller-rights function in
+-- public that reads or uses net.*.
 -- Unschedule first, so re-running this file does not add a second job.
 do $$
 begin

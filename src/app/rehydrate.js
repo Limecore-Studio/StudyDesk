@@ -1,6 +1,6 @@
 // Rebuilds the app's state from localStorage on launch: useReducer's lazy initializer.
 // Moved out of App.jsx unchanged and called from the same place (limecore#12).
-import { isGradeMode, normalizeScale, DEFAULT_CUSTOM_SCALE } from "../lib/gradeScale.js";
+import { isGradeMode, normalizeScale, cleanSystemRef, DEFAULT_CUSTOM_SCALE } from "../lib/gradeScale.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,6 +39,11 @@ export function rehydrateState(init) {
         const raw = localStorage.getItem("studydesk-grade-scale");
         return raw ? normalizeScale(JSON.parse(raw)) : DEFAULT_CUSTOM_SCALE;
       } catch { return DEFAULT_CUSTOM_SCALE; }
+    })();
+    // v2 (StudyDesk#411): the chosen school system; absent for everyone who
+    // has not picked one, which is the app as it was.
+    const schoolSystem = (() => {
+      try { return cleanSystemRef(JSON.parse(localStorage.getItem("studydesk-school-system") || "null")); } catch { return null; }
     })();
     // Absent key reads as false, so every existing install starts opted out
     // rather than inheriting an "on" it was never asked about.
@@ -231,6 +236,7 @@ export function rehydrateState(init) {
       activeCourse: migratedActiveCourse,
       gradeMode,
       customScale,
+      schoolSystem,
       aiEnabled,
       notifEnabled,
       focusChip,

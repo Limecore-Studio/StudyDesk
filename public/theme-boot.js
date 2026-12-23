@@ -16,12 +16,8 @@
    src/lib/theme.js — change them in both places. theme.js owns every
    change after this point and is otherwise the only writer.
 
-   The entitlement check is a CACHE READ ONLY (see readCachedEntitlement
-   in src/lib/entitlement.js). It cannot hit the network here, so a
-   supporter whose cache has expired gets cream for one paint and their
-   theme back a moment later when syncTheme() runs. That is the correct
-   trade: a paid theme is cosmetic, and blocking first paint on a
-   network round trip to check a cosmetic perk is not.
+   Every theme is free (StudyDesk#418), so there is no entitlement check:
+   the stored choice is applied as is.
 
    Wrapped in try/catch in full: a private-mode browser that throws on
    localStorage access must still render the app, in cream, rather than
@@ -35,26 +31,9 @@
     var theme = localStorage.getItem('studydesk.theme');
     if (THEMES.indexOf(theme) === -1) theme = 'free';
 
-    // A paid theme only applies while the cached entitlement window is
-    // open. Mirrors isEntitled(): a lifetime grant outranks the clock.
-    if (theme !== 'free') {
-      var ok = false;
-      try {
-        var rec = JSON.parse(localStorage.getItem('studydesk.entitlement') || 'null');
-        if (rec && typeof rec === 'object') {
-          if (rec.lifetime === true) ok = true;
-          else if (rec.expiresAt) {
-            var exp = Date.parse(rec.expiresAt);
-            ok = !isNaN(exp) && exp > Date.now();
-          }
-        }
-      } catch { ok = false; }
-      if (!ok) theme = 'free';
-    }
-
     if (theme !== 'free') el.dataset.theme = theme;
 
-    // Mode is free and applies to the free theme only — a paid theme
+    // Mode applies to the free theme only — a character theme
     // carries its own lighting. Same rule as activeMode() in theme.js.
     if (theme === 'free') {
       var mode = localStorage.getItem('studydesk.mode');

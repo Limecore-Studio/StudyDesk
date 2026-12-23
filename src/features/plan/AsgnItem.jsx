@@ -11,13 +11,18 @@ import { useAttachmentDrop } from "./useAttachmentDrop.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
 const AssignmentForm = lazy(() => import("./PlanForms.jsx").then((m) => ({ default: m.AssignmentForm })));
 import { offerUndo } from "../../lib/doneList.js";
-import { holdDelete } from "../../lib/heldDelete.js";
+import { holdDelete, commitHeldDelete, putBack } from "../../lib/heldDelete.js";
+import * as outbox from "../../lib/outbox.js";
+import { iso } from "../../lib/bidi.js";
 import { assignmentAttachmentOps } from "../../lib/childDeletes.js";
+import { rememberDeleted, forgetDeleted } from "../../lib/feedRevive.js";
+import { serverNow } from "../../lib/serverClock.js";
 import { haptic } from "../../lib/haptic.js";
+import { Tick } from "../../lib/Tick.jsx";
 
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: attachments open, notes whole.
-export default function AsgnItem({ asgn, courses, dispatch, attachments = [], session, showFlash, onSelect, selected, detail }) {
+export default function AsgnItem({ asgn, courses, dispatch, attachments = [], all, session, showFlash, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const course=courses[asgn.courseId]; const days=daysUntil(asgn.dueDate);
@@ -33,11 +38,23 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
   // date clears the time with it; the form does that.
   const save=({title,dueDate,dueTime,notes})=>{ dispatch({type:"EDIT_ASSIGNMENT",id:asgn.id,title:title||asgn.title,dueDate,dueTime,notes}); setEditing(false); };
   // #381 (B5): no pencil and × on the row. Tapping the row edits; Delete is
-  // in the ⋯ and always asks first. The undo toast still follows, as before.
+  // in the ⋯. StudyDesk#528: with no files it goes at once and can be undone;
+  // with files it asks first, because those cannot come back.
   const del=async()=>{
-    if(!(await confirm(t('pf.deleteAsgnBody'),{title:t('pf.deleteAsgnTitle'),confirmLabel:t('common.delete'),danger:true}))) return;
+    if(mine.length&&!(await confirm(t('pf.deleteAsgnFiles',{count:mine.length}),{title:t('pf.deleteAsgnTitle',{name:iso(asgn.title)}),confirmLabel:t('common.delete'),danger:true}))) return;
+    const restore=putBack("assignments",all,asgn);
     dispatch({type:"DELETE_ASSIGNMENT",id:asgn.id});
-    holdDelete({title:t('done.deleted',{title:asgn.title}),ops:[["delete_assignment",{id:asgn.id}],...assignmentAttachmentOps(mine,[asgn.id])],restore:{type:"RESTORE_DELETED",list:"assignments",row:asgn}});
+    // StudyDesk#510: a feed must not bring back what was deleted by hand.
+    const at=serverNow();
+    const imported=asgn.type==="imported";
+    if(imported) rememberDeleted([asgn.id],"user",at);
+    const ops=[["delete_assignment",{id:asgn.id,at}],...assignmentAttachmentOps(mine,[asgn.id])];
+    if(mine.length){
+      commitHeldDelete();
+      if(session) for(const [kind,payload] of ops) outbox.enqueue(kind,payload);
+      return;
+    }
+    holdDelete({title:t('done.deleted',{title:asgn.title}),name:asgn.title,ops,restore,onUndo:imported?()=>forgetDeleted([asgn.id]):undefined});
   };
   const edit=()=>setEditing(true);
   const editForm=editing&&<Suspense fallback={null}><AssignmentForm initial={asgn} courses={[]} onSave={save} onClose={()=>setEditing(false)}/></Suspense>;
@@ -46,7 +63,7 @@ export default function AsgnItem({ asgn, courses, dispatch, attachments = [], se
     {...drop.dropProps}
     onDrop={(e)=>{ drop.dropProps.onDrop(e); setShowAt(true); }}
   >
-    <div className={"asgn-check"+(asgn.done?" checked":"")} onClick={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
+    <Tick checked={asgn.done} label={asgn.title} onChange={()=>{ const toggle={type:"TOGGLE_ASSIGNMENT",id:asgn.id}; dispatch(toggle); if(!asgn.done){ haptic.light(); offerUndo(asgn.title,toggle); } }}/>
     <div className="asgn-body" role="button" tabIndex={0} aria-current={selected||undefined} onClick={onSelect||edit} onKeyDown={rowKeyHandler({onEdit:onSelect||edit,onDelete:del})}>
       <div className={"asgn-title"+(asgn.done?" done":"")}>{asgn.title}</div>
       <div className="asgn-meta">

@@ -9,24 +9,23 @@ import { otherAccountClearedMessage, requestNoteFlush } from "./lib/noteFlush.js
 import { claimForUser, readOwner, isPageStale, watchPageStale, reloadStalePage, takeStaleReloadNotice, STALE_RELOAD_FALLBACK_MS } from "./lib/deviceOwner.js";
 import { isRecoveryPending, subscribeRecovery } from "./lib/passwordRecovery.js";
 import { isGuestMode, setGuestMode } from "./lib/guestMode.js";
-import { refreshEntitlement } from "./lib/entitlement.js";
 import { wipeAccountLocalData } from "./lib/accountWipe.js";
 import { getAiKey } from "./lib/aiKey.js";
 import TimerPill from "./features/timer/TimerPill.jsx";
 import { useAccountAvatar } from "./lib/useAccountAvatar.js";
 import { setReportScreen } from "./lib/errorReports.js";
 import { hydrateOnboardedFromCloud, markOnboardedCloud } from "./lib/onboardingCloud.js";
-import * as sync from "./lib/sync.js";
 import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
 import { assignmentAttachmentOps } from "./lib/childDeletes.js";
-import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
+import { setHeldDeleteUser, onHeldDelete, heldDeleteOffer, undoHeldDelete, pauseHeldDelete, resumeHeldDelete, heldDeleteItems, replayHeldDelete } from "./lib/heldDelete.js";
 import { pastSessionDraft } from "./lib/pastSession.js";
 import { isOpenPlan, nextPlanStartAt, nextPlanSoon, planSaveSteps, planToOffer } from "./lib/planRun.js";
 import { timerPlanId } from "./lib/timerSnapshot.js";
-import { onUndoOffer, UNDO_MS } from "./lib/doneList.js";
+import { onUndoOffer, pausableTimeout, UNDO_MS } from "./lib/doneList.js";
+import UndoBar, { UndoText } from "./lib/UndoBar.jsx";
 import "./styles/notebook.css";
 import ActionsView from "./features/actions/ActionsView.jsx";
 import { daysUntil } from "./lib/deadlines.js";
@@ -65,6 +64,7 @@ import { useWidgets } from "./app/useWidgets.js";
 import { useOutboxTriggers, useReminderActions, useFocusEndAlarm, useDeepLinks } from "./app/useAppEvents.js";
 import { useNoteSync } from "./app/useNoteSync.js";
 import { useCloudPushers } from "./app/useCloudPushers.js";
+import { quietly, onBackgroundLoadFailed } from "./lib/staleChunkReload.js";
 
 // v1.17 (limecore#13): every feature view is its own chunk, loaded the first
 // time its tab is opened. Every launch opens on Today (`rehydrateState` resets
@@ -289,20 +289,30 @@ export default function App() {
   // StudyDesk#267 — "Deleted · Undo" while a one-tap delete waits to be pushed.
   const [heldDel, setHeldDel] = useState(null);
   useEffect(() => onHeldDelete(() => setHeldDel(heldDeleteOffer())), []);
+  // The windows of the tick and auto-save bars, so the bar can hold them.
+  const offerTimer = useRef(null);
+  const autoTimer = useRef(null);
+  const holdTimer = (ref) => (on) => ref.current?.[on ? "pause" : "resume"]();
   useEffect(() => {
     if (!undoOffer) return undefined;
-    const id = setTimeout(() => setUndoOffer(null), UNDO_MS);
-    return () => clearTimeout(id);
+    const timer = pausableTimeout(() => setUndoOffer(null), UNDO_MS);
+    offerTimer.current = timer;
+    return timer.cancel;
   }, [undoOffer]);
   const [showAddCourse, setShowAddCourse] = useState(false);
+  // StudyDesk#528: the open Settings page, for the top bar on a phone.
+  const [settingsPage, setSettingsPage] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
   const [showAddAsgn, setShowAddAsgn] = useState(false);
   const [showAddExam, setShowAddExam] = useState(false);
   const [newCourseColor, setNewCourseColor] = useState(COURSE_COLORS[0]);
   const showFlash = useCallback((msg) => { setFlash(msg); setTimeout(()=>setFlash(null),2200); }, []);
+  // StudyDesk#482: part of the app did not load; syncing waits for a reload.
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => onBackgroundLoadFailed(() => setLoadFailed(true)), []);
   // v1.18.2: the grade scale follows the account, so NCC can read it.
   // (Below showFlash: a refused save is shown, StudyDesk#233.)
-  useGradeScaleSync(state, dispatch, session?.user?.id, showFlash, t);
+  useGradeScaleSync(state, dispatch, recoveryPending ? undefined : session?.user?.id, showFlash, t);
 
   const { onDeleteNote } = useNoteSync({ state, session, pulledOnce, remoteStampsRef, dispatch });
   // StudyDesk#259: the live chip / Now Bar for every running focus timer.
@@ -523,7 +533,9 @@ export default function App() {
     // sync, and loading the engine just to stop it would be wasted bytes.
     // StudyDesk#267: whose outbox a held delete may be queued into.
     setHeldDeleteUser(session?.user?.id ?? null);
-    if (!session) {
+    // #52: nor before a reset's new password is set. Nothing is pulled or
+    // uploaded behind that screen, so "Sign out instead" leaves nothing here.
+    if (!session || recoveryPending) {
       pulledOnceRef.current = false;
       setPulledOnce(false);
       remoteStampsRef.current = null;
@@ -559,15 +571,20 @@ export default function App() {
       // merge to the reconcile below still runs in one synchronous step, against
       // the pre-merge state. A failed load (only possible on the web, after a
       // deploy) skips this one reconcile; the next pull runs it.
-      const reconcileLoad = import("./lib/reconcile.js").catch((e) => {
+      const reconcileLoad = quietly(() => import("./lib/reconcile.js")).catch((e) => {
         console.warn("[StudyDesk] reconcile failed to load:", e);
         return null;
       });
       try {
         // StudyDesk#232: a row deleted here whose delete is still queued must
         // not come back with the server's live copy.
-        const remote = withoutQueuedDeletes(await sync.pullAllStudyData(), [...outbox.queuedItems(), ...heldDeleteItems()]);
+        const sync = await quietly(() => import("./lib/sync.js"));
+        const pulled = await sync.pullAllStudyData();
         const reconcile = await reconcileLoad;
+        // StudyDesk#496: before the filter below, which hides these rows.
+        const keptCourses = cancelled ? null : reconcile?.repairCourseless(stateRef.current, pulled, outbox, dispatch);
+        if (keptCourses?.length) setAccountNotice(t('av.flash.courseKept', { course: keptCourses.join(', ') }));
+        const remote = withoutQueuedDeletes(pulled, [...outbox.queuedItems(), ...heldDeleteItems()]);
         // StudyDesk#72 — stamps first, merge second. The merge re-runs the
         // push effects, and they must already know which rows are just the
         // server's own copy coming back.
@@ -629,6 +646,7 @@ export default function App() {
       const tables = named.filter((t) => t !== "focus_timers" && t !== "progress_counters" && t !== "progress_counter_days");
       if (tables.length === 0 || !pulledOnceRef.current) return;
       try {
+        const sync = await quietly(() => import("./lib/sync.js"));
         const remote = withoutQueuedDeletes(await sync.pullStudyTables(tables), [...outbox.queuedItems(), ...heldDeleteItems()]);
         if (cancelled) return;
         remoteStampsRef.current = mergeStamps(remoteStampsRef.current, remote);
@@ -642,7 +660,7 @@ export default function App() {
     // needed signed in, and never for the first paint.
     let live = null;
     let stopHints = () => {};
-    void Promise.all([import("./lib/liveSync.js"), import("./lib/focusSync.js")]).then(([m, f]) => {
+    void Promise.all([quietly(() => import("./lib/liveSync.js")), quietly(() => import("./lib/focusSync.js"))]).then(([m, f]) => {
       if (cancelled) return;
       live = m;
       focus = f;
@@ -654,7 +672,7 @@ export default function App() {
   // Only re-subscribe when the signed-in user id changes — not on every
   // session refresh (token refresh shouldn't tear down Realtime).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.user?.id]);
+  }, [session?.user?.id, recoveryPending]);
 
   // ── Save-session sheet (raised when timer's focus phase ends) ───────────────
   const [pendingSession, setPendingSession] = useState(null); // { durationMinutes, task, startedAt, planId? } | null
@@ -740,10 +758,11 @@ export default function App() {
       release();
       setAutoSaved((cur) => (cur === autoSaved ? null : cur));
     };
-    const id = setTimeout(flush, UNDO_MS);
+    const timer = pausableTimeout(flush, UNDO_MS);
+    autoTimer.current = timer;
     const onHide = () => { if (document.visibilityState === "hidden") flush(); };
     document.addEventListener("visibilitychange", onHide);
-    return () => { clearTimeout(id); document.removeEventListener("visibilitychange", onHide); };
+    return () => { timer.cancel(); document.removeEventListener("visibilitychange", onHide); };
   }, [autoSaved, session]);
   const undoAutoSave = (thenEdit) => {
     const a = autoSaved;
@@ -966,18 +985,6 @@ export default function App() {
   }, []);
 
 
-  // v1.12 Item 5 — supporter entitlement. Keyed on the user id rather than the
-  // session object so a token refresh does not re-ask; `refreshEntitlement`
-  // additionally serves from cache for six hours, so this is close to free on
-  // an ordinary launch. A network failure keeps whatever was cached — losing a
-  // supporter's perk because their train went into a tunnel is the wrong
-  // failure mode, and the module is written that way deliberately.
-  useEffect(() => {
-    const uid = session?.user?.id;
-    if (!uid) return;
-    void refreshEntitlement(uid);
-  }, [session?.user?.id]);
-
   // #26 — Android back button: dismiss modals first, then navigate home, then exit
   useEffect(() => {
     // StudyDesk#380: the steps are lib/backNav.js; a course page goes back to Plan.
@@ -1117,7 +1124,7 @@ export default function App() {
   return (<>
     
     {!onboarded && onboardChecked && (
-      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep}/></Suspense>
+      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep} onChooseSystem={dispatch}/></Suspense>
     )}
     {onboarded && (
       <div className={"app"+(rail?" is-rail":"")} data-tier={shellTier}>
@@ -1132,7 +1139,7 @@ export default function App() {
           <div className="sidebar-logo-wrap">
             <img src="/logo.png" alt="StudyDesk" className="sidebar-logo" />
             <div className="rail-hide">
-              <div className="sidebar-wordmark">Studydesk</div>
+              <div className="sidebar-wordmark">StudyDesk</div>
               <div className="sidebar-sub">{t('av.chrome.subtitle')}</div>
             </div>
           </div>
@@ -1205,7 +1212,7 @@ export default function App() {
             notesTucked ? t('nav.notebook')
             : state.view==="actions" ? t('topbar.nextUp')
             : state.view==="status" ? (state.courses[state.activeCourse]?.name || t('nav.plan'))
-            : state.view==="settings" ? t('av.chrome.settings')
+            : state.view==="settings" ? (settingsPage || t('av.chrome.settings'))
             : activeView?.label
           }</h1>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -1359,7 +1366,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)}/>}
                 </Suspense>
               </div>
             </>
@@ -1394,7 +1401,7 @@ export default function App() {
               onOpenTimer={()=>{ setTimerSub("timer"); dispatch({type:"SET_VIEW",view:"timer"}); }}
             />
           )}
-          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep}/>}
+          {state.view==="settings"&&<SettingsView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} onPage={setSettingsPage}/>}
           </Suspense>
           </div>
         </div>
@@ -1432,7 +1439,9 @@ export default function App() {
         const fileOps = assignmentAttachmentOps(state.attachments, state.assignments.filter((a)=>a.courseId===id).map((a)=>a.id));
         dispatch({type:"DELETE_COURSE",id});
         setEditingCourse(null); showFlash(t('av.flash.courseDeleted'));
-        if (session) outbox.enqueue("delete_subject", { id });
+        // StudyDesk#496: `keep` names what is shown without a course, so the
+        // delete cannot take one the server still has in this course.
+        if (session) outbox.enqueue("delete_subject", { id, keep: state.assignments.filter((a)=>!a.courseId).map((a)=>a.id) });
         if (session) for (const [kind, payload] of fileOps) outbox.enqueue(kind, payload);
       }}
       onClose={()=>setEditingCourse(null)}/></Suspense>}
@@ -1469,19 +1478,19 @@ export default function App() {
     {onboarded && session?.user && !guest && <Suspense fallback={null}><ReportPromptCard/></Suspense>}
     {flash&&<div className="flash">{flash}</div>}
     {heldDel&&(
-      <div className="undo-bar" role="status" key={heldDel.key}>
-        <span className="undo-bar-text">{heldDel.title}</span>
+      <UndoBar key={heldDel.key} onHold={(on)=>(on ? pauseHeldDelete : resumeHeldDelete)()}>
+        <UndoText title={heldDel.title} name={heldDel.name}/>
         <button type="button" onClick={()=>{ const r = undoHeldDelete(); if (r) dispatch(r); }}>{t('done.undo')}</button>
-      </div>
+      </UndoBar>
     )}
     {undoOffer&&!heldDel&&(
-      <div className="undo-bar" role="status" key={undoOffer.key}>
+      <UndoBar key={undoOffer.key} onHold={holdTimer(offerTimer)}>
         <span className="undo-bar-text">{t('done.markedDone', { title: undoOffer.title })}</span>
         <button type="button" onClick={()=>{ dispatch(undoOffer.undo); setUndoOffer(null); }}>{t('done.undo')}</button>
-      </div>
+      </UndoBar>
     )}
     {autoSaved&&!undoOffer&&!heldDel&&(
-      <div className={"undo-bar"+(autoSaved.next?" undo-bar--next":"")} role="status" key={autoSaved.key}>
+      <UndoBar key={autoSaved.key} className={autoSaved.next?" undo-bar--next":""} onHold={holdTimer(autoTimer)}>
         <span className="undo-bar-text">{t('av.flash.logged', { n: autoSaved.pending.durationMinutes })}</span>
         <button type="button" onClick={()=>undoAutoSave(true)}>{t('common.edit')}</button>
         <button type="button" onClick={()=>undoAutoSave(false)}>{t('done.undo')}</button>
@@ -1490,6 +1499,13 @@ export default function App() {
           <span className="undo-bar-text">{t('timer.nextBlock', { title: autoSaved.next.title, time: autoSaved.next.time })}</span>
           <button type="button" onClick={()=>openPlanStart(autoSaved.next.id)}>{t('timer.startNow')}</button>
         </div>}
+      </UndoBar>
+    )}
+    {loadFailed&&(
+      <div className="flash flash--notice" role="status">
+        <span>{t('av.flash.partNotLoaded')}</span>
+        <button type="button" className="flash__action" onClick={()=>window.location.reload()}>{t('crash.reload')}</button>
+        <button type="button" className="flash__close" onClick={()=>setLoadFailed(false)} aria-label={t('common.close')}>×</button>
       </div>
     )}
     {accountNotice&&(

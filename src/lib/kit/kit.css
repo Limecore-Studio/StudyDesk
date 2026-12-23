@@ -15,8 +15,7 @@
 .kit-btn{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;border:1px solid var(--field-border);background:transparent;color:var(--text);font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-align:center;}
 .kit-btn:hover{background:var(--press);}
 .kit-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
-.kit-btn--primary:hover{background:color-mix(in srgb,var(--accent),var(--text) 12%);}
-.kit-btn--danger{background:var(--danger-fill);border-color:var(--danger-fill);color:#fff;font-weight:600;}
+.kit-btn--primary:hover{background:color-mix(in srgb,var(--accent),var(--text) 12%);color:var(--accent-on);}
 .kit-btn--text{border-color:transparent;}
 .kit-btn--quiet-danger{border-color:transparent;color:var(--danger);padding:0 4px;}
 
@@ -36,10 +35,10 @@
 .kit-ld--phone{display:block;}
 
 /* B7 section header */
-.kit-sec{display:flex;align-items:center;gap:12px;min-height:48px;}
+.kit-sec{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;min-height:48px;}
 .kit-sec-label{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
 .kit-sec-rule{flex:1;height:1px;background:var(--border);}
-.kit-sec-add{min-height:48px;padding:0 4px;display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--text);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;}
+.kit-sec-add{margin-inline-start:auto;min-height:48px;padding:0 4px;display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--text);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;}
 .kit-sec-add:hover{text-decoration:underline;}
 .kit-sec-toggle .kit-ic{transition:transform .15s;}
 .kit-sec-toggle[aria-expanded=false] .kit-ic{transform:rotate(-90deg);}
@@ -53,7 +52,7 @@
 .kit-skel span{display:block;height:52px;border-radius:8px;background:var(--surface-2);}
 
 /* B5 rows: the ⋯ sits in a reserved 40 px column so nothing shifts */
-.kit-row-more{width:40px;height:48px;border-radius:8px;}
+.kit-row-more{width:44px;height:48px;border-radius:8px;}
 @media (hover:hover) and (min-width:769px){
   .kit-row .kit-row-more{opacity:0;}
   .kit-row:hover .kit-row-more,.kit-row:focus-within .kit-row-more,.kit-row-more[aria-expanded=true]{opacity:1;}
@@ -78,7 +77,10 @@
 .kit-scrim{position:fixed;inset:0;z-index:240;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;}
 [data-mode] .kit-scrim,[data-theme=slate] .kit-scrim{background:rgba(0,0,0,.5);}
 .kit-sheet{display:flex;flex-direction:column;width:100%;max-height:90vh;background:var(--surface);color:var(--text);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);outline:none;}
+/* Clear of the phone's status bar and navigation bar (kitSafeArea.test.js). */
+.kit-sheet--full,.kit-sheet--side{padding-top:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));}
 .kit-sheet--full{max-height:none;height:100%;border-radius:0;}
+.kit-scrim.kit-scrim--above{z-index:248;}
 .kit-scrim--center{align-items:center;padding:20px;}
 .kit-sheet--dialog{max-width:560px;max-height:85vh;border-radius:14px;}
 .kit-scrim--side{justify-content:flex-end;align-items:stretch;}
@@ -87,10 +89,14 @@
 .kit-sheet-head{display:flex;align-items:center;gap:4px;padding:8px 8px 0 20px;padding-inline:20px 8px;min-height:56px;flex:none;}
 .kit-sheet-title{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25;}
 .kit-sheet-body{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:20px;}
-.kit-sheet-bar{flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface);flex-wrap:wrap;}
+.kit-sheet-bar{flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));border-top:1px solid var(--border);background:var(--surface);flex-wrap:wrap;}
+.kit-sheet:not(.kit-sheet--dialog)>.kit-sheet-body:last-child{padding-bottom:calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));}
 .kit-sheet-bar .kit-btn--primary{flex:1;}
 @media (min-width:769px){.kit-sheet-bar{justify-content:flex-end;}.kit-sheet-bar .kit-btn--primary{flex:none;}}
 .kit-form-delete{align-self:flex-start;}
+.kit-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:12px;align-items:start;}
+.kit-clear{align-self:flex-start;margin-top:-12px;}
+.kit-row-actions{display:flex;flex-wrap:wrap;gap:8px;}
 body[data-kit-overlay] .mobile-tabbar{display:none;}
 
 /* B2 fields */
@@ -110,12 +116,12 @@ body[data-kit-overlay] .mobile-tabbar{display:none;}
 .kit-box-value--empty{color:var(--muted);}
 .kit-box .kit-ic{color:var(--muted);}
 .kit-field input.kit-input,.kit-field textarea.kit-input{min-height:52px;padding:13px 16px;font-size:16px;line-height:1.35;border-radius:8px;}
-.kit-field input[type=number]{direction:ltr;}
-[dir=rtl] .kit-field input[type=number]{text-align:end;}
+.kit-field input[data-num]{direction:ltr;}
+[dir=rtl] .kit-field input[data-num]{text-align:end;}
 
 /* Chips, segmented, stepper, switch */
 .kit-chips{display:flex;flex-wrap:wrap;gap:8px;}
-.kit-chip{min-height:40px;margin-block:4px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--field-border);border-radius:20px;background:transparent;color:var(--text);font-family:var(--font-sans);font-size:14px;cursor:pointer;}
+.kit-chip{min-height:44px;margin-block:2px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--field-border);border-radius:20px;background:transparent;color:var(--text);font-family:var(--font-sans);font-size:14px;cursor:pointer;}
 .kit-chip:hover{background:var(--press);}
 .kit-chip[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
 .kit-chips--multi .kit-chip{border-radius:8px;}

@@ -1,5 +1,6 @@
 // The app's state shape and reducer.
-import { isGradeMode, normalizeScale, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
+import { isGradeMode, normalizeScale, cleanSystemRef, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
+import { cleanKind, cleanKindWeights } from "./courseAverage.js";
 import { applyRemotePull } from "./merge.js";
 import { normalizeDueTime } from "./dueAt.js";
 import { toLocalISO } from "./dates.js";
@@ -37,6 +38,9 @@ export const INITIAL = {
   attendance:[],
   gradeMode:"ib",                  // 'ib' | 'us' | 'custom' — persisted locally
   customScale:DEFAULT_CUSTOM_SCALE, // bounds for gradeMode 'custom' (SD-F4)
+  // v2 (StudyDesk#411) — which school system was chosen ({ id, v } or null).
+  // Device-level like the scale it sets, and synced with it (gradeScaleCloud).
+  schoolSystem:null,
   aiEnabled:false,                 // AI debrief opt-in — device-level, persisted locally
   // v1.10 (Item 12) — Lock In's two native additions, independent on purpose.
   // The chip is harmless so it defaults on; screen pinning traps the user in
@@ -65,7 +69,7 @@ export function reducer(state, action) {
     // born archived: that is how a finished term's grades get entered without
     // the course first appearing in the live GPA, the Plan tab and every
     // course picker. Defaults to null, so every existing caller is unchanged.
-    case "ADD_COURSE":    { const id=action.id||newSyncId(); return {...state,courses:{...state.courses,[id]:{id,name:action.name,color:action.color,notes:[],credits:action.credits??1,semester:action.semester??null,schoolYear:action.schoolYear??null,archivedAt:action.archivedAt??null,updatedAt:action.updatedAt||stampNow(),deletedAt:null}}}; }
+    case "ADD_COURSE":    { const id=action.id||newSyncId(); return {...state,courses:{...state.courses,[id]:{id,name:action.name,color:action.color,notes:[],credits:action.credits??1,semester:action.semester??null,schoolYear:action.schoolYear??null,archivedAt:action.archivedAt??null,...(action.archivedAt?{archivedEditedAt:action.archivedAt}:{}),updatedAt:action.updatedAt||stampNow(),deletedAt:null}}}; }
     case "EDIT_COURSE":  return {...state,courses:{...state.courses,[action.id]:{...state.courses[action.id],name:action.name,color:action.color,credits:action.credits!==undefined?action.credits:state.courses[action.id]?.credits,semester:action.semester!==undefined?action.semester:state.courses[action.id]?.semester,schoolYear:action.schoolYear!==undefined?action.schoolYear:state.courses[action.id]?.schoolYear,updatedAt:stampNow()}}};
     // v1.2 — semester archiving. ARCHIVE_SEMESTER stamps archivedAt on
     // every active course matching the semester string. StudyDesk#351: a
@@ -99,6 +103,21 @@ export function reducer(state, action) {
       const c = state.courses[action.id];
       if (!c) return state;
       return { ...state, courses: { ...state.courses, [action.id]: { ...c, archivedAt: null, archivedEditedAt: stamp } } };
+    }
+    // StudyDesk#496 (reconcile.js): course-less assignments get their course
+    // back; a course in `restore` is brought back with the grades its delete
+    // took. No stamp, so the pull's merge takes the server's copy of those.
+    case "REPAIR_COURSELESS":{
+      const courses={...state.courses};
+      let grades=state.grades;
+      for(const id of action.restore){
+        const c=courses[id];
+        if(!c) continue;
+        courses[id]={...c,deletedAt:null,updatedAt:null};
+        grades=(grades||[]).map(g=>g.subjectId===id&&g.deletedAt===c.deletedAt?{...g,deletedAt:null,updatedAt:null}:g);
+      }
+      const rows=new Map(action.rows.map(r=>[r.id,r]));
+      return {...state,courses,grades,assignments:state.assignments.map(a=>rows.get(a.id)||a)};
     }
     case "DELETE_COURSE":{
       // Soft-delete the course in local state (mirrors what we push to Supabase).
@@ -172,7 +191,8 @@ export function reducer(state, action) {
         // `done` is preserved on an existing row. A student who ticked off an
         // imported assignment must not have it un-ticked by the next poll —
         // the feed knows the deadline, not whether they did it.
-        done: i >= 0 ? state.assignments[i].done : false,
+        // A row brought back carries its own tick, from its newest copy (#509).
+        done: i >= 0 && !row.revive ? state.assignments[i].done : Boolean(row.done),
         updatedAt: now,
       };
       if (i < 0) return {...state, assignments:[...state.assignments, next]};
@@ -211,14 +231,26 @@ export function reducer(state, action) {
     case "ADD_EXAM_TOPIC":    return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:[...(e.topics||[]),{id:uid(),title:action.title,done:false}],updatedAt:stampNow()}:e)};
     case "TOGGLE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:(e.topics||[]).map(t=>t.id===action.topicId?{...t,done:!t.done}:t),updatedAt:stampNow()}:e)};
     case "DELETE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>e.id===action.examId?{...e,topics:(e.topics||[]).filter(t=>t.id!==action.topicId),updatedAt:stampNow()}:e)};
+    // StudyDesk#528: undoing a topic delete puts it back where it was.
+    case "RESTORE_EXAM_TOPIC": return {...state,exams:state.exams.map(e=>{
+      if(e.id!==action.examId||(e.topics||[]).some(t=>t.id===action.topic.id)) return e;
+      const topics=[...(e.topics||[])]; topics.splice(action.index,0,action.topic);
+      return {...e,topics,updatedAt:stampNow()};
+    })};
     case "ADD_ACTION":    { const a={id:action.id||newSyncId(),text:action.text,bucket:action.bucket||"today",courseId:action.courseId||null,done:false,suggested:action.suggested||false,sourceId:action.sourceId||null,updatedAt:action.updatedAt||stampNow()}; return {...state,actions:[...state.actions,a]}; }
     case "TOGGLE_ACTION": return {...state,actions:state.actions.map(a=>a.id===action.id?{...a,done:!a.done,doneAt:!a.done?Date.now():null,updatedAt:stampNow()}:a)};
     case "DELETE_ACTION": return {...state,actions:state.actions.filter(a=>a.id!==action.id)};
     case "SET_VIEW":      return {...state,view:action.view,activeCourse:action.course!==undefined?action.course:state.activeCourse};
 
     // ── Grades (new schema: per-grade rows linked to a subject) ──
-    case "ADD_GRADE":    { const g={id:action.id||newSyncId(),subjectId:action.subjectId,grade:Number(action.grade),weight:Number(action.weight??1),date:action.date||toLocalISO(new Date()), /* v1.18.1 (#151): local date, not UTC */updatedAt:action.updatedAt||stampNow(),deletedAt:null}; return {...state,grades:[...(state.grades||[]),g]}; }
-    case "EDIT_GRADE":   return {...state,grades:(state.grades||[]).map(g=>g.id===action.id?{...g,subjectId:action.subjectId??g.subjectId,grade:action.grade!==undefined?Number(action.grade):g.grade,weight:action.weight!==undefined?Number(action.weight):g.weight,date:action.date??g.date,updatedAt:stampNow()}:g)};
+    case "ADD_GRADE":    { const g={id:action.id||newSyncId(),subjectId:action.subjectId,grade:Number(action.grade),weight:Number(action.weight??1),kind:cleanKind(action.kind) /* v2 (#412) */,date:action.date||toLocalISO(new Date()), /* v1.18.1 (#151): local date, not UTC */updatedAt:action.updatedAt||stampNow(),deletedAt:null}; return {...state,grades:[...(state.grades||[]),g]}; }
+    case "EDIT_GRADE":   return {...state,grades:(state.grades||[]).map(g=>g.id===action.id?{...g,subjectId:action.subjectId??g.subjectId,grade:action.grade!==undefined?Number(action.grade):g.grade,weight:action.weight!==undefined?Number(action.weight):g.weight,kind:action.kind!==undefined?cleanKind(action.kind):g.kind /* undefined = not pulled yet */,date:action.date??g.date,updatedAt:stampNow()}:g)};
+    // v2 (StudyDesk#412) — a course's weights by kind of grade (null = none).
+    case "SET_COURSE_KIND_WEIGHTS": {
+      const c = state.courses[action.id];
+      if (!c) return state;
+      return {...state,courses:{...state.courses,[action.id]:{...c,kindWeights:cleanKindWeights(action.weights),updatedAt:stampNow()}}};
+    }
     case "DELETE_GRADE": { const stamp=stampNow(); return {...state,grades:(state.grades||[]).map(g=>g.id===action.id?{...g,deletedAt:stamp,updatedAt:stamp}:g)}; }
 
     // ── Study sessions ──
@@ -451,6 +483,21 @@ export function reducer(state, action) {
       return {...state, gradeMode: isGradeMode(action.mode) ? action.mode : state.gradeMode};
     case "SET_CUSTOM_SCALE":
       return {...state, customScale: normalizeScale(action.scale)};
+    // v2 (StudyDesk#411) — choose a school system: remember which one, and set
+    // the scale it defines. The caller resolves the definition (src/systems is
+    // loaded with the screens that use it, not at startup) and passes the
+    // scale in; `system: null` forgets the choice and leaves the scale alone.
+    case "CHOOSE_SCHOOL_SYSTEM": {
+      const next = {...state, schoolSystem: cleanSystemRef(action.system)};
+      if (next.schoolSystem && isGradeMode(action.mode)) {
+        next.gradeMode = action.mode;
+        if (action.mode === "custom") next.customScale = normalizeScale(action.custom);
+      }
+      return next;
+    }
+    // The choice alone, with no scale change: what another device saved.
+    case "SET_SCHOOL_SYSTEM_REF":
+      return {...state, schoolSystem: cleanSystemRef(action.system)};
     case "SET_AI_ENABLED": return {...state,aiEnabled:!!action.on};
     case "SET_FOCUS_CHIP": return {...state,focusChip:!!action.on};
     case "SET_FOCUS_PIN": return {...state,focusPin:!!action.on};
@@ -463,9 +510,12 @@ export function reducer(state, action) {
     // that was removed. Its server delete was never queued (heldDelete.js).
     case "RESTORE_DELETED": {
       const key=action.list, row=action.row;
-      if (!["assignments","exams","grades","studySessions"].includes(key) || !row?.id) return state;
+      if (!["assignments","exams","grades","studySessions","actions","plannedSessions","commitments"].includes(key) || !row?.id) return state;
       const list=state[key]||[];
-      return {...state,[key]:list.some(x=>x.id===row.id)?list.map(x=>x.id===row.id?row:x):[...list,row]};
+      if (list.some(x=>x.id===row.id)) return {...state,[key]:list.map(x=>x.id===row.id?row:x)};
+      // StudyDesk#528: back in its own place, not at the end.
+      const at=action.index??list.length;
+      return {...state,[key]:[...list.slice(0,at),row,...list.slice(at)]};
     }
     case "RESTORE_ROWS": {
       const put=(list,id,row)=>!id?list:row?(list||[]).map(x=>x.id===id?row:x):(list||[]).filter(x=>x.id!==id);
@@ -613,7 +663,7 @@ export function reducer(state, action) {
     // leak. The persist effect re-runs after this dispatch and writes the
     // INITIAL state to studydesk-v1, naturally clearing the previous user's
     // payload from localStorage.
-    // Preserve gradeMode and customScale: they are device-level display
+    // Preserve gradeMode, customScale and schoolSystem: they are device-level display
     // configuration (which scale the numbers are on), not per-user academic
     // data, so a user on the Finnish 4-10 scale shouldn't lose it every
     // sign-out. Everything else is wiped.
@@ -621,7 +671,7 @@ export function reducer(state, action) {
     // it records one person's consent to send their notes to Google. Carrying
     // it across a sign-out would opt the next person in on a device they just
     // signed into, having never been asked. It falls back to INITIAL's false.
-    case "RESET_AFTER_SIGNOUT": return { ...INITIAL, gradeMode: state.gradeMode, customScale: state.customScale };
+    case "RESET_AFTER_SIGNOUT": return { ...INITIAL, gradeMode: state.gradeMode, customScale: state.customScale, schoolSystem: state.schoolSystem };
 
     default: return state;
   }

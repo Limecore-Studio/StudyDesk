@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as outbox from '../../lib/outbox.js';
 import { holdDelete } from '../../lib/heldDelete.js';
@@ -10,6 +10,10 @@ import { ListRow } from '../../lib/kit/Menu.jsx';
 import { SectionHeader } from '../../lib/kit/Layout.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import NumberInput from '../../lib/NumberInput.jsx';
+import '../../i18n/planFormStrings.js';
+import { parseWhole } from '../../lib/numberText.js';
+import { firstDays, PAGE_SIZE } from './pageDays.js';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -96,6 +100,21 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
 
   const [editing, setEditing] = useState(null);
 
+  // StudyDesk#524: years of sessions are drawn a page at a time; the next one
+  // comes when the end of the list is near.
+  const [limit, setLimit] = useState(() => (typeof IntersectionObserver === 'undefined' ? Infinity : PAGE_SIZE));
+  const shown = firstDays(grouped, limit);
+  const hasMore = shown.length < grouped.length;
+  const more = useRef(null);
+  useEffect(() => {
+    if (!hasMore) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setLimit((n) => n + PAGE_SIZE);
+    }, { rootMargin: '600px' });
+    io.observe(more.current);
+    return () => io.disconnect();
+  }, [hasMore, limit]);
+
   // StudyDesk#267: deleted here at once, pushed after the undo window.
   function delSession(id) {
     const row = (state.studySessions || []).find((s) => s.id === id);
@@ -130,7 +149,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           </div>
         )}
 
-        {grouped.map(([dateKey, list]) => {
+        {shown.map(([dateKey, list]) => {
           const dayTotal = list.reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
           return (
             <div key={dateKey} className="sv-day">
@@ -178,6 +197,8 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           );
         })}
 
+        {hasMore && <div ref={more} aria-hidden="true" style={{ height: 1 }} />}
+
         {editing && (
           <SessionEditModal
             session={editing}
@@ -202,10 +223,13 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
   const [duration, setDuration] = useState(String(session.durationMinutes));
   const [notes, setNotes] = useState(session.notes || '');
   const [focus, setFocus] = useState(session.focusRating ?? null);
+  const [error, setError] = useState(null);
 
   function submit() {
-    const d = parseInt(duration, 10);
-    if (isNaN(d) || d < 1) return;
+    const d = parseWhole(duration);
+    // StudyDesk#517: said, instead of nothing happening.
+    if (!Number.isFinite(d) || d < 1) { setError('pf.wholeMinutes'); return; }
+    if (d > 1440) { setError('pf.maxMinutes'); return; }
     onSave({
       subjectId: subjectId || null,
       durationMinutes: d,
@@ -225,7 +249,8 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fDuration')}</div>
-          <input type="number" min="1" max="1440" value={duration} onChange={(e) => setDuration(e.target.value)} />
+          <NumberInput inputMode="numeric" min="1" max="1440" value={duration} aria-label={t('sv.fDuration')}
+            aria-invalid={error ? true : undefined} onChange={(e) => { setDuration(e.target.value); setError(null); }} />
         </div>
         <div className="input-group">
           <div className="input-label">{t('sv.fNotes')}</div>
@@ -247,6 +272,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
             ))}
           </div>
         </div>
+        {error && <div className="modal-error" role="alert">{t(error)}</div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
           <button className="btn" onClick={submit}>{t('common.save')}</button>
           <button className="btn-outline" onClick={onClose}>{t('common.cancel')}</button>

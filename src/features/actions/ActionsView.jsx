@@ -8,7 +8,9 @@ import FirstSteps from "../onboarding/FirstSteps.jsx";
 import { fmtTime } from "../../lib/dates.js";
 import { openPlansBetween } from "../../lib/planRun.js";
 import { doneItems, isExpiredDoneAction, offerUndo } from "../../lib/doneList.js";
+import { holdDelete, putBack } from "../../lib/heldDelete.js";
 import { haptic } from "../../lib/haptic.js";
+import { Tick } from '../../lib/Tick.jsx';
 
 const BUCKETS = ["today", "this_week", "later"];
 const BUCKET_COLORS = {
@@ -88,6 +90,12 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     stale.forEach(a => dispatch({type:"DELETE_ACTION", id:a.id}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // StudyDesk#528: the × can be taken back.
+  const remove = (a) => {
+    const restore = putBack("actions", state.actions, state.actions.find((x) => x.id === a.id) || a);
+    dispatch({type:"DELETE_ACTION", id:a.id});
+    holdDelete({ title: t('done.deleted', { title: a.text }), name: a.text, ops: [["delete_action", { id: a.id }]], restore });
+  };
   const todayPlans = (() => {
     const start = new Date(now); start.setHours(0, 0, 0, 0);
     const end = new Date(start); end.setDate(end.getDate() + 1);
@@ -179,7 +187,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
       return <div key={bucket} className="bucket-section">
         <div className="bucket-header"><div className="bucket-dot" style={{background:col.bg}}/>{t(`av.bucket.${bucket}`)}</div>
         {items.map(a=><div key={a.id} className={"action-item"+(a.done?" done":"")+(a.suggested?" suggested":"")}>
-          <div className={"asgn-check"+(a.done?" checked":"")} onClick={()=>{
+          <Tick checked={a.done} label={a.text} onChange={()=>{
             const toggle = a.suggested
               ? (a.sourceType==="assignment" ? {type:"TOGGLE_ASSIGNMENT",id:a.sourceId} : a.sourceType==="exam" ? {type:"TOGGLE_EXAM",id:a.sourceId} : null)
               : {type:"TOGGLE_ACTION",id:a.id};
@@ -190,7 +198,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
             if(!a.done){ haptic.light(); offerUndo(a.text, toggle); }
           }}/>
           <div className={"action-text"+(a.done?" done":"")}>{a.text}</div>
-          {!a.suggested&&<button className="btn-danger-text" onClick={()=>dispatch({type:"DELETE_ACTION",id:a.id})}>×</button>}
+          {!a.suggested&&<button className="btn-danger-text" aria-label={t('common.delete')} onClick={()=>remove(a)}>×</button>}
           {/* StudyDesk#272: the planned-block Start, where the app already knows the moment. */}
           {a.suggested&&!a.done&&a.courseId&&onStartFocus&&<button className="btn btn-sm" style={{flexShrink:0}} onClick={()=>onStartFocus({subjectId:a.courseId,label:a.text})}>{t('pr.start')}</button>}
           {a.suggested&&<span style={{fontFamily:"var(--font-mono)",fontSize:9,color:"#1a5c9e",letterSpacing:"0.06em",flexShrink:0}}>{t('av.act.auto')}</span>}

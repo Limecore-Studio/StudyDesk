@@ -8,6 +8,7 @@
 //
 // All times stored as ISO strings. Soft-delete via deleted_at (never hard DELETE).
 
+import { cleanKind, cleanKindWeights } from './courseAverage.js';
 import { supabase } from './supabase.js';
 import { selectAll } from './selectAll.js';
 import { pushStamp, recordPull } from './editStamp.js';
@@ -69,7 +70,7 @@ export async function recordAppOpen({ app, appVersion, platform, openedOn }) {
 
 // `insertOnly` (v1.18.1, StudyDesk#145) creates the row if the server lacks
 // it and leaves an existing row untouched; see setArchivedAt.
-export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, updatedAt }, { insertOnly = false } = {}) {
+export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, updatedAt }, { insertOnly = false } = {}) {
   const userId = await currentUserId();
   const row = {
     id,
@@ -86,19 +87,29 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     // individually here. archivedAt === undefined preserves prior value
     // (don't pass through to the upsert), null/ISO string sets it.
     ...(archivedAt !== undefined ? { archived_at: archivedAt } : {}),
-    // v1.18.1 (StudyDesk#163) — when the user archived/restored, sent only by
-    // setArchivedAt. Same preserve-on-undefined rule: no other caller knows
-    // it, and a server without the column would reject the write.
+    // v1.18.1 (StudyDesk#163) — when the user archived/restored. Same
+    // preserve-on-undefined rule; a server without the column loses this
+    // field, not the row (below).
     ...(archivedEditedAt !== undefined ? { archived_edited_at: archivedEditedAt } : {}),
     // v1.5 — school_year groups periods/jaksot for the history view. Same
     // preserve-on-undefined semantics as archived_at: callers that don't know
     // about it (e.g. NCC, the add-course path) won't clobber an existing value.
     ...(schoolYear !== undefined ? { school_year: schoolYear } : {}),
+    // v2 (StudyDesk#412) — weights by kind of grade, from
+    // 20261218_grade_kinds.sql. Same preserve-on-undefined rule; a server that
+    // does not have the column yet loses this field, not the row (below).
+    ...(kindWeights !== undefined ? { kind_weights: cleanKindWeights(kindWeights) } : {}),
     updated_at: pushStamp(updatedAt),
   };
-  const { error } = insertOnly
-    ? await supabase.from('subjects').upsert(row, { onConflict: 'id', ignoreDuplicates: true })
-    : await supabase.from('subjects').upsert(row);
+  const put = (r) => (insertOnly
+    ? supabase.from('subjects').upsert(r, { onConflict: 'id', ignoreDuplicates: true })
+    : supabase.from('subjects').upsert(r));
+  let { error } = await put(row);
+  for (const column of ['kind_weights', 'archived_edited_at']) {
+    if (error?.code !== 'PGRST204' || !(column in row)) continue;
+    delete row[column];
+    ({ error } = await put(row));
+  }
   if (error) throw error;
   return id;
 }
@@ -225,7 +236,26 @@ function lacksArchiveStamp(error) {
 // the startup bundle smaller).
 const tomb = (table, stamp) => supabase.from(table).update({ deleted_at: stamp, updated_at: stamp });
 
-export async function deleteSubject(id) {
+// StudyDesk#489: is one of these rows still live in the course on the server?
+async function stillIn(table, courseId, ids = []) {
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabase.from(table).select('deleted_at')
+      .eq('subject_id', courseId).in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+    if (data.some((r) => !r.deleted_at)) return true;
+  }
+  return false;
+}
+
+/** `moving`: ids, by table, that queued edits are moving out of this course. */
+export async function deleteSubject(id, moving = {}) {
+  // StudyDesk#489: the cascade below would take a row whose move has not
+  // arrived. Wait for it; the outbox keeps this delete (`held`).
+  for (const [table, ids] of Object.entries(moving)) {
+    if (await stillIn(table, id, ids)) {
+      throw Object.assign(new Error('course delete waits for a move out of it'), { held: true });
+    }
+  }
   // Soft-delete the subject AND cascade-soft-delete its grades, per brief.
   const stamp = nowISO();
   const { error: gErr } = await tomb('grades', stamp)
@@ -249,19 +279,22 @@ export async function deleteSubject(id) {
 
 // ── grades ───────────────────────────────────────────────────────────────────
 
-export async function upsertGrade({ id, subjectId, grade, weight, date, updatedAt }) {
+export async function upsertGrade({ id, subjectId, grade, weight, kind, date, updatedAt }) {
   if (!subjectId) throw new Error('subjectId is required (grade must reference a subject)');
   const userId = await currentUserId();
-  const { error } = await supabase.from('grades').upsert({
+  await upsertTolerant('grades', {
     id,
     user_id: userId,
     subject_id: subjectId,
     grade,
     weight: weight ?? 1,
+    // v2 (StudyDesk#412) — from 20261218_grade_kinds.sql. Sent only when the
+    // caller knows it (undefined keeps what the server has), and dropped for a
+    // server without the column rather than losing the grade.
+    ...(kind !== undefined ? { kind: cleanKind(kind) } : {}),
     date: date ?? todayISO(),
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['kind']);
   return id;
 }
 
@@ -376,7 +409,7 @@ async function upsertTolerant(table, row, optionalColumns) {
   if (retry.error) throw retry.error;
 }
 
-export async function upsertAssignment({ id, courseId, title, type, dueDate, dueTime, notes, done, updatedAt }) {
+export async function upsertAssignment({ id, courseId, title, type, dueDate, dueTime, notes, done, updatedAt, revive }) {
   if (!courseId) throw new Error('courseId is required (assignment must reference a course)');
   const userId = await currentUserId();
   await upsertTolerant('assignments', {
@@ -393,15 +426,23 @@ export async function upsertAssignment({ id, courseId, title, type, dueDate, due
     notes: notes || null,
     done: Boolean(done),
     updated_at: pushStamp(updatedAt),
+    // StudyDesk#506: only a feed's first import sets this.
+    ...(revive ? { deleted_at: null } : {}),
   }, ['due_time']);
   return id;
 }
 
-export async function deleteAssignment(id) {
-  const stamp = nowISO();
-  const { error } = await tomb('assignments', stamp)
-    .eq('id', id);
+// StudyDesk#488: `ifCourseId` is set on a delete the app decided on itself
+// (reconcile.js). A row moved to another course since then does not match.
+const tombRow = async (table, id, ifCourseId, at) => {
+  // `at`: when the delete was made, where that was recorded (lib/feedRevive.js).
+  const q = tomb(table, at ? new Date(at).toISOString() : nowISO()).eq('id', id);
+  const { error } = await (ifCourseId ? q.eq('subject_id', ifCourseId) : q);
   if (error) throw error;
+};
+
+export async function deleteAssignment(id, ifCourseId, at) {
+  await tombRow('assignments', id, ifCourseId, at);
 }
 
 export async function upsertExam({ id, courseId, title, dueDate, difficulty, level, examTime, studyStart, notes, done, topics, updatedAt }) {
@@ -432,11 +473,40 @@ export async function upsertExam({ id, courseId, title, dueDate, difficulty, lev
   return id;
 }
 
-export async function deleteExam(id) {
-  const stamp = nowISO();
-  const { error } = await tomb('exams', stamp)
-    .eq('id', id);
-  if (error) throw error;
+export async function deleteExam(id, ifCourseId) {
+  await tombRow('exams', id, ifCourseId);
+}
+
+/** StudyDesk#490: which of these assignments are done, due by `today`, or have
+ *  a file, on the server. A feed refresh keeps those. */
+export async function assignmentStates(ids) {
+  // StudyDesk#506: deleted rows included. Without a session RLS would answer
+  // with no rows, which must not read as "none of these exist".
+  await currentUserId();
+  const out = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabase.from('assignments')
+      .select('*').in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+    out.push(...data);
+  }
+  return out;
+}
+
+export async function touchedAssignments(ids, today) {
+  const out = new Set();
+  for (let i = 0; i < ids.length; i += 100) {
+    const part = ids.slice(i, i + 100);
+    const [rows, files] = await Promise.all([
+      supabase.from('assignments').select('id, done, due_date').in('id', part),
+      supabase.from('assignment_attachments').select('assignment_id, deleted_at').in('assignment_id', part),
+    ]);
+    if (rows.error) throw rows.error;
+    if (files.error) throw files.error;
+    for (const r of rows.data) if (r.done || (r.due_date && r.due_date <= today)) out.add(r.id);
+    for (const f of files.data) if (!f.deleted_at) out.add(f.assignment_id);
+  }
+  return out;
 }
 
 // -- v1.10: in-app feedback ------------------------------------------------
@@ -595,7 +665,7 @@ export async function deleteTerm({ id, descendantIds = [] }) {
   if (error) throw error;
 }
 
-export async function upsertTimetableEntry({ id, termId, subjectId, title, weekday, startsAt, endsAt, room, color, weekParity, seriesId, updatedAt }) {
+export async function upsertTimetableEntry({ id, termId, subjectId, title, weekday, startsAt, endsAt, room, color, weekParity, seriesId, updatedAt, deletedAt }) {
   if (!termId) throw new Error('termId is required (a lesson must belong to a term)');
   const userId = await currentUserId();
   await upsertTolerant('timetable_entries', {
@@ -619,6 +689,9 @@ export async function upsertTimetableEntry({ id, termId, subjectId, title, weekd
     // for a lesson that meets on one day. Optional below; from
     // 20260913_timetable_series_id.sql (applied).
     series_id: seriesId || null,
+    // StudyDesk#433 — an import that brings a deleted lesson back says so: the
+    // server's guard keeps a tombstone unless a newer write clears it.
+    ...(deletedAt === null ? { deleted_at: null } : {}),
     updated_at: pushStamp(updatedAt),
   }, ['series_id']);
   return id;
@@ -745,11 +818,21 @@ export async function uploadAttachment({ assignmentId, file }) {
   };
   const { error } = await supabase.from('assignment_attachments').insert(row);
   if (error) {
-    // The object is already in the bucket. Leaving it there would be a file
-    // the user is billed for, can never see and can never delete, so the
-    // upload is rolled back before the error is surfaced.
-    try { await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]); } catch { /* best effort */ }
-    throw error;
+    // StudyDesk#491: an error is not proof the row was not saved (the answer
+    // may have been lost), so ask. `null` = the server could not be asked.
+    let saved = null;
+    try {
+      const found = await supabase.from('assignment_attachments').select('id').eq('id', id).limit(1);
+      if (!found.error) saved = found.data.length > 0;
+    } catch { /* cannot be asked */ }
+    if (saved !== true) {
+      // Not saved: the upload is rolled back, or the file is one the user can
+      // never see or delete. Not known: keep it, or a saved row loses its file.
+      if (saved === false) {
+        try { await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]); } catch { /* best effort */ }
+      }
+      throw error;
+    }
   }
   return {
     id,
@@ -773,7 +856,16 @@ export async function signedAttachmentUrl(storagePath, expiresIn = 60) {
   return data?.signedUrl || null;
 }
 
-export async function deleteAttachment({ id, storagePath }) {
+export async function deleteAttachment({ id, storagePath, ifAssignmentDeleted }) {
+  // StudyDesk#488: an automatic delete removes the row and file only when the
+  // server says their assignment is deleted. If it is not, keep them: the next
+  // full pull asks again.
+  if (ifAssignmentDeleted) {
+    const { data, error } = await supabase.from('assignments').select('deleted_at')
+      .eq('id', ifAssignmentDeleted).limit(1);
+    if (error) throw error;
+    if (!data?.[0]?.deleted_at) return;
+  }
   const stamp = nowISO();
   // Row first. If the object removal fails, the user sees the attachment gone
   // (which is what they asked for) and the orphan is a storage-cleanup

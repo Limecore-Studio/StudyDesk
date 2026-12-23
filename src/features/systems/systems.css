@@ -1,0 +1,22 @@
+/* StudyDesk#411 — the school-system list. Loaded with onboarding and Settings,
+   not at startup. Tokens only; every theme swaps them. */
+.sys-list{display:flex;flex-direction:column;gap:8px;}
+.sys-opt{border:1px solid var(--border2);border-radius:6px;background:var(--bg);}
+.sys-opt.on{border-color:var(--text);background:var(--surface2);box-shadow:inset 3px 0 0 var(--text);}
+[dir="rtl"] .sys-opt.on{box-shadow:inset -3px 0 0 var(--text);}
+.sys-opt-btn{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-height:48px;padding:11px 14px;border:0;background:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sys-opt-name{font-family:var(--font-display);font-size:15px;font-weight:600;}
+.sys-opt-sub{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--muted);}
+.sys-detail{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;}
+.sys-verif{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;color:var(--muted);}
+.sys-verif.is-official{color:var(--success);}
+.sys-verif.is-secondary{color:var(--warning);}
+.sys-checked{font-size:12px;color:var(--muted);}
+.sys-note{margin:0;color:var(--muted);}
+.sys-sources summary{cursor:pointer;color:var(--muted);font-size:12px;min-height:32px;display:flex;align-items:center;}
+.sys-sources ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+.sys-sources li{display:flex;flex-direction:column;gap:2px;}
+.sys-src-title{color:var(--text);}
+.sys-src-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere;}
+.sys-sources a{color:var(--text);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center;align-self:flex-start;}
+.sys-list{margin-bottom:12px;}

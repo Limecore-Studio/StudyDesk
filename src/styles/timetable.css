@@ -27,6 +27,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-height: 48px;
   /* Indent is a CSS variable rather than a nested margin so every level lines
      up against the same origin no matter how deep the tree goes. */
   padding-inline-start: calc(var(--tt-depth, 0) * 16px);
@@ -35,10 +36,11 @@
 .tt-node:first-child > .tt-term { border-top: 0; }
 
 .tt-term-main {
+  min-height: 48px;
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   background: none;
   border: 0;
@@ -91,19 +93,6 @@
    merely sitting inside a semester that does. */
 .tt-term-dates.inherited { opacity: 0.5; font-style: italic; }
 
-.tt-term-actions { display: flex; gap: 2px; flex-shrink: 0; padding-inline-end: 4px; }
-.tt-term-actions button {
-  background: none;
-  border: 0;
-  cursor: pointer;
-  color: var(--muted2);
-  padding: 5px;
-  line-height: 0;
-  border-radius: 4px;
-}
-.tt-term-actions button:hover { color: var(--text); background: var(--surface2); }
-.tt-term-actions button.danger:hover { color: var(--danger); }
-
 .tt-empty {
   padding: 28px 18px;
   text-align: center;
@@ -120,9 +109,13 @@
 .tt-main-head {
   display: flex;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 14px;
 }
+/* StudyDesk#445: on a narrow phone the buttons move under the term name. */
+.tt-main-head > div:first-child { flex: 1 1 150px; min-width: 0; }
+.tt-main-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-inline-start: auto; }
 .tt-main-title { font-family: var(--font-display); font-size: 21px; line-height: 1.15; }
 .tt-main-sub {
   font-family: var(--font-mono);
@@ -132,7 +125,6 @@
   color: var(--muted);
   margin-top: 4px;
 }
-.tt-main-head .btn { margin-inline-start: auto; flex-shrink: 0; }
 
 .tt-warn {
   font-size: 12px;
@@ -148,31 +140,6 @@
 
 .tt-hint { font-size: 12px; line-height: 1.5; color: var(--muted); margin: -4px 0 12px; }
 .tt-error { font-size: 12px; color: var(--danger); margin-bottom: 10px; }
-.tt-form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-/* v1.14 Item 6a — the weekday set. Seven equal toggles rather than a
-   <select multiple>: the whole point of this control is that the days a lesson
-   runs on are visible without opening anything, and a multi-select on a phone
-   hides exactly that. Equal columns so the row reads as a week. */
-.tt-daypick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.tt-daypick-btn {
-  padding: 8px 2px;
-  min-height: 38px;
-  border: 1px solid var(--border2);
-  border-radius: 5px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color .12s, border-color .12s, background .12s;
-}
-.tt-daypick-btn.on { background: var(--text); border-color: var(--text); color: var(--bg); }
-.tt-form-row:has(.input-group:nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
-
 /* ── Weekly grid ───────────────────────────────────────────────────────── */
 
 .tt-grid { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
@@ -404,3 +371,24 @@
 .tt-terms-row .kit-ic { flex-shrink: 0; color: var(--muted); }
 .tt-terms-row-label + .kit-ic { margin-inline-start: auto; }
 .tt-empty .btn { margin-top: 10px; }
+
+/* StudyDesk#414 — the import sheet */
+.tti{display:flex;flex-direction:column;gap:10px;}
+.tti-note{font-size:13px;color:var(--muted);margin:0;}
+/* StudyDesk#528: "Read it" and "Reading…" share a cell, so the width holds. */
+.tti-swap{display:grid;}
+.tti-swap>span{grid-area:1/1;}
+.tti-swap>[aria-hidden="true"]{visibility:hidden;}
+.tti-err{font-size:14px;color:var(--danger);margin:0;}
+.tti-found{font-size:15px;margin:4px 0 0;}
+.tti-lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);}
+.tti-row{display:flex;gap:8px;}
+.tti .tti-in{flex:1;width:auto;min-width:0;min-height:48px;padding:4px 8px;border:1px solid var(--field-border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;}
+.tti-file{align-self:flex-start;cursor:pointer;}
+.tti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow:auto;}
+.tti-list li{display:flex;gap:8px;align-items:baseline;font-size:14px;flex-wrap:wrap;}
+.tti-day{font-family:var(--font-mono);font-size:12px;min-width:36px;color:var(--muted);}
+.tti-time{font-family:var(--font-mono);font-size:12px;white-space:nowrap;}
+.tti-tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.tti-gone{border:1px solid var(--border,rgba(127,127,127,.4));border-radius:8px;margin:0;padding:8px 12px;display:flex;flex-direction:column;gap:6px;}
+.tti-gone-row{display:flex;gap:8px;align-items:center;font-size:14px;flex-wrap:wrap;min-height:32px;}

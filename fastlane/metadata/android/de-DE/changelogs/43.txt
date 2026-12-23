@@ -1,0 +1,3 @@
+Dein Schulsystem.
+
+Wähle dein Schulsystem: DIA, IB, A-Levels oder USA. Noten, Notenarten und Kursdurchschnitte folgen seinen Regeln, und ein Rechner schätzt dein Endergebnis. Importiere deinen Stundenplan aus einer .ics-Datei oder einem Link. Gewichte Klausuren, Tests und Mitarbeit getrennt; Gewicht 0 zählt nie. Alle Designs sind jetzt kostenlos. Neues App-Symbol, neue Anmeldung. Nutzt du auch Nexus Command Center, aktualisiere beide Apps.

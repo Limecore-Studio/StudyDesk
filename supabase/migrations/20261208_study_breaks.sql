@@ -2,9 +2,8 @@
 -- range ("Summer break", "Autumn holiday") the user marks so the app knows
 -- school is off.
 --
--- NOT APPLIED. Written for review; the lead gets the owner's approval and
--- applies it (CLAUDE.md §2: schema DDL needs explicit approval). Until then
--- the StudyDesk client keeps breaks on the device: a pull that finds no table
+-- Applied 2026-12-10, after the owner's approval. Where it is missing the
+-- StudyDesk client keeps breaks on the device: a pull that finds no table
 -- returns nothing, and a queued write retries like any write to a table that
 -- does not exist yet.
 --
