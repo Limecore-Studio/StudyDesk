@@ -501,7 +501,7 @@ html[data-theme="stacks"] .section-label::after {
    like a 2px rule that means nothing. */
 html[data-theme="stacks"] .asgn-item {
   align-items: stretch;
-  gap: 10px;
+  gap: 14px;
   padding: 9px 10px;
   margin-bottom: 0;
   background: var(--row-surface);
@@ -567,9 +567,11 @@ html[data-theme="stacks"] .asgn-item[data-stamp-kind="filed"]::after {
   font-size: 9px;
 }
 
-html[data-theme="stacks"] .asgn-check { order: 0; align-self: center; margin-top: 0; }
+html[data-theme="stacks"] .asgn-item > .tick { order: 0; align-self: center; }
 html[data-theme="stacks"] .asgn-body { order: 1; }
 html[data-theme="stacks"] .asgn-clip { order: 3; }
+/* Or the open files sit between the tick and the title. */
+html[data-theme="stacks"] .asgn-item > .at-panel { order: 5; }
 /* The row's ⋯ carries no `order`, so it defaults to 0 and would sit between
    the checkbox and the title once the other children are ordered. Pushed
    past the stamp so the row reads spine -> title -> stamp -> controls, which
@@ -622,7 +624,7 @@ html[data-theme="slate"] :where(.asgn-item, .action-item) {
   box-shadow: none;
   padding: 6px 2px;
   margin-bottom: 11px;
-  gap: 11px;
+  gap: 14px;
 }
 
 /* 16px is a hard floor for Kalam: a chalk hand below that stops being
@@ -648,18 +650,18 @@ html[data-theme="slate"] .section-label::after {
 }
 
 /* The hand-drawn checkbox — one of only two places a corner is allowed. */
-html[data-theme="slate"] .asgn-check {
+html[data-theme="slate"] .tick {
   border: 2px solid var(--mark-dim);
   border-radius: 2px;
   transform: rotate(-1.5deg);
-  margin-top: 2px;
 }
-html[data-theme="slate"] .asgn-check.checked {
+html[data-theme="slate"] .asgn-item > .tick { margin-top: 2px; }
+html[data-theme="slate"] .tick[aria-checked=true] {
   background: transparent;
   border-color: var(--mark-dim);
+  color: var(--mark-dim);
   opacity: 0.4;
 }
-html[data-theme="slate"] .asgn-check.checked::after { border-color: var(--mark-dim); }
 
 /* THE SIGNATURE — the ghost. Nothing you finish leaves the board: completing
    an item wipes it in place to a faint, still-readable smear. The free theme

@@ -1089,11 +1089,9 @@
     "resizeBox": "调整文本框大小"
   },
   "feed": {
-    "title": "日历订阅",
     "subscribe": "订阅",
     "refresh": "刷新",
     "syncing": "同步中…",
-    "remove": "移除订阅",
     "urlLabel": "订阅地址",
     "courseLabel": "归入",
     "noCourse": "不选课程",
@@ -1205,7 +1203,6 @@
     "earlier": "更早",
     "empty": "还没有勾选任何项目。",
     "restored": "已放回你的列表",
-    "untick": "取消勾选：{{title}}",
     "kind": {
       "action": "任务",
       "assignment": "作业",

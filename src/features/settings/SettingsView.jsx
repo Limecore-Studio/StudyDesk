@@ -236,9 +236,6 @@ const css = `
    useful. */
 /* v1.13 Tier 3 — the calendar-feed panel. A disclosure, because the feature
    has to be invisible until asked for. */
-.sv2-disclosure{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:start;}
-.sv2-disclosure-chev{font-size:10px;color:var(--muted2);}
-.sv2-disclosure-body{margin-top:12px;}
 .feed-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
 .feed-row:last-of-type{border-bottom:none;}
 .feed-row-main{flex:1;min-width:0;}

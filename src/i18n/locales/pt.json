@@ -1104,11 +1104,9 @@
     "resizeBox": "Redimensionar caixa"
   },
   "feed": {
-    "title": "Feed de calendário",
     "subscribe": "Subscrever",
     "refresh": "Atualizar",
     "syncing": "A sincronizar…",
-    "remove": "Remover feed",
     "urlLabel": "Endereço do feed",
     "courseLabel": "Arquivar em",
     "noCourse": "Sem disciplina",
@@ -1220,7 +1218,6 @@
     "earlier": "Antes",
     "empty": "Nada marcado ainda.",
     "restored": "De volta à sua lista",
-    "untick": "Desmarcar: {{title}}",
     "kind": {
       "action": "Tarefa",
       "assignment": "Trabalho",

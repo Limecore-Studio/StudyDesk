@@ -67,12 +67,16 @@ function Dia({ params, input, set, r }) {
           <div className="dip-course-head">
             <input className="dip-text" type="text" value={c.name ?? ''} maxLength={40} placeholder={t('dip.dia.course')}
               aria-label={t('dip.dia.course')} onChange={(e) => setCourse(i, { name: e.target.value })} />
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => set({ ...input, courses: courses.filter((_, j) => j !== i) })}>{t('dip.remove')}</button>
+            <button type="button" className="kit-btn kit-btn--quiet" aria-label={t('dip.removeNamed', { course: c.name || `${t('dip.dia.course')} ${i + 1}` })}
+              onClick={() => set({ ...input, courses: courses.filter((_, j) => j !== i) })}>{t('dip.remove')}</button>
           </div>
-          <div className="dip-halves">
+          <div className="dip-halves dip-halves--four">
             {[0, 1, 2, 3].map((h) => (
-              <Num key={h} value={c.halves?.[h]} label={`${c.name || t('dip.dia.course')} ${t('dip.dia.half', { n: h + 1 })}`}
-                onChange={(v) => { const halves = [...(c.halves ?? [])]; halves[h] = v; while (halves.length && halves[halves.length - 1] == null) halves.pop(); setCourse(i, { halves }); }} />
+              <label key={h} className="dip-half">
+                <span>{t('dip.dia.halfShort', { n: h + 1 })}</span>
+                <Num value={c.halves?.[h]} label={`${c.name || t('dip.dia.course')} ${t('dip.dia.half', { n: h + 1 })}`}
+                  onChange={(v) => { const halves = [...(c.halves ?? [])]; halves[h] = v; while (halves.length && halves[halves.length - 1] == null) halves.pop(); setCourse(i, { halves }); }} />
+              </label>
             ))}
           </div>
         </div>
@@ -207,7 +211,8 @@ function Tariff({ params, input, set, r }) {
               {params.grades.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
             <span className="dip-note">{params.points[e.grade]}</span>
-            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => set({ ...input, entries: input.entries.filter((_, j) => j !== i) })}>{t('dip.remove')}</button>
+            <button type="button" className="kit-btn kit-btn--quiet" aria-label={t('dip.removeNamed', { course: `${i + 1}: ${e.grade}` })}
+              onClick={() => set({ ...input, entries: input.entries.filter((_, j) => j !== i) })}>{t('dip.remove')}</button>
           </div>
         </div>
       ))}

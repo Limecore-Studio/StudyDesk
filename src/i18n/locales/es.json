@@ -1104,11 +1104,9 @@
     "resizeBox": "Redimensionar cuadro"
   },
   "feed": {
-    "title": "Fuente de calendario",
     "subscribe": "Suscribirse",
     "refresh": "Actualizar",
     "syncing": "Sincronizando…",
-    "remove": "Eliminar fuente",
     "urlLabel": "Dirección de la fuente",
     "courseLabel": "Archivar en",
     "noCourse": "Sin asignatura",
@@ -1220,7 +1218,6 @@
     "earlier": "Antes",
     "empty": "Aún no has marcado nada.",
     "restored": "De vuelta en tu lista",
-    "untick": "Desmarcar: {{title}}",
     "kind": {
       "action": "Tarea",
       "assignment": "Entrega",

@@ -61,6 +61,9 @@ import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
+import { useConfirm } from '../../lib/useConfirm.js';
+import { askCurrent } from '../../lib/askCurrent.js';
+import '../../i18n/askStrings.js';
 
 const MAX_CHIPS = 3;
 // Drag snapping. 15 minutes matches the granularity a study block is actually
@@ -1460,6 +1463,9 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
 
   // ── Planning ─────────────────────────────────────────────────────────────
   const [plan, setPlan] = useState(null);
+  const confirm = useConfirm();
+  const plannedRef = useRef(state.plannedSessions);
+  useEffect(() => { plannedRef.current = state.plannedSessions; }, [state.plannedSessions]);
 
   const openNewPlan = useCallback((iso, startMin, durationMinutes) => {
     setSelected(iso);
@@ -1522,15 +1528,21 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
   // the same series that is still owed. `laterInSeries` refuses the resolved
   // ones, so a block already logged keeps pointing at the study session that
   // actually happened.
-  const deletePlanSeries = useCallback(() => {
+  // StudyDesk#528: asked first, with the number of blocks that go.
+  const deletePlanSeries = useCallback(async () => {
     if (!plan?.id) return;
-    const rows = laterInSeries(state.plannedSessions, plan.seriesId, plan.startsAt);
-    const ids = [...new Set([plan.id, ...rows.map((p) => p.id)])];
+    const asked = await askCurrent(confirm, () => {
+      const rows = laterInSeries(plannedRef.current, plan.seriesId, plan.startsAt);
+      const ids = [...new Set([plan.id, ...rows.map((p) => p.id)])];
+      return { ids, title: t('ask.seriesTitle'), message: t('ask.seriesBody', { count: ids.length }), confirmLabel: t('common.delete') };
+    });
+    if (!asked) return;
+    const { ids } = asked;
     dispatch({ type: 'DELETE_PLANNED_MANY', ids });
     if (session) for (const id of ids) outbox.enqueue('delete_planned', { id });
     setPlan(null);
     showFlash?.(t('cal.planRepeatStopped', { count: ids.length }));
-  }, [plan, state.plannedSessions, dispatch, session, showFlash, t]);
+  }, [plan, confirm, dispatch, session, showFlash, t]);
 
   const deletePlan = useCallback(() => {
     if (!plan?.id) return;

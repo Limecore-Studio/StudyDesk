@@ -5,10 +5,10 @@
 //   > "No tab, no nav entry, no empty state. It lives in Settings, and a
 //      student who doesn't use it never learns it exists."
 //
-// So this is one collapsed row in Settings until somebody opens it. There is
-// no onboarding step, no banner, no badge, and no empty state anywhere else
-// in the app. A student who never pastes a URL never sees a single pixel of
-// this feature beyond the row that opens it.
+// So this is one row in Settings, with its own page. There is no onboarding
+// step, no banner, no badge, and no empty state anywhere else in the app. A
+// student who never pastes a URL never sees a single pixel of this feature
+// beyond the row that opens it.
 //
 // ── What it promises, and what it refuses to ────────────────────────────
 //
@@ -39,6 +39,11 @@ import { applyRemotePull } from '../../lib/merge.js';
 import { heldDeleteItems } from '../../lib/heldDelete.js';
 import { serverNow } from '../../lib/serverClock.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
+import { RowActions } from '../../lib/kit/Menu.jsx';
+import { TextField } from '../../lib/kit/Fields.jsx';
+import { useConfirm } from '../../lib/useConfirm.js';
+import { askCurrent } from '../../lib/askCurrent.js';
+import '../../i18n/askStrings.js';
 
 // The UIDs each feed has imported, device-side. Needed for exactly one thing:
 // removing a feed's rows when the user unsubscribes. It is NOT the identity
@@ -53,7 +58,8 @@ function loadItems() {
 
 export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const confirm = useConfirm();
+  const sectionRef = useRef(null);
   const [feeds, setFeeds] = useState(() => loadFeeds());
   const [url, setUrl] = useState('');
   const [courseId, setCourseId] = useState('');
@@ -288,7 +294,6 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   // background fetch they did not request would be alarming rather than
   // useful. The error is still recorded and shown on the row.
   useEffect(() => {
-    if (!open) return;
     const due = loadFeeds().filter((f) => isDue(f));
     if (!due.length) return;
     let cancelled = false;
@@ -299,7 +304,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [open, doRefresh]);
+  }, [doRefresh]);
 
   const onAdd = async () => {
     setErr('');
@@ -333,14 +338,22 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
   };
 
   const onRemove = async (feed) => {
+    // StudyDesk#528: asked first, with the number of rows that will go.
+    // limecore#96: whichever id each row has, scoped or older.
+    const asked = await askCurrent(confirm, async () => {
+      const found = await existingIds(loadItems()[feed.id] || [], scopeFor(feed));
+      return { ids: found, message: t('ask.feedBody', { count: found.length }), title: t('ask.feedTitle'), confirmLabel: t('ask.remove') };
+    });
+    if (!asked) return;
+    const { ids } = asked;
     // The rows this feed created go with it. Leaving them would be worse than
     // either alternative: the user unsubscribed, and a hundred orphaned
     // deadlines they cannot trace back to anything is not a kindness.
-    const mine = loadItems()[feed.id] || [];
-    // StudyDesk#502: gone before the wait below, so a refresh stops now.
+    const row = sectionRef.current?.querySelector(`[data-feed="${feed.id}"]`);
+    const after = (row?.nextElementSibling?.matches('.feed-row') && row.nextElementSibling)
+      || (row?.previousElementSibling?.matches('.feed-row') && row.previousElementSibling) || null;
+    // StudyDesk#502: gone before anything below, so a refresh stops now.
     removeFeed(feed.id);
-    // limecore#96: whichever id each row has, scoped or older.
-    const ids = await existingIds(mine, scopeFor(feed));
     // StudyDesk#506: adding this address again brings these back.
     const at = serverNow();
     if (session) rememberDeleted(ids, 'app', at);
@@ -359,93 +372,78 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash }) {
     writeJson(ITEMS_KEY, next);
     setFeeds(loadFeeds());
     showFlash(t('feed.removed', { count: ids.length, n: ids.length }));
+    // To the next feed, else the section itself (its button is disabled).
+    setTimeout(() => (after?.querySelector('.kit-row-more') || sectionRef.current)?.focus(), 0);
   };
 
   return (
-    <div className="sv2-section">
-      <button
-        type="button"
-        className="sv2-disclosure"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        <span className="sv2-section-title" style={{ marginBottom: 0 }}>{t('feed.title')}</span>
-        <span className="sv2-disclosure-chev" aria-hidden="true">{open ? '▾' : '▸'}</span>
-      </button>
+    <div className="sv2-section" ref={sectionRef} tabIndex={-1}>
+      <p className="sv2-note" style={{ marginTop: 0 }}>{t('feed.help')}</p>
+      {/* The limits, stated before the input rather than after a failure. */}
+      <p className="sv2-note">{t('feed.limits')}</p>
 
-      {open && (
-        <div className="sv2-disclosure-body">
-          <p className="sv2-note" style={{ marginTop: 0 }}>{t('feed.help')}</p>
-          {/* The limits, stated before the input rather than after a failure. */}
-          <p className="sv2-note">{t('feed.limits')}</p>
-
-          {feeds.map((feed) => (
-            <div key={feed.id} className="feed-row">
-              <div className="feed-row-main">
-                <div className="feed-row-name">{feed.label || describeFeedUrl(feed.url)}</div>
-                <div className="feed-row-meta">
-                  {/* Host only. The PATH of a feed URL is the secret — it is
-                      what makes it a capability URL — so it is never shown,
-                      not even to the person who pasted it. */}
-                  {describeFeedUrl(feed.url)}
-                  {feed.itemCount > 0 && ` · ${t('feed.itemCount', { count: feed.itemCount })}`}
-                </div>
-                {feed.lastError && (
-                  <div className="feed-row-err">{t(`feed.err.${feed.lastError}`, t('feed.err.network'))}</div>
-                )}
-                {/* Repeating events import as one occurrence. Said on the row
-                    rather than buried in help text, because the student who
-                    needs to know is the one looking at a term of lectures
-                    that arrived as a single date. */}
-                {feed.repeating > 0 && (
-                  <div className="feed-row-note">{t('feed.repeatingNote', { count: feed.repeating })}</div>
-                )}
-              </div>
-              {sourceCourses(loadItems()[feed.id]).length > 0 && (
-                <button className="btn-outline btn-sm" onClick={() => setMapping(feed)}>{t('feed.mapCourses')}</button>
-              )}
-              <button
-                className="btn-outline btn-sm"
-                onClick={() => doRefresh(feed)}
-                disabled={busy === feed.id}
-              >
-                {busy === feed.id ? t('feed.syncing') : t('feed.refresh')}
-              </button>
-              <button className="btn-danger-text" onClick={() => onRemove(feed)} aria-label={t('feed.remove')}>
-                ×
-              </button>
+      {feeds.map((feed) => (
+        <div key={feed.id} data-feed={feed.id} className="feed-row">
+          <div className="feed-row-main">
+            <div className="feed-row-name">{feed.label || describeFeedUrl(feed.url)}</div>
+            <div className="feed-row-meta">
+              {/* Host only. The PATH of a feed URL is the secret — it is
+                  what makes it a capability URL — so it is never shown,
+                  not even to the person who pasted it. */}
+              {describeFeedUrl(feed.url)}
+              {feed.itemCount > 0 && ` · ${t('feed.itemCount', { count: feed.itemCount })}`}
             </div>
-          ))}
-
-          <div className="input-group">
-            <div className="input-label">{t('feed.urlLabel')}</div>
-            <input
-              type="url"
-              inputMode="url"
-              value={url}
-              onChange={(e) => { setUrl(e.target.value); setErr(''); }}
-              placeholder="https://…"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-            />
+            {feed.lastError && (
+              <div className="feed-row-err">{t(`feed.err.${feed.lastError}`, t('feed.err.network'))}</div>
+            )}
+            {/* Repeating events import as one occurrence. Said on the row
+                rather than buried in help text, because the student who
+                needs to know is the one looking at a term of lectures
+                that arrived as a single date. */}
+            {feed.repeating > 0 && (
+              <div className="feed-row-note">{t('feed.repeatingNote', { count: feed.repeating })}</div>
+            )}
           </div>
-          {courses.length > 0 && (
-            <div className="input-group">
-              <PickerField label={t('feed.courseLabel')} value={courseId}
-                options={[{value:'',label:t('feed.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
-                onChange={setCourseId} />
-            </div>
+          {sourceCourses(loadItems()[feed.id]).length > 0 && (
+            <button className="btn-outline btn-sm" onClick={() => setMapping(feed)}>{t('feed.mapCourses')}</button>
           )}
-          {err && <div className="feed-row-err">{err}</div>}
-          <div className="sv2-action">
-            <button className="btn" onClick={onAdd} disabled={!url.trim() || busy !== null}>
-              {t('feed.subscribe')}
-            </button>
-          </div>
-          <p className="sv2-note">{t('feed.deviceOnly')}</p>
+          <button
+            className="btn-outline btn-sm"
+            onClick={() => doRefresh(feed)}
+            disabled={busy === feed.id}
+          >
+            {busy === feed.id ? t('feed.syncing') : t('feed.refresh')}
+          </button>
+          <RowActions label={feed.label || describeFeedUrl(feed.url)}
+            deleteLabel={t('ask.remove')} onDelete={() => onRemove(feed)} />
+        </div>
+      ))}
+
+      <TextField
+        label={t('feed.urlLabel')}
+        type="url"
+        inputMode="url"
+        value={url}
+        onChange={(v) => { setUrl(v); setErr(''); }}
+        placeholder="https://…"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+      {courses.length > 0 && (
+        <div className="input-group">
+          <PickerField label={t('feed.courseLabel')} value={courseId}
+            options={[{value:'',label:t('feed.noCourse')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            onChange={setCourseId} />
         </div>
       )}
+      {err && <div className="feed-row-err">{err}</div>}
+      <div className="sv2-action">
+        <button className="btn" onClick={onAdd} disabled={!url.trim() || busy !== null}>
+          {t('feed.subscribe')}
+        </button>
+      </div>
+      <p className="sv2-note">{t('feed.deviceOnly')}</p>
       {mapping && (
         <FeedCourseMap
           feed={mapping}

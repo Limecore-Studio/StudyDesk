@@ -1095,11 +1095,9 @@
     "resizeBox": "Resize box"
   },
   "feed": {
-    "title": "Calendar feed",
     "subscribe": "Subscribe",
     "refresh": "Refresh",
     "syncing": "Syncing…",
-    "remove": "Remove feed",
     "urlLabel": "Feed address",
     "courseLabel": "File under",
     "noCourse": "No course",
@@ -1211,7 +1209,6 @@
     "earlier": "Earlier",
     "empty": "Nothing ticked off yet.",
     "restored": "Back in your list",
-    "untick": "Untick: {{title}}",
     "kind": {
       "action": "Task",
       "assignment": "Assignment",

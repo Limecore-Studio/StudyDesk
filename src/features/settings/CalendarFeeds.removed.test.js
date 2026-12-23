@@ -25,6 +25,8 @@ vi.mock('../../lib/feedImport.js', async (original) => around(await original(), 
 vi.mock('../../lib/feedWithdraw.js', async (original) => around(await original(), ['withdrawnRows']));
 vi.mock('../../lib/supabase.js', () => ({ supabase: {} }));
 vi.mock('../../lib/sync.js', () => ({ touchedAssignments: async () => new Set(), assignmentStates: async () => [] }));
+// StudyDesk#528: removing asks first. Here the answer is yes.
+vi.mock('../../lib/useConfirm.js', () => ({ useConfirm: () => async () => true }));
 vi.mock('react', async (original) => ({
   ...(await original()),
   useState: (v) => { const value = typeof v === 'function' ? v() : v; return [value === false ? true : value, () => {}]; },
@@ -66,6 +68,16 @@ function clicks(node, label, out = []) {
   }
   return out;
 }
+/** `Remove`, in the ⋯ menu of each feed row. */
+function removes(node, out = []) {
+  if (Array.isArray(node)) node.forEach((n) => removes(n, out));
+  else if (node && typeof node === 'object') {
+    const { onDelete, children } = node.props || {};
+    if (onDelete) out.push(onDelete);
+    removes(children, out);
+  }
+  return out;
+}
 const render = () => CalendarFeeds({ state: app, dispatch: (a) => { app = reducer(app, a); }, session, showFlash: (m) => flashes.push(m) });
 const feedsNow = () => JSON.parse(store.get('studydesk-calendar-feeds'));
 const listsNow = () => Object.values(JSON.parse(store.get('studydesk-calendar-feed-items'))).map((v) => v.map((i) => i.uid));
@@ -91,7 +103,7 @@ beforeEach(async () => {
 async function removeDuring(at, after = async () => {}) {
   const tree = render();
   const [refresh] = clicks(tree, 'feed.refresh');
-  const [remove] = clicks(tree, 'feed.remove');
+  const [remove] = removes(tree);
   let left;
   outbox.clear();
   flashes.length = 0;
@@ -138,7 +150,7 @@ describe.each([['guest', null], ['signed in', { user: { id: 'u' } }]])('a feed r
     // The fetch lands during the removal's own wait.
     hook.at = 'allIdsForEvent';
     hook.run = async () => { land(); await refreshing; };
-    await clicks(tree, 'feed.remove')[0]();
+    await removes(tree)[0]();
     outbox.clear();
     expect(snapshot()).toEqual(NOTHING);
   });
