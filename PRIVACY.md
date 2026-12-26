@@ -1,6 +1,6 @@
 # StudyDesk — Privacy Policy
 
-**Last updated: 10 December 2026**
+**Last updated: 26 December 2026**
 
 StudyDesk is made by **Limecore Studio**. This policy explains what the app
 stores, where it goes, and what you can do about it.
@@ -137,7 +137,7 @@ will delete it.
   We email the account's address straight away. Until the erase date, signing in
   to any Limecore app shows a banner where you can cancel. The wait exists so
   that someone who gets hold of your session cannot erase your account without
-  you being able to stop it. Backups roll off within 7 days of the erasure.
+  you being able to stop it. Backups roll off within 8 weeks of the erasure.
 
 ---
 
