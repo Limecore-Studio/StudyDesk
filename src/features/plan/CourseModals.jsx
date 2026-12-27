@@ -23,6 +23,7 @@ import NumberInput from '../../lib/NumberInput.jsx';
 import { parseDecimal } from '../../lib/numberText.js';
 import { useShellTier } from '../../lib/useShell.js';
 import '../../i18n/planFormStrings.js';
+import '../../i18n/askStrings.js'; // ask.*
 
 export function EditCourseModal({ course, courses, onSave, onDelete, onClose }) {
   const { t } = useTranslation();
@@ -57,7 +58,7 @@ export function EditCourseModal({ course, courses, onSave, onDelete, onClose }) 
       onClose={onClose} onSubmit={submit} dirty={form.dirty} submitLabel={t('common.save')}
       deleteLabel={t('course.delete')}
       onDelete={() => { haptic.warning(); onDelete(); }}
-      deleteConfirm={{ title: t('course.delete'), message: t('course.deleteConfirm'), confirmLabel: t('course.yesDelete') }}>
+      deleteConfirm={{ title: t('ask.deleteNamed', { name: course.name }), message: t('pf.deleteCourse'), confirmLabel: t('course.yesDelete') }}>
       <TextField label={t('course.name')} placeholder={t('course.namePlaceholder')} value={v.name} dir="auto"
         onChange={(x) => set('name', x)} onBlur={() => blur('name')} error={errors.name} />
       <TextField label={t('course.credits')} as={NumberInput} step="0.5" min="0"
