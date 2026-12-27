@@ -82,6 +82,13 @@ export function reducer(state, action) {
     // elsewhere before the archive, because the local copy looked newer. The
     // server keeps the archive apart the same way (20261016_archive_edit_stamp.sql)
     // and merge.js merges it on its own stamp.
+    // StudyDesk#568. `updatedAt` stays: the server moves its stamp by 1 ms, so
+    // the next pull brings the order back here and to every other device.
+    case "ORDER_COURSES": {
+      const courses = { ...state.courses };
+      for (const { id, sortOrder } of action.moves) if (courses[id]) courses[id] = { ...courses[id], sortOrder };
+      return { ...state, courses };
+    }
     case "ARCHIVE_SEMESTER": {
       const stamp = action.stamp || stampNow();
       const next = { ...state.courses };

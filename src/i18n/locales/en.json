@@ -310,6 +310,7 @@
     "kind": {
       "upsert_subject": "a course",
       "delete_subject": "a deleted course",
+      "order_courses": "the course order",
       "upsert_grade": "a grade",
       "delete_grade": "a deleted grade",
       "log_session": "a study session",
@@ -686,6 +687,7 @@
     "chrome": {
       "subtitle": "academic focus tool",
       "coursesLabel": "Courses",
+      "courseOrder": "Course order",
       "addCourse": "Add Course",
       "settings": "Settings",
       "settingsWith": "Settings · {{who}}",

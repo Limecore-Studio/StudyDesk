@@ -313,6 +313,7 @@
     "kind": {
       "upsert_subject": "un cours",
       "delete_subject": "un cours supprimé",
+      "order_courses": "l'ordre des cours",
       "upsert_grade": "une note",
       "delete_grade": "une note supprimée",
       "log_session": "une session d'étude",
@@ -693,6 +694,7 @@
     "chrome": {
       "subtitle": "outil de concentration scolaire",
       "coursesLabel": "Cours",
+      "courseOrder": "Ordre des cours",
       "addCourse": "Ajouter un cours",
       "settings": "Paramètres",
       "settingsWith": "Paramètres · {{who}}",

@@ -70,7 +70,7 @@ export async function recordAppOpen({ app, appVersion, platform, openedOn }) {
 
 // `insertOnly` (v1.18.1, StudyDesk#145) creates the row if the server lacks
 // it and leaves an existing row untouched; see setArchivedAt.
-export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, updatedAt }, { insertOnly = false } = {}) {
+export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, sortOrder, updatedAt }, { insertOnly = false } = {}) {
   const userId = await currentUserId();
   const row = {
     id,
@@ -99,13 +99,15 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     // 20261218_grade_kinds.sql. Same preserve-on-undefined rule; a server that
     // does not have the column yet loses this field, not the row (below).
     ...(kindWeights !== undefined ? { kind_weights: cleanKindWeights(kindWeights) } : {}),
+    // StudyDesk#568 — same rule. Reordering itself goes through setCourseOrder.
+    ...(sortOrder !== undefined ? { sort_order: sortOrder } : {}),
     updated_at: pushStamp(updatedAt),
   };
   const put = (r) => (insertOnly
     ? supabase.from('subjects').upsert(r, { onConflict: 'id', ignoreDuplicates: true })
     : supabase.from('subjects').upsert(r));
   let { error } = await put(row);
-  for (const column of ['kind_weights', 'archived_edited_at']) {
+  for (const column of ['sort_order', 'kind_weights', 'archived_edited_at']) {
     if (error?.code !== 'PGRST204' || !(column in row)) continue;
     delete row[column];
     ({ error } = await put(row));
@@ -210,6 +212,33 @@ async function setArchivedAt(course, archivedAt, editedAt = null) {
   return insertArchivedCourse(course, archivedAt, undefined);
 }
 
+/**
+ * StudyDesk#568 — the user's course order: `moves` is [{ id, sortOrder }].
+ *
+ * Only `sort_order` is written, and the row's own stamp moves by 1 ms: enough
+ * for other devices to notice, too little to outrank an edit of the course
+ * made elsewhere and not pushed yet. Sending the whole course, or stamping it
+ * now, would lose that edit (the archive learned this in #145 and #163).
+ */
+export async function setCourseOrder(moves) {
+  const { data, error } = await supabase.from('subjects')
+    .select('id, updated_at, deleted_at, sort_order').in('id', moves.map((m) => m.id));
+  // The migration is not applied yet: the order stays on this device.
+  if (error?.code === '42703' || error?.code === 'PGRST204') return;
+  if (error) throw error;
+  const rows = new Map(data.map((r) => [r.id, r]));
+  const results = await Promise.all(moves.map(({ id, sortOrder }) => {
+    const row = rows.get(id);
+    if (!row || row.deleted_at || row.sort_order === sortOrder) return {};
+    return supabase.from('subjects')
+      .update({ sort_order: sortOrder, updated_at: new Date(new Date(row.updated_at).getTime() + 1).toISOString() })
+      .eq('id', id);
+  }));
+  for (const r of results) if (r.error) throw r.error;
+  // Made offline and not created yet: its own push goes first, so try again.
+  if (moves.some((m) => !rows.has(m.id))) throw new Error('course order: a course is not on the server yet');
+}
+
 function insertArchivedCourse(course, archivedAt, archivedEditedAt) {
   return upsertSubject({
     id: course.id,
@@ -218,6 +247,7 @@ function insertArchivedCourse(course, archivedAt, archivedEditedAt) {
     semester: course.semester,
     schoolYear: course.schoolYear,
     color: course.color,
+    sortOrder: course.sortOrder ?? undefined,
     archivedAt,
     archivedEditedAt,
     updatedAt: course.updatedAt,

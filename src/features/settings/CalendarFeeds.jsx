@@ -22,6 +22,7 @@
 // student might be handed exports ICS, so the format is the integration.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import {
   loadFeeds, addFeed, removeFeed, updateFeed, refreshFeed,
@@ -75,7 +76,7 @@ export default function CalendarFeeds({ state, dispatch, session, showFlash, bac
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState('');
 
-  const courses = Object.values(state.courses || {}).filter((c) => !c.deletedAt && !c.archivedAt);
+  const courses = activeCourses(state.courses);
   // v1.19 (#187) — which feed's course-mapping sheet is open.
   const [mapping, setMapping] = useState(null);
 

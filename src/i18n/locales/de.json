@@ -310,6 +310,7 @@
     "kind": {
       "upsert_subject": "ein Kurs",
       "delete_subject": "ein gelöschter Kurs",
+      "order_courses": "die Kursreihenfolge",
       "upsert_grade": "eine Note",
       "delete_grade": "eine gelöschte Note",
       "log_session": "eine Lernsitzung",
@@ -686,6 +687,7 @@
     "chrome": {
       "subtitle": "Lern-Fokus-Tool",
       "coursesLabel": "Kurse",
+      "courseOrder": "Kursreihenfolge",
       "addCourse": "Kurs hinzufügen",
       "settings": "Einstellungen",
       "settingsWith": "Einstellungen · {{who}}",

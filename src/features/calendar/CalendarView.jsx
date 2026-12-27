@@ -29,6 +29,7 @@
 // corrects when it happened. Dragging on empty grid creates a plan.
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
@@ -1797,7 +1798,7 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
             terms: state.academicTerms,
             laterCount: laterInSeries(state.plannedSessions, plan.seriesId, plan.startsAt).length,
           }}
-          courses={Object.values(state.courses || {}).filter((c) => !c.deletedAt && !c.archivedAt)}
+          courses={activeCourses(state.courses)}
           onSave={savePlan}
           onDelete={deletePlan}
           onDeleteSeries={deletePlanSeries}

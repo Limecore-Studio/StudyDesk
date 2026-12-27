@@ -9,6 +9,7 @@
 // directly above the component for the reason the original comment gives.
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { orderedCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import { fmtTime } from '../../lib/dates.js';
@@ -422,7 +423,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [running, handlePhaseEnd]);
 
-  const courses = Object.values(state.courses).filter(c => !c.deletedAt);
+  const courses = orderedCourses(state.courses);
   const totalSecs = (phase==="focus" ? customFocus : phase==="short" ? breaks.shortMin : breaks.longMin)*60;
   // A count-up has no portion-complete, so the ring cannot honestly show one.
   // It sweeps the current minute instead - true information, and it keeps the

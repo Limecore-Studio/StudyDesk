@@ -310,6 +310,7 @@
     "kind": {
       "upsert_subject": "kurssi",
       "delete_subject": "poistettu kurssi",
+      "order_courses": "kurssien järjestys",
       "upsert_grade": "arvosana",
       "delete_grade": "poistettu arvosana",
       "log_session": "opiskelusessio",
@@ -686,6 +687,7 @@
     "chrome": {
       "subtitle": "opiskelun keskittymistyökalu",
       "coursesLabel": "Kurssit",
+      "courseOrder": "Kurssien järjestys",
       "addCourse": "Lisää kurssi",
       "settings": "Asetukset",
       "settingsWith": "Asetukset · {{who}}",

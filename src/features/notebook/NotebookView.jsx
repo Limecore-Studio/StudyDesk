@@ -19,6 +19,7 @@
 //     during it (§3 rule 3).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import NotebookTree from './NotebookTree.jsx';
@@ -84,7 +85,7 @@ export default function NotebookView({ state, dispatch, onDeleteNote, onOpenTime
   );
 
   const courses = useMemo(
-    () => Object.values(state.courses || {}).filter((c) => c && !c.deletedAt && !c.archivedAt),
+    () => activeCourses(state.courses),
     [state.courses],
   );
   const notes = useMemo(() => (state.notes || []).filter((n) => !n.deletedAt), [state.notes]);

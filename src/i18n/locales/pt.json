@@ -313,6 +313,7 @@
     "kind": {
       "upsert_subject": "uma disciplina",
       "delete_subject": "uma disciplina excluída",
+      "order_courses": "a ordem das disciplinas",
       "upsert_grade": "uma nota",
       "delete_grade": "uma nota excluída",
       "log_session": "uma sessão de estudo",
@@ -693,6 +694,7 @@
     "chrome": {
       "subtitle": "ferramenta de foco acadêmico",
       "coursesLabel": "Disciplinas",
+      "courseOrder": "Ordem das disciplinas",
       "addCourse": "Adicionar disciplina",
       "settings": "Configurações",
       "settingsWith": "Configurações · {{who}}",

@@ -309,6 +309,7 @@
     "kind": {
       "upsert_subject": "一门课程",
       "delete_subject": "已删除的课程",
+      "order_courses": "课程顺序",
       "upsert_grade": "一个成绩",
       "delete_grade": "已删除的成绩",
       "log_session": "一次学习记录",
@@ -684,6 +685,7 @@
     "chrome": {
       "subtitle": "学业专注工具",
       "coursesLabel": "课程",
+      "courseOrder": "课程顺序",
       "addCourse": "添加课程",
       "settings": "设置",
       "settingsWith": "设置 · {{who}}",

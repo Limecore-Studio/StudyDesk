@@ -269,3 +269,11 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 /* lib/NumberInput.jsx (StudyDesk#515): "-5" must not read "5-" in Arabic. */
 input[data-num]{direction:ltr;}
 :where([dir=rtl]) input[data-num]{text-align:right;}
+
+/* StudyDesk#568 — the course order sheet. */
+.course-order{list-style:none;margin:0;padding:0;}
+.course-order li{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--border);}
+.course-order li:last-child{border-bottom:none;}
+.course-order-name{flex:1;min-width:0;overflow-wrap:anywhere;margin-inline-start:4px;}
+.course-order-up .kit-ic{transform:rotate(180deg);}
+.course-order .kit-ic-btn[aria-disabled=true]{opacity:.35;cursor:default;}

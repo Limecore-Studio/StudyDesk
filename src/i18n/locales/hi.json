@@ -310,6 +310,7 @@
     "kind": {
       "upsert_subject": "एक विषय",
       "delete_subject": "हटाया गया विषय",
+      "order_courses": "विषयों का क्रम",
       "upsert_grade": "एक अंक",
       "delete_grade": "हटाया गया अंक",
       "log_session": "एक अध्ययन सत्र",
@@ -686,6 +687,7 @@
     "chrome": {
       "subtitle": "पढ़ाई पर ध्यान देने का साधन",
       "coursesLabel": "विषय",
+      "courseOrder": "विषयों का क्रम",
       "addCourse": "विषय जोड़ें",
       "settings": "सेटिंग्स",
       "settingsWith": "सेटिंग्स · {{who}}",

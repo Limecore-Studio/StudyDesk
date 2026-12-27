@@ -7,6 +7,7 @@ import { daysUntil, urgencyColor, urgencyLabel, examUrgencyLabel } from "../../l
 import { SectionHeader, EmptyState, ListDetail } from "../../lib/kit/Layout.jsx";
 import { useShellTier } from "../../lib/useShell.js";
 import "../../i18n/planFormStrings.js";
+import { activeCourses } from "../../lib/courseOrder.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
 
@@ -14,17 +15,17 @@ import ExamCard from "./ExamCard.jsx";
 // header (label, rule, quiet "+ Add", fold chevron) and B6 empty states, in
 // place of v1.14's own foldable heading (#51) and a one-line "No …". The
 // fold state still lives in planSections.js.
-function Section({ id, label, onAdd, collapsed, onToggle, children }) {
+function Section({ id, label, onAdd, extra, collapsed, onToggle, children }) {
   const { t } = useTranslation();
   return <section className="plan-sec">
-    <SectionHeader id={`plan-${id}`} label={label} addLabel={t('pf.add')} onAdd={onAdd} collapsed={!!collapsed[id]} onToggle={() => onToggle(id)}/>
+    <SectionHeader id={`plan-${id}`} label={label} addLabel={t('pf.add')} onAdd={onAdd} extra={extra} collapsed={!!collapsed[id]} onToggle={() => onToggle(id)}/>
     <div id={`plan-${id}`}>{!collapsed[id] && children}</div>
   </section>;
 }
 
-export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onEditCourse, onStartFocus }) {
+export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onOrderCourses, onEditCourse, onStartFocus }) {
   const { t } = useTranslation();
-  const courses = Object.values(state.courses).filter(c => !c.deletedAt);
+  const courses = activeCourses(state.courses);
   const [expandedCourse, setExpandedCourse] = useState({});
   // Read once at mount, not on every render: the value only ever changes
   // through the toggle below, and reading localStorage per render would make
@@ -85,7 +86,7 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
         the Edit button, so a second list at the bottom only repeated it.
         Tablet and desktop keep it — they have no chip strip. */}
     <div className="plan-courses">
-    <Section id="courses" label={t('av.pl.courses')} onAdd={onAddCourse} collapsed={collapsed} onToggle={toggleSection}>
+    <Section id="courses" label={t('av.pl.courses')} onAdd={onAddCourse} extra={courses.length>1&&<button type="button" className="kit-sec-add" onClick={onOrderCourses}>{t('av.chrome.courseOrder')}</button>} collapsed={collapsed} onToggle={toggleSection}>
     {courses.length===0&&<EmptyState text={t('pf.emptyCourses')} actionLabel={t('pf.addCourse')} onAction={onAddCourse}/>}
     <div className="home-grid">
       {courses.map(c=>{const openA=state.assignments.filter(a=>a.courseId===c.id&&!a.done);const openE=state.exams.filter(e=>e.courseId===c.id&&!e.done);const isOpen=!!expandedCourse[c.id];const dueA=openA.filter(a=>countsAsDue(daysUntil(a.dueDate),a.type,dueWindow));const nextA=openA.filter(a=>a.dueDate).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate))[0];const nextE=openE.filter(e=>e.dueDate).sort(byDueAsc)[0];const hasUrgent=openA.some(a=>{const d=daysUntil(a.dueDate);return d!==null&&d<=2;})||openE.some(e=>{const d=daysUntil(e.dueDate);return d!==null&&d<=5;});return <div key={c.id} className="course-card" style={{borderInlineStartColor:c.color}}><div role="button" tabIndex={0} className="course-card-compact" onClick={()=>setExpandedCourse(x=>({...x,[c.id]:!x[c.id]}))} onKeyDown={e=>(e.key==="Enter"||e.key===" ")&&setExpandedCourse(x=>({...x,[c.id]:!x[c.id]}))}><div className="course-card-left"><div className="course-card-name">{c.name}</div><div className="course-card-pills">{dueA.length>0&&<span className={"course-card-pill"+(hasUrgent?" urgent":"")} title={t('av.pl.dueTitle',{due:dueA.length,open:openA.length})}>{t('av.pl.due',{count:dueA.length})}</span>}{dueA.length===0&&openA.length>0&&<span className="course-card-pill" title={t('av.pl.openTitle',{count:openA.length})}>{t('av.pl.open',{count:openA.length})}</span>}{openE.length>0&&<span className="course-card-pill" style={{background:"rgba(109,63,160,0.08)",color:"#6d3fa0",borderColor:"rgba(109,63,160,0.18)"}}>{t('av.pl.exam',{count:openE.length})}</span>}{openA.length===0&&openE.length===0&&<span className="course-card-pill" style={{color:"#2e7d52",borderColor:"rgba(46,125,82,0.2)"}}>{t('av.pl.clear')}</span>}</div></div><span className={"course-card-chevron"+(isOpen?" open":"")}>▶</span></div>{isOpen&&<div className="course-card-detail"><div className="course-card-next">{nextE&&<div style={{color:"#6d3fa0",marginBottom:5,fontFamily:"var(--font-mono)",fontSize:11}}>📝 <strong>{nextE.title}</strong> — {examUrgencyLabel(daysUntil(nextE.dueDate),t)}</div>}{nextA&&<div style={{marginBottom:5}}>{t('av.pl.next')} <strong>{nextA.title}</strong><span style={{color:urgencyColor(daysUntil(nextA.dueDate)),marginLeft:6,fontFamily:"var(--font-mono)",fontSize:11}}>{urgencyLabel(daysUntil(nextA.dueDate),t)}</span></div>}{!nextA&&!nextE&&<span style={{color:"var(--muted2)",fontFamily:"var(--font-mono)",fontSize:11}}>{t('av.pl.nothingDue')}</span>}</div><div className="course-card-actions"><button className="btn-outline btn-sm" onClick={()=>onEditCourse({id:c.id,name:c.name,color:c.color})}>{t('av.pl.edit')}</button></div></div>}</div>;})}

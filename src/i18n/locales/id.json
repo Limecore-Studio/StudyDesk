@@ -307,6 +307,7 @@
     "kind": {
       "upsert_subject": "satu mata pelajaran",
       "delete_subject": "mata pelajaran terhapus",
+      "order_courses": "urutan mata pelajaran",
       "upsert_grade": "satu nilai",
       "delete_grade": "nilai terhapus",
       "log_session": "satu sesi belajar",
@@ -679,6 +680,7 @@
     "chrome": {
       "subtitle": "alat fokus akademik",
       "coursesLabel": "Mata pelajaran",
+      "courseOrder": "Urutan mata pelajaran",
       "addCourse": "Tambah mata pelajaran",
       "settings": "Pengaturan",
       "settingsWith": "Pengaturan · {{who}}",
