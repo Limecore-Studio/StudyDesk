@@ -2,7 +2,7 @@
   "en": {
     "open": "Import timetable",
     "title": "Import your timetable",
-    "intro": "Import your lessons from your school’s timetable app as an iCalendar file (.ics) or link. In WebUntis: Profile → Data access → Publish the calendar, then copy the iCal link. No school password is asked for or stored.",
+    "intro": "Import your lessons from your school’s timetable app as an iCalendar file (.ics) or link. In WebUntis: Profile → Data access → Publish the calendar, then copy the iCal link. If that option isn’t there, your school doesn’t offer it. No school password is asked for or stored.",
     "file": "Choose a .ics file",
     "linkLabel": "Or paste the link",
     "read": "Read",
@@ -44,7 +44,7 @@
   "de": {
     "open": "Stundenplan importieren",
     "title": "Stundenplan importieren",
-    "intro": "Importiere deine Stunden aus der Stundenplan-App deiner Schule als iCalendar-Datei (.ics) oder Link. In WebUntis: Profil → Datenzugriff → Kalender veröffentlichen, dann den iCal-Link kopieren. Dein Schulpasswort wird weder abgefragt noch gespeichert.",
+    "intro": "Importiere deine Stunden aus der Stundenplan-App deiner Schule als iCalendar-Datei (.ics) oder Link. In WebUntis: Profil → Freigaben → Kalender veröffentlichen, dann den iCal-Link kopieren. Fehlt diese Option, bietet deine Schule sie nicht an. Dein Schulpasswort wird weder abgefragt noch gespeichert.",
     "file": ".ics-Datei wählen",
     "linkLabel": "Oder den Link einfügen",
     "read": "Lesen",
@@ -86,7 +86,7 @@
   "fi": {
     "open": "Tuo lukujärjestys",
     "title": "Tuo lukujärjestyksesi",
-    "intro": "Tuo oppituntisi koulun lukujärjestyssovelluksesta iCalendar-tiedostona (.ics) tai linkkinä. WebUntisissa: Profiili → Tietojen käyttö → Julkaise kalenteri, kopioi sitten iCal-linkki. Koulun salasanaa ei kysytä eikä tallenneta.",
+    "intro": "Tuo oppituntisi koulun lukujärjestyssovelluksesta iCalendar-tiedostona (.ics) tai linkkinä. WebUntisissa: Profiili → Tietojen käyttö → Julkaise kalenteri, kopioi sitten iCal-linkki. Jos vaihtoehtoa ei näy, koulusi ei tarjoa sitä. Koulun salasanaa ei kysytä eikä tallenneta.",
     "file": "Valitse .ics-tiedosto",
     "linkLabel": "Tai liitä linkki",
     "read": "Lue",
@@ -128,7 +128,7 @@
   "fr": {
     "open": "Importer l’emploi du temps",
     "title": "Importez votre emploi du temps",
-    "intro": "Importez vos cours depuis l’appli d’emploi du temps de votre école, en fichier iCalendar (.ics) ou en lien. Dans WebUntis : Profil → Accès aux données → Publier le calendrier, puis copiez le lien iCal. Aucun mot de passe scolaire n’est demandé ni conservé.",
+    "intro": "Importez vos cours depuis l’appli d’emploi du temps de votre école, en fichier iCalendar (.ics) ou en lien. Dans WebUntis : Profil → Accès aux données → Publier le calendrier, puis copiez le lien iCal. Si cette option n’apparaît pas, votre école ne la propose pas. Aucun mot de passe scolaire n’est demandé ni conservé.",
     "file": "Choisir un fichier .ics",
     "linkLabel": "Ou collez le lien",
     "read": "Lire",
@@ -170,7 +170,7 @@
   "es": {
     "open": "Importar horario",
     "title": "Importa tu horario",
-    "intro": "Importa tus clases desde la app de horarios de tu centro, como archivo iCalendar (.ics) o enlace. En WebUntis: Perfil → Acceso a datos → Publicar el calendario y copia el enlace iCal. No se pide ni se guarda ninguna contraseña del centro.",
+    "intro": "Importa tus clases desde la app de horarios de tu centro, como archivo iCalendar (.ics) o enlace. En WebUntis: Perfil → Acceso a datos → Publicar el calendario y copia el enlace iCal. Si no ves esa opción, tu centro no la ofrece. No se pide ni se guarda ninguna contraseña del centro.",
     "file": "Elegir un archivo .ics",
     "linkLabel": "O pega el enlace",
     "read": "Leer",
@@ -212,7 +212,7 @@
   "pt": {
     "open": "Importar horário",
     "title": "Importe o seu horário",
-    "intro": "Importe as suas aulas do app de horários da escola, como arquivo iCalendar (.ics) ou link. No WebUntis: Perfil → Acesso a dados → Publicar o calendário e copie o link iCal. Nenhuma senha da escola é pedida nem guardada.",
+    "intro": "Importe as suas aulas do app de horários da escola, como arquivo iCalendar (.ics) ou link. No WebUntis: Perfil → Acesso a dados → Publicar o calendário e copie o link iCal. Se essa opção não aparecer, a sua escola não a oferece. Nenhuma senha da escola é pedida nem guardada.",
     "file": "Escolher um arquivo .ics",
     "linkLabel": "Ou cole o link",
     "read": "Ler",
@@ -254,7 +254,7 @@
   "id": {
     "open": "Impor jadwal",
     "title": "Impor jadwalmu",
-    "intro": "Impor pelajaranmu dari aplikasi jadwal sekolah sebagai berkas iCalendar (.ics) atau tautan. Di WebUntis: Profil → Akses data → Publikasikan kalender, lalu salin tautan iCal. Kata sandi sekolah tidak diminta maupun disimpan.",
+    "intro": "Impor pelajaranmu dari aplikasi jadwal sekolah sebagai berkas iCalendar (.ics) atau tautan. Di WebUntis: Profil → Akses data → Publikasikan kalender, lalu salin tautan iCal. Kalau pilihan itu tidak ada, sekolahmu tidak menyediakannya. Kata sandi sekolah tidak diminta maupun disimpan.",
     "file": "Pilih berkas .ics",
     "linkLabel": "Atau tempel tautan",
     "read": "Baca",
@@ -291,7 +291,7 @@
   "hi": {
     "open": "टाइमटेबल आयात करें",
     "title": "अपना टाइमटेबल आयात करें",
-    "intro": "अपने स्कूल के टाइमटेबल ऐप से पाठ iCalendar फ़ाइल (.ics) या लिंक के रूप में आयात करें। WebUntis में: प्रोफ़ाइल → डेटा एक्सेस → कैलेंडर प्रकाशित करें, फिर iCal लिंक कॉपी करें। स्कूल का पासवर्ड न माँगा जाता है, न सहेजा जाता है।",
+    "intro": "अपने स्कूल के टाइमटेबल ऐप से पाठ iCalendar फ़ाइल (.ics) या लिंक के रूप में आयात करें। WebUntis में: प्रोफ़ाइल → डेटा एक्सेस → कैलेंडर प्रकाशित करें, फिर iCal लिंक कॉपी करें। अगर यह विकल्प न दिखे, तो आपका स्कूल इसकी सुविधा नहीं देता। स्कूल का पासवर्ड न माँगा जाता है, न सहेजा जाता है।",
     "file": ".ics फ़ाइल चुनें",
     "linkLabel": "या लिंक चिपकाएँ",
     "read": "पढ़ें",
@@ -333,7 +333,7 @@
   "ar": {
     "open": "استيراد الجدول",
     "title": "استورد جدولك",
-    "intro": "استورد حصصك من تطبيق جدول مدرستك كملف iCalendar ‏(‎.ics) أو كرابط. في WebUntis: الملف الشخصي ← الوصول إلى البيانات ← نشر التقويم، ثم انسخ رابط iCal. لا تُطلب كلمة مرور المدرسة ولا تُحفظ.",
+    "intro": "استورد حصصك من تطبيق جدول مدرستك كملف iCalendar ‏(‎.ics) أو كرابط. في WebUntis: الملف الشخصي ← الوصول إلى البيانات ← نشر التقويم، ثم انسخ رابط iCal. إذا لم يظهر هذا الخيار، فمدرستك لا توفّره. لا تُطلب كلمة مرور المدرسة ولا تُحفظ.",
     "file": "اختر ملف ‎.ics",
     "linkLabel": "أو الصق الرابط",
     "read": "قراءة",
@@ -395,7 +395,7 @@
   "zh": {
     "open": "导入课程表",
     "title": "导入你的课程表",
-    "intro": "从学校的课表应用中以 iCalendar 文件 (.ics) 或链接导入课程。在 WebUntis 中：个人资料 → 数据访问 → 发布日历，然后复制 iCal 链接。不会询问或保存学校密码。",
+    "intro": "从学校的课表应用中以 iCalendar 文件 (.ics) 或链接导入课程。在 WebUntis 中：个人资料 → 数据访问 → 发布日历，然后复制 iCal 链接。如果没有这个选项，说明你的学校未提供此功能。不会询问或保存学校密码。",
     "file": "选择 .ics 文件",
     "linkLabel": "或粘贴链接",
     "read": "读取",
