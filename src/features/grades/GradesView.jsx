@@ -12,6 +12,7 @@
 //  - grade rows open edit on tap, delete by swipe or ⋯, and ask first.
 
 import { keepUnknown } from '../../lib/gradeWeight.js';
+import { orderedCourses } from '../../lib/courseOrder.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { overallAverage, subjectEffectiveGrade, subjectsWithEffectiveGrades } from '../../lib/gpa.js';
@@ -97,7 +98,7 @@ export default function GradesView({ state, dispatch, showFlash, session, onGo, 
   const confirm = useConfirm();
   const mode = state.gradeMode || 'ib';
   const scale = scaleFor(mode, state.customScale);
-  const allSubjects = Object.values(state.courses || {}).filter((s) => !s.deletedAt);
+  const allSubjects = orderedCourses(state.courses);
   const activeSubjects = allSubjects.filter((s) => !s.archivedAt);
   const archivedSubjects = allSubjects.filter((s) => !!s.archivedAt);
   const subjects = activeSubjects; // the Add-grade form's active list

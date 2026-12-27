@@ -1,5 +1,8 @@
 {
  "en": {
+  "moveUp": "Move {{name}} up",
+  "moveDown": "Move {{name}} down",
+  "movedTo": "{{name}}: {{n}} of {{total}}",
   "titleNeeded": "Add a title.",
   "courseNeeded": "Pick a course.",
   "typeNeeded": "Name the type.",
@@ -55,6 +58,9 @@
   "breakAdded": "Break added"
  },
  "fi": {
+  "moveUp": "Siirrä ylös: {{name}}",
+  "moveDown": "Siirrä alas: {{name}}",
+  "movedTo": "{{name}}: {{n}}/{{total}}",
   "titleNeeded": "Lisää otsikko.",
   "courseNeeded": "Valitse kurssi.",
   "typeNeeded": "Nimeä tyyppi.",
@@ -110,6 +116,9 @@
   "breakAdded": "Loma lisätty"
  },
  "fr": {
+  "moveUp": "Monter {{name}}",
+  "moveDown": "Descendre {{name}}",
+  "movedTo": "{{name}} : {{n}} sur {{total}}",
   "titleNeeded": "Ajoutez un titre.",
   "courseNeeded": "Choisissez un cours.",
   "typeNeeded": "Nommez le type.",
@@ -166,6 +175,9 @@
   "breakAdded": "Vacances ajoutées"
  },
  "de": {
+  "moveUp": "{{name}} nach oben",
+  "moveDown": "{{name}} nach unten",
+  "movedTo": "{{name}}: {{n}} von {{total}}",
   "titleNeeded": "Gib einen Titel ein.",
   "courseNeeded": "Wähle einen Kurs.",
   "typeNeeded": "Benenne die Art.",
@@ -221,6 +233,9 @@
   "breakAdded": "Ferien hinzugefügt"
  },
  "es": {
+  "moveUp": "Subir {{name}}",
+  "moveDown": "Bajar {{name}}",
+  "movedTo": "{{name}}: {{n}} de {{total}}",
   "titleNeeded": "Añade un título.",
   "courseNeeded": "Elige un curso.",
   "typeNeeded": "Nombra el tipo.",
@@ -277,6 +292,9 @@
   "breakAdded": "Vacaciones añadidas"
  },
  "zh": {
+  "moveUp": "将{{name}}上移",
+  "moveDown": "将{{name}}下移",
+  "movedTo": "{{name}}：第 {{n}} 个，共 {{total}} 个",
   "titleNeeded": "请输入标题。",
   "courseNeeded": "请选择课程。",
   "typeNeeded": "请填写类型名称。",
@@ -330,6 +348,9 @@
   "breakAdded": "已添加假期"
  },
  "hi": {
+  "moveUp": "{{name}} को ऊपर ले जाएँ",
+  "moveDown": "{{name}} को नीचे ले जाएँ",
+  "movedTo": "{{name}}: {{total}} में से {{n}}",
   "titleNeeded": "शीर्षक जोड़ें।",
   "courseNeeded": "कोर्स चुनें।",
   "typeNeeded": "प्रकार का नाम लिखें।",
@@ -385,6 +406,9 @@
   "breakAdded": "छुट्टी जोड़ी गई"
  },
  "pt": {
+  "moveUp": "Mover {{name}} para cima",
+  "moveDown": "Mover {{name}} para baixo",
+  "movedTo": "{{name}}: {{n}} de {{total}}",
   "titleNeeded": "Adicione um título.",
   "courseNeeded": "Escolha uma disciplina.",
   "typeNeeded": "Dê um nome ao tipo.",
@@ -441,6 +465,9 @@
   "breakAdded": "Férias adicionadas"
  },
  "id": {
+  "moveUp": "Naikkan {{name}}",
+  "moveDown": "Turunkan {{name}}",
+  "movedTo": "{{name}}: {{n}} dari {{total}}",
   "titleNeeded": "Tambahkan judul.",
   "courseNeeded": "Pilih mata pelajaran.",
   "typeNeeded": "Beri nama jenisnya.",
@@ -494,6 +521,9 @@
   "breakAdded": "Libur ditambahkan"
  },
  "ar": {
+  "moveUp": "نقل {{name}} إلى الأعلى",
+  "moveDown": "نقل {{name}} إلى الأسفل",
+  "movedTo": "{{name}}: {{n}} من {{total}}",
   "titleNeeded": "أضف عنوانًا.",
   "courseNeeded": "اختر مقررًا.",
   "typeNeeded": "اكتب اسم النوع.",

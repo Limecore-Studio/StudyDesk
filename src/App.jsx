@@ -8,6 +8,7 @@ import { startSessionBoot } from "./lib/sessionBoot.js";
 import { otherAccountClearedMessage, requestNoteFlush } from "./lib/noteFlush.js";
 import { claimForUser, readOwner, isPageStale, watchPageStale, reloadStalePage, takeStaleReloadNotice, STALE_RELOAD_FALLBACK_MS } from "./lib/deviceOwner.js";
 import { isRecoveryPending, subscribeRecovery } from "./lib/passwordRecovery.js";
+import { orderedCourses, orderPayload } from "./lib/courseOrder.js";
 import { isGuestMode, setGuestMode } from "./lib/guestMode.js";
 import { wipeAccountLocalData } from "./lib/accountWipe.js";
 import { getAiKey } from "./lib/aiKey.js";
@@ -87,6 +88,7 @@ const loadDataRights = () => import("./lib/dataRights.js");
 // cache holds it before any write can fail; it renders nothing until one does.
 const StorageAlert = lazy(() => import("./features/settings/StorageAlert.jsx"));
 const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
+const CourseOrderSheet = lazy(() => import("./features/plan/CourseOrderSheet.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
 // One import call for both (a second costs the startup bundle ~90 bytes).
 const courseModals = () => import("./features/plan/CourseModals.jsx");
@@ -301,6 +303,7 @@ export default function App() {
     return timer.cancel;
   }, [undoOffer]);
   const [showAddCourse, setShowAddCourse] = useState(false);
+  const [showCourseOrder, setShowCourseOrder] = useState(false);
   // StudyDesk#528: the open Settings page, for the top bar on a phone.
   const [settingsPage, setSettingsPage] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
@@ -1002,7 +1005,12 @@ export default function App() {
     });
     return () => { handler.then(h=>h.remove()); };
   }, [showAddCourse,showAddAsgn,showAddExam,editingCourse,state.view]);
-  const courses = Object.values(state.courses).filter(c => !c.deletedAt);
+  const courses = orderedCourses(state.courses);
+  // StudyDesk#568: Plan, its course strip and the sidebar leave archived courses out.
+  const studying = courses.filter(c => !c.archivedAt);
+  // An archived course is in the strip and the Add forms only on its own page.
+  const addTo = courses.filter(c => !c.archivedAt || (state.view==="status" && c.id===state.activeCourse));
+  const addToActive = addTo.some(c => c.id===state.activeCourse) ? state.activeCourse : null;
   const todayStr = fmtTodayShort();
   const [addGradeTick, setAddGradeTick] = useState(0);
   const gradesAddable = state.view==="grades" && state.grades.some(g=>{ const c=state.courses[g.subjectId]; return c && !c.deletedAt && !c.archivedAt; });
@@ -1156,8 +1164,8 @@ export default function App() {
           </div>)}
         </nav>
         <div className="sidebar-courses">
-          {courses.length>0&&<div className="courses-label rail-hide">{t('av.chrome.coursesLabel')}</div>}
-          {courses.map(c=>{
+          {studying.length>0&&<div className="courses-label rail-hide">{t('av.chrome.coursesLabel')}</div>}
+          {studying.map(c=>{
             const open=state.assignments.filter(a=>a.courseId===c.id&&!a.done).length;
             const exams=state.exams.filter(e=>e.courseId===c.id&&!e.done).length;
             return <div key={c.id} role="button" tabIndex={0} aria-label={c.name} title={rail?c.name:undefined} className={"course-item"+(state.activeCourse===c.id?" active":"")} onClick={()=>dispatch({type:"SET_VIEW",view:"status",course:c.id})} onKeyDown={e=>(e.key==="Enter"||e.key===" ")&&dispatch({type:"SET_VIEW",view:"status",course:c.id})}>
@@ -1301,7 +1309,7 @@ export default function App() {
           {((state.view==="plan"&&planSub==="list")||state.view==="status")&&(
             <div className="mobile-courses-bar">
               <div className="mobile-courses-scroll" role="group" aria-label={t('av.chrome.coursesLabel')}>
-                {courses.map(c=>{
+                {addTo.map(c=>{
                   const on=state.view==="status"&&state.activeCourse===c.id;
                   return <button key={c.id} type="button" className={"mobile-course-chip"+(on?" active":"")} aria-pressed={on}
                     onClick={()=>dispatch(on?{type:"SET_VIEW",view:"plan"}:{type:"SET_VIEW",view:"status",course:c.id})}>
@@ -1309,6 +1317,7 @@ export default function App() {
                   </button>;
                 })}
                 <button type="button" className="mobile-course-add" onClick={()=>setShowAddCourse(true)}>+ {t('av.chrome.addCourse')}</button>
+                {studying.length>1&&<button type="button" className="mobile-course-add" onClick={()=>setShowCourseOrder(true)}>{t('av.chrome.courseOrder')}</button>}
               </div>
             </div>
           )}
@@ -1342,7 +1351,7 @@ export default function App() {
                 {planSub==="timetable" &&
                   <TimetableView state={state} dispatch={dispatch} session={session} showFlash={showFlash}/>}
                 {planSub==="list" &&
-                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
+                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onOrderCourses={()=>setShowCourseOrder(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
                 </Suspense>
               </div>
             </>
@@ -1429,8 +1438,15 @@ export default function App() {
 
     {/* ── Modals ── */}
     {showAddCourse&&<Suspense fallback={null}><AddCourseModal initialColor={newCourseColor} onAdd={addCourse} onClose={()=>setShowAddCourse(false)}/></Suspense>}
-    {showAddAsgn&&<Suspense fallback={null}><AddAsgnModal courses={courses} activeCourse={state.activeCourse} terms={state.academicTerms} onAdd={(data)=>{const ds=data.dates?.length?data.dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_ASSIGNMENT",title:data.title,courseId:data.courseId,assignType:data.type,dueDate,dueTime:data.dueTime,notes:data.notes});setShowAddAsgn(false);showFlash(ds.length>1?t('av.flash.assignmentsAdded',{count:ds.length}):t('av.flash.assignmentAdded'));}} onClose={()=>setShowAddAsgn(false)}/></Suspense>}
-    {showAddExam&&<Suspense fallback={null}><AddExamModal courses={courses} activeCourse={state.activeCourse} terms={state.academicTerms} onAdd={({dates,...data})=>{const ds=dates?.length?dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_EXAM",...data,dueDate});setShowAddExam(false);showFlash(ds.length>1?t('av.flash.examsAdded',{count:ds.length}):t('av.flash.examAdded'));}} onClose={()=>setShowAddExam(false)}/></Suspense>}
+    {showCourseOrder&&<Suspense fallback={null}><CourseOrderSheet courses={studying} onClose={()=>setShowCourseOrder(false)} onSave={(list)=>{
+      setShowCourseOrder(false);
+      if (list.every((c,i)=>c.id===studying[i]?.id)) return;
+      const order = orderPayload(list);
+      dispatch({type:"ORDER_COURSES",moves:order.moves});
+      if (session) outbox.enqueue("order_courses", order);
+    }}/></Suspense>}
+    {showAddAsgn&&<Suspense fallback={null}><AddAsgnModal courses={addTo} activeCourse={addToActive} terms={state.academicTerms} onAdd={(data)=>{const ds=data.dates?.length?data.dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_ASSIGNMENT",title:data.title,courseId:data.courseId,assignType:data.type,dueDate,dueTime:data.dueTime,notes:data.notes});setShowAddAsgn(false);showFlash(ds.length>1?t('av.flash.assignmentsAdded',{count:ds.length}):t('av.flash.assignmentAdded'));}} onClose={()=>setShowAddAsgn(false)}/></Suspense>}
+    {showAddExam&&<Suspense fallback={null}><AddExamModal courses={addTo} activeCourse={addToActive} terms={state.academicTerms} onAdd={({dates,...data})=>{const ds=dates?.length?dates:[data.dueDate];for(const dueDate of ds)dispatch({type:"ADD_EXAM",...data,dueDate});setShowAddExam(false);showFlash(ds.length>1?t('av.flash.examsAdded',{count:ds.length}):t('av.flash.examAdded'));}} onClose={()=>setShowAddExam(false)}/></Suspense>}
     {editingCourse&&<Suspense fallback={null}><EditCourseModal
       course={state.courses[editingCourse.id] || editingCourse}
       courses={state.courses}

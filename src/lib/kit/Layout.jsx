@@ -64,7 +64,7 @@ export function ListDetail({ list, detail, empty = null, listWidth = 340, tier }
 }
 
 /** B7 — label, a hairline that fills, and a quiet "+ Add". Collapsible when `onToggle` is given. */
-export function SectionHeader({ label, addLabel, onAdd, collapsed, onToggle, id }) {
+export function SectionHeader({ label, addLabel, onAdd, extra, collapsed, onToggle, id }) {
   return (
     <div className="kit-sec">
       {onToggle && (
@@ -74,6 +74,7 @@ export function SectionHeader({ label, addLabel, onAdd, collapsed, onToggle, id 
       )}
       <h2 className="kit-sec-label" style={{ margin: 0 }}>{label}</h2>
       <span className="kit-sec-rule" aria-hidden="true" />
+      {extra}
       {onAdd && (
         <button type="button" className="kit-sec-add" onClick={onAdd}>
           <Icon name="plus" size={16} />{addLabel}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { orderedCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import * as outbox from '../../lib/outbox.js';
 import { holdDelete } from '../../lib/heldDelete.js';
@@ -202,7 +203,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
         {editing && (
           <SessionEditModal
             session={editing}
-            courses={Object.values(state.courses).filter((c) => !c.deletedAt)}
+            courses={orderedCourses(state.courses)}
             onClose={() => setEditing(null)}
             onSave={(patch) => {
               dispatch({ type: 'EDIT_SESSION', id: editing.id, ...patch });

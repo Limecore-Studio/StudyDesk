@@ -55,6 +55,9 @@ function mergeSubject(localCourse, remoteRow) {
     color: remoteRow.color || null,
     // v2 (StudyDesk#412): weights by kind of grade; null = none.
     kindWeights: cleanKindWeights(remoteRow.kind_weights),
+    // StudyDesk#568. Left out while the server has no such column, so the
+    // order set here is not cleared by it.
+    ...(remoteRow.sort_order === undefined ? {} : { sortOrder: remoteRow.sort_order }),
     // v1.2 — Null means active; ISO string means archived at that moment.
     archivedAt: remoteRow.archived_at || null,
     // v1.18.1 (StudyDesk#163) — when it was last archived or restored.
@@ -77,7 +80,8 @@ function mergeSubject(localCourse, remoteRow) {
       notes: localCourse.notes ?? [],
     }
     : localCourse;
-  return withNewerArchive(learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote), remote, localCourse);
+  const known = learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote);
+  return withNewerArchive(learned(known, localCourse, 'sortOrder', remoteRow.sort_order, remote), remote, localCourse);
 }
 
 // A row stored by a build that did not know a column has the field `undefined`

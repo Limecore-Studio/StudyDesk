@@ -326,6 +326,7 @@
     "kind": {
       "upsert_subject": "مقرر",
       "delete_subject": "مقرر محذوف",
+      "order_courses": "ترتيب المواد",
       "upsert_grade": "درجة",
       "delete_grade": "درجة محذوفة",
       "log_session": "جلسة دراسة",
@@ -718,6 +719,7 @@
     "chrome": {
       "subtitle": "أداة تركيز أكاديمي",
       "coursesLabel": "المواد",
+      "courseOrder": "ترتيب المواد",
       "addCourse": "إضافة مادة",
       "settings": "الإعدادات",
       "settingsWith": "الإعدادات · {{who}}",

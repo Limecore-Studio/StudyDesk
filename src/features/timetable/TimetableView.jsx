@@ -14,6 +14,7 @@
 // A lesson is NOT a study session and is never written to `study_sessions`.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
@@ -433,7 +434,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
     [state.timetableEntries, selected],
   );
   const courses = useMemo(
-    () => Object.values(state.courses || {}).filter((c) => !c.deletedAt && !c.archivedAt),
+    () => activeCourses(state.courses),
     [state.courses],
   );
 
