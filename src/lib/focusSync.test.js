@@ -115,6 +115,34 @@ const start = async () => {
   await sync.__settled();
 };
 
+// StudyDesk#416
+describe('break settings', () => {
+  const own = { shortMin: 10, longMin: 25, rounds: 3 };
+
+  it('arrive from another device', async () => {
+    writeLocal(timer({ running: false, startedAt: null, secsAtStart: null }));
+    other(4, own);
+    await start();
+    expect(readLocal()).toMatchObject({ task: 'Essay', ...own });
+  });
+
+  it('are kept when a device on an older version changes the timer', async () => {
+    writeLocal(timer(own));
+    await start();
+    await settle();
+    expect(db.row.state).toMatchObject(own);
+    other(db.row.version + 1); // the older version's state has none of the three
+    const writes = db.writes.length;
+    window.dispatchEvent(new Event('focus'));
+    await sync.__settled();
+    sync.stopFocusSync();
+    await start();
+    await settle();
+    expect(readLocal()).toMatchObject({ task: 'Essay', ...own });
+    expect(db.writes).toHaveLength(writes); // and nothing is written back for it
+  });
+});
+
 describe('sending', () => {
   it('a start is written as version 1 and hinted', async () => {
     await start();

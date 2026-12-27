@@ -22,7 +22,7 @@ describe('studyWeekKey', () => {
 describe('TimerView', () => {
   const src = readFileSync(new URL('../features/timer/TimerView.jsx', import.meta.url), 'utf8');
   it('the Pomodoro dots keep the space before their state class', () => {
-    expect(src).toContain(`"pomo-seg"+(i<focusDone%4?" done":i===session&&phase==="focus"?" current":"")`);
+    expect(src).toContain(`"pomo-seg"+(i<session?" done":i===session&&phase==="focus"?" current":"")`);
   });
   it('the done-today count is stored with its day and reset on another', () => {
     expect(src).toMatch(/focusDay: todayStudyDayKey\(/);

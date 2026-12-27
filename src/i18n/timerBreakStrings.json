@@ -1,0 +1,82 @@
+{
+  "en": {
+    "button": "Breaks: {{short}}, long {{long}}",
+    "title": "Breaks",
+    "short": "Short break",
+    "long": "Long break",
+    "rounds": "Focus sessions before a long break",
+    "onClock": "The break on the clock keeps its length. The new one starts with the next break."
+  },
+  "fi": {
+    "button": "Tauot: {{short}}, pitkä {{long}}",
+    "title": "Tauot",
+    "short": "Lyhyt tauko",
+    "long": "Pitkä tauko",
+    "rounds": "Keskittymisjaksoja ennen pitkää taukoa",
+    "onClock": "Käynnissä oleva tauko säilyttää pituutensa. Uusi pituus alkaa seuraavasta tauosta."
+  },
+  "de": {
+    "button": "Pausen: {{short}}, lang {{long}}",
+    "title": "Pausen",
+    "short": "Kurze Pause",
+    "long": "Lange Pause",
+    "rounds": "Fokusrunden bis zur langen Pause",
+    "onClock": "Die laufende Pause behält ihre Länge. Die neue gilt ab der nächsten Pause."
+  },
+  "fr": {
+    "button": "Pauses : {{short}}, longue {{long}}",
+    "title": "Pauses",
+    "short": "Pause courte",
+    "long": "Pause longue",
+    "rounds": "Sessions de concentration avant une pause longue",
+    "onClock": "La pause en cours garde sa durée. La nouvelle s'applique dès la prochaine pause."
+  },
+  "es": {
+    "button": "Descansos: {{short}}, largo {{long}}",
+    "title": "Descansos",
+    "short": "Descanso corto",
+    "long": "Descanso largo",
+    "rounds": "Rondas de concentración antes de un descanso largo",
+    "onClock": "El descanso en curso mantiene su duración. La nueva empieza con el próximo descanso."
+  },
+  "zh": {
+    "button": "休息：{{short}}，长休息 {{long}}",
+    "title": "休息",
+    "short": "短休息",
+    "long": "长休息",
+    "rounds": "长休息前的专注次数",
+    "onClock": "当前这次休息的时长不变，新时长从下一次休息开始生效。"
+  },
+  "hi": {
+    "button": "ब्रेक: {{short}}, लंबा {{long}}",
+    "title": "ब्रेक",
+    "short": "छोटा ब्रेक",
+    "long": "लंबा ब्रेक",
+    "rounds": "लंबे ब्रेक से पहले फ़ोकस राउंड",
+    "onClock": "चल रहे ब्रेक की अवधि वही रहेगी। नई अवधि अगले ब्रेक से लागू होगी।"
+  },
+  "pt": {
+    "button": "Pausas: {{short}}, longa {{long}}",
+    "title": "Pausas",
+    "short": "Pausa curta",
+    "long": "Pausa longa",
+    "rounds": "Rodadas de foco antes de uma pausa longa",
+    "onClock": "A pausa em andamento mantém a duração. A nova vale a partir da próxima pausa."
+  },
+  "id": {
+    "button": "Istirahat: {{short}}, panjang {{long}}",
+    "title": "Istirahat",
+    "short": "Istirahat singkat",
+    "long": "Istirahat panjang",
+    "rounds": "Putaran fokus sebelum istirahat panjang",
+    "onClock": "Istirahat yang sedang berjalan tetap sama lamanya. Durasi baru berlaku mulai istirahat berikutnya."
+  },
+  "ar": {
+    "button": "الاستراحات: {{short}}، الطويلة {{long}}",
+    "title": "الاستراحات",
+    "short": "استراحة قصيرة",
+    "long": "استراحة طويلة",
+    "rounds": "جولات التركيز قبل الاستراحة الطويلة",
+    "onClock": "تحتفظ الاستراحة الجارية بمدتها. تبدأ المدة الجديدة من الاستراحة التالية."
+  }
+}

@@ -46,6 +46,12 @@
 .pomo-preset-input::-webkit-outer-spin-button,
 .pomo-preset-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
 .pomo-preset-input{-moz-appearance:textfield;appearance:textfield;}
+.pomo-presets:has(+ .pomo-breaks-btn){margin-bottom:8px;}
+.pomo-breaks-btn{min-height:44px;padding:0 14px;margin-bottom:16px;border:none;background:transparent;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-decoration-color:var(--border2);text-underline-offset:4px;cursor:pointer;}
+.pomo-breaks-btn:hover{color:var(--text);}
+/* One width for 5m to 120m, so + stays under the thumb. */
+.pomo-breaks-form{display:contents;}
+.pomo-breaks-form .kit-step-val{min-width:88px;}
 .pomo-task-row{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px;}
 .pomo-task-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;}
 .pomo-session-log{width:100%;max-width:380px;margin-top:24px;}

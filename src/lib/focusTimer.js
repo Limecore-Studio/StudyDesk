@@ -49,6 +49,24 @@ const int = (v, lo, hi, dflt) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt;
 };
+
+/** StudyDesk#416 — the break lengths (minutes) and how many focus sessions
+ *  come before a long break. A device on an older version always uses the
+ *  defaults, and leaves the three out of what it shares. */
+export const BREAK_DEFAULTS = { shortMin: 5, longMin: 15, rounds: 4 };
+export const BREAK_LIMITS = { shortMin: [1, 60], longMin: [1, 120], rounds: [2, 8] };
+export function breakSettings(rec) {
+  const pick = (k) => int(rec?.[k] ?? undefined, ...BREAK_LIMITS[k], BREAK_DEFAULTS[k]);
+  return { shortMin: pick('shortMin'), longMin: pick('longMin'), rounds: pick('rounds') };
+}
+
+/** The cycle position and break after a focus session. `>=`: the position can
+ *  be past the end when another device has just lowered `rounds`. */
+export function afterFocus(session, rounds) {
+  const next = session + 1 >= rounds ? 0 : session + 1;
+  return { session: next, phase: next === 0 ? 'long' : 'short' };
+}
+
 const ms = (v) => (Number.isFinite(Number(v)) && v !== null ? Number(v) : null);
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const id = (v) => (typeof v === 'string' && v ? v.slice(0, 64) : null);
@@ -70,7 +88,8 @@ export function toShared(rec, { offset, by }) {
     phase: PHASES.includes(rec?.phase) ? rec.phase : 'focus',
     running,
     customFocus: int(rec?.customFocus, 5, 240, 25),
-    session: int(rec?.session, 0, 3, 0),
+    ...breakSettings(rec),
+    session: int(rec?.session, 0, BREAK_LIMITS.rounds[1] - 1, 0),
     task: str(rec?.task, 200),
     courseId: id(rec?.courseId),
     planId: id(rec?.planId),
@@ -96,7 +115,9 @@ export function toLocal(shared, { offset }) {
     phase: PHASES.includes(shared?.phase) ? shared.phase : 'focus',
     running,
     customFocus,
-    session: int(shared?.session, 0, 3, 0),
+    // Left out by an older version: this device keeps its own (focusSync apply).
+    ...(shared?.rounds == null ? {} : breakSettings(shared)),
+    session: int(shared?.session, 0, BREAK_LIMITS.rounds[1] - 1, 0),
     task: str(shared?.task, 200),
     courseId: id(shared?.courseId),
     planId: id(shared?.planId),
@@ -124,17 +145,21 @@ export function transitionKey(rec) {
   const anchor = !running ? null
     : mode === 'stopwatch' ? ms(rec.startedAt) - Number(rec.secsAtStart) * 1000
       : ms(rec.startedAt) + Number(rec.secsAtStart) * 1000;
+  const b = breakSettings(rec);
+  const breaks = `${b.shortMin}/${b.longMin}/${b.rounds}`;
   const key = JSON.stringify([
     mode,
     PHASES.includes(rec?.phase) ? rec.phase : 'focus',
     running,
     int(rec?.customFocus, 5, 240, 25),
-    int(rec?.session, 0, 3, 0),
+    int(rec?.session, 0, BREAK_LIMITS.rounds[1] - 1, 0),
     str(rec?.task, 200),
     id(rec?.courseId),
     id(rec?.planId),
     id(rec?.runId),
     running ? null : int(rec?.secsLeft, 0, 86_400, 0),
+    // Only when changed, so an update alone sends nothing.
+    ...(breaks === '5/15/4' ? [] : [breaks]),
   ]);
   return { key, anchor };
 }
@@ -177,7 +202,8 @@ export function remainingSecs(shared, now) {
 export function isActive(shared) {
   if (!shared) return false;
   if (shared.running) return true;
-  const full = shared.phase === 'short' ? 300 : shared.phase === 'long' ? 900 : int(shared.customFocus, 5, 240, 25) * 60;
+  const b = breakSettings(shared);
+  const full = shared.phase === 'short' ? b.shortMin * 60 : shared.phase === 'long' ? b.longMin * 60 : int(shared.customFocus, 5, 240, 25) * 60;
   return shared.mode === 'stopwatch' ? int(shared.secsLeft, 0, 86_400, 0) > 0 : int(shared.secsLeft, 0, 86_400, full) < full;
 }
 

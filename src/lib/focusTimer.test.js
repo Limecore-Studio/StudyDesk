@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toShared, toLocal, transitionKey, sameTransition, savesCompletion, remainingSecs, isActive, blockOnClock } from './focusTimer.js';
+import { toShared, toLocal, transitionKey, sameTransition, savesCompletion, remainingSecs, isActive, blockOnClock, breakSettings, afterFocus } from './focusTimer.js';
 
 // v1.20 (#202) — Focus Sync's shape: the `sd-timer` record to shared state
 // and back, and which local changes are worth sending.
@@ -47,9 +47,55 @@ describe('toShared / toLocal', () => {
 
   it('bad input is clamped rather than trusted', () => {
     const shared = toShared({ mode: 'x', phase: 'nap', customFocus: 9999, session: 42, task: 'x'.repeat(500), running: true }, { offset: 0, by: 'd' });
-    expect(shared).toMatchObject({ mode: 'pomodoro', phase: 'focus', customFocus: 240, session: 3, running: false });
+    expect(shared).toMatchObject({ mode: 'pomodoro', phase: 'focus', customFocus: 240, session: 7, running: false });
     expect(shared.task).toHaveLength(200);
     expect(toLocal({ phase: 'nap', secsLeft: -5 }, { offset: 0 })).toMatchObject({ phase: 'focus', secsLeft: 0, running: false });
+  });
+});
+
+// StudyDesk#416
+describe('break settings', () => {
+  const own = { shortMin: 10, longMin: 25, rounds: 3 };
+
+  it('default to 5, 15 and 4, and keep to their limits', () => {
+    expect(breakSettings(null)).toEqual({ shortMin: 5, longMin: 15, rounds: 4 });
+    expect(breakSettings({ shortMin: null, longMin: 'x', rounds: undefined })).toEqual({ shortMin: 5, longMin: 15, rounds: 4 });
+    expect(breakSettings({ shortMin: 0, longMin: 999, rounds: 1 })).toEqual({ shortMin: 1, longMin: 120, rounds: 2 });
+  });
+
+  it('the long break comes after the chosen number of sessions', () => {
+    const cycle = (rounds, n) => {
+      let s = 0;
+      return Array.from({ length: n }, () => { const next = afterFocus(s, rounds); s = next.session; return next.phase; });
+    };
+    expect(cycle(4, 8)).toEqual(['short', 'short', 'short', 'long', 'short', 'short', 'short', 'long']);
+    expect(cycle(2, 4)).toEqual(['short', 'long', 'short', 'long']);
+    // Lowered elsewhere to below the position already reached.
+    expect(afterFocus(5, 3)).toEqual({ session: 0, phase: 'long' });
+  });
+
+  it('travel between devices', () => {
+    const shared = toShared(running({ ...own, session: 2 }), { offset: 0, by: 'phone' });
+    expect(toLocal(shared, { offset: 0 })).toMatchObject({ ...own, session: 2 });
+  });
+
+  it('a state from an older version says nothing about them', () => {
+    const shared = toShared(running(), { offset: 0, by: 'phone' });
+    for (const k of Object.keys(own)) delete shared[k];
+    const local = toLocal(shared, { offset: 0 });
+    for (const k of Object.keys(own)) expect(local).not.toHaveProperty(k);
+  });
+
+  it('changing them is worth sending; an app update alone is not', () => {
+    const base = transitionKey(running());
+    expect(sameTransition(base, transitionKey(running({ shortMin: 5, longMin: 15, rounds: 4 })))).toBe(true);
+    expect(sameTransition(base, transitionKey(running(own)))).toBe(false);
+  });
+
+  it('a break at its own full length is not a block in progress', () => {
+    expect(isActive({ mode: 'pomodoro', phase: 'short', running: false, secsLeft: 600, ...own })).toBe(false);
+    expect(isActive({ mode: 'pomodoro', phase: 'short', running: false, secsLeft: 599, ...own })).toBe(true);
+    expect(isActive({ mode: 'pomodoro', phase: 'long', running: false, secsLeft: 900, ...own })).toBe(true);
   });
 });
 

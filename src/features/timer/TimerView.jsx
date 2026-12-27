@@ -16,7 +16,7 @@ import { startFocus, stopFocus } from '../../lib/focusMode.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.js';
-import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock } from '../../lib/focusTimer.js';
+import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock, breakSettings, afterFocus } from '../../lib/focusTimer.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/studyDay.js';
@@ -25,6 +25,7 @@ import { haptic } from '../../lib/haptic.js';
 import { fmtMins } from '../../lib/units.js';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
+import BreakSettingsSheet from './BreakSettingsSheet.jsx';
 
 function fmtMMSS(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
 
@@ -49,7 +50,7 @@ function Clock({ text }) {
 // Module scope so the hooks below can close over them without the exhaustive-deps
 // rule flagging them — they are literal constants, but declared inside the
 // component the rule cannot prove they are stable across renders.
-const FOCUS_SECS = 25*60, SHORT_SECS = 5*60, LONG_SECS = 15*60;
+const FOCUS_SECS = 25*60;
 // 2a — the engine has always accepted an arbitrary customFocus; only the UI
 // was hard-capped at 60 (Pomodoro) and 90 (Lock In), so a user who studies in
 // two-hour blocks had no way to say so. These are the real bounds now.
@@ -127,10 +128,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   // v1.18.1 (StudyDesk#149): ...but do finish it (see the effect below
   // handlePhaseEnd). Read once, from the state this mount restored.
   const [endedAway] = useState(() => (finishedWhileAway(_saved, _now) ? _saved.startedAt : null));
-  const [session, setSession] = useState(_saved.session||0); // 0-3, cycles every 4
+  const [session, setSession] = useState(_saved.session||0); // 0-based position in the cycle
   // StudyDesk#246: "today" means today. The count is stored with the study
   // day it counts, and a different day starts it again from zero.
   const [focusDone, setFocusDone] = useState(() => (_saved.focusDay === todayStudyDayKey(preferredDayStart()) ? (_saved.focusDone||0) : 0)); // focus sessions today
+  // StudyDesk#416: { shortMin, longMin, rounds }, kept in `sd-timer` and shared
+  // with the run, as the focus length is.
+  const [breaks, setBreaks] = useState(() => breakSettings(_saved));
+  const [breaksOpen, setBreaksOpen] = useState(false);
   const [task, setTask] = useState(_saved.task||"");
   // 2a — the free-form minutes box holds its own text while being typed and
   // commits on blur or Enter. Binding it straight to customFocus would clamp
@@ -160,12 +165,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   const focusDoneRef = useRef(focusDone);
   const taskRef = useRef(task);
   const customFocusRef = useRef(customFocus);
+  const breaksRef = useRef(breaks);
   const modeRef = useRef(mode);
   useEffect(()=>{ phaseRef.current=phase; },[phase]);
   useEffect(()=>{ sessionRef.current=session; },[session]);
   useEffect(()=>{ focusDoneRef.current=focusDone; },[focusDone]);
   useEffect(()=>{ taskRef.current=task; },[task]);
   useEffect(()=>{ customFocusRef.current=customFocus; },[customFocus]);
+  useEffect(()=>{ breaksRef.current=breaks; },[breaks]);
   useEffect(()=>{ modeRef.current=mode; },[mode]);
 
   // ── Declared HERE, above the persist effect that lists it ────────────────
@@ -293,16 +300,16 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       phaseStartedAtRef.current = null;
       runIdRef.current = null;
       // Lock In skips break cycling — stays on focus, ready for the next block.
-      // Regular Pomodoro cycles short / long breaks every 4 focus sessions.
+      // Regular Pomodoro cycles short / long breaks (afterFocus).
       if (lockedInRef.current) {
         setPhase('focus');
         setSecsLeft(cf*60);
       } else {
-        const nextSession=(sess+1)%4;
-        setSession(nextSession);
-        const nextPhase=nextSession===0?'long':'short';
-        setPhase(nextPhase);
-        setSecsLeft(nextPhase==='long'?LONG_SECS:SHORT_SECS);
+        const { shortMin, longMin, rounds } = breaksRef.current;
+        const next = afterFocus(sess, rounds);
+        setSession(next.session);
+        setPhase(next.phase);
+        setSecsLeft((next.phase==='long'?longMin:shortMin)*60);
       }
     } else {
       setPhase('focus');
@@ -332,6 +339,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       const now = Date.now();
       const sw = rec.mode === 'stopwatch';
       const cf = rec.customFocus || 25;
+      const br = breakSettings(rec);
       const timed = rec.running && rec.startedAt != null && rec.secsAtStart != null;
       const elapsed = timed ? Math.floor((now - rec.startedAt) / 1000) : 0;
       const secs = !timed ? (Number.isFinite(rec.secsLeft) ? rec.secsLeft : cf * 60)
@@ -345,6 +353,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       phaseRef.current = rec.phase || 'focus';
       sessionRef.current = rec.session || 0;
       customFocusRef.current = cf;
+      breaksRef.current = br;
       taskRef.current = rec.task || '';
       courseIdRef.current = rec.courseId || '';
       planIdRef.current = rec.planId || null;
@@ -358,6 +367,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       setPhase(rec.phase || 'focus');
       setCustomFocus(cf);
       setCustomText(String(cf));
+      setBreaks(br);
       setSession(rec.session || 0);
       setTask(rec.task || '');
       setCourseId(rec.courseId || '');
@@ -413,11 +423,12 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   }, [running, handlePhaseEnd]);
 
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
-  const totalSecs = phase==="focus" ? customFocus*60 : phase==="short" ? SHORT_SECS : LONG_SECS;
+  const totalSecs = (phase==="focus" ? customFocus : phase==="short" ? breaks.shortMin : breaks.longMin)*60;
   // A count-up has no portion-complete, so the ring cannot honestly show one.
   // It sweeps the current minute instead - true information, and it keeps the
   // clock visibly alive rather than showing a frozen or fake-full arc.
-  const pct = isStopwatch ? (secsLeft % 60) / 60 : secsLeft / totalSecs;
+  // Capped: a break shortened while it runs has more left than the new length.
+  const pct = isStopwatch ? (secsLeft % 60) / 60 : Math.min(1, secsLeft / totalSecs);
   const R = 100, CIRC = 2*Math.PI*R;
   const phaseColor = phase==="focus" ? "var(--phase-focus)"
                    : phase==="short" ? "var(--phase-short)"
@@ -470,7 +481,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     if (isPageStale()) return;
     try {
       localStorage.setItem('sd-timer', JSON.stringify({
-        customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode,
+        customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, ...breaks,
         focusDay: todayStudyDayKey(preferredDayStart()),
         // v1.13 — read by timerSnapshot for the notebook's session scoping.
         courseId: courseId || null,
@@ -487,7 +498,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       // notice a start or stop on its next one-second tick.
       window.dispatchEvent(new CustomEvent(TIMER_CHANGE_EVENT));
     } catch {}
-  }, [customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, courseId, planId, origin]);
+  }, [customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, courseId, planId, origin, breaks]);
 
 
   // limecore#130: light feedback for starting or pausing the timer.
@@ -496,8 +507,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     setRunning(false);
     harvestFocus();
     setPlanId(null);
-    setSecsLeft(isStopwatch ? 0
-      : phase==="focus" ? customFocus*60 : phase==="short" ? SHORT_SECS : LONG_SECS);
+    setSecsLeft(isStopwatch ? 0 : totalSecs);
   };
 
   // Switching modes stops the clock and clears it. Carrying a half-finished
@@ -526,7 +536,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   const skip = () => {
     setRunning(false);
     harvestFocus();
-    if (phase==="focus") { const np=(session+1)%4===0?"long":"short"; setPhase(np); setSecsLeft(np==="long"?LONG_SECS:SHORT_SECS); setSession(s=>(s+1)%4); }
+    if (phase==="focus") { const next=afterFocus(session, breaks.rounds); setPhase(next.phase); setSecsLeft((next.phase==="long"?breaks.longMin:breaks.shortMin)*60); setSession(next.session); }
     else { setPhase("focus"); setSecsLeft(customFocus*60); }
   };
   const changeCustom = (v) => {
@@ -552,6 +562,15 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     setCustomFocus(m);
     setCustomText(String(m));
     if (phase === "focus") setSecsLeft(m*60);
+  };
+
+  // StudyDesk#416. A break already begun keeps its length; one still waiting
+  // to start takes the new one.
+  const saveBreaks = (next) => {
+    if (phase!=="focus" && !running && secsLeft === totalSecs) setSecsLeft((phase==="short"?next.shortMin:next.longMin)*60);
+    setSession(s=>Math.min(s, next.rounds-1));
+    setBreaks(next);
+    setBreaksOpen(false);
   };
 
   // ── 2b — stopping a focus block must not throw the work away ─────────
@@ -833,7 +852,8 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       </div>
     </div>
     {!isStopwatch&&<div className="pomo-segments">
-      {[0,1,2,3].map(i=><div key={i} className={"pomo-seg"+(i<focusDone%4?" done":i===session&&phase==="focus"?" current":"")}/>)}
+      {/* #416: the position in the cycle, which is what decides the long break. */}
+      {Array.from({length:breaks.rounds},(_,i)=><div key={i} className={"pomo-seg"+(i<session?" done":i===session&&phase==="focus"?" current":"")}/>)}
     </div>}
     <div className="pomo-controls">
       <button className="pomo-btn-sec" onClick={reset} title={t('av.tm.reset')}>
@@ -858,6 +878,11 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         className="pomo-preset-input" text={customText} setText={setCustomText} autoFocus={customAsked}
         commit={changeCustom} disabled={running} label={t('av.tm.customMinutes')}/></label>}
     </div>}
+    {!isStopwatch&&<button type="button" className="pomo-breaks-btn" aria-haspopup="dialog" onClick={()=>setBreaksOpen(true)}>
+      {t('tmb.button',{short:fmtMins(breaks.shortMin),long:fmtMins(breaks.longMin)})}
+    </button>}
+    {breaksOpen&&<BreakSettingsSheet value={breaks} onSave={saveBreaks} onClose={()=>setBreaksOpen(false)}
+      onClock={phase!=="focus"&&(running||secsLeft!==totalSecs)}/>}
     {!isStopwatch&&<button className="lockin-enter" onClick={toggleLockIn} title={t('av.tm.lockInTitle')}>
       🔒 {t('av.tm.lockInBtn')}
     </button>}
