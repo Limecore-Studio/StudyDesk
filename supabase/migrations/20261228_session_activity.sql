@@ -1,8 +1,7 @@
 -- StudyDesk v2.1 (#415): work recorded apart from study.
 --
--- ── NOT APPLIED. Needs the owner's approval. ─────────────────────────────
--- Apply it before a release that has the feature. Until then the app keeps the
--- mark on the device it was made on: sync.js finds the column missing and saves
+-- ── Applied 2026-12-27, after the owner's approval. ──────────────────────
+-- Where the column is missing the app keeps the mark on the device it was made on: sync.js finds the column missing and saves
 -- the session without it, and a pull leaves the device's mark alone.
 --
 -- ── Additive only, per `P1` ──────────────────────────────────────────────

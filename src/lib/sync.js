@@ -226,7 +226,7 @@ async function setArchivedAt(course, archivedAt, editedAt = null) {
 export async function setCourseOrder(moves) {
   const { data, error } = await supabase.from('subjects')
     .select('id, updated_at, deleted_at, sort_order').in('id', moves.map((m) => m.id));
-  // The migration is not applied yet: the order stays on this device.
+  // A server without the column: the order stays on this device.
   if (error?.code === '42703' || error?.code === 'PGRST204') return;
   if (error) throw error;
   const rows = new Map(data.map((r) => [r.id, r]));
