@@ -107,12 +107,13 @@ export function fromFactor(mode, factor, total = DEFAULT_POINTS_TOTAL) {
 }
 
 /** The share, 0–1, the grade being typed would have in its course, counted as
- *  the average counts it: weights by kind included (StudyDesk#442). */
-export function draftShare(factor, siblings, kind, kindWeights) {
+ *  the average counts it: weights by kind (StudyDesk#442) and by term (#261)
+ *  included. */
+export function draftShare(factor, siblings, kind, kindWeights, termWeights = null, date = null) {
   if (factor === null) return null;
-  const rows = [...siblings, { id: 'draft', grade: 1, weight: factor, kind }];
+  const rows = [...siblings, { id: 'draft', grade: 1, weight: factor, kind, date }];
   if (!rows.some((g) => Number(g.weight) > 0)) return null;
-  return tidy(effectiveWeights(rows, kindWeights).find((r) => r.id === 'draft').weight);
+  return tidy(effectiveWeights(rows, kindWeights, termWeights).find((r) => r.id === 'draft').weight);
 }
 
 /**

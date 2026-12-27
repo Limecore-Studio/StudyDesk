@@ -5,7 +5,7 @@
 // no kind that counts.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gradeByKind, cleanKind, cleanKindWeights, countedGrades } from '../../lib/courseAverage.js';
+import { gradeByKind, cleanKind, cleanKindWeights, countedGrades, termBreakdown } from '../../lib/courseAverage.js';
 import { draftFrom } from './kindDraft.js';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseDecimal } from '../../lib/numberText.js';
@@ -45,16 +45,23 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
     );
   }
 
-  const figures = gradeByKind(grades, weights);
+  // Per term when the course combines terms (StudyDesk#261): a kind's share is
+  // what it adds up to over the terms that count.
+  const inUse = new Map();
+  let leftOut = 0;
+  for (const term of termBreakdown(grades, weights, course.termWeights)) {
+    const figures = gradeByKind(term.grades, weights);
+    if (term.weight > 0) leftOut += figures.leftOut;
+    for (const r of term.share > 0 ? figures.byKind : []) inUse.set(r.kind, (inUse.get(r.kind) || 0) + r.share * term.share);
+  }
   // StudyDesk#444: show the shares the average uses. A kind with no grade yet
   // is not in it. A course with no grades at all shows the split as set up.
   const listed = weights ? Object.entries(weights).filter(([k]) => cleanKind(k)) : [];
   const total = listed.reduce((s, [, w]) => s + w, 0);
-  const inUse = new Map(figures.byKind.map((r) => [r.kind, r.share]));
   const empty = countedGrades(grades).length === 0;
   const shareText = (k, w) => {
     if (w === 0) return t('sys.wkNever');
-    const share = figures.used ? inUse.get(k) : empty ? w / total : undefined;
+    const share = inUse.size ? inUse.get(k) : empty ? w / total : undefined;
     return share === undefined ? t('sys.wkNotYet') : t('sys.wkShare', { pct: Math.round(share * 100) });
   };
   return (
@@ -72,7 +79,7 @@ export default function KindWeights({ course, grades, kindIds, onSave }) {
           ))}
         </ul>
       )}
-      {figures.leftOut > 0 && <p className="gv2-kw-note">{t('sys.wkLeftOut', { count: figures.leftOut })}</p>}
+      {leftOut > 0 && <p className="gv2-kw-note">{t('sys.wkLeftOut', { count: leftOut })}</p>}
     </div>
   );
 }

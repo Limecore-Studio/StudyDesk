@@ -127,7 +127,7 @@ function gpaCredits(credits) {
  *  (not only weight 0, or a kind weighted 0: those add nothing to the average). */
 export function termWeight(courses, grades) {
   const graded = (courses || []).filter((c) => subjectEffectiveGrade(
-    (grades || []).filter((g) => g.subjectId === c.id && !g.deletedAt), c.kindWeights) != null);
+    (grades || []).filter((g) => g.subjectId === c.id && !g.deletedAt), c.kindWeights, c.termWeights) != null);
   const w = graded.reduce((s, c) => s + gpaCredits(c.credits), 0);
   return w > 0 ? w : graded.length;
 }

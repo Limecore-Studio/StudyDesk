@@ -49,6 +49,19 @@
 //     negative or not a number are dropped; 0 is kept (rule 4b), also when
 //     every entry is 0. A course with no valid entry has no kind weights.
 //
+//  6. TERM WEIGHTS (v2.1, #261). `termWeights` is null, or the course's terms
+//     as [{ id, name, from, weight }], `from` being the day the term starts
+//     (`term_weights` in the database). The dates are saved with the course, so
+//     the average needs nothing but the course and its grades.
+//     a. A grade belongs to the last listed term that had started on its date;
+//        one dated before the first term, or not dated, belongs to the first.
+//        No grade falls between two terms.
+//     b. Each term is averaged on its own by rules 1-5 (kind weights included).
+//     c. The course average is the weighted mean of the terms' averages. A term
+//        in which nothing counts yet is left out and the others share its
+//        weight. A term listed with weight 0 never counts.
+//     d. No listed term with a weight above 0 means term weights are off.
+//
 // OUTPUT of courseAverage(): a number, or null when nothing counts.
 
 /** The shared vocabulary. A school system picks a subset and an order
@@ -57,6 +70,8 @@ export const KIND_IDS = ['exam', 'test', 'quiz', 'oral', 'homework', 'project', 
 
 const ID = /^[a-z][a-z0-9_-]{0,23}$/;
 const MAX_WEIGHT = 1000;
+const MAX_TERMS = 12;
+const DAY = /^\d{4}-\d\d-\d\d$/;
 
 const finite = (v) => {
   if (v === null || v === undefined || v === '') return null;
@@ -169,8 +184,56 @@ export function gradeByKind(grades, kindWeights) {
   return { value, used: true, noKind, leftOut: noKind, zeroWeight, byKind };
 }
 
-/** THE COURSE AVERAGE (rules 1-5): a number, or null when nothing counts. */
-export function courseAverage(grades, kindWeights = null) {
+/** Stored or typed term weights, oldest term first, or null when they are off
+ *  (rule 6d). Bad entries are dropped one by one. */
+export function cleanTermWeights(raw) {
+  if (!Array.isArray(raw)) return null;
+  const out = [];
+  for (const r of raw.slice(0, MAX_TERMS)) {
+    const w = finite(r?.weight);
+    if (w === null || w < 0 || typeof r.from !== 'string' || !DAY.test(r.from)) continue;
+    out.push({
+      id: String(r.id ?? ''),
+      name: String(r.name ?? '').slice(0, 60),
+      from: r.from,
+      weight: Math.min(MAX_WEIGHT, Math.round(w * 100) / 100),
+    });
+  }
+  out.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+  return out.some((t) => t.weight > 0) ? out : null;
+}
+
+/** Rule 6a: the grades of each term, as [{ ...term, grades }]. Without term
+ *  weights, one entry holding every grade. */
+export function gradesByTerm(grades, termWeights = null) {
+  const terms = cleanTermWeights(termWeights);
+  if (!terms) return [{ weight: 1, grades: grades || [] }];
+  const out = terms.map((t) => ({ ...t, grades: [] }));
+  for (const g of grades || []) {
+    if (!g) continue;
+    let i = out.length - 1;
+    while (i > 0 && !(g.date && out[i].from <= String(g.date).slice(0, 10))) i--;
+    out[i].grades.push(g);
+  }
+  return out;
+}
+
+/** Rules 6b and 6c: each term with its average and its share (0-1) of the
+ *  course. `mean` is null, and `share` 0, for a term that does not count. */
+export function termBreakdown(grades, kindWeights = null, termWeights = null) {
+  const rows = gradesByTerm(grades, termWeights).map((t) => ({ ...t, mean: oneTerm(t.grades, kindWeights) }));
+  const total = rows.reduce((s, r) => s + (r.mean === null ? 0 : r.weight), 0);
+  return rows.map((r) => ({ ...r, share: r.mean === null || !total ? 0 : r.weight / total }));
+}
+
+/** THE COURSE AVERAGE (rules 1-6): a number, or null when nothing counts. */
+export function courseAverage(grades, kindWeights = null, termWeights = null) {
+  if (!cleanTermWeights(termWeights)) return oneTerm(grades, kindWeights);
+  return mean(termBreakdown(grades, kindWeights, termWeights).filter((r) => r.share > 0).map((r) => [r.mean, r.weight]));
+}
+
+// Rules 1-5: the average of one term, or of a course without term weights.
+function oneTerm(grades, kindWeights) {
   const weights = cleanKindWeights(kindWeights);
   if (weights) {
     const k = gradeByKind(grades, weights);
@@ -206,7 +269,14 @@ export function kindPairs(grades, kindWeights, valueMap = (v) => v) {
  * readout: its share of the course average (0-1, they add up to 1). A grade
  * that does not count has weight 0.
  */
-export function effectiveWeights(grades, kindWeights = null) {
+export function effectiveWeights(grades, kindWeights = null, termWeights = null) {
+  if (cleanTermWeights(termWeights)) {
+    const weight = new Map();
+    for (const t of termBreakdown(grades, kindWeights, termWeights)) {
+      for (const w of effectiveWeights(t.grades, kindWeights)) weight.set(w.id, w.weight * t.share);
+    }
+    return (grades || []).filter((g) => g && !g.deletedAt).map((g) => ({ id: g.id, weight: weight.get(g.id) }));
+  }
   const live = (grades || []).filter((g) => g && !g.deletedAt);
   const weights = cleanKindWeights(kindWeights);
   const k = weights ? gradeByKind(live, weights) : null;

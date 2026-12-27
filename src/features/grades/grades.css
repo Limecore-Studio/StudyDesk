@@ -118,3 +118,4 @@
 .gv2-kind{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);}
 .gv2-nc{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);}
 .gv2-estimate{font-size:12px;color:var(--muted);margin:2px 0 0;}
+.gv2-kw-list b{font-weight:600;margin-inline-end:10px;font-variant-numeric:tabular-nums;}
