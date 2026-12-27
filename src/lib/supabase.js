@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { DESKTOP_REDIRECT_URL } from './desktop.js';
 import { fetchNotingServerTime } from './serverClock.js';
+import { keepSessionOnOutage } from './authRefresh.js';
 
 // Supabase backend — overridable at build time via Vite env vars so the app
 // can be re-built against a self-hosted Supabase instance without forking
@@ -50,7 +51,7 @@ const SESSION_STORAGE_KEY = 'studydesk-supabase-session';
 // v1.18.1 (StudyDesk#144): every Supabase response carries the server's
 // `Date` header; serverClock.js turns it into this device's clock offset.
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  global: { fetch: fetchNotingServerTime },
+  global: { fetch: async (input, init) => keepSessionOnOutage(input, await fetchNotingServerTime(input, init)) },
   auth: {
     storage: isNative ? capacitorStorage : undefined,
     storageKey: SESSION_STORAGE_KEY,

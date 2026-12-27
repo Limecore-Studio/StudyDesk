@@ -46,6 +46,13 @@ describe('startSessionBoot', () => {
     expect(h.applied).toEqual([['GET_SESSION', FRESH]]);
   });
 
+  it('keeps the stored session when the other window takes the lock (#410)', async () => {
+    const error = Object.assign(new Error('stolen'), { isAcquireTimeout: true });
+    const h = harness({ answer: Promise.reject(error), stored: STORED });
+    await vi.runAllTimersAsync();
+    expect(h.applied).toEqual([['STORED_SESSION', STORED]]);
+  });
+
   it('opens on the stored session while the refresh runs, then takes the real answer', async () => {
     const d = deferred();
     const h = harness({ answer: d.promise, stored: STORED });
