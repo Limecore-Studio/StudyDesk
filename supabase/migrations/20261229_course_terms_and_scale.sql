@@ -1,8 +1,7 @@
 -- StudyDesk v2.1 (#261, #225): a course's terms, and its own grade scale.
 --
--- ── NOT APPLIED. Needs the owner's approval. ─────────────────────────────
--- Apply it before a release that has the features. Until then the app keeps
--- both on the device they were set on: sync.js finds the columns missing and
+-- ── Applied 2026-12-27, after the owner's approval. ──────────────────────
+-- Where the columns are missing the app keeps both on the device they were set on: sync.js finds the columns missing and
 -- saves the course without them, and a pull leaves the device's values alone.
 --
 -- ── Additive only, per `P1` ──────────────────────────────────────────────

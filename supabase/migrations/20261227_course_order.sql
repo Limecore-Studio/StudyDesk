@@ -1,8 +1,7 @@
 -- StudyDesk v2.1 (#568): the user's own course order.
 --
--- ── NOT APPLIED. Needs the owner's approval. ─────────────────────────────
--- Apply it before a release that has the feature. Until then the app keeps
--- the order on the device: sync.js `setCourseOrder` finds the column missing
+-- ── Applied 2026-12-27, after the owner's approval. ──────────────────────
+-- Where the column is missing the app keeps the order on the device: sync.js `setCourseOrder` finds the column missing
 -- and stops there, and nothing else reads or writes it.
 --
 -- ── Additive only, per `P1` ──────────────────────────────────────────────
