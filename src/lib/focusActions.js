@@ -11,6 +11,7 @@
 
 import { TIMER_CHANGE_EVENT } from './timerSnapshot.js';
 import { FOCUS_REMOTE_EVENT } from './focusTimer.js';
+import { WORK } from './sessionActivity.js';
 
 const KEY = 'sd-timer';
 const PLUS_SECS = 5 * 60;
@@ -60,6 +61,7 @@ export function applyFocusAction(rec, action, now = Date.now()) {
             durationMinutes: Math.max(1, Math.round(elapsed / 60)),
             task: rec.task || '',
             subjectId: rec.courseId || null,
+            ...(rec.work === true ? { activity: WORK } : {}),
             startedAt: new Date(Number.isFinite(rec.phaseStartedAt) ? rec.phaseStartedAt : now - elapsed * 1000).toISOString(),
             planId: rec.planId || null,
             runId: rec.runId || null,

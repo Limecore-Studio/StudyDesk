@@ -15,6 +15,8 @@ import NumberInput from '../../lib/NumberInput.jsx';
 import '../../i18n/planFormStrings.js';
 import { parseWhole } from '../../lib/numberText.js';
 import { firstDays, PAGE_SIZE } from './pageDays.js';
+import { isWork, studyOnly } from '../../lib/sessionActivity.js';
+import WorkChoice, { WorkTag } from '../timer/WorkChoice.jsx';
 
 const css = `
 .sv-wrap{padding:16px 24px 80px;max-width:780px;margin:0 auto;}
@@ -89,15 +91,16 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
     return Array.from(map.entries());
   }, [sessions, dayStart]);
 
-  // Totals
-  const total = sessions.reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
+  // Totals. StudyDesk#415: study only; work is listed and has its own total.
+  const sum = (list) => list.reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
+  const study = studyOnly(sessions);
+  const total = sum(study);
+  const workTotal = sum(sessions) - total;
   const todayKey = todayStudyDayKey(dayStart);
-  const todayTotal = sessions
-    .filter((s) => studyDayKey(s.startedAt, dayStart) === todayKey)
-    .reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
+  const todayTotal = sum(study.filter((s) => studyDayKey(s.startedAt, dayStart) === todayKey));
   // Last 7 days
   const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6); cutoff.setHours(0, 0, 0, 0);
-  const weekTotal = sessions.filter((s) => s.startedAt && new Date(s.startedAt) >= cutoff).reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
+  const weekTotal = sum(study.filter((s) => s.startedAt && new Date(s.startedAt) >= cutoff));
 
   const [editing, setEditing] = useState(null);
 
@@ -133,6 +136,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.last7')}</div><div className="sv-stat-value">{fmtHours(weekTotal)}</div></div>
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.allSessions')}</div><div className="sv-stat-value">{sessions.length}</div></div>
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.allHours')}</div><div className="sv-stat-value">{fmtHours(total)}</div></div>
+          {workTotal > 0 && <div className="sv-stat"><div className="sv-stat-label">{t('wk.total')}</div><div className="sv-stat-value">{fmtHours(workTotal)}</div></div>}
         </div>
 
         {/* v1.15 Item 6 (#51): manual entry sits with the list, where a missing
@@ -151,16 +155,19 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
         )}
 
         {shown.map(([dateKey, list]) => {
-          const dayTotal = list.reduce((a, s) => a + (Number(s.durationMinutes) || 0), 0);
+          const dayTotal = sum(studyOnly(list));
+          const dayWork = sum(list) - dayTotal;
           return (
             <div key={dateKey} className="sv-day">
               <div className="sv-date-head">
-                {fmtDateHeader(dateKey, dayStart, t, lang)} · {fmtHours(dayTotal)}
+                {fmtDateHeader(dateKey, dayStart, t, lang)}
+                {(dayTotal > 0 || dayWork === 0) && ` · ${fmtHours(dayTotal)}`}
+                {dayWork > 0 && ` · ${t('wk.work')} ${fmtHours(dayWork)}`}
               </div>
               <div className="sv-list">
               {list.map((s) => {
                 const course = s.subjectId ? state.courses[s.subjectId] : null;
-                const name = course?.name || s.notes || t('sv.generalStudy');
+                const name = course?.name || s.notes || t(isWork(s) ? 'wk.work' : 'sv.generalStudy');
                 return (
                   <div key={s.id}>
                     <ListRow label={name} onEdit={() => setEditing(s)} onDelete={() => delSession(s.id)}>
@@ -171,6 +178,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
                           {course && s.notes && <span className="sv-item-note"> · {s.notes}</span>}
                           {s.aiSessionSummary && <span className="sv-item-ai" title={t('sv.aiBadge')}>AI</span>}
                         </span>
+                        {isWork(s) && (course || s.notes) && <WorkTag />}
                         <span className="sv-item-time">{fmtTime(s.startedAt)}</span>
                         {s.focusRating != null && (
                           <span className="sv-focus" title={t('sv.focusTitle', { n: s.focusRating })} role="img" aria-label={t('sv.focusAria', { n: s.focusRating })}>
@@ -224,6 +232,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
   const [duration, setDuration] = useState(String(session.durationMinutes));
   const [notes, setNotes] = useState(session.notes || '');
   const [focus, setFocus] = useState(session.focusRating ?? null);
+  const [activity, setActivity] = useState(session.activity ?? null);
   const [error, setError] = useState(null);
 
   function submit() {
@@ -236,6 +245,7 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
       durationMinutes: d,
       notes: notes.trim() || null,
       focusRating: focus,
+      activity,
     });
   }
 
@@ -245,9 +255,10 @@ function SessionEditModal({ session, courses, onClose, onSave }) {
         <div className="modal-title">{t('sv.mEdit')}</div>
         <div className="input-group">
           <PickerField label={t('sv.fCourse')} value={subjectId}
-            options={[{value:'',label:t('sv.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            options={[{value:'',label:t(isWork({ activity }) ? 'av.tm.courseNone' : 'sv.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
             onChange={setSubjectId} />
         </div>
+        <div className="input-group"><WorkChoice value={activity} onChange={setActivity} /></div>
         <div className="input-group">
           <div className="input-label">{t('sv.fDuration')}</div>
           <NumberInput inputMode="numeric" min="1" max="1440" value={duration} aria-label={t('sv.fDuration')}

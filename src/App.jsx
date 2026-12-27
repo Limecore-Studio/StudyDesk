@@ -725,7 +725,7 @@ export default function App() {
     const now = Date.now();
     if (lastAutoRound.current && now - lastAutoRound.current < 3000) return;
     lastAutoRound.current = now;
-    const steps = sessionSteps(payload, { subjectId: payload.subjectId || null, durationMinutes: payload.durationMinutes, notes: (payload.task || "").trim() || null, startedAt: payload.startedAt, focusRating: null });
+    const steps = sessionSteps(payload, { subjectId: payload.subjectId || null, durationMinutes: payload.durationMinutes, notes: (payload.task || "").trim() || null, startedAt: payload.startedAt, focusRating: null, activity: payload.activity || null });
     const planId = steps.actions.find((a) => a.type === "RESOLVE_PLANNED")?.id || null;
     const restore = {
       type: "RESTORE_ROWS",

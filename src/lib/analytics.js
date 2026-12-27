@@ -17,6 +17,7 @@ import { preferredDayStart, studyDayKey, todayStudyDayKey } from './studyDay.js'
 import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
 import { courseAverage } from './courseAverage.js';
+import { studyOnly } from './sessionActivity.js';
 
 /** The mean of one course's grades: by kind weights when the course has them
  *  and at least one grade has a counted kind (StudyDesk#412), else the plain
@@ -79,7 +80,7 @@ export function studyHeatmap(state, days = 182, today = todayStudyDayKey(preferr
   // The study day, as in Log and the streak (StudyDesk#54, 2.0.1).
   const dayStart = preferredDayStart();
   const byDay = new Map();
-  for (const s of state.studySessions || []) {
+  for (const s of studyOnly(state.studySessions)) {
     if (s.deletedAt || !s.startedAt) continue;
     const iso = studyDayKey(s.startedAt, dayStart);
     byDay.set(iso, (byDay.get(iso) || 0) + (Number(s.durationMinutes) || 0));
@@ -135,7 +136,7 @@ export function pearson(xs, ys) {
  */
 export function studyVsGrades(state, windowDays = 21) {
   const dayStart = preferredDayStart();
-  const sessions = (state.studySessions || [])
+  const sessions = studyOnly(state.studySessions)
     .filter((s) => !s.deletedAt && s.startedAt)
     .map((s) => ({ iso: studyDayKey(s.startedAt, dayStart), subjectId: s.subjectId, minutes: Number(s.durationMinutes) || 0 }));
 

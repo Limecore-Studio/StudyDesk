@@ -39,6 +39,8 @@ en.tti = TTI.en;
 en.tickBg = JSON.parse(readFileSync(join(SRC, 'i18n/tickBgStrings.json'), 'utf8')).en;
 // StudyDesk#416 — and the tmb.* strings (i18n/timerBreakStrings.js).
 en.tmb = JSON.parse(readFileSync(join(SRC, 'i18n/timerBreakStrings.json'), 'utf8')).en;
+// StudyDesk#415 — and the wk.* strings (i18n/workStrings.js).
+en.wk = JSON.parse(readFileSync(join(SRC, 'i18n/workStrings.json'), 'utf8')).en;
 // v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
 en.kit = JSON.parse(readFileSync(join(SRC, 'i18n/kitStrings.json'), 'utf8')).en;
 // StudyDesk#377 — and the gv2.* strings (i18n/gradesStrings.js).

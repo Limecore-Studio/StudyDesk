@@ -274,6 +274,7 @@ export function findUnsynced(state, remote, opts = {}) {
         aiComprehension: ss.aiComprehension,
         aiConfusionFlags: ss.aiConfusionFlags,
         aiSessionSummary: ss.aiSessionSummary,
+        activity: ss.activity,
         updatedAt: ss.updatedAt,
       },
     });
