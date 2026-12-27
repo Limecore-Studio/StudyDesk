@@ -6,7 +6,8 @@
 // These helpers translate one direction (DB → local) and reconcile via LWW
 // using updated_at / updatedAt timestamps.
 
-import { cleanKind, cleanKindWeights } from './courseAverage.js';
+import { cleanKind, cleanKindWeights, cleanTermWeights } from './courseAverage.js';
+import { cleanCourseScale } from './gradeScale.js';
 import { normalizeDueTime } from './dueAt.js';
 
 function newer(remoteIso, localIso) {
@@ -55,8 +56,10 @@ function mergeSubject(localCourse, remoteRow) {
     color: remoteRow.color || null,
     // v2 (StudyDesk#412): weights by kind of grade; null = none.
     kindWeights: cleanKindWeights(remoteRow.kind_weights),
-    // StudyDesk#568. Left out while the server has no such column, so the
-    // order set here is not cleared by it.
+    // StudyDesk#261, #225, #568. Left out while the server has no such column,
+    // so what was set here is not cleared by it.
+    ...(remoteRow.term_weights === undefined ? {} : { termWeights: cleanTermWeights(remoteRow.term_weights) }),
+    ...(remoteRow.grade_scale === undefined ? {} : { gradeScale: cleanCourseScale(remoteRow.grade_scale) }),
     ...(remoteRow.sort_order === undefined ? {} : { sortOrder: remoteRow.sort_order }),
     // v1.2 — Null means active; ISO string means archived at that moment.
     archivedAt: remoteRow.archived_at || null,
@@ -80,8 +83,9 @@ function mergeSubject(localCourse, remoteRow) {
       notes: localCourse.notes ?? [],
     }
     : localCourse;
-  const known = learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote);
-  return withNewerArchive(learned(known, localCourse, 'sortOrder', remoteRow.sort_order, remote), remote, localCourse);
+  const known = [['kindWeights', 'kind_weights'], ['termWeights', 'term_weights'], ['gradeScale', 'grade_scale'], ['sortOrder', 'sort_order']]
+    .reduce((m, [field, column]) => learned(m, localCourse, field, remoteRow[column], remote), merged);
+  return withNewerArchive(known, remote, localCourse);
 }
 
 // A row stored by a build that did not know a column has the field `undefined`

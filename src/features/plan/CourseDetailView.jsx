@@ -57,7 +57,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
   const grades = (state.grades || []).filter(g => !g.deletedAt && g.subjectId === ac);
   // v2 (StudyDesk#412): with weights by kind of grade the same number the
   // Grades screen shows; without, the plain weighted mean as before.
-  const mean = subjectEffectiveGrade(grades, state.courses?.[ac]?.kindWeights);
+  const mean = subjectEffectiveGrade(grades, course.kindWeights, course.termWeights);
 
   // #381 (C2): no tile that says nothing. Three tiles, and Average as a
   // fourth only once the course has a grade; the grid takes as many columns

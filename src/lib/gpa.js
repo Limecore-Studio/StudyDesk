@@ -2,8 +2,10 @@
 // the same number for the same data. v1.18.1: custom scales and 0-credit
 // courses are handled here first; NCC follows in nexus-command-center#160.
 
-import { activeReport, overallReport, subjectReport } from './reportGrade.js';
+import { activeReport, overallReport } from './reportGrade.js';
 import { courseAverage } from './courseAverage.js';
+import { scaleFor } from './gradeScale.js';
+import { convertGrade, courseFigure, scaleOf, shownScale } from './courseScale.js';
 
 /**
  * US percentage → 4.0 grade points (standard letter-grade ladder).
@@ -66,9 +68,9 @@ export function calculateGPA(courses, mode = 'ib') {
  * (lib/courseAverage.js); without them, or with no grade of a weighted kind, it
  * is the plain weighted mean it always was.
  */
-export function subjectEffectiveGrade(grades, kindWeights = null) {
+export function subjectEffectiveGrade(grades, kindWeights = null, termWeights = null) {
   // The rules, including "weight 0 does not count", are courseAverage.js.
-  return courseAverage(grades, kindWeights);
+  return courseAverage(grades, kindWeights, termWeights);
 }
 
 /** Credits for the GPA weight. A course with no credits set counts as 1; a
@@ -88,33 +90,52 @@ export function gpaCredits(credits) {
  * mean of the subjects' whole report grades (lib/reportGrade.js); otherwise
  * the GPA exactly as before. `projection` is true when a subject is still
  * between two report grades.
+ *
+ * v2.1 (StudyDesk#225): a course on its own scale takes part with its grade as
+ * shown, converted to the account's (lib/courseScale.js).
  */
-export function overallAverage(subjects, grades, mode, scale) {
+export function overallAverage(subjects, grades, mode, custom) {
+  const scale = scaleFor(mode, custom); // Settings passes the custom scale in every mode
   const report = mode === 'custom' ? activeReport(scale) : null;
   // StudyDesk#442: `value` is null when no grade counts — 0.00 is not an average.
   if (!report) {
-    const counted = subjectsWithEffectiveGrades(subjects, grades);
+    const counted = subjectsWithEffectiveGrades(subjects, grades, scale);
     return { value: counted.length ? calculateGPA(counted, mode) : null, projection: false, report: false };
   }
   const rows = Object.values(subjects)
     .filter((s) => !s.deletedAt)
-    .map((s) => ({
-      report: subjectReport((grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt), report, s.kindWeights),
-      credits: gpaCredits(s.credits),
-    }));
+    .map((s) => {
+      const own = (grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt);
+      return { report: reportOn(own, s, scale), credits: gpaCredits(s.credits) };
+    });
   return { ...overallReport(rows), ...(rows.some((r) => r.report) ? null : { value: null }), report: true };
+}
+
+// A course's report grade on the account's report scale: its own, or for a
+// course on another scale its converted grade (`whole` stays null while that
+// one is between two grades, so the average is still a projection).
+function reportOn(own, course, scale) {
+  const figure = courseFigure(own, course, scale);
+  if (!figure || !course.gradeScale) return figure?.report ?? null;
+  const value = convertGrade(figure.value, shownScale(scaleOf(course, scale)), shownScale(scale));
+  return { value, whole: figure.report?.between ? null : value };
 }
 
 /**
  * Build the per-subject {grade, credits} array the GPA function expects,
  * by collapsing grade rows per subject and discarding subjects with no grades.
+ * `scale` is the account's: a course on its own scale is converted to it.
  */
-export function subjectsWithEffectiveGrades(subjects, grades) {
+export function subjectsWithEffectiveGrades(subjects, grades, scale) {
   return Object.values(subjects)
     .filter((s) => !s.deletedAt)
     .map((s) => {
       const own = (grades || []).filter((g) => g.subjectId === s.id && !g.deletedAt);
-      const eff = subjectEffectiveGrade(own, s.kindWeights);
+      let eff = subjectEffectiveGrade(own, s.kindWeights, s.termWeights);
+      if (eff != null && s.gradeScale && scale) {
+        const from = scaleOf(s, scale);
+        eff = convertGrade(courseFigure(own, s, scale).value, shownScale(from), scale);
+      }
       return eff == null
         ? null
         : { id: s.id, name: s.name, grade: eff, credits: gpaCredits(s.credits) };

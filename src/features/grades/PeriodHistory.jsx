@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { subjectEffectiveGrade } from '../../lib/gpa.js';
-import { activeReport, reportText, subjectReport } from '../../lib/reportGrade.js';
+import { reportText } from '../../lib/reportGrade.js';
+import { courseFigure } from '../../lib/courseScale.js';
+import { scaleFor } from '../../lib/gradeScale.js';
 import { gpaHistory, cumulativeGpa, storedOfficial, parseOfficial } from '../../lib/gpaOfficial.js';
 import { getOfficial, subscribeOfficial, setOfficial, refreshOfficial } from '../../lib/gpaOfficialStore.js';
 import { fmtNum } from '../../lib/units.js';
@@ -125,8 +126,6 @@ function OfficialEditor({ scope, schoolYear, period, calc, mode, entries, onDone
 }
 
 export default function PeriodHistory({ courses, grades, mode = 'ib', scale = null }) {
-  // v1.19 (#178) — report grades when the scale's report-card rule is on.
-  const report = mode === 'custom' ? activeReport(scale) : null;
   const { t } = useTranslation();
   const entries = useSyncExternalStore(subscribeOfficial, getOfficial);
   // Another device's figures, when signed in (a no-op as a guest or before
@@ -241,16 +240,17 @@ export default function PeriodHistory({ courses, grades, mode = 'ib', scale = nu
                     <div className="ph-courses">
                       {term.courses.map((c) => {
                         const own = (grades || []).filter((g) => g.subjectId === c.id && !g.deletedAt);
-                        const eff = subjectEffectiveGrade(own, c.kindWeights);
-                        const rep = report ? subjectReport(own, report, c.kindWeights) : null;
+                        // Each course on its own scale (StudyDesk#225), as a report
+                        // grade when that scale has them (#178).
+                        const fig = courseFigure(own, c, scaleFor(mode, scale));
                         return (
                           <div className="ph-course" key={c.id}>
                             <div className="ph-course-name">
                               <span className="ph-dot" style={{ background: c.color || 'var(--muted2)' }} />
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                             </div>
-                            <div className={`ph-course-grade${eff == null ? ' none' : ''}`}>
-                              {eff == null ? t('history.noGrades') : rep ? reportText(rep) : fmtNum(Math.round(eff * 100) / 100, 2)}
+                            <div className={`ph-course-grade${fig == null ? ' none' : ''}`}>
+                              {fig == null ? t('history.noGrades') : fig.report ? reportText(fig.report) : fmtNum(Math.round(fig.value * 100) / 100, 2)}
                             </div>
                           </div>
                         );

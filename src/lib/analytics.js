@@ -18,12 +18,21 @@ import { startOfWeek } from './calendar.js';
 import { iso } from './bidi.js';
 import { courseAverage } from './courseAverage.js';
 import { studyOnly } from './sessionActivity.js';
+import { scaleFor } from './gradeScale.js';
+import { convertGrade, scaleOf } from './courseScale.js';
 
 /** The mean of one course's grades: by kind weights when the course has them
  *  and at least one grade has a counted kind (StudyDesk#412), else the plain
  *  weighted mean. */
-function courseMean(grades, kindWeights) {
-  return courseAverage(grades, kindWeights);
+function courseMean(grades, course) {
+  return courseAverage(grades, course?.kindWeights, course?.termWeights);
+}
+
+/** v2.1 (StudyDesk#225): both charts share one axis, so a course on its own
+ *  scale is drawn converted to the account's. */
+function onAccountScale(state) {
+  const account = scaleFor(state.gradeMode || 'ib', state.customScale);
+  return (value, course) => (course?.gradeScale ? convertGrade(value, scaleOf(course, account), account) : value);
 }
 
 /** Per-subject grade series, oldest first, each point carrying the running
@@ -31,6 +40,7 @@ function courseMean(grades, kindWeights) {
  *  the line readable: raw grades bounce, and the question a student is asking
  *  is "where am I heading", not "what did I get on the third one". */
 export function gradeSeries(state) {
+  const shown = onAccountScale(state);
   const out = [];
   const courses = state.courses || {};
   for (const id of Object.keys(courses)) {
@@ -45,8 +55,8 @@ export function gradeSeries(state) {
     for (const g of points) {
       acc.push(g);
       // No average yet (nothing so far counts): no point, not a zero.
-      const mean = courseMean(acc, c.kindWeights);
-      if (mean != null) running.push({ date: g.date, grade: Number(g.grade), weight: Number(g.weight) || 1, mean });
+      const mean = courseMean(acc, c);
+      if (mean != null) running.push({ date: g.date, grade: Number(g.grade), weight: Number(g.weight) || 1, mean: shown(mean, c) });
     }
     if (!running.length) continue;
     out.push({
@@ -196,6 +206,7 @@ export function describeCorrelation(r, n) {
  * the current term (the caller names it).
  */
 export function overallSeries(state) {
+  const shown = onAccountScale(state);
   const courses = state.courses || {};
   const terms = new Map();
   for (const g of state.grades || []) {
@@ -226,8 +237,9 @@ export function overallSeries(state) {
       // and when every course has 0, the plain mean.
       let sum = 0, w = 0, plain = 0, n = 0;
       for (const [id, list] of seen) {
-        const m = courseMean(list, courses[id]?.kindWeights);
-        if (m == null) continue;
+        const own = courseMean(list, courses[id]);
+        if (own == null) continue;
+        const m = shown(own, courses[id]);
         const cw = gpaCredits(courses[id]?.credits);
         sum += m * cw;
         w += cw;
