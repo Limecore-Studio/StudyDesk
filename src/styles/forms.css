@@ -103,7 +103,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .action-item{display:flex;align-items:flex-start;gap:14px;min-height:48px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
 .action-item.done{opacity:0.4;}
 .action-item.suggested{border-style:dashed;background:rgba(26,92,158,0.04);}
-.action-text{flex:1;font-size:13px;line-height:1.5;}
+.action-text{flex:1;min-width:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+.action-due{display:block;margin-top:2px;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
 .action-text.done{text-decoration:line-through;color:var(--muted);}
 .bucket-section{margin-bottom:24px;}
 .bucket-header{font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px;}

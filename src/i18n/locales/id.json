@@ -113,8 +113,8 @@
     "newPeriodSub": "Tambahkan mata pelajaran periode ini beserta tenggatnya, dan StudyDesk akan menunjukkan apa yang harus dikerjakan berikutnya. Periode sebelumnya tetap tersimpan di riwayatmu.",
     "addCourse": "Tambah mata pelajaran",
     "goToPlan": "Buka Rencana →",
-    "addDeadlineTitle": "Tambahkan tenggat untuk membuka rencana belajarmu",
-    "addDeadlineSub": "Berikutnya menampilkan pekerjaan paling mendesak secara otomatis. Tambahkan tugas atau ujian untuk memulai."
+    "dueOn": "Tenggat: {{d}}",
+    "examOn": "Ujian: {{d}}"
   },
   "settings": {
     "errorReports": "Kirim laporan kesalahan",
@@ -382,21 +382,15 @@
   "sdob": {
     "brand": "Berhenti menimbang. Mulai belajar.",
     "langTitle": "Pilih bahasamu",
-    "langBody": "Kamu bisa mengubahnya kapan saja di Pengaturan.",
     "welcomeTitle": "Tahu apa yang harus dikerjakan, setiap kali kamu duduk belajar.",
-    "welcomeBody": "Beri tahu StudyDesk apa yang harus dikumpulkan. StudyDesk akan menunjukkan apa yang perlu dikerjakan sekarang — tanpa bingung memilih, tanpa cemas.",
+    "welcomeBody": "Beri tahu StudyDesk apa yang harus dikumpulkan, lalu StudyDesk menunjukkan apa yang perlu dikerjakan. Penyiapannya sekitar satu menit.",
     "getStarted": "Mulai",
     "courseTitle": "Tambahkan mata pelajaran pertamamu",
     "courseBody": "Apa yang sedang kamu pelajari sekarang? Kamu bisa menambah lagi nanti.",
     "courseNameLabel": "Nama mata pelajaran",
-    "coursePlaceholder": "mis. Kalkulus II, Sejarah, Biologi…",
-    "colorLabel": "Pilih warna",
+    "coursePlaceholder": "mis. Biologi",
     "continue": "Lanjutkan",
-    "skip": "Lewati dulu",
-    "notifTitle": "Pengingat harian",
-    "notifBody": "StudyDesk bisa mengingatkanmu setiap pagi tentang prioritas belajar utamamu. Tanpa gangguan — hanya satu pesan yang berguna.",
-    "enableReminders": "Aktifkan pengingat",
-    "maybeLater": "Nanti saja"
+    "skip": "Lewati dulu"
   },
   "gv": {
     "scaleUnsaved": "Skala ini tidak dapat disimpan ke akunmu.",

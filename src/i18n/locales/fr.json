@@ -83,8 +83,8 @@
     "newPeriodSub": "Ajoutez les cours de cette période et leurs échéances, et StudyDesk affichera quoi faire ensuite. Les périodes passées restent dans votre historique.",
     "addCourse": "Ajouter un cours",
     "goToPlan": "Aller au plan →",
-    "addDeadlineTitle": "Ajoutez une échéance pour débloquer votre plan d’étude",
-    "addDeadlineSub": "À suivre fait remonter automatiquement vos tâches les plus urgentes. Ajoutez un devoir ou un examen pour commencer."
+    "dueOn": "À rendre : {{d}}",
+    "examOn": "Examen : {{d}}"
   },
   "auth": {
     "nexus": "Continuer avec Nexus",
@@ -390,21 +390,15 @@
   "sdob": {
     "brand": "Arrêtez de choisir. Commencez à réviser.",
     "langTitle": "Choisissez votre langue",
-    "langBody": "Vous pouvez changer cela à tout moment dans les paramètres.",
     "welcomeTitle": "Sachez quoi faire ensuite, à chaque fois que vous vous asseyez.",
-    "welcomeBody": "Dites à StudyDesk ce qui est dû. Il vous dit quoi faire maintenant — sans coût de décision, sans anxiété.",
+    "welcomeBody": "Dites à StudyDesk ce que vous avez à rendre, et il vous dit sur quoi travailler. La configuration prend environ une minute.",
     "getStarted": "Commencer",
     "courseTitle": "Ajoutez votre premier cours",
     "courseBody": "Qu’étudiez-vous en ce moment ? Vous pourrez en ajouter d’autres plus tard.",
     "courseNameLabel": "Nom du cours",
-    "coursePlaceholder": "ex. Analyse II, Histoire, Biologie…",
-    "colorLabel": "Choisissez une couleur",
+    "coursePlaceholder": "ex. Biologie",
     "continue": "Continuer",
-    "skip": "Passer pour l'instant",
-    "notifTitle": "Rappels quotidiens",
-    "notifBody": "StudyDesk peut vous rappeler chaque matin votre priorité d’étude. Pas de bruit — juste un rappel utile.",
-    "enableReminders": "Activer les rappels",
-    "maybeLater": "Plus tard"
+    "skip": "Passer pour l'instant"
   },
   "gv": {
     "scaleUnsaved": "Cette échelle n’a pas pu être enregistrée dans votre compte.",

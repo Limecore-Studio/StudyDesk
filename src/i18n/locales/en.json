@@ -82,8 +82,8 @@
     "newPeriodSub": "Add this period’s courses and their deadlines and StudyDesk will surface what to do next. Past periods stay in your history.",
     "addCourse": "Add a course",
     "goToPlan": "Go to Plan →",
-    "addDeadlineTitle": "Add a deadline to unlock your study plan",
-    "addDeadlineSub": "Next Up surfaces your most urgent work automatically. Add an assignment or exam to get started."
+    "dueOn": "Due {{d}}",
+    "examOn": "Exam {{d}}"
   },
   "auth": {
     "nexus": "Continue with Nexus",
@@ -386,21 +386,15 @@
   "sdob": {
     "brand": "Stop deciding. Start studying.",
     "langTitle": "Choose your language",
-    "langBody": "You can change this anytime in Settings.",
     "welcomeTitle": "Know what to do next, every time you sit down.",
-    "welcomeBody": "Tell StudyDesk what's due. It tells you what to work on right now — no decision cost, no anxiety.",
+    "welcomeBody": "Tell StudyDesk what's due, and it tells you what to work on. Setting up takes about a minute.",
     "getStarted": "Get started",
     "courseTitle": "Add your first course",
     "courseBody": "What are you studying right now? You can add more later.",
     "courseNameLabel": "Course name",
-    "coursePlaceholder": "e.g. Calculus II, History, Biology…",
-    "colorLabel": "Pick a colour",
+    "coursePlaceholder": "e.g. Biology",
     "continue": "Continue",
-    "skip": "Skip for now",
-    "notifTitle": "Daily reminders",
-    "notifBody": "StudyDesk can nudge you each morning with your top study priority. No noise — just one useful prompt.",
-    "enableReminders": "Enable reminders",
-    "maybeLater": "Maybe later"
+    "skip": "Skip for now"
   },
   "gv": {
     "scaleUnsaved": "This scale could not be saved to your account.",

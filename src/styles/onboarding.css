@@ -3,10 +3,10 @@
    literal. Verbatim — no rules were merged, reordered or renamed, so this
    commit changes where the CSS lives and nothing about what it does. */
 
-.ob-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh / var(--ui-zoom, 1));padding:32px 20px;background:var(--bg);overflow:hidden;}
+.ob-wrap{position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh / var(--ui-zoom, 1));padding:max(32px,calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 20px)) 20px max(32px,calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 20px));background:var(--bg);overflow-x:clip;}
 /* faint ruled-paper atmosphere behind the page */
 .ob-wrap::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(var(--bg),var(--bg) 31px,var(--border) 31px,var(--border) 32px);opacity:0.35;pointer-events:none;}
-.ob-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:40px 34px 32px;width:100%;max-width:440px;
+.ob-card{position:relative;margin-block:auto;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:40px 34px 32px;width:100%;max-width:440px;
   box-shadow:0 1px 0 var(--border2),0 18px 40px -18px rgba(40,30,15,0.28);
   /* notebook page: ruled lines + a red margin rule down the left */
   background-image:linear-gradient(var(--danger) 0 0),repeating-linear-gradient(transparent,transparent 31px,color-mix(in srgb,var(--border) 70%,transparent) 31px,color-mix(in srgb,var(--border) 70%,transparent) 32px);
@@ -29,19 +29,8 @@
 .ob-step-desc{font-size:13.5px;color:var(--muted);margin-bottom:22px;line-height:1.62;}
 .ob-skip{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;font-family:var(--font-mono);font-size:12px;color:var(--muted);cursor:pointer;text-align:center;margin-top:4px;letter-spacing:0.08em;text-transform:uppercase;}
 .ob-skip:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px;}
-/* language step — paper chips */
-.ob-langs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:4px;max-height:184px;overflow-y:auto;overscroll-behavior:contain;}/* v1.8 — capped at ~3.5 rows so a 10-language list can't push this step's
-   Continue button below the fold. Only bites once the list outgrows it, so
-   the six-language layout is unchanged; the half-row is the scroll cue. */
-.ob-lang{font-family:var(--font-display);font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:3px;padding:12px 12px;cursor:pointer;text-align:start;transition:border-color 0.15s,background 0.15s,transform 0.12s var(--ease-settle);-webkit-tap-highlight-color:transparent;}
-.ob-lang:hover{transform:translateY(-1px);}
-.ob-lang.on{border-color:var(--text);background:var(--surface2);box-shadow:inset 3px 0 0 var(--text);}
-[dir="rtl"] .ob-lang.on{box-shadow:inset -3px 0 0 var(--text);}
-.ob-notif-box{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:20px;text-align:center;}
-.ob-notif-icon{font-size:30px;margin-bottom:8px;}
-.ob-notif-title{font-family:var(--font-display);font-size:18px;font-weight:600;margin-bottom:8px;}
-.ob-notif-desc{font-size:13px;color:var(--muted);line-height:1.6;}
-@media(max-width:480px){.ob-card{padding:34px 20px 26px;background-position:15px 0,0 6px;}.ob-pad{padding-inline-start:10px;}.ob-card::before{width:92px;}}
+[dir="rtl"] .ob-card{background-position:calc(100% - 22px) 0,0 6px;} /* the margin rule is on the side the text starts */
+@media(max-width:480px){.ob-card{padding:34px 20px 26px;background-position:15px 0,0 6px;}[dir="rtl"] .ob-card{background-position:calc(100% - 15px) 0,0 6px;}.ob-pad{padding-inline-start:10px;}.ob-card::before{width:92px;}}
 
 /* v1.14 — the first-steps strip on the Next Up home. Deliberately NOT the
    `.ob-card` notebook page above: that card is a first-run flow that owns the

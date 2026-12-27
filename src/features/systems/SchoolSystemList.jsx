@@ -53,9 +53,11 @@ function Details({ system, lng }) {
  * @param {{ value: string|null, onChoose: (system: object) => void,
  *           onChooseNone?: () => void, withDetails?: boolean }} props
  *   `value` is the chosen system's id. `onChooseNone` shows the "Something
- *   else" option (leave the scale for the user to set up).
+ *   else" option (leave the scale for the user to set up). `buttons`: where a
+ *   pick closes the list, plain buttons instead of radios, because an arrow key
+ *   picks a radio and nobody on a keyboard could get past the first ones.
  */
-export default function SchoolSystemList({ value, onChoose, onChooseNone, withDetails = true }) {
+export default function SchoolSystemList({ value, onChoose, onChooseNone, withDetails = true, buttons = false }) {
   const { t, i18n } = useTranslation();
   const lng = (i18n.language || 'en').split('-')[0];
   // "Something else" is only marked once it has been picked: no system chosen
@@ -74,14 +76,15 @@ export default function SchoolSystemList({ value, onChoose, onChooseNone, withDe
     next.focus();
     next.click();
   };
+  const choice = (on, i) => (buttons ? {} : { role: 'radio', 'aria-checked': on, tabIndex: i === stop ? 0 : -1, onKeyDown: onKey });
   return (
-    <div className="sys-list" role="radiogroup" aria-label={t('sys.settingsLabel')}>
+    <div className="sys-list" role={buttons ? 'group' : 'radiogroup'} aria-label={t('sys.settingsLabel')}>
       {SYSTEMS.map((s, i) => {
         const on = value === s.id;
         const { mode, custom } = scaleOfSystem(s);
         return (
           <div key={s.id} className={`sys-opt${on ? ' on' : ''}`}>
-            <button type="button" role="radio" aria-checked={on} className="sys-opt-btn" tabIndex={i === stop ? 0 : -1} onKeyDown={onKey} onClick={() => { setPickedNone(false); onChoose(s); }}>
+            <button type="button" {...choice(on, i)} className="sys-opt-btn" onClick={() => { setPickedNone(false); onChoose(s); }}>
               <span className="sys-opt-name">{systemName(t, s)}</span>
               <span className="sys-opt-sub">
                 {[regionNames(s, lng), describeScale(scaleFor(mode, custom), t)].filter(Boolean).join(' · ')}
@@ -93,7 +96,7 @@ export default function SchoolSystemList({ value, onChoose, onChooseNone, withDe
       })}
       {onChooseNone && (
         <div className={`sys-opt${none ? ' on' : ''}`}>
-          <button type="button" role="radio" aria-checked={none} className="sys-opt-btn" tabIndex={stop === SYSTEMS.length ? 0 : -1} onKeyDown={onKey} onClick={() => { setPickedNone(true); onChooseNone(); }}>
+          <button type="button" {...choice(none, SYSTEMS.length)} className="sys-opt-btn" onClick={() => { setPickedNone(true); onChooseNone(); }}>
             <span className="sys-opt-name">{t('sys.other')}</span>
             <span className="sys-opt-sub">{t('sys.otherNote')}</span>
           </button>

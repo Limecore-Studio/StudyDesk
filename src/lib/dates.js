@@ -154,3 +154,15 @@ export function addDays(s, n) {
   d.setDate(d.getDate() + n);
   return toLocalISO(d);
 }
+
+/**
+ * A date field's value (B2): weekday, day and month, with the year only when
+ * it is not this year. "Fri, 18 Dec" / "pe 18. jouluk." / "Fri, 18 Dec 2027".
+ */
+export function fieldDate(iso, locale, now = new Date()) {
+  if (!iso) return '';
+  const d = parseLocalDate(iso);
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString(locale, opts);
+}

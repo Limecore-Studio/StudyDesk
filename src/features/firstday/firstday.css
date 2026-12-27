@@ -1,0 +1,43 @@
+/* StudyDesk#569 — the first day: the course and deadline forms (setup and Next
+   Up), and the quiet lines under Next Up. Tokens only. */
+.fd-form{display:flex;flex-direction:column;gap:16px;max-width:440px;}
+.fd-form .kit-field{max-width:none;}
+.fd-main{width:100%;min-height:48px;font-size:12px;white-space:normal;line-height:1.3;}
+.fd-namerow{display:flex;gap:8px;}
+.fd-namerow .kit-input{flex:1;min-width:0;}
+.fd-color{flex:none;width:68px;min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--field-border);border-radius:8px;color:var(--muted);cursor:pointer;}
+.fd-color:hover{border-color:var(--muted);}
+.fd-color-dot{width:24px;height:24px;border-radius:50%;}
+.fd-chip-on{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
+.fd-chip-on:hover{background:var(--accent);}
+.fd-form .kit-seg{background:var(--surface);}
+.fd-when .kit-chip:not([aria-checked=true],.fd-chip-on){background:var(--surface);}
+.fd-when .kit-chip{padding:0 13px;margin-block:0;}
+.fd-when .kit-helper,.fd-when .kit-error{min-height:19px;}
+.fd-course{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;}
+.fd-course-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+.fd-pick{margin-bottom:16px;}
+
+/* In the page, the forms sit in Next Up's own card. */
+.fd-ask{display:block;padding:20px 18px;margin-bottom:14px;}
+.fd-ask .nextup-unlock-title{margin:0 0 6px;font-size:19px;}
+.fd-ask .nextup-unlock-sub{margin:0 0 14px;}
+
+.fd-quiet{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:10px;font-size:13px;line-height:1.45;color:var(--muted);}
+.fd-quiet .kit-ic{flex:none;}
+.fd-quiet .kit-ic-btn{margin-inline-start:auto;color:var(--muted);}
+.fd-link{min-height:44px;padding:0 2px;background:none;border:0;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+.fd-system{max-width:560px;margin:0 auto 20px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.fd-system .ob-step-title,.fd-system .ob-step-desc{margin-top:0;}
+.fd-system .ob-step-desc{margin-bottom:14px;}
+
+/* Setup: the language button, and the row with Back and the ticks. */
+.ob-langrow{display:flex;justify-content:flex-end;margin-block:-18px 12px;margin-inline-end:-8px;}
+.ob-langbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font-family:var(--font-sans);font-size:14px;cursor:pointer;}
+.ob-langbtn:hover{background:var(--press);}
+.ob-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-block:-12px 14px;margin-inline-start:-10px;}
+.ob-top .ob-steps{margin-bottom:0;}
+.ob-card h1.ob-step-title{margin-top:0;outline:none;}
+.ob-card p.ob-step-desc{margin-top:0;}
+.ob-langlist{margin:0 -20px;}
