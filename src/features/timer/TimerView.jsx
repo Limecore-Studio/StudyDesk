@@ -20,6 +20,8 @@ import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.j
 import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock, breakSettings, afterFocus } from '../../lib/focusTimer.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
+import { WORK, isWork } from '../../lib/sessionActivity.js';
+import WorkChoice, { WorkTag } from './WorkChoice.jsx';
 import { preferredDayStart, studyDayKey, todayStudyDayKey } from '../../lib/studyDay.js';
 import '../../styles/timer.css';
 import { haptic } from '../../lib/haptic.js';
@@ -214,6 +216,13 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   // stale value or force the callback to rebuild on every keystroke.
   const courseIdRef = useRef(courseId);
   useEffect(()=>{ courseIdRef.current = courseId; },[courseId]);
+  // StudyDesk#415 — null for study, 'work' for time that is recorded but not
+  // counted as study. It stays for the day's next rounds, as the course does; a
+  // new day starts as study unless a block is still on the clock.
+  const [activity, setActivity] = useState(() => (_saved.work === true
+    && (_saved.runId || _saved.focusDay === todayStudyDayKey(preferredDayStart())) ? WORK : null));
+  const activityRef = useRef(activity);
+  useEffect(()=>{ activityRef.current = activity; },[activity]);
   // v1.19 (#185) — the scheduled block this run belongs to, or null for a
   // free run. Persisted with the rest of the timer so a reload or a killed
   // process keeps the link, and handed to App with every round so the save
@@ -290,6 +299,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           durationMinutes: cf,
           task: taskRef.current,
           subjectId: courseIdRef.current || null,
+          activity: activityRef.current,
           startedAt: startedAtIso,
           planId: planIdRef.current,
           runId: runIdRef.current,
@@ -357,6 +367,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       breaksRef.current = br;
       taskRef.current = rec.task || '';
       courseIdRef.current = rec.courseId || '';
+      activityRef.current = rec.work === true ? WORK : null;
       planIdRef.current = rec.planId || null;
       originRef.current = rec.origin || null;
       modeRef.current = sw ? 'stopwatch' : 'pomodoro';
@@ -372,6 +383,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       setSession(rec.session || 0);
       setTask(rec.task || '');
       setCourseId(rec.courseId || '');
+      setActivity(rec.work === true ? WORK : null);
       setPlanId(rec.planId || null);
       setOrigin(rec.origin || null);
       setSecsLeft(ended ? 0 : secs);
@@ -486,6 +498,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         focusDay: todayStudyDayKey(preferredDayStart()),
         // v1.13 — read by timerSnapshot for the notebook's session scoping.
         courseId: courseId || null,
+        work: activity === WORK,
         startedAt: startedAtRef.current,
         secsAtStart: secsAtStartRef.current,
         phaseStartedAt: phaseStartedAtRef.current,
@@ -499,7 +512,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       // notice a start or stop on its next one-second tick.
       window.dispatchEvent(new CustomEvent(TIMER_CHANGE_EVENT));
     } catch {}
-  }, [customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, courseId, planId, origin, breaks]);
+  }, [customFocus, phase, secsLeft, running, session, focusDone, task, lockedIn, mode, courseId, activity, planId, origin, breaks]);
 
 
   // limecore#130: light feedback for starting or pausing the timer.
@@ -613,6 +626,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       durationMinutes: Math.max(1, Math.round(elapsedSecs/60)),
       task: taskRef.current,
       subjectId: courseIdRef.current || null,
+      activity: activityRef.current,
       startedAt: startedAtIso,
       planId: planIdRef.current,
       runId,
@@ -636,6 +650,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
     setCustomText(String(m));
     setSecsLeft(m * 60);
     setCourseId(startRequest.subjectId || '');
+    setActivity(null);
     if (startRequest.label) setTask(startRequest.label);
     setPlanId(startRequest.planId);
     phaseStartedAtRef.current = null;
@@ -926,6 +941,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
           // destroy the more specific of the two.
           if (c && !task.trim()) setTask(c.name);
         }}/></div>}
+      <div style={{marginTop:10}}><WorkChoice value={activity} onChange={setActivity}/></div>
     </div>
     <button className="pomo-log-past" onClick={logPastSession}>
       {t('av.tm.logPast')}
@@ -951,6 +967,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
             return <div key={s.id} className="pomo-log-entry">
               <span className="pomo-log-badge">{ts}</span>
               <span>{c?.name || s.notes || "—"}</span>
+              {isWork(s) && <WorkTag/>}
               <span style={{marginLeft:"auto",fontFamily:"var(--font-mono)",fontSize:10,color:"var(--muted2)"}}>{fmtMins(s.durationMinutes)}</span>
             </div>;
           })}

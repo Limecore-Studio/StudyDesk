@@ -92,6 +92,8 @@ export function toShared(rec, { offset, by }) {
     session: int(rec?.session, 0, BREAK_LIMITS.rounds[1] - 1, 0),
     task: str(rec?.task, 200),
     courseId: id(rec?.courseId),
+    // StudyDesk#415: this run is work, not study.
+    work: rec?.work === true,
     planId: id(rec?.planId),
     startedAt: running ? ms(rec.startedAt) + offset : null,
     secsAtStart: running ? int(rec.secsAtStart, 0, 86_400, 0) : null,
@@ -120,6 +122,8 @@ export function toLocal(shared, { offset }) {
     session: int(shared?.session, 0, BREAK_LIMITS.rounds[1] - 1, 0),
     task: str(shared?.task, 200),
     courseId: id(shared?.courseId),
+    // As with the breaks: an older version leaves it out.
+    ...(typeof shared?.work === 'boolean' ? { work: shared.work } : {}),
     planId: id(shared?.planId),
     runId: id(shared?.runId),
     origin: id(shared?.origin),
@@ -160,6 +164,7 @@ export function transitionKey(rec) {
     running ? null : int(rec?.secsLeft, 0, 86_400, 0),
     // Only when changed, so an update alone sends nothing.
     ...(breaks === '5/15/4' ? [] : [breaks]),
+    ...(rec?.work === true ? ['work'] : []),
   ]);
   return { key, anchor };
 }

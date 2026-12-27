@@ -5,7 +5,9 @@ import { scaleFor } from '../../lib/gradeScale.js';
 import { trendScaleInfo } from '../../lib/gradeTrend.js';
 import { preferredDayStart, studyDayKey, todayStudyDayKey, shiftDayKey } from '../../lib/studyDay.js';
 import { studyWeekKey, userWeekStart } from '../../lib/studyWeek.js';
-import { fmtHours, fmtNum } from '../../lib/units.js';
+import { fmtDuration, fmtHours, fmtNum } from '../../lib/units.js';
+import { isWork, studyOnly } from '../../lib/sessionActivity.js';
+import '../../i18n/workStrings.js';
 import { breakAwareStreak, breakDays } from '../../lib/breaks.js';
 import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
@@ -34,6 +36,7 @@ const css = `
 .st-delta.flat{color:var(--muted);}
 
 /* Weekly bars */
+.st-work{font-size:12px;color:var(--muted);margin-top:12px;}
 .st-weeks{display:flex;align-items:flex-end;gap:10px;height:96px;margin-top:6px;}
 .st-week{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
 .st-week-bar{width:100%;max-width:38px;background:var(--text);border-radius:4px 4px 0 0;min-height:3px;transition:height 200ms var(--ease-settle,ease);}
@@ -86,10 +89,12 @@ export default function StatsView({ state }) {
 
   const breakList = useSyncExternalStore(subscribeBreaks, getBreaks);
   useEffect(() => { refreshBreaks().catch(() => {}); }, []);
-  const sessions = useMemo(
+  const logged = useMemo(
     () => (state.studySessions || []).filter((s) => !s.deletedAt && s.startedAt),
     [state.studySessions],
   );
+  // StudyDesk#415: work is recorded, but these are study stats.
+  const sessions = useMemo(() => studyOnly(logged), [logged]);
 
   // ── Weekly study load: current week + the prior 4 ─────────────────────────
   const weekly = useMemo(() => {
@@ -104,12 +109,14 @@ export default function StatsView({ state }) {
       const w = byKey.get(studyWeekKey(s.startedAt, dayStart, ws));
       if (w) w.minutes += Number(s.durationMinutes) || 0;
     }
+    const work = logged.filter((s) => isWork(s) && studyWeekKey(s.startedAt, dayStart, ws) === thisWeek)
+      .reduce((n, s) => n + (Number(s.durationMinutes) || 0), 0);
     const current = weeks[weeks.length - 1].minutes;
     const priors = weeks.slice(0, 4);
     const priorAvg = priors.reduce((a, w) => a + w.minutes, 0) / 4;
     const max = Math.max(1, ...weeks.map((w) => w.minutes));
-    return { weeks, current, priorAvg, max };
-  }, [sessions, dayStart]);
+    return { weeks, current, priorAvg, max, work };
+  }, [sessions, logged, dayStart]);
 
   // ── Subject split (last 30 days) ──────────────────────────────────────────
   const split = useMemo(() => {
@@ -244,6 +251,7 @@ export default function StatsView({ state }) {
               );
             })}
           </div>
+          {weekly.work > 0 && <div className="st-work">{t('wk.week', { total: fmtDuration(weekly.work) })}</div>}
         </div>
 
         {/* v1.4 — AI debrief insights */}

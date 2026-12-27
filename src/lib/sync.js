@@ -346,14 +346,14 @@ function clampFocus(focusRating) {
   return Math.max(1, Math.min(5, n));
 }
 
-export async function logStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, updatedAt }) {
+export async function logStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, activity, updatedAt }) {
   const userId = await currentUserId();
   const duration = Math.max(1, Math.min(1440, Math.round(durationMinutes)));
   // Idempotent UPSERT (was INSERT) so the v1.0.4 post-migration push can
   // safely retry every row without duplicate-key conflicts. Normal session
   // creation still works the same — id is generated client-side via
   // crypto.randomUUID() so collisions are vanishingly unlikely.
-  const { error } = await supabase.from('study_sessions').upsert({
+  await upsertTolerant('study_sessions', {
     id,
     user_id: userId,
     subject_id: subjectId || null,
@@ -367,13 +367,15 @@ export async function logStudySession({ id, subjectId, startedAt, durationMinute
     ai_comprehension: aiComprehension ?? null,
     ai_confusion_flags: Array.isArray(aiConfusionFlags) ? aiConfusionFlags : null,
     ai_session_summary: aiSessionSummary ?? null,
+    // v2.1 (StudyDesk#415), from 20261228_session_activity.sql. Left out by a
+    // save queued before the update.
+    ...(activity !== undefined ? { activity: activity || null } : {}),
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['activity']);
   return id;
 }
 
-export async function updateStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, updatedAt }) {
+export async function updateStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, activity, updatedAt }) {
   const patch = { updated_at: pushStamp(updatedAt) };
   if (subjectId !== undefined) patch.subject_id = subjectId || null;
   if (startedAt !== undefined) patch.started_at = startedAt;
@@ -387,7 +389,13 @@ export async function updateStudySession({ id, subjectId, startedAt, durationMin
   if (aiComprehension !== undefined) patch.ai_comprehension = aiComprehension ?? null;
   if (aiConfusionFlags !== undefined) patch.ai_confusion_flags = Array.isArray(aiConfusionFlags) ? aiConfusionFlags : null;
   if (aiSessionSummary !== undefined) patch.ai_session_summary = aiSessionSummary ?? null;
-  const { error } = await supabase.from('study_sessions').update(patch).eq('id', id);
+  if (activity !== undefined) patch.activity = activity || null;
+  let { error } = await supabase.from('study_sessions').update(patch).eq('id', id);
+  // A server without the column refuses the whole edit (see upsertTolerant).
+  if (error?.code === UNKNOWN_COLUMN && 'activity' in patch) {
+    delete patch.activity;
+    ({ error } = await supabase.from('study_sessions').update(patch).eq('id', id));
+  }
   if (error) throw error;
 }
 

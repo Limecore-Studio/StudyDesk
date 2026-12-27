@@ -19,6 +19,8 @@
 // Partial counts as kept (CTO decision on #185): 35 minutes of a 60-minute
 // block saves 35, and the block shows as kept.
 
+import { isWork } from './sessionActivity.js';
+
 /** A block still owed: has a start, not kept, not skipped, not deleted. */
 export function isOpenPlan(p) {
   return !!(p && p.startsAt && !p.fulfilledBy && !p.dismissedAt && !p.deletedAt);
@@ -83,7 +85,7 @@ export function openPlansBetween(plans, dayStart, dayEnd) {
  * and outbox operations in enqueue order.
  *
  * `save` is what SaveSessionSheet hands back (subjectId, durationMinutes,
- * notes, startedAt, focusRating, ai*). `planId` is the run's block, or null
+ * notes, startedAt, focusRating, ai*, activity). `planId` is the run's block, or null
  * for a free timer run, which behaves exactly as before.
  */
 export function planSaveSteps({ save, planId, plans, sessions, newId }) {
@@ -92,7 +94,10 @@ export function planSaveSteps({ save, planId, plans, sessions, newId }) {
     ? (sessions || []).find((s) => s.id === plan.fulfilledBy && !s.deletedAt)
     : null;
 
-  if (linked) {
+  // StudyDesk#415: a round marked differently from the block's session (work
+  // onto study, or the other way) is a session of its own.
+  const sameKind = linked && isWork(linked) === isWork(save);
+  if (sameKind) {
     // A later round of the same run: the block already has its session, so
     // this round's minutes go onto it. Notes are only filled in if the first
     // round left them blank, never overwritten; the rating is the latest one.
@@ -120,10 +125,11 @@ export function planSaveSteps({ save, planId, plans, sessions, newId }) {
     aiComprehension: save.aiComprehension,
     aiConfusionFlags: save.aiConfusionFlags,
     aiSessionSummary: save.aiSessionSummary,
+    activity: save.activity || null,
   };
   const actions = [{ type: 'ADD_SESSION', ...row }];
   const outbox = [['log_session', row]];
-  if (plan) {
+  if (plan && !linked) {
     actions.push({ type: 'RESOLVE_PLANNED', id: plan.id, fulfilledBy: newId });
     // After the session: `fulfilled_by` is a foreign key onto study_sessions.
     // The outbox also ranks log_session first, so this holds across a partial
@@ -140,5 +146,5 @@ export function planSaveSteps({ save, planId, plans, sessions, newId }) {
       seriesId: plan.seriesId ?? null,
     }]);
   }
-  return { kind: plan ? 'link' : 'free', sessionId: newId, actions, outbox };
+  return { kind: plan && !linked ? 'link' : 'free', sessionId: newId, actions, outbox };
 }

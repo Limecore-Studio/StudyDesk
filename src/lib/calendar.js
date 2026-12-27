@@ -12,6 +12,7 @@
 
 import { parseLocalDate, toLocalISO, addDays } from './dates.js';
 import { studyStartDate } from './deadlines.js';
+import { isWork } from './sessionActivity.js';
 
 // ── Week start ─────────────────────────────────────────────────────────────
 // The grid StudyDesk shipped until now started every week on Sunday for every
@@ -254,6 +255,7 @@ export function buildEvents(state, opts = {}) {
       startMin: minutesIntoDay(s.startedAt),
       durationMinutes: s.durationMinutes,
       focusRating: s.focusRating ?? null,
+      work: isWork(s),
       notes: s.notes || '',
       source: s,
     });

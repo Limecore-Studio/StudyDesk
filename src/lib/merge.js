@@ -146,12 +146,15 @@ function mergeSession(localSession, remoteRow) {
     aiComprehension: remoteRow.ai_comprehension ?? null,
     aiConfusionFlags: Array.isArray(remoteRow.ai_confusion_flags) ? remoteRow.ai_confusion_flags : null,
     aiSessionSummary: remoteRow.ai_session_summary ?? null,
+    // v2.1 (StudyDesk#415): null = study. Without the column on the server the
+    // mark made here stays.
+    activity: remoteRow.activity === undefined ? localSession?.activity : remoteRow.activity,
     updatedAt: remoteRow.updated_at || null,
     deletedAt: remoteRow.deleted_at || null,
   };
   if (!localSession) return remote;
   if (remoteWins(remote, localSession)) return remote;
-  return localSession;
+  return learned(localSession, localSession, 'activity', remoteRow.activity, remote);
 }
 
 // v1.7 (StudyDesk#6) — assignments, exams and manual to-dos. Local shape uses

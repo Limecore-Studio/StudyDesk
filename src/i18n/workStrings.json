@@ -1,0 +1,82 @@
+{
+  "en": {
+    "label": "Counts as",
+    "study": "Study",
+    "work": "Work",
+    "hint": "Work, such as an assignment, stays in your log but is left out of your study hours, stats and streak.",
+    "week": "Work this week: {{total}}. It isn’t counted above.",
+    "total": "Work, all time"
+  },
+  "fi": {
+    "label": "Ajan tyyppi",
+    "study": "Opiskelu",
+    "work": "Työ",
+    "hint": "Työ, kuten tehtävän tekeminen, jää lokiin, mutta sitä ei lasketa opiskelutunteihin, tilastoihin eikä putkeen.",
+    "week": "Työtä tällä viikolla: {{total}}. Se ei sisälly yllä oleviin lukuihin.",
+    "total": "Työtä yhteensä"
+  },
+  "de": {
+    "label": "Zählt als",
+    "study": "Lernen",
+    "work": "Arbeit",
+    "hint": "Arbeit, zum Beispiel an einer Aufgabe, bleibt im Verlauf, zählt aber nicht zu deinen Lernstunden, Statistiken und deiner Lernserie.",
+    "week": "Arbeit diese Woche: {{total}}. Oben nicht mitgezählt.",
+    "total": "Arbeit gesamt"
+  },
+  "fr": {
+    "label": "Compte comme",
+    "study": "Étude",
+    "work": "Travail",
+    "hint": "Le travail, par exemple sur un devoir, reste dans votre journal mais n’est pas compté dans vos heures d’étude, vos statistiques ni votre série.",
+    "week": "Travail cette semaine : {{total}}. Il n’est pas compté ci-dessus.",
+    "total": "Travail au total"
+  },
+  "es": {
+    "label": "Cuenta como",
+    "study": "Estudio",
+    "work": "Trabajo",
+    "hint": "El trabajo, como una tarea, queda en tu registro, pero no se suma a tus horas de estudio, tus estadísticas ni tu racha.",
+    "week": "Trabajo esta semana: {{total}}. No se cuenta arriba.",
+    "total": "Trabajo en total"
+  },
+  "zh": {
+    "label": "计为",
+    "study": "学习",
+    "work": "作业",
+    "hint": "作业等任务时间会保留在记录中，但不计入学习时长、统计和连续天数。",
+    "week": "本周作业：{{total}}，未计入上方数据。",
+    "total": "作业总时长"
+  },
+  "hi": {
+    "label": "किसमें गिना जाए",
+    "study": "पढ़ाई",
+    "work": "काम",
+    "hint": "काम, जैसे कोई असाइनमेंट, आपके लॉग में रहता है, लेकिन पढ़ाई के घंटों, आँकड़ों और सिलसिले में नहीं गिना जाता।",
+    "week": "इस हफ़्ते काम: {{total}}। यह ऊपर नहीं गिना गया है।",
+    "total": "कुल काम"
+  },
+  "pt": {
+    "label": "Conta como",
+    "study": "Estudo",
+    "work": "Trabalho",
+    "hint": "O trabalho, como uma tarefa, fica no seu registro, mas não entra nas horas de estudo, nas estatísticas nem na sequência.",
+    "week": "Trabalho nesta semana: {{total}}. Não está contado acima.",
+    "total": "Trabalho no total"
+  },
+  "id": {
+    "label": "Dihitung sebagai",
+    "study": "Belajar",
+    "work": "Tugas",
+    "hint": "Waktu mengerjakan tugas tetap ada di logmu, tetapi tidak dihitung dalam jam belajar, statistik, dan rentetanmu.",
+    "week": "Tugas minggu ini: {{total}}. Tidak dihitung di atas.",
+    "total": "Total tugas"
+  },
+  "ar": {
+    "label": "يُحتسب كـ",
+    "study": "دراسة",
+    "work": "عمل",
+    "hint": "يبقى وقت العمل، مثل إنجاز واجب، في سجلك، لكنه لا يُحتسب ضمن ساعات الدراسة والإحصاءات وسلسلة الأيام.",
+    "week": "العمل هذا الأسبوع: {{total}}. غير محتسب أعلاه.",
+    "total": "إجمالي العمل"
+  }
+}

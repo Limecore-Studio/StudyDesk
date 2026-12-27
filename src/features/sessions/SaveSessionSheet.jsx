@@ -8,6 +8,8 @@ import DateInput from '../../lib/DateInput.jsx';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
+import { WORK } from '../../lib/sessionActivity.js';
+import WorkChoice from '../timer/WorkChoice.jsx';
 
 // `datetime-local` reads and writes LOCAL wall-clock time with no zone, so it
 // must never be fed or read through toISOString(). NCC 1.10.1 shipped exactly
@@ -34,6 +36,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   const [subjectId, setSubjectId] = useState(pending?.subjectId || '');
   const [duration, setDuration] = useState(String(pending.durationMinutes));
   const [notes, setNotes] = useState(pending.task || '');
+  // StudyDesk#415 — null (study) or 'work', from the timer's own choice.
+  const [activity, setActivity] = useState(pending.activity || null);
   // 2d - a manually logged session needs its own when; a timer-driven one
   // already knows and shows it read-only, exactly as before.
   const editableWhen = pending.allowDateEdit === true;
@@ -93,6 +97,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
       notes: notes.trim() || null,
       startedAt,
       focusRating: focus,
+      activity,
       // Only attach AI fields when an analysis was actually produced.
       ...(debrief
         ? {
@@ -114,14 +119,16 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
             the only one. `editableWhen` is exactly the manual-entry case. */}
         <div className="modal-title">{editableWhen ? t('av.tm.logPast') : t('ss.title')}</div>
         <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 18 }}>
-          {editableWhen ? t('ss.introPast') : t('ss.intro')}
+          {activity === WORK ? t('wk.hint') : editableWhen ? t('ss.introPast') : t('ss.intro')}
         </div>
 
         <div className="input-group">
           <PickerField label={t('ss.fCourse')} value={subjectId}
-            options={[{value:'',label:t('ss.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            options={[{value:'',label:t(activity === WORK ? 'av.tm.courseNone' : 'ss.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
             onChange={setSubjectId} />
         </div>
+        {/* The line under the title already says what Work means. */}
+        <div className="input-group"><WorkChoice value={activity} onChange={setActivity} hint={false} /></div>
 
         <div className="modal-grid">
           <div className="input-group">

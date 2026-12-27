@@ -13,6 +13,8 @@ import { SectionHeader, EmptyState } from "../../lib/kit/Layout.jsx";
 import { Menu } from "../../lib/kit/Menu.jsx";
 import { Icon } from "../../lib/kit/icons.jsx";
 import "../../i18n/planFormStrings.js";
+import { isWork, studyOnly } from "../../lib/sessionActivity.js";
+import { WorkTag } from "../timer/WorkChoice.jsx";
 
 // ── CourseDetailView — the middle pane of the desktop three-pane layout ──────
 //
@@ -46,7 +48,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
   const doneCount = doneItems(state, { courseId: ac }).length;
 
   const sessions = (state.studySessions || []).filter(s => !s.deletedAt && s.subjectId === ac);
-  const totalMin = sessions.reduce((n, s) => n + (s.durationMinutes || 0), 0);
+  const totalMin = studyOnly(sessions).reduce((n, s) => n + (s.durationMinutes || 0), 0);
 
   // Weighted mean of this course's own grades. No scale conversion: every
   // grade within one course shares the same scale, so the raw weighted mean is
@@ -150,6 +152,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
             <div className="cdv-session-len">
               {fmtDuration(s.durationMinutes)}
               {s.focusRating != null && <span className="cdv-session-focus"> · {t('cal.focus', { n: s.focusRating })}</span>}
+              {isWork(s) && <>{' '}<WorkTag /></>}
             </div>
           </div>
         ))}

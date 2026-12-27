@@ -66,6 +66,7 @@ import { useKitForm } from '../../lib/kit/hooks.js';
 import { useShellTier } from '../../lib/useShell.js';
 import { blockProblems, blockerProblems, messages } from '../../lib/formChecks.js';
 import '../../i18n/planFormStrings.js';
+import '../../i18n/workStrings.js';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
 import { useConfirm } from '../../lib/useConfirm.js';
@@ -113,7 +114,7 @@ const minutesLabel = fmtDuration;
 
 function Chip({ item, onOpen, t }) {
   const label = item.kind === 'session'
-    ? `${fmtTime(item.startedAt)} · ${item.courseName || t('cal.study')}`
+    ? `${fmtTime(item.startedAt)} · ${item.courseName || t(item.work ? 'wk.work' : 'cal.study')}`
     : item.kind === 'commitment'
       ? `${String(Math.floor(item.startMin / 60)).padStart(2, '0')}:${String(item.startMin % 60).padStart(2, '0')} · ${item.title}`
       : item.title;
@@ -716,7 +717,7 @@ function WeekSheet({ days, byDay, lessonsByDay, commitmentsByDay, locale, onOpen
                         ? item.title
                         : item.kind === 'planned'
                           ? (item.title || item.courseName || t('cal.planned'))
-                          : (item.courseName || t('cal.study'))}
+                          : (item.courseName || t(item.work ? 'wk.work' : 'cal.study'))}
                     </div>
                   </div>
                 );
@@ -924,10 +925,11 @@ function DayAgenda({ iso, byDay, bands = [], lessons, commitments, locale, onOpe
             <div key={it.id} className="cal-row" style={{ '--row-color': it.color || 'var(--border2)' }}>
               <div className="cal-row-mark" aria-hidden="true" />
               <div className="cal-row-body">
-                <div className="cal-row-title">{it.courseName || t('cal.study')}</div>
+                <div className="cal-row-title">{it.courseName || t(it.work ? 'wk.work' : 'cal.study')}</div>
                 <div className="cal-row-meta">
                   <span>{fmtTime(it.startedAt)}</span>
                   <span>· {minutesLabel(it.durationMinutes || 0)}</span>
+                  {it.work && it.courseName && <span>· {t('wk.work')}</span>}
                   {it.focusRating != null && <span>· {t('cal.focus', { n: it.focusRating })}</span>}
                 </div>
               </div>
