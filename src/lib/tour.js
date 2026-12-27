@@ -1,10 +1,9 @@
 // StudyDesk#330 (v1.24) — the optional tour of the main tabs.
 //
-// Offered once, as the last step of onboarding, with Skip just as easy as
-// Take the tour. It never asks again: after that it is only reachable from
-// Settings → Help ("Take the tour again"). Users who onboarded before v1.24
-// never see onboarding again, so they are never pushed into it; they get the
-// Help entry only.
+// Offered to new users only, as a line on Next Up for the first week after
+// setup (StudyDesk#569, lib/firstDay.js), with closing it just as easy as
+// taking the tour. After that it is only reachable from Settings → Help
+// ("Take the tour again"), and that is all existing users ever see of it.
 //
 // What it remembers is device-level and local (`sd-tour`): 'done' once the
 // last step was reached, 'skipped' if it was declined or closed early. It is

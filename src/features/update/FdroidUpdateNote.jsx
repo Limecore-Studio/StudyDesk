@@ -13,6 +13,7 @@ import { useEffect, lazy, Suspense } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { readConsent } from '../../lib/consent.js';
 import { useTranslation } from 'react-i18next';
+import { isFirstDay, readFirstDay } from '../../lib/firstDay.js';
 import { FDROID_PAGE, checkFdroidUpdate, dismissUpdate, useFdroidUpdate } from '../../lib/fdroidUpdate.js';
 
 // After first paint and the initial pull, so it never competes with startup.
@@ -34,7 +35,8 @@ export default function FdroidUpdateNote({ signedIn }) {
 
   const consent = readConsent();
   const askOpens = signedIn && consent.opens === undefined;
-  const askUpdate = Capacitor.getPlatform() === 'android' && consent.update === undefined;
+  // Not on the day of setup: it would stand above the user's first deadline (StudyDesk#569).
+  const askUpdate = Capacitor.getPlatform() === 'android' && consent.update === undefined && !isFirstDay(readFirstDay());
   const prompt = (askOpens || askUpdate) && (
     <Suspense fallback={null}><ConsentPrompt askOpens={askOpens} askUpdate={askUpdate} /></Suspense>
   );

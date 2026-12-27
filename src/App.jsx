@@ -273,10 +273,11 @@ export default function App() {
       const id = newSyncId();
       dispatch({type:"ADD_COURSE", id, name:courseData.name, color:courseData.color});
       if (sessionRef.current) outbox.enqueue("upsert_subject", { id, name: courseData.name, color: courseData.color });
+      // StudyDesk#569: its first deadline. Pushed by useCloudPushers after
+      // this render, so always behind the course in the queue.
+      if (opts.deadline) dispatch({ ...opts.deadline, courseId: id });
     }
-    // `notifications` carries which of the two step-3 buttons was pressed.
-    // Default true so any caller that omits it (or a skip that never reaches
-    // step 3) behaves as before; only an explicit false opts out.
+    // Off on Android, where Next Up asks about reminders (StudyDesk#569).
     dispatch({type:"SET_NOTIF_ENABLED", on: opts.notifications !== false});
     try { localStorage.setItem("studydesk-onboarded","1"); } catch {}
     void markOnboardedCloud();
@@ -1133,7 +1134,7 @@ export default function App() {
   return (<>
     
     {!onboarded && onboardChecked && (
-      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete} go={goFirstStep} onChooseSystem={dispatch}/></Suspense>
+      <Suspense fallback={null}><OnboardingView onComplete={handleOnboardingComplete}/></Suspense>
     )}
     {onboarded && (
       <div className={"app"+(rail?" is-rail":"")} data-tier={shellTier}>
@@ -1363,7 +1364,7 @@ export default function App() {
               the course-detail pane of the three-pane layout, so it lands here
               rather than being patched out of the sidebar. */}
           {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
-          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor}/>}
+          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onSaveCourse={addCourse} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor}/>}
           {/* v1.9 Item 14a — Grades gains a Trends sub-tab. The analytics read
               grades AND study sessions together, and "how am I doing" is the
               question this screen already answers, so it belongs here rather
@@ -1381,7 +1382,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} pulled={pulledOnce} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)}/>}
                 </Suspense>
               </div>
             </>

@@ -32,6 +32,8 @@ import KindWeights from './KindWeights.jsx';
 import TermWeights from './TermWeights.jsx';
 import CourseScale from './CourseScale.jsx';
 import DiplomaSheet from '../systems/DiplomaSheet.jsx';
+import SchoolSystemAsk from '../firstday/SchoolSystemAsk.jsx';
+import { answerFirstDay, askSchoolSystem, readFirstDay, schoolSystemSettled } from '../../lib/firstDay.js';
 import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
 import { getSystem } from '../../systems/index.js';
 import { engineFor } from '../../systems/diploma/index.js';
@@ -94,7 +96,17 @@ function Spark({ points }) {
   );
 }
 
-export default function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse }) {
+// StudyDesk#569: a new user's first visit opens on the school-system question.
+// Decided when the page opens, so it never appears under someone's finger.
+export default function GradesPage({ pulled, ...props }) {
+  const { state, session, dispatch } = props;
+  const settled = schoolSystemSettled(state);
+  const [ask, setAsk] = useState(() => askSchoolSystem(readFirstDay(), state, !session || pulled));
+  useEffect(() => { if (settled) answerFirstDay('system'); }, [settled]);
+  return ask && !settled ? <SchoolSystemAsk dispatch={dispatch} onDone={() => setAsk(false)} /> : <GradesView {...props} />;
+}
+
+function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const wide = tier !== 'phone';

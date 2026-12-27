@@ -142,39 +142,47 @@ function Popover({ anchorRef, onClose, label, children }) {
   );
 }
 
+/**
+ * The open date picker: a sheet with Set date on a phone, else a popover under
+ * `anchorRef` that picks on click. `required`: Set date waits for a day.
+ */
+export function DatePopup({ label, value, onChange, onClose, anchorRef, quick = true, min, max, required }) {
+  const { t } = useTranslation();
+  const tier = useShellTier();
+  const [draft, setDraft] = useState(value);
+  if (tier !== 'phone') return (
+    <Popover anchorRef={anchorRef} onClose={onClose} label={label}>
+      <Calendar value={value} onPick={(iso) => { onChange(iso); onClose(); }} min={min} max={max} quick={quick} />
+    </Popover>
+  );
+  return (
+    <Sheet title={label} onClose={onClose} actions={(
+      <>
+        <button type="button" className="kit-btn kit-btn--text" onClick={onClose}>{t('common.cancel')}</button>
+        <button type="button" className="kit-btn kit-btn--primary" onClick={() => { if (required && !draft) return; onChange(draft); onClose(); }}>{t('kit.setDate')}</button>
+      </>
+    )}>
+      <Calendar value={draft} onPick={setDraft} min={min} max={max} quick={quick} />
+    </Sheet>
+  );
+}
+
 /** value: YYYY-MM-DD. `quick` adds Today / Tomorrow / Next week. */
 export function DateField({ label, value, onChange, quick = true, min, max, helper, error, onBlur }) {
   const { t } = useTranslation();
-  const tier = useShellTier();
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(value);
   const locale = formatLocale();
   const close = () => { setOpen(false); onBlur?.(); };
-  const show = () => { setDraft(value); setOpen(true); };
   return (
     <Field label={label} helper={helper} error={error}>
       {(a) => (
         <>
-          <button ref={ref} type="button" className="kit-box" {...a} aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+          <button ref={ref} type="button" className="kit-box" {...a} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
             <Icon name="calendar" />
             <span className={'kit-box-value' + (value ? '' : ' kit-box-value--empty')}>{value ? fieldDate(value, locale) : t('kit.chooseDate')}</span>
           </button>
-          {open && tier === 'phone' && (
-            <Sheet title={label} onClose={close} actions={(
-              <>
-                <button type="button" className="kit-btn kit-btn--text" onClick={close}>{t('common.cancel')}</button>
-                <button type="button" className="kit-btn kit-btn--primary" onClick={() => { onChange(draft); close(); }}>{t('kit.setDate')}</button>
-              </>
-            )}>
-              <Calendar value={draft} onPick={setDraft} min={min} max={max} quick={quick} />
-            </Sheet>
-          )}
-          {open && tier !== 'phone' && (
-            <Popover anchorRef={ref} onClose={close} label={label}>
-              <Calendar value={value} onPick={(iso) => { onChange(iso); close(); }} min={min} max={max} quick={quick} />
-            </Popover>
-          )}
+          {open && <DatePopup label={label} value={value} onChange={onChange} onClose={close} anchorRef={ref} quick={quick} min={min} max={max} />}
         </>
       )}
     </Field>
