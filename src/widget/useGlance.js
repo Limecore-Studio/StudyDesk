@@ -22,7 +22,8 @@
 // subscription would hold a websocket open all day to deliver almost nothing.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { readStoredSession, supabase } from '../lib/supabase.js';
+import { startSessionBoot } from '../lib/sessionBoot.js';
 import { selectAll } from '../lib/selectAll.js';
 import { applyRemotePull } from '../lib/merge.js';
 import { toLocalISO } from '../lib/dates.js';
@@ -107,16 +108,13 @@ export function useGlance() {
   const inFlight = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled) setSignedIn(Boolean(data?.session));
-    }).catch(() => {
-      if (!cancelled) setSignedIn(false);
+    // StudyDesk#410: like the main window, a refresh that could not reach the
+    // server is not a sign-out.
+    const boot = startSessionBoot({
+      auth: supabase.auth, readStoredSession, inherit: async () => null,
+      apply: (session) => setSignedIn(Boolean(session)),
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(Boolean(session));
-    });
-    return () => { cancelled = true; sub?.subscription?.unsubscribe(); };
+    return () => boot.cancel();
   }, []);
 
   const load = useCallback(async () => {

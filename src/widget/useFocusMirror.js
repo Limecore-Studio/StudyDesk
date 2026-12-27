@@ -13,7 +13,8 @@
 // 30 s, in case a hint was missed.
 
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { readStoredSession, supabase } from '../lib/supabase.js';
+import { startSessionBoot } from '../lib/sessionBoot.js';
 import { serverNow } from '../lib/serverClock.js';
 import { HINT_EVENT, hintTopic } from '../lib/liveHints.js';
 import { FOCUS_TIMERS_TABLE, isActive, remainingSecs } from '../lib/focusTimer.js';
@@ -34,12 +35,11 @@ export function useFocusMirror() {
   const [, setTick] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled) setUserId(data?.session?.user?.id ?? null);
-    }).catch(() => {});
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUserId(s?.user?.id ?? null));
-    return () => { cancelled = true; sub?.subscription?.unsubscribe(); };
+    const boot = startSessionBoot({
+      auth: supabase.auth, readStoredSession, inherit: async () => null,
+      apply: (session) => setUserId(session?.user?.id ?? null),
+    });
+    return () => boot.cancel();
   }, []);
 
   const read = useCallback(async () => {
