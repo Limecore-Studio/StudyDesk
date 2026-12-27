@@ -90,6 +90,9 @@
       "resources/icon.png",
       "!**/node_modules/**/{android,ios}/**"
     ],
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "win": {
       "target": "nsis",
       "icon": "resources/icon.ico"
