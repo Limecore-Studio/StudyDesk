@@ -846,6 +846,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
 
   return <div style={{display:"flex",flexDirection:"column",alignItems:"center",paddingTop:24,paddingBottom:32}}>
     <div className="timer-mode-switch" role="tablist" aria-label={t('av.tm.modeAria')}>
+      <span className={"timer-mode-fill"+(isStopwatch?" at-end":"")} aria-hidden="true"/>
       <button role="tab" type="button" aria-selected={!isStopwatch}
         className={"timer-mode-btn"+(!isStopwatch?" active":"")}
         onClick={()=>switchMode('pomodoro')}>{t('av.tm.modeTimer')}</button>

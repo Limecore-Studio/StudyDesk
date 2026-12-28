@@ -125,9 +125,13 @@ body.locked-in .content{padding:0;max-width:none;}
 /* 2c — mode switch. Segmented rather than a toggle: the two modes are peers,
    not an on/off state, and a user should be able to see which one they are in
    without inferring it from the clock. */
-.timer-mode-switch{display:inline-flex;border:1px solid var(--border2);border-radius:var(--r-pill,99px);overflow:hidden;margin-bottom:20px;}
-.timer-mode-btn{background:transparent;border:none;padding:7px 18px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:background var(--t-fast,120ms),color var(--t-fast,120ms);}
-.timer-mode-btn.active{background:var(--text);color:var(--bg);}
+.timer-mode-switch{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--border2);border-radius:var(--r-pill,99px);margin-bottom:20px;}
+/* v2.1: the fill slides across, like .kit-seg. */
+.timer-mode-fill{position:absolute;inset-block:3px;inset-inline-start:3px;width:calc((100% - 6px) / 2);border-radius:var(--r-pill,99px);background:var(--text);transition:transform .22s cubic-bezier(.3,.7,.2,1);}
+.timer-mode-fill.at-end{transform:translateX(100%);}
+[dir=rtl] .timer-mode-fill.at-end{transform:translateX(-100%);}
+.timer-mode-btn{position:relative;background:transparent;border:none;border-radius:var(--r-pill,99px);padding:7px 18px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:color .22s;}
+.timer-mode-btn.active{color:var(--bg);}
 .timer-mode-btn:not(.active):hover{color:var(--text);}
 
 /* 2d — deliberately quiet. Logging by hand is the exception, so it should be
