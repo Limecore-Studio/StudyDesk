@@ -1,5 +1,6 @@
 package com.StudyDesk.app;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
 import android.view.Window;
@@ -35,6 +36,15 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "Appearance")
 public class AppearancePlugin extends Plugin {
 
+    private static final String PREFS = "appearance";
+    private static final String GROUND = "ground";
+
+    /** v2.1: the theme's ground from the last run (the light one at first), so
+     *  no white shows between the splash and the first paint. */
+    static int lastGround(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(GROUND, Color.parseColor("#F5F2ED"));
+    }
+
     @PluginMethod
     public void setNightMode(PluginCall call) {
         final boolean dark = call.getBoolean("dark", false);
@@ -53,6 +63,7 @@ public class AppearancePlugin extends Plugin {
                 try {
                     int ground = Color.parseColor(color);
                     window.getDecorView().setBackgroundColor(ground);
+                    activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(GROUND, ground).apply();
                     // Android 14 and below draw the bar in this colour; 15+
                     // ignores it under edge-to-edge and shows the ground above.
                     window.setNavigationBarColor(ground);
