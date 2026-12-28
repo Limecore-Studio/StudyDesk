@@ -48,7 +48,6 @@
     "yearPlaceholder": "e.g. 2024–2025",
     "color": "Color",
     "delete": "Delete course",
-    "deleteConfirm": "Delete all data?",
     "yesDelete": "Yes, delete",
     "colorSwatch": "Colour: {{name}}",
     "colorCustom": "Pick any colour",

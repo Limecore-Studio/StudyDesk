@@ -80,7 +80,6 @@
     "yearPlaceholder": "مثال: 2024–2025",
     "color": "اللون",
     "delete": "حذف المادة",
-    "deleteConfirm": "حذف جميع البيانات؟",
     "yesDelete": "نعم، احذف",
     "colorSwatch": "اللون: {{name}}",
     "colorCustom": "اختر أي لون",

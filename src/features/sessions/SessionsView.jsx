@@ -134,7 +134,7 @@ export default function SessionsView({ state, dispatch, showFlash, session, onLo
         <div className="sv-stats">
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.today')}</div><div className="sv-stat-value">{fmtHours(todayTotal)}</div></div>
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.last7')}</div><div className="sv-stat-value">{fmtHours(weekTotal)}</div></div>
-          <div className="sv-stat"><div className="sv-stat-label">{t('sv.allSessions')}</div><div className="sv-stat-value">{sessions.length}</div></div>
+          <div className="sv-stat"><div className="sv-stat-label">{t('sv.allSessions')}</div><div className="sv-stat-value">{study.length}</div></div>
           <div className="sv-stat"><div className="sv-stat-label">{t('sv.allHours')}</div><div className="sv-stat-value">{fmtHours(total)}</div></div>
           {workTotal > 0 && <div className="sv-stat"><div className="sv-stat-label">{t('wk.total')}</div><div className="sv-stat-value">{fmtHours(workTotal)}</div></div>}
         </div>

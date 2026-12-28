@@ -48,7 +48,6 @@
     "yearPlaceholder": "esim. 2024–2025",
     "color": "Väri",
     "delete": "Poista kurssi",
-    "deleteConfirm": "Poistetaanko kaikki tiedot?",
     "yesDelete": "Kyllä, poista",
     "colorSwatch": "Väri: {{name}}",
     "colorCustom": "Valitse mikä tahansa väri",

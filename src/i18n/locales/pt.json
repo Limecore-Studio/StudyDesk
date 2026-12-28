@@ -80,7 +80,6 @@
     "yearPlaceholder": "ex.: 2024–2025",
     "color": "Cor",
     "delete": "Excluir disciplina",
-    "deleteConfirm": "Excluir todos os dados?",
     "yesDelete": "Sim, excluir",
     "colorSwatch": "Cor: {{name}}",
     "colorCustom": "Escolher qualquer cor",
