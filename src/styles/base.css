@@ -162,13 +162,24 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
    (it inherits), with a soft dim on press instead. */
 html{-webkit-tap-highlight-color:transparent;}
 :where(button,a,summary,select,[role=button],[role=option],[role=tab]):where(:not(:disabled)):active{opacity:.65;}
+/* v2.1: a long press on a touch screen no longer selects the page's text. Fields,
+   the notebook, error details and code stay selectable. */
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;}
+  input,textarea,[contenteditable]:not([contenteditable=false]),pre,code,.crash-meta{-webkit-user-select:text;user-select:text;}
+}
+a,img{-webkit-user-drag:none;}
+:root{accent-color:var(--accent);}
+/* The browser's own tint on a filled-in email or password never arrives. */
+input:-webkit-autofill{transition:background-color 0s 600000s,color 0s 600000s;}
 html,body,#root{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);overscroll-behavior:none;}
 /* StudyDesk#383 — Playfair Display's default figures are old-style (a 5 or 9 dips below the line), which looks wrong in a GPA, a stat tile or a grade. Lining figures everywhere; DM Sans and DM Mono are lining already. tabular-nums does nothing in Playfair or DM Sans (no tnum in Google's subsets), so columns of figures use DM Mono. */
 body{font-variant-numeric:lining-nums;}
 /* Paper grain texture overlay */
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:var(--grain-opacity);mix-blend-mode:var(--grain-blend);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:var(--grain-size) var(--grain-size);}
 ::selection{background:var(--selection);}
-::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+/* Phones and tablets keep the system's own fading scrollbar. */
+@media (pointer:fine){::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}}
 *:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px;}
 
 /* ── Desktop layout ── */
@@ -193,6 +204,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 .course-count{font-family:var(--font-mono);font-size:10px;color:var(--muted2);}
 .course-edit-btn{opacity:0;font-size:13px;color:var(--muted);cursor:pointer;padding:0 2px;transition:opacity 0.1s,color 0.1s;line-height:1;}
 .course-item:hover .course-edit-btn{opacity:1;}
+@media (pointer:coarse){.course-edit-btn{opacity:.7;}}
 .course-edit-btn:hover{color:var(--text);}
 .add-course-btn{display:flex;align-items:center;gap:8px;padding:8px 20px;color:var(--muted);font-size:12px;cursor:pointer;transition:color 0.1s;}
 .add-course-btn:hover{color:var(--text);}
