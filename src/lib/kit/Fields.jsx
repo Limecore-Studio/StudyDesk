@@ -135,12 +135,15 @@ export function ChipGroup({ label, options, value, onChange, multi, error, helpe
   );
 }
 
-/** 2–3 modes that change the rest of the form. Labels wrap rather than truncate. */
+/** 2–3 modes that change the rest of the form. Labels wrap rather than truncate.
+ *  v2.1: a pill track whose fill slides to the chosen side. */
 export function Segmented({ label, options, value, onChange, hideLabel }) {
+  const at = options.findIndex((o) => o.value === value);
   return (
     <Field label={label} labelAs="span" hideLabel={hideLabel}>
       {(a) => (
-        <div className="kit-seg" role="radiogroup" aria-labelledby={a.id + '-l'}>
+        <div className="kit-seg" role="radiogroup" aria-labelledby={a.id + '-l'} style={{ '--n': options.length, '--at': at }}>
+          {at >= 0 && <span className="kit-seg-fill" aria-hidden="true" />}
           {options.map((o) => (
             <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
           ))}

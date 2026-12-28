@@ -10,7 +10,6 @@
 .fd-color-dot{width:24px;height:24px;border-radius:50%;}
 .fd-chip-on{background:var(--accent);border-color:var(--accent);color:var(--accent-on);}
 .fd-chip-on:hover{background:var(--accent);}
-.fd-form .kit-seg{background:var(--surface);}
 .fd-when .kit-chip:not([aria-checked=true],.fd-chip-on){background:var(--surface);}
 .fd-when .kit-chip{padding:0 13px;margin-block:0;}
 .fd-when .kit-helper,.fd-when .kit-error{min-height:19px;}
