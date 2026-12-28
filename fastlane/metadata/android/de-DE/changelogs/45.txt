@@ -1,0 +1,5 @@
+Markiere eine Sitzung als Arbeit: Sie bleibt im Verlauf, zählt aber nicht zu Lernzeit und Lernserie. Lege eigene Pausenlängen fest.
+
+Ordne Kurse, wie du willst; archivierte stehen nicht mehr in Plan. Verrechne Abschnitte zu einer Kursnote und gib einem Kurs eine eigene Skala.
+
+Trage Termine direkt in Als Nächstes ein. Zum Einrichten reichen ein Kurs und ein Termin. Serverfehler melden dich nicht mehr ab.

@@ -1,0 +1,5 @@
+Marquez une session comme travail : elle reste dans le journal, sans compter dans vos heures d’étude ni votre série. Réglez la durée des pauses.
+
+Classez vos cours dans l’ordre voulu ; les cours archivés quittent Plan. Combinez les périodes en une seule note, et donnez à un cours sa propre échelle.
+
+Ajoutez des échéances dans À suivre. Pour commencer, un cours et une échéance suffisent. Une erreur du serveur ne vous déconnecte plus.

@@ -1,0 +1,5 @@
+Marca una sesión como trabajo: queda en el registro, pero no suma horas de estudio ni racha. Elige la duración de los descansos.
+
+Ordena tus asignaturas a tu gusto; las archivadas ya no salen en Plan. Combina los periodos en una sola nota y da a una asignatura su propia escala.
+
+Añade fechas de entrega desde A continuación. Para empezar bastan una asignatura y una fecha. Los errores del servidor ya no cierran tu sesión.

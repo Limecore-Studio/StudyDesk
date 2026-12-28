@@ -1,0 +1,5 @@
+Mark a session as work: it stays in your log, but out of your study hours and streak. Set your own break lengths.
+
+Put courses in your own order; archived ones no longer show in Plan. Combine terms into one course grade, and give a course its own grade scale.
+
+Add deadlines right in Next Up. Setting up the app now takes one course and one deadline. Server errors no longer sign you out.
