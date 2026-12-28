@@ -507,6 +507,7 @@
     "fDuration": "Duración (minutos)",
     "fWhen": "Cuándo",
     "errWhen": "Elige una fecha y una hora para esta sesión.",
+    "errFuture": "Esa hora todavía no ha llegado.",
     "errDuration": "Indica cuántos minutos estudiaste (1–1440).",
     "fStarted": "Iniciada a las",
     "fNotes": "Notas (opcional)",
