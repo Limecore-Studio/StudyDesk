@@ -158,6 +158,10 @@ h1,h2,h3,h4,h5,h6{font-weight:inherit;font-size:inherit;}
   --content-max:900px;   /* reading measure for single-column views */
   --shell-gutter:32px;
 }
+/* v2.1: Android paints a blue box over whatever is tapped. Off for the whole app
+   (it inherits), with a soft dim on press instead. */
+html{-webkit-tap-highlight-color:transparent;}
+:where(button,a,summary,select,[role=button],[role=option],[role=tab]):where(:not(:disabled)):active{opacity:.65;}
 html,body,#root{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);overscroll-behavior:none;}
 /* StudyDesk#383 — Playfair Display's default figures are old-style (a 5 or 9 dips below the line), which looks wrong in a GPA, a stat tile or a grade. Lining figures everywhere; DM Sans and DM Mono are lining already. tabular-nums does nothing in Playfair or DM Sans (no tnum in Google's subsets), so columns of figures use DM Mono. */
 body{font-variant-numeric:lining-nums;}
