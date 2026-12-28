@@ -9,7 +9,7 @@ describe('form fields', () => {
     const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(jsx|tsx)$/.test(f));
     expect(files.length).toBeGreaterThan(20);
     const found = files.filter((f) => {
-      const code = readFileSync(new URL(f.replaceAll('\\', '/'), root), 'utf8')
+      const code = readFileSync(new URL(f.replace(/\\/g, '/'), root), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|\s)\/\/.*$/gm, '');
       return /<select[\s>]|type=["'](date|datetime-local|month|week)["']/.test(code);
