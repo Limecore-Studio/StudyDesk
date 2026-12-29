@@ -1,0 +1,5 @@
+Marque uma sessão como trabalho: ela fica no registro, mas não conta nas horas de estudo nem na sequência. Defina a duração das pausas.
+
+Coloque as disciplinas na sua ordem; as arquivadas não aparecem mais no Plano. Combine os períodos em uma só nota e dê a uma disciplina sua própria escala.
+
+Adicione prazos direto em A seguir. Para começar, bastam uma disciplina e um prazo. Erros do servidor não encerram mais sua sessão.

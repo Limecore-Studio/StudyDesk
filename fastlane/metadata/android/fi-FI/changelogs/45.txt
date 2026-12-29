@@ -1,0 +1,5 @@
+Merkitse istunto työksi: se jää lokiin, mutta ei kerrytä opiskelutunteja eikä putkea. Aseta omat taukojen pituudet.
+
+Järjestä kurssit haluamallasi tavalla. Arkistoidut kurssit eivät enää näy Suunnitelmassa. Yhdistä jaksot yhdeksi kurssiarvosanaksi ja anna kurssille oma arvosana-asteikko.
+
+Lisää määräaikoja suoraan Seuraavaksi-näkymässä. Käyttöönottoon riittää yksi kurssi ja yksi määräaika. Palvelinvirheet eivät enää kirjaa sinua ulos.
