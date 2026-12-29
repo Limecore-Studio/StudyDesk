@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readCollapsed, writeCollapsed } from "../../lib/planSections.js";
 import { preferredDueWindow, countsAsDue } from "../../lib/dueWindow.js";
@@ -10,6 +10,9 @@ import "../../i18n/planFormStrings.js";
 import { activeCourses } from "../../lib/courseOrder.js";
 import AsgnItem from "./AsgnItem.jsx";
 import ExamCard from "./ExamCard.jsx";
+
+// #154: the exam planner, loaded when it opens.
+const ExamPlannerSheet = lazy(() => import("./ExamPlannerSheet.jsx"));
 
 // StudyDesk#381 (v1.24 polish, C1): the three sections use the kit's B7
 // header (label, rule, quiet "+ Add", fold chevron) and B6 empty states, in
@@ -49,6 +52,8 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
   const tier = useShellTier();
   const wide = tier === 'desktop';
   const [picked, setPicked] = useState(null);
+  const [planner, setPlanner] = useState(null); // { examId } while the exam planner is open
+  const planStudy = (examId) => setPlanner({ examId });
   const pickedItem = picked && (picked.kind === 'a' ? state.assignments : state.exams).find((x) => x.id === picked.id && !x.deletedAt);
   const sel = wide ? (pickedItem ? picked : openAsgns[0] ? { kind: 'a', id: openAsgns[0].id } : openExams[0] ? { kind: 'e', id: openExams[0].id } : null) : null;
   const selectA = wide ? (id) => () => setPicked({ kind: 'a', id }) : () => undefined;
@@ -66,18 +71,19 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
     {/* v1.15 Item 1 removed this section's own calendar; #381 (C1) drops the
         "Calendar →" button that replaced it: the List / Calendar / Timetable
         switcher right above is the one way there. */}
-    <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} collapsed={collapsed} onToggle={toggleSection}>
-    {openExams.map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
+    <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} extra={openExams.some(e=>daysUntil(e.dueDate)>0)&&<button type="button" className="kit-sec-add" onClick={()=>planStudy(null)}>{t('pf.planStudy')}</button>} collapsed={collapsed} onToggle={toggleSection}>
+    {openExams.map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
     {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
     {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch}/>)}</details>}
     </Section>
   </>;
   return <div className="sd-page-plan">
+    {planner && <Suspense fallback={null}><ExamPlannerSheet state={state} dispatch={dispatch} session={session} showFlash={showFlash} examId={planner.examId} onAddExam={onAddExam} onClose={()=>setPlanner(null)}/></Suspense>}
     {wide ? <ListDetail tier={tier} listWidth={420} list={<>
       {sections}
     </>} detail={sel && (sel.kind === 'a'
       ? (() => { const a = state.assignments.find((x) => x.id === sel.id); return a && <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} detail/>; })()
-      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} detail/>; })())}
+      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} detail/>; })())}
       empty={null}/> : <>
       {sections}
     </>}

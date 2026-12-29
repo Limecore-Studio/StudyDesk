@@ -9,6 +9,7 @@ import { ChipGroup } from "../../lib/kit/Fields.jsx";
 import { Tick } from "../../lib/Tick.jsx";
 import { Icon } from "../../lib/kit/icons.jsx";
 import "../../i18n/askStrings.js";
+import "../../i18n/planFormStrings.js";
 import { daysUntil, studyStartDate, urgencyColor } from "../../lib/deadlines.js";
 import { enterSubmit } from "../../lib/imeSubmit.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
@@ -20,7 +21,8 @@ import { haptic } from "../../lib/haptic.js";
 // ── ExamCard ──────────────────────────────────────────────────────────────────
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: always open, no chevron.
-export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onSelect, selected, detail }) {
+// #154: `onPlanStudy(examId)` opens the exam planner on this exam.
+export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onPlanStudy, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const [topicInput, setTopicInput] = useState("");
   const [openState, setOpen] = useState(false);
@@ -95,6 +97,7 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
         options={["easy","medium","hard","brutal"].map(d=>({value:d,label:t(`av.difficulty.${d}`)}))}
         onChange={d=>dispatch({type:"UPDATE_EXAM_DIFFICULTY",id:exam.id,difficulty:d})}/>}
       {!exam.done&&exam.dueDate&&<div className="study-plan-bar"><span className="study-plan-label">{t('av.ec.startStudying')}</span><span className="study-plan-date">{fmtDateFull(studyStart)}</span><span style={{fontFamily:"var(--font-mono)",fontSize:11,color:studyDays<=0?"var(--danger)":studyDays<=3?"var(--warning)":"var(--muted)"}}>({studyDays<=0?t('av.ec.now'):t('av.ec.inDays',{n:studyDays})})</span></div>}
+      {!exam.done&&onPlanStudy&&days>0&&<button type="button" className="kit-btn" style={{alignSelf:"flex-start"}} onClick={()=>onPlanStudy(exam.id)}>{t('pf.planStudy')}</button>}
       <div className="topics-section">
         <div className="topics-section-header">
           <span className="topics-section-label">{t('av.ec.topics')}</span>
