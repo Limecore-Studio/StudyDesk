@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../lib/kit/Overlay.jsx';
 import { engineFor } from '../../systems/diploma/index.js';
 import { loadDiplomaInput, saveDiplomaInput } from '../../lib/diplomaStore.js';
+import { Segmented } from '../../lib/kit/Fields.jsx';
+import { PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
 import { fmtNum } from '../../lib/units.js';
@@ -137,12 +139,8 @@ function Ib({ params, input, set, r }) {
   const setSub = (i, patch) => set({ ...input, subjects: subjects.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const letters = Object.keys(params.coreMatrix);
   const letter = (key, label) => (
-    <label className="dip-lbl">{label}
-      <select className="dip-sel" value={input[key] ?? ''} onChange={(e) => set({ ...input, [key]: e.target.value || null })}>
-        <option value="" />
-        {letters.map((l) => <option key={l} value={l}>{l}</option>)}
-      </select>
-    </label>
+    <PickerField label={label} value={input[key] ?? ''} onChange={(v) => set({ ...input, [key]: v || null })}
+      options={[{ value: '', label: '–' }, ...letters.map((l) => ({ value: l, label: l }))]} />
   );
   return (
     <>
@@ -150,16 +148,17 @@ function Ib({ params, input, set, r }) {
         <div key={i} className="dip-course">
           <div className="dip-halves">
             <strong>{t('dip.ib.subject', { n: i + 1 })}</strong>
-            <select className="dip-sel" aria-label={`${t('dip.ib.subject', { n: i + 1 })} ${t('dip.ib.level')}`} value={s.level} onChange={(e) => setSub(i, { level: e.target.value })}>
-              <option value="HL">HL</option><option value="SL">SL</option>
-            </select>
+            <Segmented hideLabel label={`${t('dip.ib.subject', { n: i + 1 })} ${t('dip.ib.level')}`} value={s.level} onChange={(level) => setSub(i, { level })}
+              options={[{ value: 'HL', label: 'HL' }, { value: 'SL', label: 'SL' }]} />
             <Num value={s.grade} lo={1} hi={7} label={`${t('dip.ib.subject', { n: i + 1 })} ${t('dip.ib.grade')}`} onChange={(v) => setSub(i, { grade: v })} />
           </div>
         </div>
       ))}
-      <div className="dip-halves">
+      <div className="dip-pair">
         {letter('tok', t('dip.ib.tok'))}
         {letter('ee', t('dip.ib.ee'))}
+      </div>
+      <div className="dip-halves">
         <label className="dip-check"><input type="checkbox" checked={Boolean(input.cas)} onChange={(e) => set({ ...input, cas: e.target.checked })} /> {t('dip.ib.cas')}</label>
       </div>
       {r.coreKnown && <p className="dip-fig">{t('dip.ib.core', { points: r.core })}</p>}
@@ -185,11 +184,10 @@ function Us({ params, input, set, r }) {
           <div className="dip-course-head">
             <strong>{row.name}</strong>
             <span className="dip-note">{fmtNum(row.percent, 1)} · {t('dip.us.credits', { n: fmtNum(row.credits, 1) })}</span>
-            <select className="dip-sel" aria-label={`${row.name} ${t('dip.us.level')}`} value={row.level}
-              onChange={(e) => set({ ...input, levels: { ...input.levels, [row.id]: e.target.value } })}>
-              {params.levels.map((l) => <option key={l.id} value={l.id}>{t(`dip.us.${l.id === 'ap' ? 'ap' : l.id}`)}</option>)}
-            </select>
           </div>
+          <Segmented hideLabel label={`${row.name} ${t('dip.us.level')}`} value={row.level}
+            onChange={(level) => set({ ...input, levels: { ...input.levels, [row.id]: level } })}
+            options={params.levels.map((l) => ({ value: l.id, label: t(`dip.us.${l.id}`) }))} />
         </div>
       ))}
       <p className="dip-big">{t('dip.us.unweighted')}: {fmtNum(r.unweighted, 2)}</p>
@@ -206,10 +204,9 @@ function Tariff({ params, input, set, r }) {
       {input.entries.map((e, i) => (
         <div key={i} className="dip-course">
           <div className="dip-halves">
-            <select className="dip-sel" aria-label={t('dip.al.add')} value={e.grade}
-              onChange={(ev) => set({ ...input, entries: input.entries.map((x, j) => (j === i ? { grade: ev.target.value } : x)) })}>
-              {params.grades.map((g) => <option key={g} value={g}>{g}</option>)}
-            </select>
+            <PickerField hideLabel label={t('dip.al.add')} value={e.grade}
+              onChange={(grade) => set({ ...input, entries: input.entries.map((x, j) => (j === i ? { grade } : x)) })}
+              options={params.grades.map((g) => ({ value: g, label: g }))} />
             <span className="dip-note">{params.points[e.grade]}</span>
             <button type="button" className="kit-btn" aria-label={t('dip.removeNamed', { course: `${i + 1}: ${e.grade}` })}
               onClick={() => set({ ...input, entries: input.entries.filter((_, j) => j !== i) })}>{t('dip.remove')}</button>

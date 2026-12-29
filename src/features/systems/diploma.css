@@ -12,7 +12,9 @@
 .dip-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .dip .dip-num{width:64px;flex:none;box-sizing:border-box;min-height:48px;padding:4px 8px;border:1px solid var(--field-border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;text-align:center;}
 .dip .dip-text{width:auto;flex:1;min-width:120px;min-height:48px;padding:4px 8px;border:1px solid var(--field-border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;}
-.dip .dip-sel{width:auto;min-height:48px;padding:4px 8px;border:1px solid var(--field-border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;}
+.dip-halves>strong{flex:1;}
+.dip-halves .kit-field{width:128px;flex:none;}
+.dip-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;align-items:end;}
 .dip .dip-lbl,.dip .dip-check{display:inline-flex;align-items:center;gap:6px;font-size:14px;}
 .dip-cks{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;}
 .dip-ck{display:flex;justify-content:space-between;gap:12px;font-size:14px;}

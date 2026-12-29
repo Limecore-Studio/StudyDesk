@@ -501,6 +501,7 @@
     "fDuration": "Duration (minutes)",
     "fWhen": "When",
     "errWhen": "Pick a date and time for this session.",
+    "errFuture": "That time hasn't happened yet.",
     "errDuration": "Enter how many minutes you studied (1–1440).",
     "fStarted": "Started at",
     "fNotes": "Notes (optional)",
