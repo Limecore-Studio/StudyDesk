@@ -441,7 +441,7 @@ export function acceptSteps({ blocks, replace = [], newTopics = [], newId }) {
     ],
     outbox: [
       ...replace.map((id) => ['delete_planned', { id }]),
-      ...rows.map((r) => ['upsert_planned', { ...r, fulfilledBy: null, dismissedAt: null }]),
+      ...rows.map((r) => ['upsert_planned', { ...r, seriesId: r.seriesId, fulfilledBy: null, dismissedAt: null }]),
     ],
   };
 }
