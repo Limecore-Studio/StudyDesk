@@ -499,6 +499,7 @@
     "fDuration": "时长（分钟）",
     "fWhen": "时间",
     "errWhen": "请选择这次学习的日期和时间。",
+    "errFuture": "这个时间还没到。",
     "errDuration": "请输入学习时长（1–1440 分钟）。",
     "fStarted": "开始于",
     "fNotes": "备注（可选）",

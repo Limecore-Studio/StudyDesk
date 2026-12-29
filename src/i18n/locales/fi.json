@@ -501,6 +501,7 @@
     "fDuration": "Kesto (minuuttia)",
     "fWhen": "Milloin",
     "errWhen": "Valitse jaksolle päivämäärä ja kellonaika.",
+    "errFuture": "Se hetki ei ole vielä tullut.",
     "errDuration": "Anna opiskeluminuutit (1–1440).",
     "fStarted": "Aloitettu",
     "fNotes": "Muistiinpanot (valinnainen)",
