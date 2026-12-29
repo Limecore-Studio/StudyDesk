@@ -48,7 +48,6 @@
     "yearPlaceholder": "z. B. 2024–2025",
     "color": "Farbe",
     "delete": "Kurs löschen",
-    "deleteConfirm": "Alle Daten löschen?",
     "yesDelete": "Ja, löschen",
     "colorSwatch": "Farbe: {{name}}",
     "colorCustom": "Beliebige Farbe wählen",
@@ -82,8 +81,8 @@
     "newPeriodSub": "Füge die Kurse dieser Periode und ihre Fristen hinzu, und StudyDesk zeigt dir, was als Nächstes ansteht. Vergangene Perioden bleiben in deinem Verlauf.",
     "addCourse": "Kurs hinzufügen",
     "goToPlan": "Zum Plan →",
-    "addDeadlineTitle": "Füge eine Frist hinzu, um deinen Lernplan freizuschalten",
-    "addDeadlineSub": "Als Nächstes zeigt automatisch deine dringendsten Aufgaben. Füge eine Aufgabe oder Prüfung hinzu, um zu starten."
+    "dueOn": "Fällig: {{d}}",
+    "examOn": "Prüfung: {{d}}"
   },
   "auth": {
     "nexus": "Mit Nexus fortfahren",
@@ -310,6 +309,7 @@
     "kind": {
       "upsert_subject": "ein Kurs",
       "delete_subject": "ein gelöschter Kurs",
+      "order_courses": "die Kursreihenfolge",
       "upsert_grade": "eine Note",
       "delete_grade": "eine gelöschte Note",
       "log_session": "eine Lernsitzung",
@@ -385,21 +385,15 @@
   "sdob": {
     "brand": "Schluss mit Grübeln. Fang an zu lernen.",
     "langTitle": "Wähle deine Sprache",
-    "langBody": "Du kannst dies jederzeit in den Einstellungen ändern.",
     "welcomeTitle": "Wisse, was als Nächstes dran ist — jedes Mal, wenn du dich hinsetzt.",
-    "welcomeBody": "Sag StudyDesk, was ansteht. Es sagt dir, was du jetzt tun sollst — ohne Entscheidungslast, ohne Stress.",
+    "welcomeBody": "Sag StudyDesk, was ansteht, und es sagt dir, woran du arbeiten solltest. Die Einrichtung dauert etwa eine Minute.",
     "getStarted": "Loslegen",
     "courseTitle": "Füge deinen ersten Kurs hinzu",
     "courseBody": "Was lernst du gerade? Weitere kannst du später hinzufügen.",
     "courseNameLabel": "Kursname",
-    "coursePlaceholder": "z. B. Analysis II, Geschichte, Biologie…",
-    "colorLabel": "Wähle eine Farbe",
+    "coursePlaceholder": "z. B. Biologie",
     "continue": "Weiter",
-    "skip": "Vorerst überspringen",
-    "notifTitle": "Tägliche Erinnerungen",
-    "notifBody": "StudyDesk kann dich jeden Morgen an deine wichtigste Lernpriorität erinnern. Kein Lärm — nur ein nützlicher Hinweis.",
-    "enableReminders": "Erinnerungen aktivieren",
-    "maybeLater": "Vielleicht später"
+    "skip": "Vorerst überspringen"
   },
   "gv": {
     "scaleUnsaved": "Diese Skala konnte nicht in deinem Konto gespeichert werden.",
@@ -507,6 +501,7 @@
     "fDuration": "Dauer (Minuten)",
     "fWhen": "Wann",
     "errWhen": "Wähle ein Datum und eine Uhrzeit für diese Einheit.",
+    "errFuture": "Dieser Zeitpunkt liegt in der Zukunft.",
     "errDuration": "Gib die Lerndauer in Minuten an (1–1440).",
     "fStarted": "Begonnen um",
     "fNotes": "Notizen (optional)",
@@ -686,6 +681,7 @@
     "chrome": {
       "subtitle": "Lern-Fokus-Tool",
       "coursesLabel": "Kurse",
+      "courseOrder": "Kursreihenfolge",
       "addCourse": "Kurs hinzufügen",
       "settings": "Einstellungen",
       "settingsWith": "Einstellungen · {{who}}",

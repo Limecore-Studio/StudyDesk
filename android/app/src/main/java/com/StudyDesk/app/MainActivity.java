@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         FocusModePlugin.stashFocusAction(getIntent());
 
         super.onCreate(savedInstanceState);
+        getBridge().getWebView().setBackgroundColor(AppearancePlugin.lastGround(this));
     }
 
     @Override

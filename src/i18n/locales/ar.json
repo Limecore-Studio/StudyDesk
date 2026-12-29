@@ -80,7 +80,6 @@
     "yearPlaceholder": "مثال: 2024–2025",
     "color": "اللون",
     "delete": "حذف المادة",
-    "deleteConfirm": "حذف جميع البيانات؟",
     "yesDelete": "نعم، احذف",
     "colorSwatch": "اللون: {{name}}",
     "colorCustom": "اختر أي لون",
@@ -118,8 +117,8 @@
     "newPeriodSub": "أضف مواد هذه الفترة ومواعيدها النهائية، وسيُظهر لك StudyDesk ما ينبغي فعله تاليًا. تبقى الفترات السابقة في سجلّك.",
     "addCourse": "إضافة مادة",
     "goToPlan": "الانتقال إلى الخطة ←",
-    "addDeadlineTitle": "أضف موعدًا نهائيًا لتفعيل خطة دراستك",
-    "addDeadlineSub": "يُظهر قسم «التالي» أكثر أعمالك إلحاحًا تلقائيًا. أضف واجبًا أو اختبارًا للبدء."
+    "dueOn": "التسليم: {{d}}",
+    "examOn": "الاختبار: {{d}}"
   },
   "settings": {
     "errorReports": "إرسال تقارير الأخطاء",
@@ -326,6 +325,7 @@
     "kind": {
       "upsert_subject": "مقرر",
       "delete_subject": "مقرر محذوف",
+      "order_courses": "ترتيب المواد",
       "upsert_grade": "درجة",
       "delete_grade": "درجة محذوفة",
       "log_session": "جلسة دراسة",
@@ -367,11 +367,11 @@
     "dueWindowNote": "أي المهام تعدّها شارة المقرر مستحقة. حسب النوع يعني القراءات خلال 3 أيام وكل ما عداها خلال 14. المتأخر يُحتسب دائمًا.",
     "dueWindowSaved": "تم تحديث شارات الاستحقاق",
     "scalePresets": "ابدأ من",
-    "scalePresetFr": "فرنسا · 0–20",
-    "scalePresetFi": "فنلندا · 4–10",
-    "scalePresetUsGpa": "المعدل الأمريكي · 0–4",
+    "scalePresetFr": "فرنسا · \u20680–20\u2069",
+    "scalePresetFi": "فنلندا · \u20684–10\u2069",
+    "scalePresetUsGpa": "المعدل الأمريكي · \u20680–4\u2069",
     "scalePresetIb": "IB · 1–7",
-    "scalePresetPct": "النسبة المئوية · 0–100",
+    "scalePresetPct": "النسبة المئوية · \u20680–100\u2069",
     "scaleSwitchTo": "أو التبديل إلى",
     "gradeCustomHint": "مقياس آخر — /20 أو 4–10 أو 1–6؟ اختر مخصّص وحدّد حدودك.",
     "updates": "التحديثات",
@@ -393,7 +393,7 @@
     "otherAccountClearedUnsent_many": "سجّلت الدخول بحساب آخر، لذا أُزيلت بيانات الحساب السابق من هذا الجهاز، ومنها {{count}} تغييرًا لم تتم مزامنته.",
     "otherAccountClearedUnsent_other": "سجّلت الدخول بحساب آخر، لذا أُزيلت بيانات الحساب السابق من هذا الجهاز، ومنها {{count}} تغيير لم تتم مزامنته.",
     "otherTabReloaded": "سجّلت الدخول أو الخروج في علامة تبويب أخرى، لذا أُعيد تحميل علامة التبويب هذه.",
-    "scalePresetDe": "ألمانيا · DIA 0–15 (1–6)",
+    "scalePresetDe": "ألمانيا · DIA \u20680–15\u2069 (\u20681–6\u2069)",
     "reportGrades": "الشهادة",
     "reportWhole": "درجات كاملة",
     "reportFine": "متوسط النقاط",
@@ -405,21 +405,15 @@
   "sdob": {
     "brand": "كفى ترددًا. ابدأ الدراسة.",
     "langTitle": "اختر لغتك",
-    "langBody": "يمكنك تغييرها في أي وقت من الإعدادات.",
     "welcomeTitle": "اعرف ما ينبغي فعله تاليًا، في كل مرة تجلس فيها للدراسة.",
-    "welcomeBody": "أخبِر StudyDesk بما هو مستحق، وسيخبرك بما تعمل عليه الآن — بلا عناء اتخاذ القرار، وبلا قلق.",
+    "welcomeBody": "أخبِر StudyDesk بما هو مستحق، وسيخبرك بما تعمل عليه. يستغرق الإعداد نحو دقيقة.",
     "getStarted": "لنبدأ",
     "courseTitle": "أضف أول مادة لك",
     "courseBody": "ماذا تدرس حاليًا؟ يمكنك إضافة المزيد لاحقًا.",
     "courseNameLabel": "اسم المادة",
-    "coursePlaceholder": "مثال: التفاضل والتكامل II، التاريخ، الأحياء…",
-    "colorLabel": "اختر لونًا",
+    "coursePlaceholder": "مثال: الأحياء",
     "continue": "متابعة",
-    "skip": "تخطٍّ الآن",
-    "notifTitle": "تذكيرات يومية",
-    "notifBody": "يمكن لـ StudyDesk تذكيرك كل صباح بأولويتك الدراسية الأهم. بلا إزعاج — رسالة واحدة مفيدة فقط.",
-    "enableReminders": "تفعيل التذكيرات",
-    "maybeLater": "ربما لاحقًا"
+    "skip": "تخطٍّ الآن"
   },
   "gv": {
     "scaleUnsaved": "تعذّر حفظ هذا المقياس في حسابك.",
@@ -465,7 +459,7 @@
     "fDate": "التاريخ",
     "bAdd": "إضافة درجة",
     "modeCustom": "مخصّص",
-    "scaleSummary": "{{min}}–{{max}} · النجاح {{pass}} · {{best}} هو الأفضل",
+    "scaleSummary": "\u2068{{min}}–{{max}}\u2069 · النجاح {{pass}} · {{best}} هو الأفضل",
     "customAverage": "المتوسط",
     "addPastCourse": "إضافة مقرر سابق",
     "archivedGroup": "المؤرشفة",
@@ -496,9 +490,9 @@
     "pcErrCredits": "يجب ألا تقل الساعات عن صفر.",
     "weightBlocksAria": "هذه الدرجة تمثل {{pct}}٪ من المقرر، واحدة من {{n}} درجة مرجّحة",
     "weightBlocksNoneAria": "{{n}} درجة مرجّحة في هذا المقرر",
-    "reportScale": "درجات الشهادة {{best}}–{{worst}} · {{best}} الأفضل",
+    "reportScale": "درجات الشهادة \u2068{{best}}–{{worst}}\u2069 · {{best}} الأفضل",
     "reportProjection": "إحدى المواد بين درجتي شهادة، لذا هذا تقدير",
-    "fGradeCustom": "الدرجة ({{min}}–{{max}})"
+    "fGradeCustom": "الدرجة (\u2068{{min}}–{{max}}\u2069)"
   },
   "sv": {
     "today": "اليوم",
@@ -535,6 +529,7 @@
     "fDuration": "المدة (بالدقائق)",
     "fWhen": "متى",
     "errWhen": "اختر تاريخًا ووقتًا لهذه الجلسة.",
+    "errFuture": "هذا الوقت لم يأتِ بعد.",
     "errDuration": "أدخل عدد دقائق الدراسة (1–1440).",
     "fStarted": "بدأت في",
     "fNotes": "ملاحظات (اختياري)",
@@ -718,6 +713,7 @@
     "chrome": {
       "subtitle": "أداة تركيز أكاديمي",
       "coursesLabel": "المواد",
+      "courseOrder": "ترتيب المواد",
       "addCourse": "إضافة مادة",
       "settings": "الإعدادات",
       "settingsWith": "الإعدادات · {{who}}",

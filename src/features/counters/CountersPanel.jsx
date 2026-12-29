@@ -10,6 +10,7 @@
 // the quick-add box the page already uses.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { preferredDayStart, todayStudyDayKey } from '../../lib/studyDay.js';
@@ -106,7 +107,7 @@ export default function CountersPanel({ state }) {
 
   const today = todayStudyDayKey(preferredDayStart());
   const counters = liveCounters(data.counters);
-  const courses = Object.values(state.courses || {}).filter((c) => !c.deletedAt && !c.archivedAt);
+  const courses = activeCourses(state.courses);
   const periodNote = { total: t('ctr.soFar'), day: t('ctr.today'), week: t('ctr.thisWeek') };
 
   return <section className="ctr" aria-label={t('ctr.title')}>

@@ -49,6 +49,18 @@ describe('lessons from an iCalendar export', () => {
     expect(Object.fromEntries(later.lessons.map((l) => [l.title, l.weekParity]))).toEqual({ Maths: null, 'Chemistry lab': 2, 'Physics lab': 1 });
   });
 
+  it('a double lesson that some weeks list as two singles is one lesson (#428)', () => {
+    const double = (w) => ev(`d${w}`, monday(w), '14:10', '15:45', 'Maths', '621');
+    const singles = (w) => [ev(`a${w}`, monday(w), '14:10', '14:55', 'Maths', '620'), ev(`b${w}`, monday(w), '15:00', '15:45', 'Maths', '621')];
+    const times = (events) => lessonsFromIcs(cal(...events), { termStart: monday(0) }).lessons.map((l) => `${l.startsAt}-${l.endsAt}`);
+    expect(times([0, 1, 4, 6].map(double).concat([2, 3, 5].flatMap(singles)))).toEqual(['14:10-15:45']);
+    expect(times([2, 3].map(double).concat([0, 1, 4, 5, 6].flatMap(singles)))).toEqual(['14:10-14:55', '15:00-15:45']);
+    // Longer for good from week 4: both are kept, as before.
+    expect(times([4, 5, 6, 7].map(double).concat([0, 1, 2, 3].map((w) => singles(w)[0])))).toHaveLength(2);
+    // Both on the same day: a double and a single are two lessons.
+    expect(times([0, 1, 2, 3].flatMap((w) => [double(w), singles(w)[0]]))).toHaveLength(2);
+  });
+
   it('leaves out one-offs, cancelled lessons, all-day events and lessons without a usable time', () => {
     const events = [];
     for (let w = 0; w < 6; w++) events.push(ev(`m${w}`, monday(w), '08:15', '09:00', 'Maths'));

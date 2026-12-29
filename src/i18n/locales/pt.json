@@ -80,7 +80,6 @@
     "yearPlaceholder": "ex.: 2024–2025",
     "color": "Cor",
     "delete": "Excluir disciplina",
-    "deleteConfirm": "Excluir todos os dados?",
     "yesDelete": "Sim, excluir",
     "colorSwatch": "Cor: {{name}}",
     "colorCustom": "Escolher qualquer cor",
@@ -115,8 +114,8 @@
     "newPeriodSub": "Adicione as disciplinas deste período e seus prazos, e o StudyDesk mostra o que fazer em seguida. Os períodos anteriores continuam no seu histórico.",
     "addCourse": "Adicionar disciplina",
     "goToPlan": "Ir para o Plano →",
-    "addDeadlineTitle": "Adicione um prazo para liberar seu plano de estudos",
-    "addDeadlineSub": "O A seguir mostra automaticamente o que é mais urgente. Adicione um trabalho ou uma prova para começar."
+    "dueOn": "Entrega: {{d}}",
+    "examOn": "Prova: {{d}}"
   },
   "settings": {
     "errorReports": "Enviar relatórios de erro",
@@ -313,6 +312,7 @@
     "kind": {
       "upsert_subject": "uma disciplina",
       "delete_subject": "uma disciplina excluída",
+      "order_courses": "a ordem das disciplinas",
       "upsert_grade": "uma nota",
       "delete_grade": "uma nota excluída",
       "log_session": "uma sessão de estudo",
@@ -389,21 +389,15 @@
   "sdob": {
     "brand": "Pare de decidir. Comece a estudar.",
     "langTitle": "Escolha seu idioma",
-    "langBody": "Você pode mudar isso a qualquer momento nas Configurações.",
     "welcomeTitle": "Saiba o que fazer em seguida, toda vez que sentar para estudar.",
-    "welcomeBody": "Diga ao StudyDesk o que está para vencer. Ele diz no que trabalhar agora — sem custo de decisão, sem ansiedade.",
+    "welcomeBody": "Diga ao StudyDesk o que está para vencer, e ele diz no que trabalhar. A configuração leva cerca de um minuto.",
     "getStarted": "Começar",
     "courseTitle": "Adicione sua primeira disciplina",
     "courseBody": "O que você está estudando agora? Dá para adicionar mais depois.",
     "courseNameLabel": "Nome da disciplina",
-    "coursePlaceholder": "ex.: Cálculo II, História, Biologia…",
-    "colorLabel": "Escolha uma cor",
+    "coursePlaceholder": "ex.: Biologia",
     "continue": "Continuar",
-    "skip": "Pular por enquanto",
-    "notifTitle": "Lembretes diários",
-    "notifBody": "O StudyDesk pode lembrar você toda manhã da sua principal prioridade de estudo. Sem ruído — só um aviso útil.",
-    "enableReminders": "Ativar lembretes",
-    "maybeLater": "Talvez depois"
+    "skip": "Pular por enquanto"
   },
   "gv": {
     "scaleUnsaved": "Não foi possível salvar esta escala na sua conta.",
@@ -513,6 +507,7 @@
     "fDuration": "Duração (minutos)",
     "fWhen": "Quando",
     "errWhen": "Escolha uma data e uma hora para esta sessão.",
+    "errFuture": "Esse horário ainda não chegou.",
     "errDuration": "Informe quantos minutos você estudou (1–1440).",
     "fStarted": "Iniciada às",
     "fNotes": "Notas (opcional)",
@@ -693,6 +688,7 @@
     "chrome": {
       "subtitle": "ferramenta de foco acadêmico",
       "coursesLabel": "Disciplinas",
+      "courseOrder": "Ordem das disciplinas",
       "addCourse": "Adicionar disciplina",
       "settings": "Configurações",
       "settingsWith": "Configurações · {{who}}",

@@ -5,7 +5,7 @@
 // The weight modes, the live weight rail and the named steps are unchanged
 // from v1.14/v1.19; only the controls they sit in moved to the kit.
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormSheet } from '../../lib/kit/Overlay.jsx';
 import { TextField, ChipGroup, Segmented } from '../../lib/kit/Fields.jsx';
@@ -19,6 +19,7 @@ import {
   toFactor, fromFactor, draftShare, keepUnknown,
 } from '../../lib/gradeWeight.js';
 import { toLocalISO } from '../../lib/dates.js';
+import { scaleOf } from '../../lib/courseScale.js';
 import '../../i18n/gradesStrings.js';
 import '../../i18n/systemsStrings.js'; // sys.* (kinds, StudyDesk#412)
 
@@ -26,20 +27,22 @@ const ORDER = ['subjectId', 'grade', 'weight', 'pointsTotal', 'date'];
 // StudyDesk#412: shown when the school system (or the default list) has kinds.
 const NO_KIND = '';
 
-export default function GradeForm({ mode, scale, kindIds = [], subjects, archivedSubjects = [], allGrades = [], initial, isEdit, onSave, onDelete, onClose }) {
+export default function GradeForm({ mode, scale: accountScale, kindIds = [], subjects, archivedSubjects = [], allGrades = [], initial, isEdit, onSave, onDelete, onClose }) {
   const { t } = useTranslation();
   const everyCourse = [...subjects, ...archivedSubjects];
   const [wMode, setWMode] = useState(preferredWeightMode);
 
-  const validate = useCallback((v) => {
+  const validate = (v) => {
     const e = {};
+    // StudyDesk#225: the chosen course's own scale, else the account's.
+    const { min, max } = scaleOf(everyCourse.find((c) => c.id === v.subjectId), accountScale);
     if (!v.subjectId) e.subjectId = t('gv2.pickCourse');
     const g = parseDecimal(v.grade);
     if (v.grade === '' || Number.isNaN(g)) e.grade = t('gv2.gradeNeeded');
-    else if (g < scale.min || g > scale.max) e.grade = t('gv2.gradeRange', { min: scale.min, max: scale.max });
+    else if (g < min || g > max) e.grade = t('gv2.gradeRange', { min, max });
     if (toFactor(wMode, v.weight, v.pointsTotal) === null) e.weight = t('gv2.weightNeeded');
     return e;
-  }, [t, scale.min, scale.max, wMode]);
+  };
 
   const form = useKitForm({
     subjectId: initial.subjectId || everyCourse[0]?.id || '',
@@ -53,6 +56,9 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
     date: initial.date || toLocalISO(new Date()),
   }, validate);
   const { values: v, set, blur, errors } = form;
+  const course = everyCourse.find((c) => c.id === v.subjectId);
+  const scale = scaleOf(course, accountScale);
+  const custom = mode === 'custom' || !!course?.gradeScale;
 
   function switchMode(next) {
     const factor = toFactor(wMode, v.weight, v.pointsTotal);
@@ -65,7 +71,7 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
 
   const factor = toFactor(wMode, v.weight, v.pointsTotal);
   const siblings = allGrades.filter((g) => g.subjectId === v.subjectId && g.id !== initial.id);
-  const share = draftShare(factor, siblings, v.kind || null, everyCourse.find((c) => c.id === v.subjectId)?.kindWeights);
+  const share = draftShare(factor, siblings, v.kind || null, course?.kindWeights, course?.termWeights, v.date);
 
   const courseOptions = [
     ...subjects.map((s) => ({ value: s.id, label: s.name })),
@@ -76,9 +82,9 @@ export default function GradeForm({ mode, scale, kindIds = [], subjects, archive
     })),
   ];
 
-  const gradeLabel = mode === 'us' ? t('gv.fGradeUs')
-    : mode === 'custom' ? t('gv.fGradeCustom', { min: scale.min, max: scale.max }) : t('gv.fGradeIb');
-  const placeholder = mode === 'custom' ? `${scale.min}–${scale.max}` : mode === 'us' ? t('gv.phUs') : t('gv.phIb');
+  const gradeLabel = custom ? t('gv.fGradeCustom', { min: scale.min, max: scale.max })
+    : mode === 'us' ? t('gv.fGradeUs') : t('gv.fGradeIb');
+  const placeholder = custom ? `${scale.min}–${scale.max}` : mode === 'us' ? t('gv.phUs') : t('gv.phIb');
 
   function submit() {
     if (!form.submit(ORDER)) return false;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, courseAverage, averagePairs, gradeWeight, KIND_IDS } from './courseAverage.js';
+import { cleanKind, cleanKindWeights, gradeByKind, kindPairs, effectiveWeights, courseAverage, averagePairs, gradeWeight, KIND_IDS, cleanTermWeights, gradesByTerm, termBreakdown } from './courseAverage.js';
 import { getSystem, validateSystem } from '../systems/index.js';
 import { subjectEffectiveGrade, subjectsWithEffectiveGrades } from './gpa.js';
 import { subjectReport, DE15_REPORT } from './reportGrade.js';
@@ -109,16 +109,16 @@ describe('reducer', () => {
     expect(reducer(base, { type: 'ADD_GRADE', id: 'g2', subjectId: 'c', grade: 1 }).grades[0].kind).toBeNull();
   });
 
-  it('SET_COURSE_KIND_WEIGHTS sets, clears, stamps and ignores a missing course', () => {
-    const s = reducer(base, { type: 'SET_COURSE_KIND_WEIGHTS', id: 'c', weights: { exam: '60', test: 40 } });
+  it('SET_COURSE_GRADING sets, clears, stamps and ignores a missing course', () => {
+    const s = reducer(base, { type: 'SET_COURSE_GRADING', id: 'c', grading: { kindWeights: { exam: 60, test: 40 } } });
     expect(s.courses.c.kindWeights).toEqual({ exam: 60, test: 40 });
     expect(s.courses.c.updatedAt).not.toBe('2026-01-01T00:00:00.000Z');
-    expect(reducer(s, { type: 'SET_COURSE_KIND_WEIGHTS', id: 'c', weights: null }).courses.c.kindWeights).toBeNull();
-    expect(reducer(base, { type: 'SET_COURSE_KIND_WEIGHTS', id: 'nope', weights: { exam: 1 } })).toBe(base);
+    expect(reducer(s, { type: 'SET_COURSE_GRADING', id: 'c', grading: { kindWeights: null } }).courses.c.kindWeights).toBeNull();
+    expect(reducer(base, { type: 'SET_COURSE_GRADING', id: 'nope', grading: { kindWeights: { exam: 1 } } })).toBe(base);
   });
 
   it('EDIT_COURSE keeps the weights', () => {
-    const s = reducer(base, { type: 'SET_COURSE_KIND_WEIGHTS', id: 'c', weights: { exam: 1 } });
+    const s = reducer(base, { type: 'SET_COURSE_GRADING', id: 'c', grading: { kindWeights: { exam: 1 } } });
     expect(reducer(s, { type: 'EDIT_COURSE', id: 'c', name: 'Maths', color: '#fff' }).courses.c.kindWeights).toEqual({ exam: 1 });
   });
 });
@@ -248,5 +248,54 @@ describe('a kind listed with weight 0 never counts (#430)', () => {
   it('a system default must still have a positive weight', () => {
     const ib = getSystem('ib');
     expect(validateSystem({ ...ib, verification: { ...ib.verification, kinds: 'secondary' }, kinds: { ...ib.kinds, defaultWeights: { exam: 0 } } })).not.toEqual([]);
+  });
+});
+
+// StudyDesk#261 — rule 6. NCC ports these cases with the module.
+describe('term weights (#261)', () => {
+  const T = (weights) => ['2026-09-01', '2027-01-07', '2027-04-01'].map((from, i) => ({ id: `t${i + 1}`, name: `T${i + 1}`, from, weight: weights[i] }));
+  const on = (grade, date, kind = null, weight = 1) => ({ id: `${grade}@${date}`, grade, date, kind, weight });
+  const YEAR = [on(10, '2026-10-01'), on(14, '2026-11-01'), on(16, '2027-02-01'), on(8, '2027-05-01')];
+
+  it('averages each term and then combines them, equally or by weight', () => {
+    expect(courseAverage(YEAR, null, T([1, 1, 1]))).toBe(12); // (12 + 16 + 8) / 3
+    expect(courseAverage(YEAR, null, T([1, 1, 2]))).toBe(11);
+    expect(courseAverage(YEAR)).toBe(12); // (10 + 14 + 16 + 8) / 4
+    expect(courseAverage([...YEAR, on(20, '2026-12-01')], null, T([1, 1, 1]))).toBeCloseTo((44 / 3 + 16 + 8) / 3, 12);
+  });
+  it('the request: 30 / 60 / 10 inside each trimester, then the trimesters together', () => {
+    const W = { homework: 30, exam: 60, oral: 10 };
+    const t1 = [on(10, '2026-10-01', 'homework'), on(15, '2026-11-01', 'exam'), on(20, '2026-12-01', 'oral')];
+    const t2 = [on(12, '2027-02-01', 'exam')];
+    expect(courseAverage(t1, W, T([1, 1, 1]))).toBe(14);
+    expect(courseAverage([...t1, ...t2], W, T([1, 1, 1]))).toBe(13);
+  });
+  it('leaves out a term with nothing in it yet, and never counts a term set to 0', () => {
+    expect(courseAverage(YEAR.slice(0, 3), null, T([1, 1, 1]))).toBe(14);
+    expect(courseAverage(YEAR, null, T([1, 1, 0]))).toBe(14);
+    expect(courseAverage(YEAR.slice(3), null, T([1, 1, 0]))).toBeNull();
+    expect(termBreakdown(YEAR, null, T([1, 3, 0])).map((r) => [r.mean, r.share])).toEqual([[12, 0.25], [16, 0.75], [8, 0]]);
+  });
+  it('a grade goes to the last term that had started; before the first, or undated, to the first', () => {
+    const edge = [on(1, '2026-08-01'), on(2, undefined), on(3, '2027-01-06'), on(4, '2027-01-07'), on(5, '2028-01-01')];
+    expect(gradesByTerm(edge, T([1, 1, 1])).map((x) => x.grades.map((g) => g.grade))).toEqual([[1, 2, 3], [4], [5]]);
+  });
+  it('sorts and cleans what is stored, and is off without a weight above 0', () => {
+    const [a, b] = T([1, 2, 3]);
+    expect(cleanTermWeights([b, { ...a, weight: '1' }, { id: 'x', from: 'soon', weight: 1 }, { ...a, weight: -1 }, null])).toEqual([a, b]);
+    expect(cleanTermWeights(T([0, 0, 0]))).toBeNull();
+    expect(cleanTermWeights({ a: 1 })).toBeNull();
+    expect(courseAverage(YEAR, null, T([0, 0, 0]))).toBe(12);
+  });
+  it('the shares add up to 1 and follow the terms', () => {
+    const w = effectiveWeights(YEAR, null, T([1, 1, 2]));
+    expect(w.map((x) => x.weight)).toEqual([0.125, 0.125, 0.25, 0.5]);
+  });
+  it('a report grade is worked out per term, not rounded in between', () => {
+    const g15 = [on(13, '2026-10-01'), on(12, '2026-11-01'), on(9, '2027-02-01')]; // 1, 2 | 3
+    const r = subjectReport(g15, DE15_REPORT, null, T([1, 1, 1]));
+    expect(r).toMatchObject({ fine: 10.75, value: 2.25, whole: 2 });
+    expect(subjectReport(g15, { ...DE15_REPORT, method: 'averageThenConvert' }, null, T([1, 1, 1]))).toMatchObject({ fine: 10.75, whole: 2 });
+    expect(subjectReport(g15, DE15_REPORT, null, null)).toMatchObject({ value: 2 });
   });
 });

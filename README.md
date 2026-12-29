@@ -10,7 +10,7 @@ Positioning: competitors answer *"what do I have to do?"*. StudyDesk answers *"w
 
 - **Next Up** — rule-based decision eliminator that surfaces the single highest-priority study action across all your courses, ranked into TODAY / THIS WEEK / LATER buckets
 - **Courses / Assignments / Exams** — full CRUD with difficulty-aware study-start dates and topic checklists per exam
-- **Pomodoro Timer** — focus / short break / long break cycles with background-safe drift correction (recomputes elapsed time on app resume so the timer doesn't reset when you switch away)
+- **Pomodoro Timer** — focus / short break / long break cycles with your own lengths and number of sessions, and background-safe drift correction (recomputes elapsed time on app resume so the timer doesn't reset when you switch away)
 - **Lock In mode** — distraction-stripped deep focus: hides nav, kills break cycling (every block is a focus block), full-screen dark takeover until you tap *End session*
 - **Grade Tracking** — per-subject grade rows with weighted GPA. Defaults to IB (1–7 scale); one-tap toggle to US (0–100 → 4.0). Multiple grade rows per subject (midterm + final + project), all factored into the GPA
 - **Study Session Logging** — finish a focus phase → opt-in "Save session?" sheet → lands in the synced history with a flat-list-grouped-by-date view (TODAY / YESTERDAY / etc.)

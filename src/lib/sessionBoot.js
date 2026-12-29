@@ -69,7 +69,10 @@ export function startSessionBoot({ auth, readStoredSession, inherit, apply, head
       apply(session, 'GET_SESSION');
       return;
     }
-    if (error && isAuthRetryableFetchError(error)) {
+    // StudyDesk#410: so is a lock taken over. The desktop app's two windows
+    // (and two browser tabs) share auth-js's lock, and one that waits 5 s on
+    // the other's slow refresh takes it, which fails this call.
+    if (error && (isAuthRetryableFetchError(error) || error.isAcquireTimeout)) {
       // Keep what is on screen; open on the stored session if nothing is.
       if (unverified || (await showStored())) return;
     }

@@ -147,6 +147,9 @@ export function findUnsynced(state, remote, opts = {}) {
         // StudyDesk#440: a course repaired this way used to arrive without its
         // weights by kind. Null here would clear the server's, so only send them.
         kindWeights: c.kindWeights ?? undefined,
+        termWeights: c.termWeights ?? undefined,
+        gradeScale: c.gradeScale ?? undefined,
+        sortOrder: c.sortOrder ?? undefined,
         updatedAt: c.updatedAt,
       },
     });
@@ -273,6 +276,7 @@ export function findUnsynced(state, remote, opts = {}) {
         aiComprehension: ss.aiComprehension,
         aiConfusionFlags: ss.aiConfusionFlags,
         aiSessionSummary: ss.aiSessionSummary,
+        activity: ss.activity,
         updatedAt: ss.updatedAt,
       },
     });

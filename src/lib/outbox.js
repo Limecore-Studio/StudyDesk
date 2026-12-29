@@ -954,6 +954,9 @@ const KIND_DISPATCH = {
   // chosen set of courses (a term, or one archived group). `courses` holds
   // only those courses, snapshotted at enqueue time.
   archive_courses: (p) => sync.setCoursesArchived(p.courses, p.at, p.stamp),
+  // StudyDesk#568: after every `upsert_subject` (rank 1), so a course made
+  // offline exists first.
+  order_courses: (p) => sync.setCourseOrder(p.moves),
   // v1.10 — planned study blocks, the academic-term tree and the weekly
   // timetable. Same snapshot-not-patch contract as the assignments above.
   upsert_planned: (p) => sync.upsertPlannedSession(p),

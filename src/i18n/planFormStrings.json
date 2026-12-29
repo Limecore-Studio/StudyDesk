@@ -1,5 +1,9 @@
 {
  "en": {
+  "deleteCourse": "Its grades, assignments and exams are deleted too. Your study sessions stay in the log. It can’t be undone.",
+  "moveUp": "Move {{name}} up",
+  "moveDown": "Move {{name}} down",
+  "movedTo": "{{name}}: {{n}} of {{total}}",
   "titleNeeded": "Add a title.",
   "courseNeeded": "Pick a course.",
   "typeNeeded": "Name the type.",
@@ -55,6 +59,10 @@
   "breakAdded": "Break added"
  },
  "fi": {
+  "deleteCourse": "Myös sen arvosanat, tehtävät ja kokeet poistetaan. Opiskeluistunnot jäävät lokiin. Tätä ei voi kumota.",
+  "moveUp": "Siirrä ylös: {{name}}",
+  "moveDown": "Siirrä alas: {{name}}",
+  "movedTo": "{{name}}: {{n}}/{{total}}",
   "titleNeeded": "Lisää otsikko.",
   "courseNeeded": "Valitse kurssi.",
   "typeNeeded": "Nimeä tyyppi.",
@@ -110,6 +118,10 @@
   "breakAdded": "Loma lisätty"
  },
  "fr": {
+  "deleteCourse": "Ses notes, devoirs et examens sont aussi supprimés. Vos sessions d’étude restent dans le journal. C’est irréversible.",
+  "moveUp": "Monter {{name}}",
+  "moveDown": "Descendre {{name}}",
+  "movedTo": "{{name}} : {{n}} sur {{total}}",
   "titleNeeded": "Ajoutez un titre.",
   "courseNeeded": "Choisissez un cours.",
   "typeNeeded": "Nommez le type.",
@@ -166,6 +178,10 @@
   "breakAdded": "Vacances ajoutées"
  },
  "de": {
+  "deleteCourse": "Die Noten, Aufgaben und Prüfungen dazu werden ebenfalls gelöscht. Deine Lernsitzungen bleiben im Verlauf. Das lässt sich nicht rückgängig machen.",
+  "moveUp": "{{name}} nach oben",
+  "moveDown": "{{name}} nach unten",
+  "movedTo": "{{name}}: {{n}} von {{total}}",
   "titleNeeded": "Gib einen Titel ein.",
   "courseNeeded": "Wähle einen Kurs.",
   "typeNeeded": "Benenne die Art.",
@@ -221,6 +237,10 @@
   "breakAdded": "Ferien hinzugefügt"
  },
  "es": {
+  "deleteCourse": "También se eliminan sus notas, tareas y exámenes. Tus sesiones de estudio se quedan en el registro. No se puede deshacer.",
+  "moveUp": "Subir {{name}}",
+  "moveDown": "Bajar {{name}}",
+  "movedTo": "{{name}}: {{n}} de {{total}}",
   "titleNeeded": "Añade un título.",
   "courseNeeded": "Elige un curso.",
   "typeNeeded": "Nombra el tipo.",
@@ -277,6 +297,10 @@
   "breakAdded": "Vacaciones añadidas"
  },
  "zh": {
+  "deleteCourse": "它的成绩、作业和考试也会一并删除。学习会话会保留在记录中。此操作无法撤销。",
+  "moveUp": "将{{name}}上移",
+  "moveDown": "将{{name}}下移",
+  "movedTo": "{{name}}：第 {{n}} 个，共 {{total}} 个",
   "titleNeeded": "请输入标题。",
   "courseNeeded": "请选择课程。",
   "typeNeeded": "请填写类型名称。",
@@ -330,6 +354,10 @@
   "breakAdded": "已添加假期"
  },
  "hi": {
+  "deleteCourse": "इसके ग्रेड, असाइनमेंट और परीक्षाएँ भी हट जाएँगी। आपके पढ़ाई के सत्र लॉग में बने रहेंगे। इसे पलटा नहीं जा सकता।",
+  "moveUp": "{{name}} को ऊपर ले जाएँ",
+  "moveDown": "{{name}} को नीचे ले जाएँ",
+  "movedTo": "{{name}}: {{total}} में से {{n}}",
   "titleNeeded": "शीर्षक जोड़ें।",
   "courseNeeded": "कोर्स चुनें।",
   "typeNeeded": "प्रकार का नाम लिखें।",
@@ -385,6 +413,10 @@
   "breakAdded": "छुट्टी जोड़ी गई"
  },
  "pt": {
+  "deleteCourse": "As notas, os trabalhos e as provas dela também são excluídos. Suas sessões de estudo continuam no registro. Não dá para desfazer.",
+  "moveUp": "Mover {{name}} para cima",
+  "moveDown": "Mover {{name}} para baixo",
+  "movedTo": "{{name}}: {{n}} de {{total}}",
   "titleNeeded": "Adicione um título.",
   "courseNeeded": "Escolha uma disciplina.",
   "typeNeeded": "Dê um nome ao tipo.",
@@ -441,6 +473,10 @@
   "breakAdded": "Férias adicionadas"
  },
  "id": {
+  "deleteCourse": "Nilai, tugas, dan ujiannya ikut dihapus. Sesi belajarmu tetap ada di Catatan. Tidak bisa dibatalkan.",
+  "moveUp": "Naikkan {{name}}",
+  "moveDown": "Turunkan {{name}}",
+  "movedTo": "{{name}}: {{n}} dari {{total}}",
   "titleNeeded": "Tambahkan judul.",
   "courseNeeded": "Pilih mata pelajaran.",
   "typeNeeded": "Beri nama jenisnya.",
@@ -494,6 +530,10 @@
   "breakAdded": "Libur ditambahkan"
  },
  "ar": {
+  "deleteCourse": "تُحذف درجاتها وواجباتها واختباراتها أيضًا. تبقى جلسات الدراسة في السجل. لا يمكن التراجع.",
+  "moveUp": "نقل {{name}} إلى الأعلى",
+  "moveDown": "نقل {{name}} إلى الأسفل",
+  "movedTo": "{{name}}: {{n}} من {{total}}",
   "titleNeeded": "أضف عنوانًا.",
   "courseNeeded": "اختر مقررًا.",
   "typeNeeded": "اكتب اسم النوع.",

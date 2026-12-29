@@ -1,6 +1,6 @@
 // The app's state shape and reducer.
 import { isGradeMode, normalizeScale, cleanSystemRef, DEFAULT_CUSTOM_SCALE } from "./gradeScale.js";
-import { cleanKind, cleanKindWeights } from "./courseAverage.js";
+import { cleanKind } from "./courseAverage.js";
 import { applyRemotePull } from "./merge.js";
 import { normalizeDueTime } from "./dueAt.js";
 import { toLocalISO } from "./dates.js";
@@ -82,6 +82,13 @@ export function reducer(state, action) {
     // elsewhere before the archive, because the local copy looked newer. The
     // server keeps the archive apart the same way (20261016_archive_edit_stamp.sql)
     // and merge.js merges it on its own stamp.
+    // StudyDesk#568. `updatedAt` stays: the server moves its stamp by 1 ms, so
+    // the next pull brings the order back here and to every other device.
+    case "ORDER_COURSES": {
+      const courses = { ...state.courses };
+      for (const { id, sortOrder } of action.moves) if (courses[id]) courses[id] = { ...courses[id], sortOrder };
+      return { ...state, courses };
+    }
     case "ARCHIVE_SEMESTER": {
       const stamp = action.stamp || stampNow();
       const next = { ...state.courses };
@@ -245,17 +252,15 @@ export function reducer(state, action) {
     // ── Grades (new schema: per-grade rows linked to a subject) ──
     case "ADD_GRADE":    { const g={id:action.id||newSyncId(),subjectId:action.subjectId,grade:Number(action.grade),weight:Number(action.weight??1),kind:cleanKind(action.kind) /* v2 (#412) */,date:action.date||toLocalISO(new Date()), /* v1.18.1 (#151): local date, not UTC */updatedAt:action.updatedAt||stampNow(),deletedAt:null}; return {...state,grades:[...(state.grades||[]),g]}; }
     case "EDIT_GRADE":   return {...state,grades:(state.grades||[]).map(g=>g.id===action.id?{...g,subjectId:action.subjectId??g.subjectId,grade:action.grade!==undefined?Number(action.grade):g.grade,weight:action.weight!==undefined?Number(action.weight):g.weight,kind:action.kind!==undefined?cleanKind(action.kind):g.kind /* undefined = not pulled yet */,date:action.date??g.date,updatedAt:stampNow()}:g)};
-    // v2 (StudyDesk#412) — a course's weights by kind of grade (null = none).
-    case "SET_COURSE_KIND_WEIGHTS": {
-      const c = state.courses[action.id];
-      if (!c) return state;
-      return {...state,courses:{...state.courses,[action.id]:{...c,kindWeights:cleanKindWeights(action.weights),updatedAt:stampNow()}}};
-    }
+    // StudyDesk#412, #261, #225 — a course's kindWeights, termWeights or
+    // gradeScale (null = none), cleaned by the caller.
+    case "SET_COURSE_GRADING":
+      return !state.courses[action.id] ? state : {...state,courses:{...state.courses,[action.id]:{...state.courses[action.id],...action.grading,updatedAt:stampNow()}}};
     case "DELETE_GRADE": { const stamp=stampNow(); return {...state,grades:(state.grades||[]).map(g=>g.id===action.id?{...g,deletedAt:stamp,updatedAt:stamp}:g)}; }
 
     // ── Study sessions ──
-    case "ADD_SESSION":    { const s={id:action.id||newSyncId(),subjectId:action.subjectId||null,startedAt:action.startedAt,durationMinutes:Math.max(1,Math.min(1440,Math.round(action.durationMinutes))),notes:action.notes||null,focusRating:action.focusRating!=null?Math.max(1,Math.min(5,Math.round(action.focusRating))):null,aiDebriefRaw:action.aiDebriefRaw??null,aiSubjectCovered:action.aiSubjectCovered??null,aiComprehension:action.aiComprehension!=null?Math.max(1,Math.min(5,Math.round(action.aiComprehension))):null,aiConfusionFlags:Array.isArray(action.aiConfusionFlags)?action.aiConfusionFlags:null,aiSessionSummary:action.aiSessionSummary??null,updatedAt:action.updatedAt||stampNow(),deletedAt:null}; /* v1.20 (#202): a timed block's id is its run's, so the same block saved again (from another device) replaces itself rather than showing twice. */ return {...state,studySessions:[...(state.studySessions||[]).filter(x=>x.id!==s.id),s]}; }
-    case "EDIT_SESSION":   return {...state,studySessions:(state.studySessions||[]).map(s=>s.id===action.id?{...s,subjectId:action.subjectId!==undefined?(action.subjectId||null):s.subjectId,startedAt:action.startedAt??s.startedAt,durationMinutes:action.durationMinutes!==undefined?Math.max(1,Math.min(1440,Math.round(action.durationMinutes))):s.durationMinutes,notes:action.notes!==undefined?(action.notes||null):s.notes,focusRating:action.focusRating!==undefined?(action.focusRating!=null?Math.max(1,Math.min(5,Math.round(action.focusRating))):null):s.focusRating,aiDebriefRaw:action.aiDebriefRaw!==undefined?action.aiDebriefRaw:s.aiDebriefRaw,aiSubjectCovered:action.aiSubjectCovered!==undefined?action.aiSubjectCovered:s.aiSubjectCovered,aiComprehension:action.aiComprehension!==undefined?(action.aiComprehension!=null?Math.max(1,Math.min(5,Math.round(action.aiComprehension))):null):s.aiComprehension,aiConfusionFlags:action.aiConfusionFlags!==undefined?(Array.isArray(action.aiConfusionFlags)?action.aiConfusionFlags:null):s.aiConfusionFlags,aiSessionSummary:action.aiSessionSummary!==undefined?action.aiSessionSummary:s.aiSessionSummary,updatedAt:stampNow()}:s)};
+    case "ADD_SESSION":    { const s={id:action.id||newSyncId(),subjectId:action.subjectId||null,startedAt:action.startedAt,durationMinutes:Math.max(1,Math.min(1440,Math.round(action.durationMinutes))),notes:action.notes||null,focusRating:action.focusRating!=null?Math.max(1,Math.min(5,Math.round(action.focusRating))):null,aiDebriefRaw:action.aiDebriefRaw??null,aiSubjectCovered:action.aiSubjectCovered??null,aiComprehension:action.aiComprehension!=null?Math.max(1,Math.min(5,Math.round(action.aiComprehension))):null,aiConfusionFlags:Array.isArray(action.aiConfusionFlags)?action.aiConfusionFlags:null,aiSessionSummary:action.aiSessionSummary??null,activity:action.activity||null,updatedAt:action.updatedAt||stampNow(),deletedAt:null}; /* v1.20 (#202): a timed block's id is its run's, so the same block saved again (from another device) replaces itself rather than showing twice. */ return {...state,studySessions:[...(state.studySessions||[]).filter(x=>x.id!==s.id),s]}; }
+    case "EDIT_SESSION":   return {...state,studySessions:(state.studySessions||[]).map(s=>s.id===action.id?{...s,subjectId:action.subjectId!==undefined?(action.subjectId||null):s.subjectId,startedAt:action.startedAt??s.startedAt,durationMinutes:action.durationMinutes!==undefined?Math.max(1,Math.min(1440,Math.round(action.durationMinutes))):s.durationMinutes,notes:action.notes!==undefined?(action.notes||null):s.notes,focusRating:action.focusRating!==undefined?(action.focusRating!=null?Math.max(1,Math.min(5,Math.round(action.focusRating))):null):s.focusRating,aiDebriefRaw:action.aiDebriefRaw!==undefined?action.aiDebriefRaw:s.aiDebriefRaw,aiSubjectCovered:action.aiSubjectCovered!==undefined?action.aiSubjectCovered:s.aiSubjectCovered,aiComprehension:action.aiComprehension!==undefined?(action.aiComprehension!=null?Math.max(1,Math.min(5,Math.round(action.aiComprehension))):null):s.aiComprehension,aiConfusionFlags:action.aiConfusionFlags!==undefined?(Array.isArray(action.aiConfusionFlags)?action.aiConfusionFlags:null):s.aiConfusionFlags,aiSessionSummary:action.aiSessionSummary!==undefined?action.aiSessionSummary:s.aiSessionSummary,activity:action.activity!==undefined?(action.activity||null):s.activity,updatedAt:stampNow()}:s)};
     case "DELETE_SESSION": { const stamp=stampNow(); return {...state,studySessions:(state.studySessions||[]).map(s=>s.id===action.id?{...s,deletedAt:stamp,updatedAt:stamp}:s)}; }
 
     // ── Planned study blocks (v1.10) ──

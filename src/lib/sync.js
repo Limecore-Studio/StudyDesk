@@ -70,7 +70,7 @@ export async function recordAppOpen({ app, appVersion, platform, openedOn }) {
 
 // `insertOnly` (v1.18.1, StudyDesk#145) creates the row if the server lacks
 // it and leaves an existing row untouched; see setArchivedAt.
-export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, updatedAt }, { insertOnly = false } = {}) {
+export async function upsertSubject({ id, name, credits, semester, color, archivedAt, archivedEditedAt, schoolYear, kindWeights, termWeights, gradeScale, sortOrder, updatedAt }, { insertOnly = false } = {}) {
   const userId = await currentUserId();
   const row = {
     id,
@@ -99,13 +99,18 @@ export async function upsertSubject({ id, name, credits, semester, color, archiv
     // 20261218_grade_kinds.sql. Same preserve-on-undefined rule; a server that
     // does not have the column yet loses this field, not the row (below).
     ...(kindWeights !== undefined ? { kind_weights: cleanKindWeights(kindWeights) } : {}),
+    // StudyDesk#261, #225 — same rule; from 20261229_course_terms_and_scale.sql.
+    ...(termWeights !== undefined ? { term_weights: termWeights } : {}),
+    ...(gradeScale !== undefined ? { grade_scale: gradeScale } : {}),
+    // StudyDesk#568 — same rule. Reordering itself goes through setCourseOrder.
+    ...(sortOrder !== undefined ? { sort_order: sortOrder } : {}),
     updated_at: pushStamp(updatedAt),
   };
   const put = (r) => (insertOnly
     ? supabase.from('subjects').upsert(r, { onConflict: 'id', ignoreDuplicates: true })
     : supabase.from('subjects').upsert(r));
   let { error } = await put(row);
-  for (const column of ['kind_weights', 'archived_edited_at']) {
+  for (const column of ['grade_scale', 'term_weights', 'sort_order', 'kind_weights', 'archived_edited_at']) {
     if (error?.code !== 'PGRST204' || !(column in row)) continue;
     delete row[column];
     ({ error } = await put(row));
@@ -210,6 +215,33 @@ async function setArchivedAt(course, archivedAt, editedAt = null) {
   return insertArchivedCourse(course, archivedAt, undefined);
 }
 
+/**
+ * StudyDesk#568 — the user's course order: `moves` is [{ id, sortOrder }].
+ *
+ * Only `sort_order` is written, and the row's own stamp moves by 1 ms: enough
+ * for other devices to notice, too little to outrank an edit of the course
+ * made elsewhere and not pushed yet. Sending the whole course, or stamping it
+ * now, would lose that edit (the archive learned this in #145 and #163).
+ */
+export async function setCourseOrder(moves) {
+  const { data, error } = await supabase.from('subjects')
+    .select('id, updated_at, deleted_at, sort_order').in('id', moves.map((m) => m.id));
+  // A server without the column: the order stays on this device.
+  if (error?.code === '42703' || error?.code === 'PGRST204') return;
+  if (error) throw error;
+  const rows = new Map(data.map((r) => [r.id, r]));
+  const results = await Promise.all(moves.map(({ id, sortOrder }) => {
+    const row = rows.get(id);
+    if (!row || row.deleted_at || row.sort_order === sortOrder) return {};
+    return supabase.from('subjects')
+      .update({ sort_order: sortOrder, updated_at: new Date(new Date(row.updated_at).getTime() + 1).toISOString() })
+      .eq('id', id);
+  }));
+  for (const r of results) if (r.error) throw r.error;
+  // Made offline and not created yet: its own push goes first, so try again.
+  if (moves.some((m) => !rows.has(m.id))) throw new Error('course order: a course is not on the server yet');
+}
+
 function insertArchivedCourse(course, archivedAt, archivedEditedAt) {
   return upsertSubject({
     id: course.id,
@@ -218,6 +250,7 @@ function insertArchivedCourse(course, archivedAt, archivedEditedAt) {
     semester: course.semester,
     schoolYear: course.schoolYear,
     color: course.color,
+    sortOrder: course.sortOrder ?? undefined,
     archivedAt,
     archivedEditedAt,
     updatedAt: course.updatedAt,
@@ -316,14 +349,14 @@ function clampFocus(focusRating) {
   return Math.max(1, Math.min(5, n));
 }
 
-export async function logStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, updatedAt }) {
+export async function logStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, activity, updatedAt }) {
   const userId = await currentUserId();
   const duration = Math.max(1, Math.min(1440, Math.round(durationMinutes)));
   // Idempotent UPSERT (was INSERT) so the v1.0.4 post-migration push can
   // safely retry every row without duplicate-key conflicts. Normal session
   // creation still works the same — id is generated client-side via
   // crypto.randomUUID() so collisions are vanishingly unlikely.
-  const { error } = await supabase.from('study_sessions').upsert({
+  await upsertTolerant('study_sessions', {
     id,
     user_id: userId,
     subject_id: subjectId || null,
@@ -337,13 +370,15 @@ export async function logStudySession({ id, subjectId, startedAt, durationMinute
     ai_comprehension: aiComprehension ?? null,
     ai_confusion_flags: Array.isArray(aiConfusionFlags) ? aiConfusionFlags : null,
     ai_session_summary: aiSessionSummary ?? null,
+    // v2.1 (StudyDesk#415), from 20261228_session_activity.sql. Left out by a
+    // save queued before the update.
+    ...(activity !== undefined ? { activity: activity || null } : {}),
     updated_at: pushStamp(updatedAt),
-  });
-  if (error) throw error;
+  }, ['activity']);
   return id;
 }
 
-export async function updateStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, updatedAt }) {
+export async function updateStudySession({ id, subjectId, startedAt, durationMinutes, notes, focusRating, aiDebriefRaw, aiSubjectCovered, aiComprehension, aiConfusionFlags, aiSessionSummary, activity, updatedAt }) {
   const patch = { updated_at: pushStamp(updatedAt) };
   if (subjectId !== undefined) patch.subject_id = subjectId || null;
   if (startedAt !== undefined) patch.started_at = startedAt;
@@ -357,7 +392,13 @@ export async function updateStudySession({ id, subjectId, startedAt, durationMin
   if (aiComprehension !== undefined) patch.ai_comprehension = aiComprehension ?? null;
   if (aiConfusionFlags !== undefined) patch.ai_confusion_flags = Array.isArray(aiConfusionFlags) ? aiConfusionFlags : null;
   if (aiSessionSummary !== undefined) patch.ai_session_summary = aiSessionSummary ?? null;
-  const { error } = await supabase.from('study_sessions').update(patch).eq('id', id);
+  if (activity !== undefined) patch.activity = activity || null;
+  let { error } = await supabase.from('study_sessions').update(patch).eq('id', id);
+  // A server without the column refuses the whole edit (see upsertTolerant).
+  if (error?.code === UNKNOWN_COLUMN && 'activity' in patch) {
+    delete patch.activity;
+    ({ error } = await supabase.from('study_sessions').update(patch).eq('id', id));
+  }
   if (error) throw error;
 }
 

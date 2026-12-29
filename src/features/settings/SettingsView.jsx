@@ -25,6 +25,7 @@ import CalendarFeeds from './CalendarFeeds.jsx';
 import { downloadExport, deleteAccount } from '../../lib/dataRights.js';
 import '../../i18n/deletionStrings.js'; // deletion.* (loaded on demand)
 import { useConfirm } from '../../lib/useConfirm.js';
+import { answerFirstDay } from '../../lib/firstDay.js';
 import { focusCapabilities, ensureNotificationPermission, phoneIsQuiet } from '../../lib/focusMode.js';
 import { playTick, stopTicks } from '../../lib/tickSound.js';
 import { TICK_KEY, TICK_QUIET_KEY, TICK_BG_KEY, setTickPref, tickEnabled, tickWhenQuiet, tickInBackground } from '../../lib/tickPrefs.js';
@@ -728,7 +729,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
           clearOwner();
           dispatch({ type: 'RESET_AFTER_SIGNOUT' });
           for (const k of ['studydesk-v1', 'studydesk-needs-initial-push',
-                           'studydesk-onboarded', 'studydesk-grade-mode', 'sd-timer']) {
+                           'studydesk-onboarded', 'studydesk-first-day', 'studydesk-grade-mode', 'sd-timer']) {
             try { localStorage.removeItem(k); } catch { /* private mode */ }
           }
           setGuestMode(true);
@@ -1302,7 +1303,7 @@ export default function SettingsView({ state, dispatch, showFlash, session, onGo
         {show('notifications') && (<>
         <div className="sv2-section">
           <div className="sv2-section-title">{t('settings.remindersLbl')}</div>
-          <Switch label={t('settings.reminders')} checked={!!(state.notifEnabled)} onChange={(v) => (v ? dispatch({ type: 'SET_NOTIF_ENABLED', on: true }) : dispatch({ type: 'SET_NOTIF_ENABLED', on: false }))} />
+          <Switch label={t('settings.reminders')} checked={!!(state.notifEnabled)} onChange={(v) => { answerFirstDay('remind'); dispatch({ type: 'SET_NOTIF_ENABLED', on: v }); }} />
           <InfoNote>
             {state.notifEnabled ? t('settings.remindersOnNote') : t('settings.remindersOffNote')}
           </InfoNote>

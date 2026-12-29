@@ -127,6 +127,10 @@ export function makeLwwServer(initial = {}, { clockAheadMs = 0, archiveColumn = 
       return b;
     };
     return {
+      // `.select(cols).in(col, values)`, a read of whole rows.
+      select: () => ({
+        in: async (col, vals) => ({ data: rows.filter((r) => vals.includes(r[col])).map((r) => ({ ...r })), error: null }),
+      }),
       upsert(payload, opts = {}) {
         const keys = opts.onConflict ? opts.onConflict.split(',') : ['id'];
         const i = rows.findIndex((r) => keys.every((k) => r[k] === payload[k]));

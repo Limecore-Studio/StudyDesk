@@ -30,7 +30,7 @@
 // NCC shows these grades too (nexus-command-center#160), so this file is the
 // one definition; NCC ports it with the same tests.
 
-import { averagePairs } from './courseAverage.js';
+import { averagePairs, gradesByTerm } from './courseAverage.js';
 
 export const REPORT_METHODS = ['convertThenAverage', 'averageThenConvert'];
 
@@ -149,23 +149,33 @@ const EPS = 1e-9;
  *   whole    the whole report grade, or null when `value` is exactly x.5
  *   between  [better, worse] whole grades when `value` is exactly x.5
  */
-export function subjectReport(grades, report, kindWeights = null) {
+export function subjectReport(grades, report, kindWeights = null, termWeights = null) {
   const live = (grades || []).filter((g) => !g.deletedAt && finite(g.grade) !== null);
   if (!live.length || !report) return null;
   // v2 (StudyDesk#412): with kind weights, one pair per kind (that kind's mean,
   // at the kind's weight) replaces one pair per grade row.
   // Grades with weight 0 do not count (courseAverage.js).
-  const pairs = averagePairs(live, kindWeights);
-  if (!pairs) return null;
-  const fine = weightedMean(pairs);
+  // v2.1 (StudyDesk#261): with term weights each term is worked out on its own
+  // and the terms are combined; without them there is one "term", the course.
+  // A term's value is not rounded to a whole grade before that.
+  const fines = [];
+  const values = [];
+  for (const term of gradesByTerm(live, termWeights)) {
+    const pairs = term.weight > 0 ? averagePairs(term.grades, kindWeights) : null;
+    if (!pairs) continue;
+    fines.push([weightedMean(pairs), term.weight]);
+    // Per kind, each kind's mean is converted to its whole grade first (a
+    // kind's mean is the value that counts, as a grade row is without kinds).
+    values.push([weightedMean(pairs.map(([v, w]) => [bandOf(v, report), w])), term.weight]);
+  }
+  if (!fines.length) return null;
+  const fine = weightedMean(fines);
 
   let value;
   if (report.method === 'averageThenConvert') {
     value = bandOf(fine, report);
   } else {
-    // Per kind, each kind's mean is converted to its whole grade first (a
-    // kind's mean is the value that counts, as a grade row is without kinds).
-    value = weightedMean(pairs.map(([v, w]) => [bandOf(v, report), w]));
+    value = weightedMean(values);
   }
   if (value === null) return null;
 

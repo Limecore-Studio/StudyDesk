@@ -48,7 +48,6 @@
     "yearPlaceholder": "esim. 2024–2025",
     "color": "Väri",
     "delete": "Poista kurssi",
-    "deleteConfirm": "Poistetaanko kaikki tiedot?",
     "yesDelete": "Kyllä, poista",
     "colorSwatch": "Väri: {{name}}",
     "colorCustom": "Valitse mikä tahansa väri",
@@ -82,8 +81,8 @@
     "newPeriodSub": "Lisää tämän jakson kurssit ja niiden määräajat, niin StudyDesk näyttää mitä tehdä seuraavaksi. Menneet jaksot säilyvät historiassasi.",
     "addCourse": "Lisää kurssi",
     "goToPlan": "Siirry suunnitelmaan →",
-    "addDeadlineTitle": "Lisää määräaika avataksesi opiskelusuunnitelmasi",
-    "addDeadlineSub": "Seuraavaksi nostaa kiireellisimmät tehtäväsi automaattisesti. Lisää tehtävä tai koe aloittaaksesi."
+    "dueOn": "Palautus {{d}}",
+    "examOn": "Koe {{d}}"
   },
   "auth": {
     "nexus": "Jatka Nexuksella",
@@ -310,6 +309,7 @@
     "kind": {
       "upsert_subject": "kurssi",
       "delete_subject": "poistettu kurssi",
+      "order_courses": "kurssien järjestys",
       "upsert_grade": "arvosana",
       "delete_grade": "poistettu arvosana",
       "log_session": "opiskelusessio",
@@ -385,21 +385,15 @@
   "sdob": {
     "brand": "Lopeta miettiminen. Aloita opiskelu.",
     "langTitle": "Valitse kielesi",
-    "langBody": "Voit vaihtaa tämän milloin tahansa asetuksissa.",
     "welcomeTitle": "Tiedä mitä tehdä seuraavaksi, joka kerta kun istut alas.",
-    "welcomeBody": "Kerro StudyDeskille mikä on määräajassa. Se kertoo mitä tehdä juuri nyt — ei päätöstaakkaa, ei ahdistusta.",
+    "welcomeBody": "Kerro StudyDeskille, mitä on tulossa, ja se kertoo, mitä tehdä seuraavaksi. Käyttöönotto kestää noin minuutin.",
     "getStarted": "Aloita",
     "courseTitle": "Lisää ensimmäinen kurssisi",
     "courseBody": "Mitä opiskelet juuri nyt? Voit lisätä lisää myöhemmin.",
     "courseNameLabel": "Kurssin nimi",
-    "coursePlaceholder": "esim. Analyysi II, Historia, Biologia…",
-    "colorLabel": "Valitse väri",
+    "coursePlaceholder": "esim. biologia",
     "continue": "Jatka",
-    "skip": "Ohita toistaiseksi",
-    "notifTitle": "Päivittäiset muistutukset",
-    "notifBody": "StudyDesk voi muistuttaa sinua joka aamu tärkeimmästä opiskeluprioriteetistasi. Ei melua — vain yksi hyödyllinen kehotus.",
-    "enableReminders": "Ota muistutukset käyttöön",
-    "maybeLater": "Ehkä myöhemmin"
+    "skip": "Ohita toistaiseksi"
   },
   "gv": {
     "scaleUnsaved": "Tätä asteikkoa ei voitu tallentaa tiliisi.",
@@ -507,6 +501,7 @@
     "fDuration": "Kesto (minuuttia)",
     "fWhen": "Milloin",
     "errWhen": "Valitse jaksolle päivämäärä ja kellonaika.",
+    "errFuture": "Se hetki ei ole vielä tullut.",
     "errDuration": "Anna opiskeluminuutit (1–1440).",
     "fStarted": "Aloitettu",
     "fNotes": "Muistiinpanot (valinnainen)",
@@ -686,6 +681,7 @@
     "chrome": {
       "subtitle": "opiskelun keskittymistyökalu",
       "coursesLabel": "Kurssit",
+      "courseOrder": "Kurssien järjestys",
       "addCourse": "Lisää kurssi",
       "settings": "Asetukset",
       "settingsWith": "Asetukset · {{who}}",

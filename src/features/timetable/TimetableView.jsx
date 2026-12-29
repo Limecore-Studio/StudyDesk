@@ -14,6 +14,7 @@
 // A lesson is NOT a study session and is never written to `study_sessions`.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { activeCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from 'react-i18next';
 import { CalendarRange } from 'lucide-react';
 import Attendance from './Attendance.jsx';
@@ -27,6 +28,7 @@ import {
 import { resolveWeekStart, weekdayLabels } from '../../lib/calendar.js';
 import { formatLocale, parseLocalDate, fmtDateRange } from '../../lib/dates.js';
 import * as outbox from '../../lib/outbox.js';
+import { followTerms } from '../../lib/courseTerms.js';
 import '../../styles/timetable.css';
 import DateInput from '../../lib/DateInput.jsx';
 import { attendanceOps } from '../../lib/childDeletes.js';
@@ -433,7 +435,7 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
     [state.timetableEntries, selected],
   );
   const courses = useMemo(
-    () => Object.values(state.courses || {}).filter((c) => !c.deletedAt && !c.archivedAt),
+    () => activeCourses(state.courses),
     [state.courses],
   );
 
@@ -441,6 +443,12 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
     if (form.id) {
       dispatch({ type: 'EDIT_TERM', id: form.id, name: form.name, startsOn: form.startsOn, endsOn: form.endsOn });
       if (session) outbox.enqueue('upsert_term', { id: form.id, parentId: form.parentId, level: form.level, name: form.name, startsOn: form.startsOn, endsOn: form.endsOn, position: form.position || 0 });
+      // StudyDesk#261: courses that combine terms keep each term's start.
+      const edited = terms.map((x) => (x.id === form.id ? { ...x, name: form.name, startsOn: form.startsOn || '' } : x));
+      for (const { course: c, termWeights } of followTerms(state.courses, edited)) {
+        dispatch({ type: 'SET_COURSE_GRADING', id: c.id, grading: { termWeights } });
+        if (session) outbox.enqueue('upsert_subject', { id: c.id, name: c.name, credits: c.credits, color: c.color, semester: c.semester, schoolYear: c.schoolYear, termWeights });
+      }
     } else {
       const id = crypto.randomUUID();
       // Position is the count of existing siblings, so a new jakso lands after

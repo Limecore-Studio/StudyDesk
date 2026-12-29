@@ -1,4 +1,5 @@
 import { useState, lazy, Suspense } from "react";
+import { orderedCourses } from '../../lib/courseOrder.js';
 import { useTranslation } from "react-i18next";
 import { fmtDateFull } from "../../lib/dates.js";
 import { dueText } from "../../lib/dueText.js";
@@ -51,7 +52,7 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
   // v1.19 — `display:flex`: without it the gap below did nothing and the
   // fields sat flush against each other and the buttons.
   const editForm = editing && <Suspense fallback={null}><ExamForm initial={exam}
-    courses={Object.values(courses).filter((c) => c && !c.deletedAt && (!c.archivedAt || c.id === exam.courseId))}
+    courses={orderedCourses(courses).filter((c) => !c.archivedAt || c.id === exam.courseId)}
     onSave={saveEdit} onClose={() => setEditing(false)} /></Suspense>;
   // StudyDesk#528 (SD-6): a topic goes at once and can be put back where it was.
   const delTopic=(tp,index,e)=>{

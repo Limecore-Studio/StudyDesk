@@ -26,7 +26,7 @@ describe('a value not pulled yet stays unknown through an edit', () => {
     const form = readFileSync('src/features/grades/GradeForm.jsx', 'utf8');
     const view = readFileSync('src/features/grades/GradesView.jsx', 'utf8');
     expect(form).toContain('kind: keepUnknown(v.kind, initial.kind)');
-    expect(view).toContain('keepUnknown(chosen, course.kindWeights)');
+    expect(view).toContain('keepUnknown(chosen, course[field])');
     expect(view).not.toMatch(/(payload|editing)\.kind \?\? null/);
   });
 });

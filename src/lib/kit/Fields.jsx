@@ -93,8 +93,9 @@ export function Stepper({ label, value, onChange, min = 0, max = 99, step = 1, h
   );
 }
 
-/** 2–6 options. Single: pill with a check; multi: square chips (value is an array). Wraps, never scrolls. */
-export function ChipGroup({ label, options, value, onChange, multi, error, helper }) {
+/** 2–6 options. Single: pill with a check; multi: square chips (value is an array). Wraps, never scrolls.
+ *  `plain` leaves out the check mark; `after` is a control on the same line that is not one of the options. */
+export function ChipGroup({ label, options, value, onChange, multi, error, helper, plain, after }) {
   const on = (v) => (multi ? (value || []).includes(v) : value === v);
   const toggle = (v) => {
     if (!multi) return onChange(v);
@@ -113,8 +114,9 @@ export function ChipGroup({ label, options, value, onChange, multi, error, helpe
   };
   return (
     <Field label={label} helper={helper} error={error} labelAs="span">
-      {(a) => (
-        <div className={'kit-chips' + (multi ? ' kit-chips--multi' : '')} role={multi ? 'group' : 'radiogroup'}
+      {(a) => {
+        const group = (
+        <div className={after ? 'kit-chips-in' : 'kit-chips' + (multi ? ' kit-chips--multi' : '')} role={multi ? 'group' : 'radiogroup'}
           aria-labelledby={a.id + '-l'} aria-describedby={a['aria-describedby']} aria-invalid={a['aria-invalid']}
           // So FormSheet can move focus to a group with an error.
           tabIndex={a['aria-invalid'] ? -1 : undefined}>
@@ -122,21 +124,26 @@ export function ChipGroup({ label, options, value, onChange, multi, error, helpe
             <button key={o.value} type="button" className="kit-chip" role={multi ? 'checkbox' : 'radio'} aria-checked={on(o.value)}
               tabIndex={multi || on(o.value) || (value == null && i === 0) ? 0 : -1}
               onClick={() => toggle(o.value)} onKeyDown={(e) => onKey(e, i)}>
-              {on(o.value) && <Icon name="check" size={16} />}{o.label}
+              {on(o.value) && !plain && <Icon name="check" size={16} />}{o.label}
             </button>
           ))}
         </div>
-      )}
+        );
+        return after ? <div className="kit-chips">{group}{after}</div> : group;
+      }}
     </Field>
   );
 }
 
-/** 2–3 modes that change the rest of the form. Labels wrap rather than truncate. */
-export function Segmented({ label, options, value, onChange }) {
+/** 2–3 modes that change the rest of the form. Labels wrap rather than truncate.
+ *  v2.1: a pill track whose fill slides to the chosen side. */
+export function Segmented({ label, options, value, onChange, hideLabel }) {
+  const at = options.findIndex((o) => o.value === value);
   return (
-    <Field label={label} labelAs="span">
+    <Field label={label} labelAs="span" hideLabel={hideLabel}>
       {(a) => (
-        <div className="kit-seg" role="radiogroup" aria-labelledby={a.id + '-l'}>
+        <div className="kit-seg" role="radiogroup" aria-labelledby={a.id + '-l'} style={{ '--n': options.length, '--at': at }}>
+          {at >= 0 && <span className="kit-seg-fill" aria-hidden="true" />}
           {options.map((o) => (
             <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
           ))}

@@ -140,6 +140,22 @@ function usedAtOnce(dateSets) {
   )));
 }
 
+/** Whether `x` is the rarer form of the lesson `y`: a double lesson the school
+ *  lists as two singles in some weeks (StudyDesk#428). Same title and day, one
+ *  inside the other's times, never on the same date, and in the same stretch
+ *  of weeks; a lesson that changed length for good follows the old one instead.
+ *  A tie goes to the longer one. */
+function otherForm(x, y) {
+  const [a, b] = [x.lesson, y.lesson];
+  if (x === y || a.title !== b.title || a.weekday !== b.weekday || a.weekParity || b.weekParity) return false;
+  const inside = a.startsAt >= b.startsAt && a.endsAt <= b.endsAt;
+  const around = a.startsAt <= b.startsAt && a.endsAt >= b.endsAt;
+  if (inside === around) return false; // apart, or the same times
+  if (a.count > b.count || (a.count === b.count && around)) return false;
+  if (x.dates.some((d) => y.dates.includes(d))) return false;
+  return x.dates[0] <= y.dates[y.dates.length - 1] && y.dates[0] <= x.dates[x.dates.length - 1];
+}
+
 /**
  * What counts as a weekly lesson in a feed of dated occurrences (StudyDesk#428).
  *
@@ -162,6 +178,8 @@ function usedAtOnce(dateSets) {
  *     With a single school week every lesson is a weekly lesson, unless the
  *     file also has weekly rules: its single events in one week are then exams
  *     and evenings, not lessons (#467).
+ *     A double lesson that some weeks list as two singles is one lesson, in
+ *     the form it has most often.
  *  4. A moved single occurrence (RECURRENCE-ID) of a repeating event is a
  *     one-off, not a second weekly lesson.
  *
@@ -293,6 +311,7 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
     if (atOnce || turns) groups.push(...rooms.values());
     else groups.push(list);
   }
+  const found = [];
   for (const list of groups) {
     const ordered = [...list].sort((a, b) => a.iso.localeCompare(b.iso));
     const first = ordered[0];
@@ -315,7 +334,11 @@ export function lessonsFromIcs(text, { termStart = null, termEnd = null, weekSta
     }
     const { title, startsAt, endsAt } = first;
     const key = [weekday, startsAt, endsAt, title, room, weekParity ?? 0].join('|');
-    if (!lessons.has(key)) lessons.set(key, { key, title, room, weekday, startsAt, endsAt, weekParity, count: list.length });
+    found.push({ lesson: { key, title, room, weekday, startsAt, endsAt, weekParity, count: list.length }, dates: ordered.map((x) => x.iso) });
+  }
+  for (const x of found) {
+    if (found.some((y) => otherForm(x, y))) { stats.oneOff += 1; continue; }
+    if (!lessons.has(x.lesson.key)) lessons.set(x.lesson.key, x.lesson);
   }
 
   let list = [...lessons.values()].sort((a, b) => sortKey(a) - sortKey(b));

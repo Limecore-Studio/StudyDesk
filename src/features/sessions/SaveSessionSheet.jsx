@@ -5,9 +5,12 @@ import { AI_ERRORS } from '../../lib/aiProvider.js';
 import { fmtTime } from '../../lib/dates.js';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import DateInput from '../../lib/DateInput.jsx';
-import { PickerField } from '../../lib/kit/Pickers.jsx';
+import { TextField } from '../../lib/kit/Fields.jsx';
+import { DateField, PickerField } from '../../lib/kit/Pickers.jsx';
 import NumberInput from '../../lib/NumberInput.jsx';
 import { parseWhole } from '../../lib/numberText.js';
+import { WORK } from '../../lib/sessionActivity.js';
+import WorkChoice from '../timer/WorkChoice.jsx';
 
 // `datetime-local` reads and writes LOCAL wall-clock time with no zone, so it
 // must never be fed or read through toISOString(). NCC 1.10.1 shipped exactly
@@ -34,6 +37,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   const [subjectId, setSubjectId] = useState(pending?.subjectId || '');
   const [duration, setDuration] = useState(String(pending.durationMinutes));
   const [notes, setNotes] = useState(pending.task || '');
+  // StudyDesk#415 — null (study) or 'work', from the timer's own choice.
+  const [activity, setActivity] = useState(pending.activity || null);
   // 2d - a manually logged session needs its own when; a timer-driven one
   // already knows and shows it read-only, exactly as before.
   const editableWhen = pending.allowDateEdit === true;
@@ -84,6 +89,8 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
     if (editableWhen) {
       const parsed = startedLocal ? new Date(startedLocal) : new Date(NaN);   // no Z - parsed as local time
       if (isNaN(parsed.getTime())) { setInvalid('when'); return; }
+      // A "past session" in the future is a typo, not a record.
+      if (startedLocal > toLocalInput(new Date().toISOString())) { setInvalid('future'); return; }
       startedAt = parsed.toISOString();
     }
     setInvalid(null);
@@ -93,6 +100,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
       notes: notes.trim() || null,
       startedAt,
       focusRating: focus,
+      activity,
       // Only attach AI fields when an analysis was actually produced.
       ...(debrief
         ? {
@@ -114,15 +122,26 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
             the only one. `editableWhen` is exactly the manual-entry case. */}
         <div className="modal-title">{editableWhen ? t('av.tm.logPast') : t('ss.title')}</div>
         <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 18 }}>
-          {editableWhen ? t('ss.introPast') : t('ss.intro')}
+          {activity === WORK ? t('wk.hint') : editableWhen ? t('ss.introPast') : t('ss.intro')}
         </div>
 
         <div className="input-group">
           <PickerField label={t('ss.fCourse')} value={subjectId}
-            options={[{value:'',label:t('ss.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
+            options={[{value:'',label:t(activity === WORK ? 'av.tm.courseNone' : 'ss.generalStudy')},...courses.map((c)=>({value:c.id,label:c.name,mark:c.color}))]}
             onChange={setSubjectId} />
         </div>
+        {/* The line under the title already says what Work means. */}
+        <div className="input-group"><WorkChoice value={activity} onChange={setActivity} hint={false} /></div>
 
+        {editableWhen && (
+          <div className="modal-grid input-group" aria-live="polite">
+            <DateField label={t('dtp.date')} value={startedLocal.slice(0, 10)} quick={false} max={toLocalInput(new Date().toISOString()).slice(0, 10)}
+              onChange={(d) => { setStartedLocal(d + startedLocal.slice(10)); setInvalid(null); }} />
+            <TextField as={DateInput} type="time" label={t('dtp.time')} value={startedLocal.slice(11)}
+              error={invalid === 'when' ? t('ss.errWhen') : invalid === 'future' ? t('ss.errFuture') : undefined}
+              onChange={(v) => { setStartedLocal(startedLocal.slice(0, 11) + v); setInvalid(null); }} />
+          </div>
+        )}
         <div className="modal-grid">
           <div className="input-group">
             <div className="input-label">{t('ss.fDuration')}</div>
@@ -135,26 +154,17 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
               onChange={(e) => { setDuration(e.target.value); setInvalid(null); }}
             />
           </div>
-          <div className="input-group">
-            <div className="input-label">{editableWhen ? t('ss.fWhen') : t('ss.fStarted')}</div>
-            {editableWhen ? (
-              <DateInput
-                type="datetime-local"
-                value={startedLocal}
-                // A "past session" in the future is a typo, not a record.
-                max={toLocalInput(new Date().toISOString())}
-                aria-invalid={invalid === 'when' || undefined}
-                onChange={(e) => { setStartedLocal(e.target.value); setInvalid(null); }}
-              />
-            ) : (
+          {!editableWhen && (
+            <div className="input-group">
+              <div className="input-label">{t('ss.fStarted')}</div>
               <input
                 type="text"
                 readOnly
                 value={fmtTime(pending.startedAt)}
                 style={{ background: 'var(--surface2)' }}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="input-group">
@@ -271,9 +281,9 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
           </div>
         )}
 
-        {invalid && (
+        {invalid === 'duration' && (
           <div className="modal-error" role="alert">
-            {invalid === 'when' ? t('ss.errWhen') : t('ss.errDuration')}
+            {t('ss.errDuration')}
           </div>
         )}
 

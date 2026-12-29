@@ -166,6 +166,12 @@ export function normalizeScale(raw) {
   return out;
 }
 
+/** v2.1 (StudyDesk#225) — a course's own scale as stored, or null when the
+ *  course uses the account's. */
+export function cleanCourseScale(raw) {
+  return raw && Number.isFinite(raw.min) && Number.isFinite(raw.max) ? normalizeScale(raw) : null;
+}
+
 /** The active scale's bounds, whichever mode is in play. */
 export function scaleFor(mode, custom) {
   if (mode === 'custom') return normalizeScale(custom);

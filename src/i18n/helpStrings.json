@@ -1,9 +1,6 @@
 {
   "ar": {
-    "offerTitle": "جولة سريعة؟",
-    "offerBody": "ست محطات في دقيقة تقريبًا: ما فائدة كل تبويب، وشيء واحد تجربه فيه. يمكنك أيضًا أخذها لاحقًا من الإعدادات ← المساعدة.",
     "offerYes": "ابدأ الجولة",
-    "offerNo": "تخطَّ",
     "tourLabel": "جولة في StudyDesk",
     "stepOf": "{{n}} من {{total}}",
     "try": "جرّب",
@@ -45,10 +42,7 @@
     "open": "افتح"
   },
   "de": {
-    "offerTitle": "Kurze Tour gefällig?",
-    "offerBody": "Sechs Stationen, etwa eine Minute: wofür jeder Tab da ist und eine Sache zum Ausprobieren. Du kannst sie auch später unter Einstellungen → Hilfe starten.",
     "offerYes": "Tour starten",
-    "offerNo": "Überspringen",
     "tourLabel": "Tour durch StudyDesk",
     "stepOf": "{{n}} von {{total}}",
     "try": "Probier",
@@ -90,10 +84,7 @@
     "open": "Öffnen"
   },
   "en": {
-    "offerTitle": "Take a quick tour?",
-    "offerBody": "Six stops, about a minute: what each tab is for, and one thing to try there. You can also take it later from Settings → Help.",
     "offerYes": "Take the tour",
-    "offerNo": "Skip",
     "tourLabel": "Tour of StudyDesk",
     "stepOf": "{{n}} of {{total}}",
     "try": "Try",
@@ -135,10 +126,7 @@
     "open": "Open"
   },
   "es": {
-    "offerTitle": "¿Un recorrido rápido?",
-    "offerBody": "Seis paradas, alrededor de un minuto: para qué sirve cada pestaña y algo que probar en ella. También puedes hacerlo más tarde desde Ajustes → Ayuda.",
     "offerYes": "Hacer el recorrido",
-    "offerNo": "Omitir",
     "tourLabel": "Recorrido por StudyDesk",
     "stepOf": "{{n}} de {{total}}",
     "try": "Prueba",
@@ -180,10 +168,7 @@
     "open": "Abrir"
   },
   "fi": {
-    "offerTitle": "Pikakierros sovellukseen?",
-    "offerBody": "Kuusi pysähdystä, noin minuutti: mihin kukin välilehti on tarkoitettu ja yksi asia, jota kokeilla. Voit katsoa sen myöhemmin kohdasta Asetukset → Ohje.",
     "offerYes": "Aloita kierros",
-    "offerNo": "Ohita",
     "tourLabel": "StudyDeskin esittely",
     "stepOf": "{{n}}/{{total}}",
     "try": "Kokeile",
@@ -225,10 +210,7 @@
     "open": "Avaa"
   },
   "fr": {
-    "offerTitle": "Une visite rapide ?",
-    "offerBody": "Six étapes, environ une minute : à quoi sert chaque onglet, et une chose à y essayer. Vous pouvez aussi la faire plus tard depuis Réglages → Aide.",
     "offerYes": "Faire la visite",
-    "offerNo": "Passer",
     "tourLabel": "Visite de StudyDesk",
     "stepOf": "{{n}} sur {{total}}",
     "try": "Essayez",
@@ -270,10 +252,7 @@
     "open": "Ouvrir"
   },
   "hi": {
-    "offerTitle": "एक छोटा टूर लें?",
-    "offerBody": "छह पड़ाव, लगभग एक मिनट: हर टैब किस काम का है, और वहाँ आज़माने के लिए एक चीज़। आप इसे बाद में सेटिंग्स → सहायता से भी ले सकते हैं।",
     "offerYes": "टूर शुरू करें",
-    "offerNo": "छोड़ें",
     "tourLabel": "StudyDesk का टूर",
     "stepOf": "{{total}} में से {{n}}",
     "try": "आज़माएँ",
@@ -315,10 +294,7 @@
     "open": "खोलें"
   },
   "id": {
-    "offerTitle": "Mau tur singkat?",
-    "offerBody": "Enam perhentian, sekitar satu menit: kegunaan tiap tab dan satu hal untuk dicoba. Kamu juga bisa membukanya nanti dari Pengaturan → Bantuan.",
     "offerYes": "Ikuti tur",
-    "offerNo": "Lewati",
     "tourLabel": "Tur StudyDesk",
     "stepOf": "{{n}} dari {{total}}",
     "try": "Coba",
@@ -360,10 +336,7 @@
     "open": "Buka"
   },
   "pt": {
-    "offerTitle": "Fazer uma visita rápida?",
-    "offerBody": "Seis paradas, cerca de um minuto: para que serve cada aba e uma coisa para experimentar. Você também pode fazer isso mais tarde em Configurações → Ajuda.",
     "offerYes": "Fazer a visita",
-    "offerNo": "Saltar",
     "tourLabel": "Visita ao StudyDesk",
     "stepOf": "{{n}} de {{total}}",
     "try": "Experimente",
@@ -405,10 +378,7 @@
     "open": "Abrir"
   },
   "zh": {
-    "offerTitle": "快速看一圈？",
-    "offerBody": "六站，大约一分钟：每个标签页是做什么的，以及可以试一试的一件事。你也可以稍后在“设置 → 帮助”里查看。",
     "offerYes": "开始导览",
-    "offerNo": "跳过",
     "tourLabel": "StudyDesk 导览",
     "stepOf": "第 {{n}} 步，共 {{total}} 步",
     "try": "试试",

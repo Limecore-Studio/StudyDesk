@@ -6,7 +6,8 @@
 // These helpers translate one direction (DB → local) and reconcile via LWW
 // using updated_at / updatedAt timestamps.
 
-import { cleanKind, cleanKindWeights } from './courseAverage.js';
+import { cleanKind, cleanKindWeights, cleanTermWeights } from './courseAverage.js';
+import { cleanCourseScale } from './gradeScale.js';
 import { normalizeDueTime } from './dueAt.js';
 
 function newer(remoteIso, localIso) {
@@ -55,6 +56,11 @@ function mergeSubject(localCourse, remoteRow) {
     color: remoteRow.color || null,
     // v2 (StudyDesk#412): weights by kind of grade; null = none.
     kindWeights: cleanKindWeights(remoteRow.kind_weights),
+    // StudyDesk#261, #225, #568. Left out while the server has no such column,
+    // so what was set here is not cleared by it.
+    ...(remoteRow.term_weights === undefined ? {} : { termWeights: cleanTermWeights(remoteRow.term_weights) }),
+    ...(remoteRow.grade_scale === undefined ? {} : { gradeScale: cleanCourseScale(remoteRow.grade_scale) }),
+    ...(remoteRow.sort_order === undefined ? {} : { sortOrder: remoteRow.sort_order }),
     // v1.2 — Null means active; ISO string means archived at that moment.
     archivedAt: remoteRow.archived_at || null,
     // v1.18.1 (StudyDesk#163) — when it was last archived or restored.
@@ -77,7 +83,9 @@ function mergeSubject(localCourse, remoteRow) {
       notes: localCourse.notes ?? [],
     }
     : localCourse;
-  return withNewerArchive(learned(merged, localCourse, 'kindWeights', remoteRow.kind_weights, remote), remote, localCourse);
+  const known = [['kindWeights', 'kind_weights'], ['termWeights', 'term_weights'], ['gradeScale', 'grade_scale'], ['sortOrder', 'sort_order']]
+    .reduce((m, [field, column]) => learned(m, localCourse, field, remoteRow[column], remote), merged);
+  return withNewerArchive(known, remote, localCourse);
 }
 
 // A row stored by a build that did not know a column has the field `undefined`
@@ -142,12 +150,15 @@ function mergeSession(localSession, remoteRow) {
     aiComprehension: remoteRow.ai_comprehension ?? null,
     aiConfusionFlags: Array.isArray(remoteRow.ai_confusion_flags) ? remoteRow.ai_confusion_flags : null,
     aiSessionSummary: remoteRow.ai_session_summary ?? null,
+    // v2.1 (StudyDesk#415): null = study. Without the column on the server the
+    // mark made here stays.
+    activity: remoteRow.activity === undefined ? localSession?.activity : remoteRow.activity,
     updatedAt: remoteRow.updated_at || null,
     deletedAt: remoteRow.deleted_at || null,
   };
   if (!localSession) return remote;
   if (remoteWins(remote, localSession)) return remote;
-  return localSession;
+  return learned(localSession, localSession, 'activity', remoteRow.activity, remote);
 }
 
 // v1.7 (StudyDesk#6) — assignments, exams and manual to-dos. Local shape uses

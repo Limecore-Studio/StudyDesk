@@ -3,7 +3,7 @@
 // The API the components expose is in the Limecore notes
 // (v124-polish-kit-api.md); NCC and LimeLog build the same pieces.
 
-import { addDays, parseLocalDate, toLocalISO } from '../dates.js';
+import { addDays, toLocalISO } from '../dates.js';
 
 /** Design pass 2 (B2): a picker with more than ten options gets a search field. */
 export const SEARCH_ABOVE = 10;
@@ -46,17 +46,8 @@ export function quickDates(today = toLocalISO(new Date())) {
   ];
 }
 
-/**
- * A date field's value (B2): weekday, day and month, with the year only when
- * it is not this year. "Fri, 18 Dec" / "pe 18. jouluk." / "Fri, 18 Dec 2027".
- */
-export function fieldDate(iso, locale, now = new Date()) {
-  if (!iso) return '';
-  const d = parseLocalDate(iso);
-  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
-  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return d.toLocaleDateString(locale, opts);
-}
+// A date field's value (B2). It lives in dates.js, which Next Up already loads at startup.
+export { fieldDate } from '../dates.js';
 
 /** True when a form's values differ from what it opened with. */
 export function isDirty(initial, current) {

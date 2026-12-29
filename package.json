@@ -1,7 +1,7 @@
 {
   "name": "studydesk",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "desktopName": "studydesk.desktop",
   "type": "module",
   "license": "MIT",
@@ -90,6 +90,9 @@
       "resources/icon.png",
       "!**/node_modules/**/{android,ios}/**"
     ],
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "win": {
       "target": "nsis",
       "icon": "resources/icon.ico"
