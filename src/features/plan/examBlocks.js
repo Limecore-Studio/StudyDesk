@@ -8,15 +8,16 @@
 // now, because a sync can change it while the question is on screen.
 import { blocksAhead } from '../../lib/plannedForExam.js';
 import { holdDelete, putBack } from '../../lib/heldDelete.js';
+import { toggleFor } from '../../lib/doneList.js';
 import '../../i18n/askStrings.js';
 
 /** The blocks to remove: [] to keep them, null when the question was closed
  *  without an answer. Asked again if their number changed meanwhile. */
-async function ask({ confirm, t }, find, { name, moved }) {
+async function ask({ confirm, t }, find, { name, moved, title }) {
   let rows = find();
   while (rows.length) {
     const yes = await confirm(t(moved ? 'ask.blocksMoved' : 'ask.blocksAhead', { count: rows.length }), {
-      title: t('ask.blocksTitle', { name }), confirmLabel: t('ask.remove'), cancelLabel: t('ask.blocksKeep'),
+      title: title || t('ask.blocksTitle', { name }), confirmLabel: t('ask.remove'), cancelLabel: t('ask.blocksKeep'),
     });
     if (!yes) return yes === false ? [] : null;
     const now = find();
@@ -57,4 +58,28 @@ export async function offerRemoval(app, { ids, name, from, until }) {
   if (!rows?.length) return;
   const { ops, back } = takeOut(app, rows);
   holdDelete({ title: t('ask.blocksGone', { count: rows.length }), ops, onUndo: back });
+}
+
+/** StudyDesk#598: tick many at once. `items` are { kind, id }. Each one gets the
+ *  action a single tick gives, so it syncs the same way; the exams' blocks are
+ *  asked about once for all of them, before anything changes, and one Undo
+ *  takes it all back. Closing the question ticks nothing. */
+export async function markAllDone(app, { items }) {
+  const { t, dispatch, getState } = app;
+  const rowOf = (x) => getState()[x.kind === 'exam' ? 'exams' : 'assignments'].find((r) => r.id === x.id);
+  // Read again after the question: a sync may have ticked or removed some.
+  const which = (done) => (x) => { const row = rowOf(x); return row && !row.deletedAt && Boolean(row.done) === done; };
+  const exams = items.filter((x) => x.kind === 'exam').map((x) => x.id);
+  const find = () => blocksAhead(getState().plannedSessions, exams, new Date());
+  const of = [...new Set(find().map((p) => p.seriesId))];
+  const rows = await ask(app, find, of.length === 1 ? { name: rowOf({ kind: 'exam', id: of[0] })?.title } : { title: t('ask.blocksTitleMany') });
+  if (!rows) return;
+  const ticked = items.filter(which(false));
+  if (!ticked.length) return;
+  const { ops, back } = takeOut(app, rows);
+  ticked.forEach((x) => dispatch(toggleFor(x)));
+  holdDelete({
+    title: t('ask.markedMany', { count: ticked.length }), ops,
+    onUndo: () => { back(); ticked.filter(which(true)).forEach((x) => dispatch(toggleFor(x))); },
+  });
 }

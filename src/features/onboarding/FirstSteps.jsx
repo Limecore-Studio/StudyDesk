@@ -14,8 +14,9 @@ import { outstandingSteps, readDismissed, dismissStep } from '../../lib/firstSte
  *        This component knows which steps are outstanding; App knows that the
  *        timetable is a sub-tab of Plan, which is not a fact worth teaching
  *        to three other files.
+ * @param {() => void} [onDismiss]  a step was skipped: something else may be asked now.
  */
-export default function FirstSteps({ state, onGo }) {
+export default function FirstSteps({ state, onGo, onDismiss }) {
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(readDismissed);
   const steps = outstandingSteps(state, dismissed);
@@ -36,7 +37,7 @@ export default function FirstSteps({ state, onGo }) {
             </button>
             <button
               className="fs-skip"
-              onClick={() => setDismissed(dismissStep(step, dismissed))}
+              onClick={() => { setDismissed(dismissStep(step, dismissed)); onDismiss?.(); }}
               // "Not now" would promise it comes back. It does not — this is
               // permanent, and the label says the thing it does.
               aria-label={t('firstSteps.dismissAria', { what: t(`firstSteps.${step}Title`) })}

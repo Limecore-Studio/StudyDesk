@@ -1,6 +1,6 @@
 // StudyDesk#569 — the new questions are for people who just finished setup.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { answerFirstDay, askSchoolSystem, isFirstDay, readFirstDay, startFirstDay, stepsWait, tourLineDue } from './firstDay.js';
+import { answerFirstDay, askSchoolSystem, isFirstDay, readFirstDay, startFirstDay, tourLineDue } from './firstDay.js';
 
 const store = new Map();
 vi.stubGlobal('localStorage', {
@@ -17,7 +17,6 @@ describe('the first-day marker', () => {
     const m = readFirstDay();
     expect(m).toBeNull();
     expect(tourLineDue(m)).toBe(false);
-    expect(stepsWait(m)).toBe(false);
     expect(isFirstDay(m)).toBe(false);
     expect(askSchoolSystem(m, NEW, true)).toBe(false);
     for (const flag of ['remind', 'tour', 'system']) answerFirstDay(flag);
@@ -43,14 +42,6 @@ describe('the first-day marker', () => {
     expect(tourLineDue(m, '2027-01-28')).toBe(true);
     expect(tourLineDue(m, '2027-02-03')).toBe(true);
     expect(tourLineDue(m, '2027-02-04')).toBe(false);
-  });
-
-  it('next steps wait for the reminder answer on the first day only', () => {
-    startFirstDay({ remind: true }, '2027-01-12');
-    expect(stepsWait(readFirstDay(), '2027-01-12')).toBe(true);
-    expect(stepsWait(readFirstDay(), '2027-01-13')).toBe(false);
-    answerFirstDay('remind');
-    expect(stepsWait(readFirstDay(), '2027-01-12')).toBe(false);
   });
 });
 

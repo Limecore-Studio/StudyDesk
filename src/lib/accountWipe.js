@@ -33,6 +33,8 @@ export const ACCOUNT_LOCAL_KEYS = [
   'sd-breaks',
   // StudyDesk#154: the exam planner's study hours (ExamPlannerSheet.jsx).
   'studydesk-exam-planner',
+  // StudyDesk#598: which past deadlines Next Up no longer mentions.
+  'studydesk-past-hidden',
   // v2 (StudyDesk#418): the supporter perks are gone and nothing writes the
   // cached entitlement any more, but a device that updates from an older
   // version still holds one. It is cleared on the next sign-out like the rest.

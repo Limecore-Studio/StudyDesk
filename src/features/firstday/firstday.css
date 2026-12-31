@@ -27,6 +27,12 @@
 .fd-quiet .kit-ic-btn{margin-inline-start:auto;color:var(--muted);}
 .fd-link{min-height:44px;padding:0 2px;background:none;border:0;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 
+/* StudyDesk#598: past deadlines. The close button keeps the top corner. */
+.fd-past .kit-ic-btn{align-self:flex-start;margin-block:-8px;margin-inline-end:-8px;color:var(--muted);}
+.fd-past .fs-card-actions{flex:1 0 100%;flex-wrap:wrap;gap:4px 16px;}
+.fd-past .fd-link{font-size:13px;}
+.fd-top{grid-column:1/-1;}
+
 .fd-system{max-width:560px;margin:0 auto 20px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
 .fd-system .ob-step-title,.fd-system .ob-step-desc{margin-top:0;}
 .fd-system .ob-step-desc{margin-bottom:14px;}

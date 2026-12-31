@@ -38,9 +38,6 @@ export const tourLineDue = (m, today = toLocalISO(new Date())) => !!m?.tour && t
 /** Set up today. */
 export const isFirstDay = (m, today = toLocalISO(new Date())) => m?.on === today;
 
-/** On the first day "Next steps" waits for the reminder answer: one question at a time. */
-export const stepsWait = (m, today = toLocalISO(new Date())) => !!m?.remind && isFirstDay(m, today);
-
 /**
  * Whether Grades opens on the school-system question. For a signed-in user it
  * waits for the first pull: grades or a choice may be on the way.
