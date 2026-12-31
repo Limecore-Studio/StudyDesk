@@ -191,3 +191,31 @@ export async function pushWidgetSnapshot({ assignments, exams, courses, t, local
     console.warn('[StudyDesk] widget snapshot push failed:', e?.message ?? e);
   }
 }
+
+/**
+ * StudyDesk#597: no widget is placed, and the launcher can add one from here.
+ * False on an older native layer, which does not say `canPin`.
+ */
+export async function widgetCanBeAdded() {
+  if (Capacitor.getPlatform() !== 'android') return false;
+  try {
+    const { placed, canPin } = await WidgetBridge.hasWidgets();
+    return !placed && canPin === true;
+  } catch { return false; }
+}
+
+/**
+ * Open Android's own "add widget" dialog for Next Up. The snapshot goes along,
+ * because pushWidgetSnapshot skips the work while no widget is placed and the
+ * new one would open on "Nothing due". True when the dialog was asked for.
+ */
+export async function addNextUpWidget({ assignments, exams, courses, t, locale }) {
+  try {
+    const snapshot = buildWidgetSnapshot({ assignments, exams, courses, t, locale, palette: resolveWidgetPalette() });
+    const { asked } = await WidgetBridge.pinNextUp({ json: JSON.stringify(snapshot) });
+    return asked === true;
+  } catch (e) {
+    console.warn('[StudyDesk] adding the widget failed:', e?.message ?? e);
+    return false;
+  }
+}

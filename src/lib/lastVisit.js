@@ -1,6 +1,7 @@
 // StudyDesk#598: how long someone was away, measured on this device only.
 // Nothing is sent and no missed days are counted: the only answer is whether
-// today is the day they came back after two weeks or more.
+// today is the day they came back after two weeks or more. The first day is
+// kept too, so that something can wait for the second (StudyDesk#597).
 import { addDays, toLocalISO } from './dates.js';
 
 const KEY = 'studydesk-last-visit';
@@ -19,12 +20,19 @@ export function noteVisit(today = toLocalISO(new Date())) {
     if (m?.on === today) return m.back === true;
     const last = isDay(m?.on) ? m.on : localStorage.getItem(OPENS_KEY);
     const back = isDay(last) && today >= addDays(last, AWAY_DAYS);
-    localStorage.setItem(KEY, JSON.stringify({ on: today, back }));
+    const first = [m?.first, last, today].find(isDay);
+    localStorage.setItem(KEY, JSON.stringify({ on: today, back, first }));
     return back;
   } catch { return false; } // private mode: nobody is welcomed back
 }
 
 /** The welcome has been answered; it does not come again today. */
 export function endWelcome(today = toLocalISO(new Date())) {
-  try { localStorage.setItem(KEY, JSON.stringify({ on: today, back: false })); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY)), on: today, back: false })); } catch { /* private mode */ }
+}
+
+/** Used on an earlier day too, as far as this device knows. */
+export function usedBefore(today = toLocalISO(new Date())) {
+  noteVisit(today);
+  try { return JSON.parse(localStorage.getItem(KEY)).first < today; } catch { return false; }
 }

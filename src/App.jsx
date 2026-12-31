@@ -1072,7 +1072,7 @@ export default function App() {
     // phone. The tier is read now, not captured: the tour keeps this function
     // while the window is resized or the tablet rotated.
     if (p === "notes" && readTier() !== "phone") p = "notebook";
-    else if (p === "session" || p === "timer" || p === "notes") { setTimerSub(p === "notes" ? p : "timer"); p = "timer"; }
+    else if (p === "session" || p === "timer" || p === "notes") { if (p === "session") setTimerStartReq({ nonce: Date.now(), ready: true }); setTimerSub(p === "notes" ? p : "timer"); p = "timer"; }
     if (p === "timetable" || p === "calendar" || p === "list") { choosePlanSub(p); p = "plan"; }
     dispatch({type:"SET_VIEW",view: p === "grade" ? "grades" : p});
   }, [dispatch, choosePlanSub]);

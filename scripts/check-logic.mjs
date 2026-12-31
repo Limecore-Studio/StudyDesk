@@ -2387,7 +2387,7 @@ const withCourse = (extra = {}) => ({
 
 check('a brand-new user with one course is offered all three', () => {
   assert.deepEqual(firstSteps.outstandingSteps(withCourse(), []),
-    ['timetable', 'session', 'grade']);
+    ['session', 'timetable', 'grade']);
 });
 
 check('nothing is suggested before there is a course to suggest it for', () => {
@@ -2429,9 +2429,9 @@ check('a dismissed step stays dismissed, and only that one', () => {
 check('a corrupt dismissal list shows the prompts rather than hiding them', () => {
   // One unreadable key must not turn a feature off permanently and silently.
   const state = withCourse();
-  assert.deepEqual(firstSteps.outstandingSteps(state, null), ['timetable', 'session', 'grade']);
+  assert.deepEqual(firstSteps.outstandingSteps(state, null), ['session', 'timetable', 'grade']);
   assert.deepEqual(firstSteps.outstandingSteps(state, ['nonsense']),
-    ['timetable', 'session', 'grade']);
+    ['session', 'timetable', 'grade']);
 });
 
 check('dismissStep is idempotent and rejects steps that do not exist', () => {
@@ -2446,7 +2446,7 @@ check('soft-deleted rows do not count as having done a step', () => {
   // back where they started rather than finished.
   const state = withCourse({ grades: [{ id: 'g1', deletedAt: '2026-01-01' }] });
   assert.deepEqual(firstSteps.outstandingSteps(state, []),
-    ['timetable', 'session', 'grade']);
+    ['session', 'timetable', 'grade']);
 });
 
 // ── Sync stamps: a pull is not an edit (StudyDesk#72, Limekana/limecore#24) ──

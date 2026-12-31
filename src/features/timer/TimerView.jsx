@@ -648,6 +648,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   useEffect(() => {
     if (!startRequest || handledStart.current === startRequest.nonce) return;
     handledStart.current = startRequest.nonce;
+    // StudyDesk#596: "Next steps" opens the timer ready to start, not running.
+    // A block already on the clock keeps what it has.
+    if (startRequest.ready) {
+      const open = Object.values(state.courses).filter((c) => !c.deletedAt && !c.archivedAt);
+      if (open.length === 1 && !courseId && !activity && !phaseStartedAtRef.current) setCourseId(open[0].id);
+      onStartHandled?.();
+      return;
+    }
     harvestFocus();
     const m = clampFocus(startRequest.minutes || customFocusRef.current);
     setMode('pomodoro');

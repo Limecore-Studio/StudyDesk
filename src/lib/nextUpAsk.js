@@ -4,13 +4,16 @@
 //   back    past deadlines, on the day someone returns after two weeks away
 //   past    past deadlines that are still open
 //   remind  "Want reminders?" (Android, after setup)
+//   more    "What else is due?" (after setup, until there are three deadlines)
 //   steps   "Next steps"
 //   tour    "New here?"
+//   widget  the home screen widget (Android, from the second day, once)
 //
-// On the first day the reminder question comes before Next steps, because it is
+// On the first day `remind` and `more` come before Next steps, because they are
 // about the deadline that was just added. From the second day it is the other
 // way round, so a question nobody answers can't hold back the suggestion to
-// study. While the page itself asks for a course or a deadline, only `back`,
+// study. The widget waits for all the others, and for
+// the opt-in questions above the page (widgetOffer.js). While the page itself asks for a course or a deadline, only `back`,
 // `past` and `tour` may sit beside that form.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -20,9 +23,10 @@ import { outstandingSteps } from './firstSteps.js';
 import { noteVisit } from './lastVisit.js';
 import { pastDeadlines, pastHidden } from './pastDeadlines.js';
 import { readTourStatus } from './tour.js';
+import { lookForWidget, widgetOfferDue } from './widgetOffer.js';
 
-const FIRST_DAY = ['back', 'past', 'remind', 'steps', 'tour'];
-const LATER = ['back', 'past', 'steps', 'remind', 'tour'];
+const FIRST_DAY = ['back', 'past', 'remind', 'more', 'steps', 'tour', 'widget'];
+const LATER = ['back', 'past', 'steps', 'remind', 'more', 'tour', 'widget'];
 const BESIDE_FORM = ['back', 'past', 'tour'];
 
 /** The one thing to ask, or null. `open` says which questions have something to ask. */
@@ -36,6 +40,9 @@ export function asksForm(state) {
   return ![...(state.assignments || []), ...(state.exams || [])].some((x) => x.dueDate && !x.done && daysUntil(x.dueDate) >= 0);
 }
 
+const ENOUGH = 3;
+const deadlines = (state) => [...(state.assignments || []), ...(state.exams || [])].filter((x) => x.dueDate && !x.deletedAt).length;
+
 export function nextUpAsk(state, { native = Capacitor.isNativePlatform() } = {}) {
   const marker = readFirstDay();
   const past = pastDeadlines(state);
@@ -45,8 +52,10 @@ export function nextUpAsk(state, { native = Capacitor.isNativePlatform() } = {})
     // Android only: elsewhere a deadline gives no reminder, so the question
     // would promise what does not happen.
     remind: !!marker?.remind && !state.notifEnabled && native,
+    more: !!marker?.more && deadlines(state) < ENOUGH,
     steps: outstandingSteps(state).length > 0,
     tour: tourLineDue(marker) && readTourStatus() === null,
+    widget: widgetOfferDue(),
   };
   return pickAsk(open, { firstDay: isFirstDay(marker), form: asksForm(state) });
 }
@@ -66,10 +75,19 @@ export function useNextUpAsk(state) {
   useSyncExternalStore(subscribe, answered, answered);
   // An app left open for two weeks comes back without starting again.
   const [, look] = useState(0);
-  const onVisible = useCallback(() => { if (document.visibilityState === 'visible') look((n) => n + 1); }, []);
+  const onVisible = useCallback(() => {
+    if (document.visibilityState !== 'visible') return;
+    look((n) => n + 1);
+    void lookForWidget(askAnswered);
+  }, []);
   useEffect(() => {
+    void lookForWidget(askAnswered);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener('studydesk:consent', askAnswered);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('studydesk:consent', askAnswered);
+    };
   }, [onVisible]);
   return nextUpAsk(state);
 }
