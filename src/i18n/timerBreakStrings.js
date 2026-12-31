@@ -1,5 +1,5 @@
-// StudyDesk#416 — the timer's break settings (tmb.*), loaded with the Timer
-// instead of at startup. Same pattern and reasons as deletionStrings.js.
+// StudyDesk#416 — the timer's break settings, and #594's finish and start-over texts
+// (tmb.*), loaded with the Timer instead of at startup. Same pattern and reasons as deletionStrings.js.
 // Import this module for its side effect.
 import i18n from 'i18next';
 import STRINGS from './timerBreakStrings.json';

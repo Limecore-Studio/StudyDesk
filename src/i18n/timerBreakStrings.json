@@ -5,7 +5,11 @@
     "short": "Short break",
     "long": "Long break",
     "rounds": "Focus sessions before a long break",
-    "onClock": "The break on the clock keeps its length. The new one starts with the next break."
+    "onClock": "The break on the clock keeps its length. The new one starts with the next break.",
+    "finish": "Finish and save",
+    "startOver": "Start over",
+    "startOverTitle": "Start over without saving?",
+    "startOverBody": "The {{time}} on the clock is not logged."
   },
   "fi": {
     "button": "Tauot: {{short}}, pitkä {{long}}",
@@ -13,7 +17,11 @@
     "short": "Lyhyt tauko",
     "long": "Pitkä tauko",
     "rounds": "Keskittymisjaksoja ennen pitkää taukoa",
-    "onClock": "Käynnissä oleva tauko säilyttää pituutensa. Uusi pituus alkaa seuraavasta tauosta."
+    "onClock": "Käynnissä oleva tauko säilyttää pituutensa. Uusi pituus alkaa seuraavasta tauosta.",
+    "finish": "Lopeta ja tallenna",
+    "startOver": "Aloita alusta",
+    "startOverTitle": "Aloitetaanko alusta tallentamatta?",
+    "startOverBody": "Kellossa olevaa aikaa ({{time}}) ei kirjata."
   },
   "de": {
     "button": "Pausen: {{short}}, lang {{long}}",
@@ -21,7 +29,11 @@
     "short": "Kurze Pause",
     "long": "Lange Pause",
     "rounds": "Fokusrunden bis zur langen Pause",
-    "onClock": "Die laufende Pause behält ihre Länge. Die neue gilt ab der nächsten Pause."
+    "onClock": "Die laufende Pause behält ihre Länge. Die neue gilt ab der nächsten Pause.",
+    "finish": "Beenden und speichern",
+    "startOver": "Neu beginnen",
+    "startOverTitle": "Ohne Speichern neu beginnen?",
+    "startOverBody": "Die Zeit auf der Uhr ({{time}}) wird nicht erfasst."
   },
   "fr": {
     "button": "Pauses : {{short}}, longue {{long}}",
@@ -29,7 +41,11 @@
     "short": "Pause courte",
     "long": "Pause longue",
     "rounds": "Sessions de concentration avant une pause longue",
-    "onClock": "La pause en cours garde sa durée. La nouvelle s'applique dès la prochaine pause."
+    "onClock": "La pause en cours garde sa durée. La nouvelle s'applique dès la prochaine pause.",
+    "finish": "Terminer et enregistrer",
+    "startOver": "Recommencer",
+    "startOverTitle": "Recommencer sans enregistrer ?",
+    "startOverBody": "Le temps affiché ({{time}}) ne sera pas enregistré."
   },
   "es": {
     "button": "Descansos: {{short}}, largo {{long}}",
@@ -37,7 +53,11 @@
     "short": "Descanso corto",
     "long": "Descanso largo",
     "rounds": "Rondas de concentración antes de un descanso largo",
-    "onClock": "El descanso en curso mantiene su duración. La nueva empieza con el próximo descanso."
+    "onClock": "El descanso en curso mantiene su duración. La nueva empieza con el próximo descanso.",
+    "finish": "Terminar y guardar",
+    "startOver": "Empezar de nuevo",
+    "startOverTitle": "¿Empezar de nuevo sin guardar?",
+    "startOverBody": "El tiempo del reloj ({{time}}) no se registrará."
   },
   "zh": {
     "button": "休息：{{short}}，长休息 {{long}}",
@@ -45,7 +65,11 @@
     "short": "短休息",
     "long": "长休息",
     "rounds": "长休息前的专注次数",
-    "onClock": "当前这次休息的时长不变，新时长从下一次休息开始生效。"
+    "onClock": "当前这次休息的时长不变，新时长从下一次休息开始生效。",
+    "finish": "结束并保存",
+    "startOver": "重新开始",
+    "startOverTitle": "不保存，直接重新开始吗？",
+    "startOverBody": "已计的时间（{{time}}）不会被记录。"
   },
   "hi": {
     "button": "ब्रेक: {{short}}, लंबा {{long}}",
@@ -53,7 +77,11 @@
     "short": "छोटा ब्रेक",
     "long": "लंबा ब्रेक",
     "rounds": "लंबे ब्रेक से पहले फ़ोकस राउंड",
-    "onClock": "चल रहे ब्रेक की अवधि वही रहेगी। नई अवधि अगले ब्रेक से लागू होगी।"
+    "onClock": "चल रहे ब्रेक की अवधि वही रहेगी। नई अवधि अगले ब्रेक से लागू होगी।",
+    "finish": "समाप्त करें और सहेजें",
+    "startOver": "फिर से शुरू करें",
+    "startOverTitle": "सहेजे बिना फिर से शुरू करें?",
+    "startOverBody": "घड़ी का समय ({{time}}) दर्ज नहीं होगा।"
   },
   "pt": {
     "button": "Pausas: {{short}}, longa {{long}}",
@@ -61,7 +89,11 @@
     "short": "Pausa curta",
     "long": "Pausa longa",
     "rounds": "Rodadas de foco antes de uma pausa longa",
-    "onClock": "A pausa em andamento mantém a duração. A nova vale a partir da próxima pausa."
+    "onClock": "A pausa em andamento mantém a duração. A nova vale a partir da próxima pausa.",
+    "finish": "Encerrar e salvar",
+    "startOver": "Começar de novo",
+    "startOverTitle": "Começar de novo sem salvar?",
+    "startOverBody": "O tempo no relógio ({{time}}) não será registrado."
   },
   "id": {
     "button": "Istirahat: {{short}}, panjang {{long}}",
@@ -69,7 +101,11 @@
     "short": "Istirahat singkat",
     "long": "Istirahat panjang",
     "rounds": "Putaran fokus sebelum istirahat panjang",
-    "onClock": "Istirahat yang sedang berjalan tetap sama lamanya. Durasi baru berlaku mulai istirahat berikutnya."
+    "onClock": "Istirahat yang sedang berjalan tetap sama lamanya. Durasi baru berlaku mulai istirahat berikutnya.",
+    "finish": "Selesai dan simpan",
+    "startOver": "Mulai ulang",
+    "startOverTitle": "Mulai ulang tanpa menyimpan?",
+    "startOverBody": "Waktu yang berjalan ({{time}}) tidak akan dicatat."
   },
   "ar": {
     "button": "الاستراحات: {{short}}، الطويلة {{long}}",
@@ -77,6 +113,10 @@
     "short": "استراحة قصيرة",
     "long": "استراحة طويلة",
     "rounds": "جولات التركيز قبل الاستراحة الطويلة",
-    "onClock": "تحتفظ الاستراحة الجارية بمدتها. تبدأ المدة الجديدة من الاستراحة التالية."
+    "onClock": "تحتفظ الاستراحة الجارية بمدتها. تبدأ المدة الجديدة من الاستراحة التالية.",
+    "finish": "إنهاء وحفظ",
+    "startOver": "البدء من جديد",
+    "startOverTitle": "البدء من جديد دون حفظ؟",
+    "startOverBody": "لن يُسجَّل الوقت الظاهر ({{time}})."
   }
 }

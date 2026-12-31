@@ -18,6 +18,7 @@
 .pomo-controls{display:flex;gap:12px;margin-bottom:28px;align-items:center;}
 .pomo-btn-main{background:var(--text);color:var(--bg);border:none;width:56px;height:56px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity 0.1s;box-shadow:var(--shadow-md);}
 .pomo-btn-main:hover{opacity:0.8;}
+.pomo-finish{min-height:44px;margin:-10px 0 24px;}
 .pomo-btn-sec{background:transparent;color:var(--muted);border:1px solid var(--border2);width:40px;height:40px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.1s;align-self:center;}
 .pomo-btn-sec:hover{color:var(--text);border-color:var(--text);}
 .pomo-segments{display:flex;gap:6px;margin-bottom:28px;}

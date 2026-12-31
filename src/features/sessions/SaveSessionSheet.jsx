@@ -48,6 +48,10 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   const [invalid, setInvalid] = useState(null);
   // v1.3 (BUG-22) — optional focus quality. null = skipped (the default).
   const [focus, setFocus] = useState(null);
+  // StudyDesk#594: the second tap of a double tap on "Finish and save" lands on
+  // this sheet, often beside it, where a tap closes it and drops the session.
+  const [openedAt] = useState(() => Date.now());
+  const swallowEarly = (e) => { if (Date.now() - openedAt < 500) { e.preventDefault(); e.stopPropagation(); } };
   // v1.4 — optional AI debrief. The user types what they covered; Gemini, on
   // the user's own key (v1.22, limecore#122), extracts structured fields. All
   // null when skipped. `debriefError` is why it failed, so it can be fixed.
@@ -115,7 +119,7 @@ export default function SaveSessionSheet({ pending, courses, onSave, onClose, ca
   }
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
+    <div className="modal-overlay" role="dialog" aria-modal="true" onClickCapture={swallowEarly} onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         {/* v1.15 Item 6 — a hand-logged session opened this sheet saying "Focus
             session finished", which is untrue and reads like the timer path is
