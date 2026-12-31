@@ -160,7 +160,7 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
   const [blocks, setBlocks] = useState([]);
   const [issues, setIssues] = useState([]);
   const [edited, setEdited] = useState(false);
-  const [removed, setRemoved] = useState([]); // every block taken out, the last one last
+  const [removed, setRemoved] = useState([]); // every block taken out, in the plan's order
   const [replacing, setReplacing] = useState([]); // exams whose earlier blocks make way
   const [openKey, setOpenKey] = useState(null);
   const [saved, setSaved] = useState([]);
@@ -252,13 +252,13 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
   };
   const remove = (b) => {
     setEdited(true);
-    setRemoved((list) => [...list, b]);
+    setRemoved((list) => inOrder([...list, b]));
     setBlocks((list) => list.filter((x) => x.key !== b.key));
     headRef.current?.focus({ preventScroll: true });
   };
-  const putBack = () => {
-    setBlocks((list) => inOrder([...list, removed.at(-1)]));
-    setRemoved((list) => list.slice(0, -1));
+  const putBack = (b) => {
+    setBlocks((list) => inOrder([...list, b]));
+    setRemoved((list) => list.filter((x) => x.key !== b.key));
     headRef.current?.focus({ preventScroll: true });
   };
 
@@ -384,7 +384,15 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
             </div>
           )}
           {blocks.length > 0 && <p className="kit-helper">{t('xp.notSaved')}</p>}
-          {removed.length > 0 && <button type="button" className="kit-btn xp-back" onClick={putBack}>{t('xp.putBack', { title: titleOf(removed.at(-1)) })}</button>}
+          {removed.length > 0 && (
+            <div className="xp-removed">
+              {removed.map((b) => (
+                <button key={b.key} type="button" className="kit-btn xp-back" onClick={() => putBack(b)}>
+                  <span>{t('xp.putBack', { title: titleOf(b) })}<span className="xp-sub">{fieldDate(b.iso, locale)} · <bdi>{clock(b.startMin)}</bdi></span></span>
+                </button>
+              ))}
+            </div>
+          )}
           <ul className="xp-list">
             {blocks.map((b, i) => (
               <li key={b.key}>
