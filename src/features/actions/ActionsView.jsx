@@ -29,7 +29,7 @@ const FirstDay = lazy(() => import('../firstday/FirstDay.jsx'));
 // v1.22 (limecore#126): the done sheet opens on a tap, never on first paint.
 const DoneList = lazy(() => import('./DoneList.jsx'));
 
-export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onSaveCourse, onFirstStep, onStartPlan, onStartFocus }) {
+export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onSaveCourse, onFirstStep, onStartPlan, onStartFocus, onExamBlocks }) {
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.language || "en").split("-")[0];
   const langRef = useScrollSelectedIntoView();
@@ -183,6 +183,8 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
             // v1.19 (#87) — a tick can be taken back for a few seconds.
             // limecore#130: light feedback on checking it off.
             if(!a.done){ haptic.light(); offerUndo(a.text, toggle); }
+            // StudyDesk#154: the exam's planned blocks are not needed any more.
+            if(toggle.type==="TOGGLE_EXAM") onExamBlocks?.("offerRemoval",{ids:[toggle.id],name:state.exams.find(e=>e.id===toggle.id)?.title}).catch(()=>{});
           }}/>
           <div className={"action-text"+(a.done?" done":"")}>{a.text}{a.due&&<span className="action-due">{a.due}</span>}</div>
           {!a.suggested&&<button className="btn-danger-text" aria-label={t('common.delete')} onClick={()=>remove(a)}>×</button>}

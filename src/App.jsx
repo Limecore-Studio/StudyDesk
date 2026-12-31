@@ -18,6 +18,7 @@ import { setReportScreen } from "./lib/errorReports.js";
 import { hydrateOnboardedFromCloud, markOnboardedCloud } from "./lib/onboardingCloud.js";
 import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
+import { useConfirm } from "./lib/useConfirm.js";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
 import { assignmentAttachmentOps } from "./lib/childDeletes.js";
@@ -531,6 +532,10 @@ export default function App() {
 
   const stateRef = useRef(state);
   useEffect(() => { stateRef.current = state; });
+  // StudyDesk#154: an exam's planned blocks, when the exam or its course goes.
+  const confirm = useConfirm();
+  const examBlocks = useCallback((what, change) => import("./features/plan/examBlocks.js")
+    .then((m) => m[what]({ confirm, t, dispatch, getState: () => stateRef.current }, change)), [confirm, t]);
 
   // ── Sync: initial pull + Realtime, gated on sign-in ─────────────────────────
   useEffect(() => {
@@ -1352,7 +1357,7 @@ export default function App() {
                 {planSub==="timetable" &&
                   <TimetableView state={state} dispatch={dispatch} session={session} showFlash={showFlash}/>}
                 {planSub==="list" &&
-                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onOrderCourses={()=>setShowCourseOrder(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
+                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onOrderCourses={()=>setShowCourseOrder(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
                 </Suspense>
               </div>
             </>
@@ -1363,8 +1368,8 @@ export default function App() {
               read `undefined`. StatusView existed but was never mounted. It is
               the course-detail pane of the three-pane layout, so it lands here
               rather than being patched out of the sidebar. */}
-          {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor}/>}
-          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onSaveCourse={addCourse} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor}/>}
+          {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
+          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onSaveCourse={addCourse} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
           {/* v1.9 Item 14a — Grades gains a Trends sub-tab. The analytics read
               grades AND study sessions together, and "how am I doing" is the
               question this screen already answers, so it belongs here rather
@@ -1460,12 +1465,14 @@ export default function App() {
         const id=editingCourse.id;
         // StudyDesk#244: the course's assignments go, and their attachments with them.
         const fileOps = assignmentAttachmentOps(state.attachments, state.assignments.filter((a)=>a.courseId===id).map((a)=>a.id));
+        const gone = { ids: state.exams.filter((e)=>e.courseId===id).map((e)=>e.id), name: state.courses[id]?.name };
         dispatch({type:"DELETE_COURSE",id});
         setEditingCourse(null); showFlash(t('av.flash.courseDeleted'));
         // StudyDesk#496: `keep` names what is shown without a course, so the
         // delete cannot take one the server still has in this course.
         if (session) outbox.enqueue("delete_subject", { id, keep: state.assignments.filter((a)=>!a.courseId).map((a)=>a.id) });
         if (session) for (const [kind, payload] of fileOps) outbox.enqueue(kind, payload);
+        examBlocks("offerRemoval", gone).catch(()=>{});
       }}
       onClose={()=>setEditingCourse(null)}/></Suspense>}
     {offerPlan && isOpenPlan(offerPlan) && (

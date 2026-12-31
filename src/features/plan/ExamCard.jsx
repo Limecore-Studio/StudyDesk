@@ -22,7 +22,8 @@ import { haptic } from "../../lib/haptic.js";
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: always open, no chevron.
 // #154: `onPlanStudy(examId)` opens the exam planner on this exam.
-export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onPlanStudy, onSelect, selected, detail }) {
+// `onExamBlocks` asks about the blocks it planned (examBlocks.js).
+export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onPlanStudy, onExamBlocks, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const [topicInput, setTopicInput] = useState("");
   const [openState, setOpen] = useState(false);
@@ -37,12 +38,17 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
   const startEdit = () => setEditing(true);
   // #381 (B5): Edit and Delete are in the ⋯. StudyDesk#528: Delete goes at
   // once and can be undone, topics and all.
-  const del = () => {
+  const remove = () => {
     const restore = putBack("exams", all, exam);
     dispatch({type:"DELETE_EXAM",id:exam.id});
     holdDelete({title:t('done.deleted',{title:exam.title}),name:exam.title,ops:[["delete_exam",{id:exam.id}]],restore});
   };
-  const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
+  const del = () => (onExamBlocks ? onExamBlocks("deleteExam", { exam }).catch(remove) : remove());
+  const offerRemoval = (change) => onExamBlocks?.("offerRemoval", { ids: [exam.id], name: exam.title, ...change }).catch(() => {});
+  const saveEdit = (data) => {
+    dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false);
+    if (data.dueDate && exam.dueDate && data.dueDate < exam.dueDate) offerRemoval({ name: data.title, from: data.dueDate, until: exam.dueDate });
+  };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);
   // #389: a 1–5 level lights the pill of its nearest name.
@@ -65,7 +71,7 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
     dispatch({type:"DELETE_EXAM_TOPIC",examId:exam.id,topicId:tp.id});
     holdDelete({title:t('done.deleted',{title:tp.title}),name:tp.title,restore:{type:"RESTORE_EXAM_TOPIC",examId:exam.id,topic:tp,index}});
   };
-  const toggleExam=()=>{const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);}};
+  const toggleExam=()=>{const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);offerRemoval();}};
   // The header's button opens the card (on a wide list it selects it); in the
   // detail pane the card is always open and the header is text.
   const Head=detail?"div":"button";

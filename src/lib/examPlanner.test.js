@@ -4,7 +4,7 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import {
   acceptSteps, blockProblem, busyDays, cleanPrefs, defaultBlocksPerTopic, defaultPrefs, earlierPlan,
-  planExams, plannableExams, timesExist, topicsOverBlocks, EARLY_DAYS, GAP_MIN,
+  loggedFor, planExams, planReplacing, plannableExams, timesExist, topicsOverBlocks, EARLY_DAYS, GAP_MIN,
 } from './examPlanner.js';
 import { INITIAL, reducer } from './appReducer.js';
 import { addDays, parseLocalDate } from './dates.js';
@@ -393,6 +393,41 @@ describe('accepting a plan', () => {
       id: 'id0', subjectId: 'c1', startsAt: localTimestamp(blocks[0].iso, blocks[0].startMin).toISOString(),
       durationMinutes: 45, title: 'Mechanics: A', notes: '', seriesId: 'e1', fulfilledBy: null, dismissedAt: null,
     });
+  });
+});
+
+describe('planning again', () => {
+  const again = (o = {}) => planReplacing({ exams: [exam()], state: empty, prefs: PREFS, now: NOW, ...o });
+  const old = (id, iso, min, seriesId, o = {}) => planned(iso, min, 45, { id, seriesId, ...o });
+
+  it('an exam that gets no new block keeps its earlier ones, and the plan goes around them', () => {
+    const today = exam({ id: 'today', dueDate: TODAY });
+    const state = { ...empty, plannedSessions: [old('a', TODAY, 960, 'today'), old('b', '2027-01-20', 960, 'e1')] };
+    const r = again({ exams: [today, exam({ dueDate: '2027-01-12' })], state });
+    expect(r.replacing).toEqual(['e1']);
+    expect(codes(r)).toContain('examToday');
+    expect(r.blocks.length).toBeGreaterThan(0);
+    for (const b of r.blocks) expect(b.iso === TODAY && b.startMin < 1005 && b.startMin + 45 > 960).toBe(false);
+  });
+
+  it('nothing fits at all: nothing is replaced', () => {
+    const state = { ...empty, plannedSessions: [old('a', '2027-01-20', 960, 'e1')] };
+    expect(again({ state, prefs: { ...PREFS, freeDays: [0, 1, 2, 3, 4, 5, 6] } })).toMatchObject({ blocks: [], replacing: [] });
+  });
+
+  it('is the plain plan without the earlier blocks when every exam gets some', () => {
+    const state = { ...empty, plannedSessions: [old('a', '2027-01-20', 960, 'e1')] };
+    expect(again({ state })).toEqual({ ...plan({ state, skipPlanned: ['a'] }), replacing: ['e1'] });
+  });
+
+  it('knows what is logged: this exam only, by the length of the session, never work', () => {
+    const state = {
+      plannedSessions: [old('a', TODAY, 1, 'e1', { fulfilledBy: 's1' }), old('b', TODAY, 2, 'e1', { fulfilledBy: 'elsewhere' }), old('c', TODAY, 3, 'e1', { fulfilledBy: 'gone' }),
+        old('d', TODAY, 4, 'e1', { fulfilledBy: 'job' }), old('e', TODAY, 5, 'e1'), old('f', TODAY, 6, 'e2', { fulfilledBy: 's1' })],
+      studySessions: [{ id: 's1', durationMinutes: 30 }, { id: 'gone', durationMinutes: 45, deletedAt: 'x' }, { id: 'job', durationMinutes: 45, activity: 'work' }],
+    };
+    expect(loggedFor(state, 'e1')).toEqual({ count: 2, minutes: 75 });
+    expect(loggedFor({}, 'e1')).toEqual({ count: 0, minutes: 0 });
   });
 });
 

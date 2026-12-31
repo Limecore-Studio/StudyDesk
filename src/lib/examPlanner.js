@@ -26,6 +26,10 @@ import { lessonsOn, localTimestamp, dayAndMinuteOf } from './timetable.js';
 import { commitmentsOn } from './commitments.js';
 import { breakOn } from './breaks.js';
 import { timeToMinutes } from './timeOfDay.js';
+import { earlierPlan } from './plannedForExam.js';
+import { isWork } from './sessionActivity.js';
+
+export { earlierPlan };
 
 // Study time per topic, and for review, by difficulty level (1–5). A starting
 // point the user can change per exam, not a claim about how long a topic takes.
@@ -85,11 +89,19 @@ function byDue(a, b) {
   return a.dueDate.localeCompare(b.dueDate) || examLevel(b) - examLevel(a) || String(a.id).localeCompare(String(b.id));
 }
 
-/** The blocks an earlier plan for this exam left: still owed and still ahead.
- *  A plan's blocks carry the exam's id as their series (see acceptSteps). */
-export function earlierPlan(plannedSessions, examId, now) {
-  return (plannedSessions || []).filter((p) => p && p.seriesId === examId && !p.deletedAt
-    && !p.fulfilledBy && !p.dismissedAt && new Date(p.startsAt).getTime() > now.getTime());
+/** What has been studied from the exam's planned blocks: { count, minutes }.
+ *  The logged session's own length counts, as it does everywhere else. */
+export function loggedFor({ plannedSessions, studySessions }, examId) {
+  const sessions = new Map((studySessions || []).map((s) => [s.id, s]));
+  const out = { count: 0, minutes: 0 };
+  for (const p of plannedSessions || []) {
+    if (!p || p.seriesId !== examId || p.deletedAt || !p.fulfilledBy) continue;
+    const s = sessions.get(p.fulfilledBy);
+    if (s && (s.deletedAt || isWork(s))) continue;
+    out.count += 1;
+    out.minutes += Number(s?.durationMinutes ?? p.durationMinutes) || 0;
+  }
+  return out;
 }
 
 // ── Busy time ──────────────────────────────────────────────────────────────
@@ -383,6 +395,23 @@ export function planExams({ exams, state, prefs, now, weekStart = 1, breaks = []
   }
   blocks.sort((a, b) => a.iso.localeCompare(b.iso) || a.startMin - b.startMin);
   return { blocks, issues };
+}
+
+/**
+ * planExams, replacing the blocks an earlier plan left for these exams.
+ * Only an exam that gets at least one new block gives up its old ones: they
+ * keep their time otherwise, and the rest is planned around them.
+ * `replacing` are the ids of the exams whose earlier blocks make way.
+ */
+export function planReplacing({ exams, state, now, ...rest }) {
+  let replacing = exams.map((e) => e.id);
+  for (;;) {
+    const skipPlanned = replacing.flatMap((id) => earlierPlan(state.plannedSessions, id, now).map((p) => p.id));
+    const plan = planExams({ ...rest, exams, state, now, skipPlanned });
+    const got = replacing.filter((id) => plan.blocks.some((b) => b.examId === id));
+    if (got.length === replacing.length) return { ...plan, replacing };
+    replacing = got;
+  }
 }
 
 // ── Changing and accepting ─────────────────────────────────────────────────

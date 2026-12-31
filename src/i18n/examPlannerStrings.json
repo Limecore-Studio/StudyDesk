@@ -53,7 +53,12 @@
    "shared": "{{exam}}: fewer blocks than topics, so some blocks cover several.",
    "reviewOnly": "{{exam}}: only one block fits, so it is a review of everything.",
    "early": "{{exam}}: starts on {{from}} instead of {{usual}}, to make room."
-  }
+  },
+  "logged_one": "{{count}} block for this exam is already logged, {{time}}. The plan doesn’t take it off, so untick what you have finished.",
+  "logged_other": "{{count}} blocks for this exam are already logged, {{time}}. The plan doesn’t take them off, so untick what you have finished.",
+  "dailyMaxFits_one": "With this block length, {{count}} block fits in a day: {{time}}.",
+  "dailyMaxFits_other": "With this block length, {{count}} blocks fit in a day: {{time}}.",
+  "kept": "{{exam}}: there are no new blocks, so the earlier ones stay."
  },
  "fi": {
   "yourPlan": "Ehdotettu suunnitelma",
@@ -109,7 +114,12 @@
    "shared": "{{exam}}: lohkoja on vähemmän kuin aiheita, joten osassa on useita aiheita.",
    "reviewOnly": "{{exam}}: vain yksi lohko mahtuu, joten siinä kerrataan kaikki.",
    "early": "{{exam}}: alkaa {{from}} eikä {{usual}}, jotta tilaa on enemmän."
-  }
+  },
+  "logged_one": "Tälle kokeelle on jo kirjattu {{count}} lohko, {{time}}. Suunnitelma ei vähennä sitä, joten poista merkintä siitä, minkä olet jo opiskellut.",
+  "logged_other": "Tälle kokeelle on jo kirjattu {{count}} lohkoa, {{time}}. Suunnitelma ei vähennä niitä, joten poista merkintä siitä, minkä olet jo opiskellut.",
+  "dailyMaxFits_one": "Tällä lohkon pituudella päivään mahtuu {{count}} lohko: {{time}}.",
+  "dailyMaxFits_other": "Tällä lohkon pituudella päivään mahtuu {{count}} lohkoa: {{time}}.",
+  "kept": "{{exam}}: uusia lohkoja ei ole, joten aiemmat säilyvät."
  },
  "de": {
   "yourPlan": "Vorgeschlagener Plan",
@@ -165,7 +175,12 @@
    "shared": "{{exam}}: weniger Blöcke als Themen, einige Blöcke decken daher mehrere ab.",
    "reviewOnly": "{{exam}}: Nur ein Block passt, er ist daher eine Wiederholung von allem.",
    "early": "{{exam}}: beginnt am {{from}} statt am {{usual}}, um Platz zu schaffen."
-  }
+  },
+  "logged_one": "{{count}} Block für diese Prüfung ist schon erfasst, {{time}}. Der Plan zieht ihn nicht ab. Entferne die Haken bei dem, was du schon gelernt hast.",
+  "logged_other": "{{count}} Blöcke für diese Prüfung sind schon erfasst, {{time}}. Der Plan zieht sie nicht ab. Entferne die Haken bei dem, was du schon gelernt hast.",
+  "dailyMaxFits_one": "Bei dieser Blocklänge passt {{count}} Block in einen Tag: {{time}}.",
+  "dailyMaxFits_other": "Bei dieser Blocklänge passen {{count}} Blöcke in einen Tag: {{time}}.",
+  "kept": "{{exam}}: Es gibt keine neuen Blöcke, die früheren bleiben."
  },
  "es": {
   "yourPlan": "Plan propuesto",
@@ -221,7 +236,12 @@
    "shared": "{{exam}}: hay menos bloques que temas, así que algunos cubren varios.",
    "reviewOnly": "{{exam}}: solo cabe un bloque, así que es un repaso de todo.",
    "early": "{{exam}}: empieza el {{from}} en lugar del {{usual}} para tener más espacio."
-  }
+  },
+  "logged_one": "Ya has registrado {{count}} bloque para este examen, {{time}}. El plan no lo descuenta: desmarca lo que ya hayas estudiado.",
+  "logged_other": "Ya has registrado {{count}} bloques para este examen, {{time}}. El plan no los descuenta: desmarca lo que ya hayas estudiado.",
+  "dailyMaxFits_one": "Con esta duración cabe {{count}} bloque al día: {{time}}.",
+  "dailyMaxFits_other": "Con esta duración caben {{count}} bloques al día: {{time}}.",
+  "kept": "{{exam}}: no hay bloques nuevos, así que se quedan los anteriores."
  },
  "fr": {
   "yourPlan": "Plan proposé",
@@ -277,7 +297,12 @@
    "shared": "{{exam}} : moins de blocs que de sujets, certains en couvrent donc plusieurs.",
    "reviewOnly": "{{exam}} : un seul bloc tient, il sert donc à tout récapituler.",
    "early": "{{exam}} : commence le {{from}} au lieu du {{usual}}, pour gagner de la place."
-  }
+  },
+  "logged_one": "{{count}} bloc est déjà enregistré pour cet examen, {{time}}. Le plan ne le déduit pas : décochez ce que vous avez déjà étudié.",
+  "logged_other": "{{count}} blocs sont déjà enregistrés pour cet examen, {{time}}. Le plan ne les déduit pas : décochez ce que vous avez déjà étudié.",
+  "dailyMaxFits_one": "Avec cette durée, {{count}} bloc tient dans une journée : {{time}}.",
+  "dailyMaxFits_other": "Avec cette durée, {{count}} blocs tiennent dans une journée : {{time}}.",
+  "kept": "{{exam}} : il n’y a pas de nouveaux blocs, les précédents restent."
  },
  "pt": {
   "yourPlan": "Plano sugerido",
@@ -333,7 +358,12 @@
    "shared": "{{exam}}: há menos blocos que tópicos, então alguns cobrem vários.",
    "reviewOnly": "{{exam}}: só cabe um bloco, então ele é uma revisão de tudo.",
    "early": "{{exam}}: começa em {{from}} em vez de {{usual}}, para abrir espaço."
-  }
+  },
+  "logged_one": "{{count}} bloco deste exame já está registrado, {{time}}. O plano não desconta esse tempo: desmarque o que você já estudou.",
+  "logged_other": "{{count}} blocos deste exame já estão registrados, {{time}}. O plano não desconta esse tempo: desmarque o que você já estudou.",
+  "dailyMaxFits_one": "Com essa duração, cabe {{count}} bloco por dia: {{time}}.",
+  "dailyMaxFits_other": "Com essa duração, cabem {{count}} blocos por dia: {{time}}.",
+  "kept": "{{exam}}: não há blocos novos, então os anteriores continuam."
  },
  "id": {
   "yourPlan": "Rencana yang disarankan",
@@ -385,7 +415,10 @@
    "shared": "{{exam}}: bloknya lebih sedikit dari topiknya, jadi beberapa blok mencakup beberapa topik.",
    "reviewOnly": "{{exam}}: hanya satu blok yang muat, jadi isinya tinjauan semuanya.",
    "early": "{{exam}}: mulai {{from}}, bukan {{usual}}, agar ada ruang."
-  }
+  },
+  "logged_other": "{{count}} blok untuk ujian ini sudah dicatat, {{time}}. Rencana tidak menguranginya, jadi hapus centang pada yang sudah kamu pelajari.",
+  "dailyMaxFits_other": "Dengan durasi blok ini, {{count}} blok muat dalam sehari: {{time}}.",
+  "kept": "{{exam}}: tidak ada blok baru, jadi blok sebelumnya tetap ada."
  },
  "hi": {
   "yourPlan": "सुझाई गई योजना",
@@ -441,7 +474,12 @@
    "shared": "{{exam}}: विषयों से कम ब्लॉक हैं, इसलिए कुछ ब्लॉक में कई विषय हैं।",
    "reviewOnly": "{{exam}}: केवल एक ब्लॉक समाता है, इसलिए उसमें सब कुछ दोहराना है।",
    "early": "{{exam}}: जगह बनाने के लिए {{usual}} के बजाय {{from}} को शुरू होता है।"
-  }
+  },
+  "logged_one": "इस परीक्षा का {{count}} ब्लॉक पहले ही दर्ज है, {{time}}। योजना इसे घटाती नहीं है, इसलिए जो पढ़ चुके हैं उससे निशान हटाएँ।",
+  "logged_other": "इस परीक्षा के {{count}} ब्लॉक पहले ही दर्ज हैं, {{time}}। योजना इन्हें घटाती नहीं है, इसलिए जो पढ़ चुके हैं उससे निशान हटाएँ।",
+  "dailyMaxFits_one": "ब्लॉक की इस अवधि के साथ एक दिन में {{count}} ब्लॉक आता है: {{time}}।",
+  "dailyMaxFits_other": "ब्लॉक की इस अवधि के साथ एक दिन में {{count}} ब्लॉक आते हैं: {{time}}।",
+  "kept": "{{exam}}: नए ब्लॉक नहीं हैं, इसलिए पिछले ब्लॉक बने रहेंगे।"
  },
  "zh": {
   "yourPlan": "建议的计划",
@@ -493,7 +531,10 @@
    "shared": "{{exam}}：时段少于主题，因此部分时段包含多个主题。",
    "reviewOnly": "{{exam}}：只能排下一个时段，因此用于总复习。",
    "early": "{{exam}}：为了腾出时间，从 {{from}} 开始，而不是 {{usual}}。"
-  }
+  },
+  "logged_other": "这场考试已记录 {{count}} 个时段，共 {{time}}。计划不会扣除这些时间，请取消勾选已学完的内容。",
+  "dailyMaxFits_other": "按这个时段长度，每天可安排 {{count}} 个时段：{{time}}。",
+  "kept": "{{exam}}：没有新时段，因此保留之前的时段。"
  },
  "ar": {
   "yourPlan": "الخطة المقترحة",
@@ -565,6 +606,19 @@
    "shared": "{{exam}}: الفترات أقل من المواضيع، لذا يغطي بعضها عدة مواضيع.",
    "reviewOnly": "{{exam}}: لا تتسع إلا فترة واحدة، لذا فهي مراجعة لكل شيء.",
    "early": "{{exam}}: يبدأ في {{from}} بدلًا من {{usual}} لإتاحة وقت أكبر."
-  }
+  },
+  "logged_zero": "لم تُسجَّل أي فترة لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "logged_one": "سُجّلت فترة واحدة لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "logged_two": "سُجّلت فترتان لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "logged_few": "سُجّلت {{count}} فترات لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "logged_many": "سُجّلت {{count}} فترة لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "logged_other": "سُجّلت {{count}} فترة لهذا الامتحان، {{time}}. لا تخصم الخطة ذلك، فألغِ تحديد ما درسته.",
+  "dailyMaxFits_zero": "بهذه المدة للفترة، لا تتسع أي فترة في اليوم: {{time}}.",
+  "dailyMaxFits_one": "بهذه المدة للفترة، تتسع فترة واحدة في اليوم: {{time}}.",
+  "dailyMaxFits_two": "بهذه المدة للفترة، تتسع فترتان في اليوم: {{time}}.",
+  "dailyMaxFits_few": "بهذه المدة للفترة، تتسع {{count}} فترات في اليوم: {{time}}.",
+  "dailyMaxFits_many": "بهذه المدة للفترة، تتسع {{count}} فترة في اليوم: {{time}}.",
+  "dailyMaxFits_other": "بهذه المدة للفترة، تتسع {{count}} فترة في اليوم: {{time}}.",
+  "kept": "{{exam}}: لا توجد فترات جديدة، لذلك تبقى الفترات السابقة."
  }
 }

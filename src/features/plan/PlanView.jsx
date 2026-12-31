@@ -26,7 +26,7 @@ function Section({ id, label, onAdd, extra, collapsed, onToggle, children }) {
   </section>;
 }
 
-export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onOrderCourses, onEditCourse, onStartFocus }) {
+export default function PlanView({ state, dispatch, session, showFlash, onAddAsgn, onAddExam, onAddCourse, onOrderCourses, onEditCourse, onStartFocus, onExamBlocks }) {
   const { t } = useTranslation();
   const courses = activeCourses(state.courses);
   const [expandedCourse, setExpandedCourse] = useState({});
@@ -72,9 +72,9 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
         "Calendar →" button that replaced it: the List / Calendar / Timetable
         switcher right above is the one way there. */}
     <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} extra={openExams.some(e=>daysUntil(e.dueDate)>0)&&<button type="button" className="kit-sec-add" onClick={()=>planStudy(null)}>{t('pf.planStudy')}</button>} collapsed={collapsed} onToggle={toggleSection}>
-    {openExams.map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
+    {openExams.map(e=><ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
     {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
-    {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch}/>)}</details>}
+    {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch}/>)}</details>}
     </Section>
   </>;
   return <div className="sd-page-plan">
@@ -83,7 +83,7 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
       {sections}
     </>} detail={sel && (sel.kind === 'a'
       ? (() => { const a = state.assignments.find((x) => x.id === sel.id); return a && <AsgnItem key={a.id} asgn={a} all={state.assignments} courses={state.courses} dispatch={dispatch} attachments={state.attachments} session={session} showFlash={showFlash} detail/>; })()
-      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} detail/>; })())}
+      : (() => { const e = state.exams.find((x) => x.id === sel.id); return e && <ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} detail/>; })())}
       empty={null}/> : <>
       {sections}
     </>}

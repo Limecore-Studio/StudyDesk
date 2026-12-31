@@ -30,7 +30,7 @@ import { downloadIcs } from '../../lib/ics.js';
 import * as outbox from '../../lib/outbox.js';
 import {
   acceptSteps, blockProblem, busyDays, cleanPrefs, defaultBlocksPerTopic, defaultPrefs, earlierPlan,
-  planExams, plannableExams, BLOCK_CHOICES, DAILY_MAX, DAILY_MIN,
+  loggedFor, planExams, planReplacing, plannableExams, BLOCK_CHOICES, DAILY_MAX, DAILY_MIN,
 } from '../../lib/examPlanner.js';
 import '../../i18n/planFormStrings.js';
 import '../../i18n/askStrings.js';
@@ -54,7 +54,7 @@ function Note({ children, bad }) {
 }
 
 /** One exam's topics, and how many blocks each gets. */
-function ExamTopics({ exam, topics, isOn, onToggle, onAdd, per, onPer, blockMin }) {
+function ExamTopics({ exam, logged, topics, isOn, onToggle, onAdd, per, onPer, blockMin }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const add = () => { if (text.trim()) { onAdd(text.trim()); setText(''); } };
@@ -62,6 +62,7 @@ function ExamTopics({ exam, topics, isOn, onToggle, onAdd, per, onPer, blockMin 
     <section>
       <SectionHeader label={t('xp.topicsFor', { exam: exam.title })} />
       <p className="kit-helper">{t(topics.some(isOn) ? 'xp.topicsHelp' : 'xp.noTopics')}</p>
+      {logged.count > 0 && <Note>{t('xp.logged', { count: logged.count, time: fmtDuration(logged.minutes) })}</Note>}
       {topics.map((tp) => (
         <div key={tp.id} className="topic-item" onClick={() => onToggle(tp)}>
           <Tick checked={isOn(tp)} label={tp.title} onChange={() => onToggle(tp)} />
@@ -148,6 +149,9 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
   const minDaily = Math.max(DAILY_MIN, Math.ceil(prefs.blockMin / 30) * 30);
   const hasLessons = (state.timetableEntries || []).some((e) => !e.deletedAt);
   const earlier = chosen.flatMap((e) => earlierPlan(state.plannedSessions, e.id, now));
+  // An exam that is today gets no new blocks, so its earlier ones stay.
+  const replaceable = earlier.filter((p) => chosen.find((e) => e.id === p.seriesId).dueDate > toLocalISO(now));
+  const perDay = Math.floor(prefs.dailyMax / prefs.blockMin);
 
   const setPref = (k, v) => setPrefs((p) => ({ ...p, [k]: v }));
   const setBlockMin = (v) => setPrefs((p) => ({ ...p, blockMin: v, dailyMax: Math.max(p.dailyMax, Math.ceil(v / 30) * 30) }));
@@ -156,10 +160,15 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
   const [blocks, setBlocks] = useState([]);
   const [issues, setIssues] = useState([]);
   const [edited, setEdited] = useState(false);
-  const [removed, setRemoved] = useState(null);
+  const [removed, setRemoved] = useState([]); // every block taken out, the last one last
+  const [replacing, setReplacing] = useState([]); // exams whose earlier blocks make way
   const [openKey, setOpenKey] = useState(null);
   const [saved, setSaved] = useState([]);
-  const replaced = replace ? earlier.map((p) => p.id) : [];
+  // Only for exams that have a new block in the plan as it is now.
+  const makesWay = (e) => replacing.includes(e.id) && blocks.some((b) => b.examId === e.id);
+  const replacedAt = (at) => chosen.filter(makesWay).flatMap((e) => earlierPlan(state.plannedSessions, e.id, at).map((p) => p.id));
+  const replaced = replacedAt(now);
+  const kept = replace ? chosen.filter((e) => !makesWay(e) && earlier.some((p) => p.seriesId === e.id)) : [];
   const busyOn = busyDays(state, { weekStart, breaks: liveBreaks(breakList), skipPlanned: replaced });
 
   const examOf = (b) => chosen.find((e) => e.id === b.examId);
@@ -202,16 +211,17 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
     if (!chosen.length || !timesOk) { showProblem(); return; }
     const at = new Date();
     const used = { ...prefs, from, to };
-    const plan = planExams({
+    const plan = (replace ? planReplacing : planExams)({
       exams: chosen.map((e) => ({ ...e, topics: topicsOf(e).filter(isOn), blocksPerTopic: perOf(e) })),
-      state, prefs: used, now: at, weekStart, breaks: liveBreaks(breakList), skipPlanned: replaced,
+      state, prefs: used, now: at, weekStart, breaks: liveBreaks(breakList),
     });
+    setReplacing(plan.replacing || []);
     setNow(at);
     setPrefs(used);
     setBlocks(plan.blocks);
     setIssues(plan.issues);
     setEdited(false);
-    setRemoved(null);
+    setRemoved([]);
     setOpenKey(null);
     setStep('plan');
   };
@@ -242,13 +252,13 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
   };
   const remove = (b) => {
     setEdited(true);
-    setRemoved(b);
+    setRemoved((list) => [...list, b]);
     setBlocks((list) => list.filter((x) => x.key !== b.key));
     headRef.current?.focus({ preventScroll: true });
   };
   const putBack = () => {
-    setBlocks((list) => inOrder([...list, removed]));
-    setRemoved(null);
+    setBlocks((list) => inOrder([...list, removed.at(-1)]));
+    setRemoved((list) => list.slice(0, -1));
     headRef.current?.focus({ preventScroll: true });
   };
 
@@ -261,7 +271,7 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
     }
     const steps = acceptSteps({
       blocks: inOrder(blocks).map((b) => ({ ...b, title: titleOf(b) })),
-      replace: replaced,
+      replace: replacedAt(at),
       newTopics: added.filter((x) => picked.includes(x.examId)),
       newId: () => crypto.randomUUID(),
     });
@@ -324,7 +334,7 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
           </section>
 
           {chosen.map((e) => (
-            <ExamTopics key={e.id} exam={e} topics={topicsOf(e)} isOn={isOn} blockMin={prefs.blockMin}
+            <ExamTopics key={e.id} exam={e} logged={loggedFor(state, e.id)} topics={topicsOf(e)} isOn={isOn} blockMin={prefs.blockMin}
               onToggle={(tp) => setTicks((s) => ({ ...s, [tp.id]: !isOn(tp) }))}
               onAdd={(title) => setAdded((s) => [...s, { id: crypto.randomUUID(), examId: e.id, title }])}
               per={perOf(e)} onPer={(n) => setPer((s) => ({ ...s, [e.id]: n }))} />
@@ -332,7 +342,7 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
 
           {earlier.length > 0 && (
             <div>
-              <Switch label={t('xp.replace')} helper={t('xp.replaceHelp', { count: earlier.length })} checked={replace} onChange={setReplace} />
+              {replaceable.length > 0 && <Switch label={t('xp.replace')} helper={t('xp.replaceHelp', { count: replaceable.length })} checked={replace} onChange={setReplace} />}
               {!native && <button type="button" className="kit-btn xp-gap" onClick={() => exportBlocks(earlier)}>{t('xp.exportCurrent')}</button>}
             </div>
           )}
@@ -347,8 +357,14 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
             </div>
             <ChipGroup label={t('xp.blockLength')} value={prefs.blockMin} onChange={setBlockMin}
               options={BLOCK_CHOICES.map((n) => ({ value: n, label: fmtDuration(n) }))} />
-            <Stepper label={t('xp.dailyMax')} value={prefs.dailyMax} min={minDaily} max={DAILY_MAX} step={30} format={fmtDuration}
-              onChange={(n) => setPref('dailyMax', n)} />
+            <div>
+              <Stepper label={t('xp.dailyMax')} value={prefs.dailyMax} min={minDaily} max={DAILY_MAX} step={30} format={fmtDuration}
+                onChange={(n) => setPref('dailyMax', n)} />
+              {/* Not the stepper's helper: that is replaced at its lowest and highest value. */}
+              {perDay * prefs.blockMin !== prefs.dailyMax && (
+                <p className="kit-helper xp-gap" role="status">{t('xp.dailyMaxFits', { count: perDay, time: fmtDuration(perDay * prefs.blockMin) })}</p>
+              )}
+            </div>
             <ChipGroup multi label={t('xp.freeDays')} value={prefs.freeDays} onChange={(v) => setPref('freeDays', v)}
               options={dayNames.map((label, i) => ({ value: (weekStart + i) % 7, label }))} />
           </section>
@@ -361,9 +377,14 @@ export default function ExamPlannerSheet({ state, dispatch, session, showFlash, 
             <p className="xp-sum">{blocks.length ? t('xp.summary', { count: blocks.length, time: fmtDuration(total) }) : t('xp.emptyPlan')}</p>
             {blocks.length > 0 && <p className="kit-helper">{fmtDateRange(days[0], days.at(-1))}</p>}
           </div>
-          {issues.length > 0 && <div className="xp-issues">{issues.map((x) => <Note key={`${x.code}${x.examId || ''}`}>{issueText(x)}</Note>)}</div>}
+          {issues.length + kept.length > 0 && (
+            <div className="xp-issues">
+              {issues.map((x) => <Note key={`${x.code}${x.examId || ''}`}>{issueText(x)}</Note>)}
+              {kept.map((e) => <Note key={`kept${e.id}`}>{t('xp.kept', { exam: e.title })}</Note>)}
+            </div>
+          )}
           {blocks.length > 0 && <p className="kit-helper">{t('xp.notSaved')}</p>}
-          {removed && <button type="button" className="kit-btn xp-back" onClick={putBack}>{t('xp.putBack', { title: titleOf(removed) })}</button>}
+          {removed.length > 0 && <button type="button" className="kit-btn xp-back" onClick={putBack}>{t('xp.putBack', { title: titleOf(removed.at(-1)) })}</button>}
           <ul className="xp-list">
             {blocks.map((b, i) => (
               <li key={b.key}>

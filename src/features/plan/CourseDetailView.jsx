@@ -26,7 +26,7 @@ const ExamPlannerSheet = lazy(() => import("./ExamPlannerSheet.jsx"));
 // that only listed assignments, this is the course-detail pane the build plan
 // asks for: the sidebar is the list, this is the detail, and on the desktop
 // tier a third column carries what is coming up and what has been put in.
-export default function CourseDetailView({ state, dispatch, session, showFlash, tier, onAddAsgn, onAddExam, onEditCourse, onStartFocus }) {
+export default function CourseDetailView({ state, dispatch, session, showFlash, tier, onAddAsgn, onAddExam, onEditCourse, onStartFocus, onExamBlocks }) {
   const { t } = useTranslation();
   const ac = state.activeCourse;
   const course = ac ? state.courses[ac] : null;
@@ -130,7 +130,7 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
       {/* "Exams", as on Plan: this section never held a calendar. */}
       <SectionHeader label={t('cal.statExams')} addLabel={t('pf.add')} onAdd={onAddExam} />
       {openExams.length === 0 && <EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam} />}
-      {openExams.map(e => <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={setPlanExam} />)}
+      {openExams.map(e => <ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={setPlanExam} />)}
       {planExam && <Suspense fallback={null}><ExamPlannerSheet state={state} dispatch={dispatch} session={session} showFlash={showFlash} examId={planExam} onAddExam={onAddExam} onClose={() => setPlanExam(null)} /></Suspense>}
     </div>
   );
