@@ -1,8 +1,18 @@
 # StudyDesk
 
-> A mobile-first study planner for Android that tells you **what to study next** instead of asking you to figure it out. Bidirectionally synced with [Nexus Command Center](https://github.com/Limekana) for a single source of truth across devices.
+<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="StudyDesk banner" width="720">
 
-Positioning: competitors answer *"what do I have to do?"*. StudyDesk answers *"what do I do right now?"*.
+The student planner that tells you what to study next. Put in your courses, deadlines and exams, and StudyDesk ranks them into one Next Up list.
+
+Free and open source, for Android, Windows, Linux and the web. No account needed.
+
+- **Try it in your browser:** [studydesk.limecore.dev](https://studydesk.limecore.dev)
+- **Android:** [F-Droid](https://f-droid.org/packages/com.StudyDesk.app/)
+- **Windows and Linux:** [latest release](https://github.com/Limecore-Studio/StudyDesk/releases/latest)
+- **Screenshots and more:** [limecore.dev/studydesk](https://limecore.dev/studydesk/)
+- **Questions and ideas:** [Discord](https://discord.gg/g8VuB4yXHY), or open an issue
+
+With an account, it syncs across your devices and with [Nexus Command Center](https://github.com/Limecore-Studio/nexus-command-center).
 
 ---
 
