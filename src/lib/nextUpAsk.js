@@ -12,9 +12,9 @@
 // On the first day `remind` and `more` come before Next steps, because they are
 // about the deadline that was just added. From the second day it is the other
 // way round, so a question nobody answers can't hold back the suggestion to
-// study. The widget waits for all the others, and for
-// the opt-in questions above the page (widgetOffer.js). While the page itself asks for a course or a deadline, only `back`,
-// `past` and `tour` may sit beside that form.
+// study. The widget waits for all the others, and for the opt-in questions above
+// the page (widgetOffer.js). While the page itself asks for a course or a
+// deadline, only `back`, `past` and `tour` may sit beside that form.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { daysUntil } from './deadlines.js';

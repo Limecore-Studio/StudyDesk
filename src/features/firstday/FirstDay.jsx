@@ -96,9 +96,10 @@ function WidgetCard({ state }) {
   const { t } = useTranslation();
   const end = () => { endWidgetOffer(); askAnswered(); };
   const add = async () => {
-    const { addNextUpWidget } = await import('../../lib/widgetBridge.js');
-    await addNextUpWidget({ ...state, t, locale: formatLocale() });
-    end();
+    try {
+      const { addNextUpWidget } = await import('../../lib/widgetBridge.js');
+      await addNextUpWidget({ ...state, t, locale: formatLocale() });
+    } finally { end(); }
   };
   return <OfferCard title={t('fd.widgetTitle')} body={t('fd.widgetBody')} yes={t('fd.widgetYes')} no={t('fd.remindNo')} onYes={add} onNo={end} />;
 }
