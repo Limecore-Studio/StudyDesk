@@ -19,6 +19,7 @@ import { hydrateOnboardedFromCloud, markOnboardedCloud } from "./lib/onboardingC
 import * as outbox from "./lib/outbox.js";
 import { hold, release, replayHeld } from "./lib/autoSaveHold.js";
 import { useConfirm } from "./lib/useConfirm.js";
+import SubTabs from "./lib/kit/SubTabs.jsx";
 import { stampsFromPull, mergeStamps, shouldPull } from "./lib/syncStamps.js";
 import { withoutQueuedDeletes } from "./lib/pushDiff.js";
 import { assignmentAttachmentOps } from "./lib/childDeletes.js";
@@ -1339,17 +1340,11 @@ export default function App() {
           <Suspense fallback={null}>
           {state.view==="plan"   &&(
             <>
-              <div className="timer-subtabs" role="tablist" aria-label={t('cal.viewMode')}>
-                {/* Timetable is a third sub-tab rather than a fifth bottom tab,
-                    for the reason the calendar was: Item 6 sized that bar
-                    against the longest label the app ships, and the recurring
-                    skeleton of the week belongs beside the plan it shapes. */}
-                {[["list","cal.planList"],["calendar","cal.planCalendar"],["timetable","tt.tab"]].map(([id,key])=>(
-                  <button key={id} type="button" role="tab" aria-selected={planSub===id}
-                    className={"timer-subtab"+(planSub===id?" active":"")}
-                    onClick={()=>choosePlanSub(id)}>{t(key)}</button>
-                ))}
-              </div>
+              {/* Timetable is a third sub-tab rather than a fifth bottom tab,
+                  for the reason the calendar was: Item 6 sized that bar
+                  against the longest label the app ships, and the recurring
+                  skeleton of the week belongs beside the plan it shapes. */}
+              <SubTabs label={t('cal.viewMode')} value={planSub} onChange={choosePlanSub} options={[["list",t("cal.planList")],["calendar",t("cal.planCalendar")],["timetable",t("tt.tab")]]}/>
               <div className="page-turn" key={planSub}>
                 <Suspense fallback={null}>
                 {planSub==="calendar" &&
@@ -1376,13 +1371,7 @@ export default function App() {
               than as a sixth destination in a four-tab bar. */}
           {state.view==="grades"  &&(
             <>
-              <div className="timer-subtabs" role="tablist" aria-label={t('nav.grades')}>
-                {[["grades","nav.grades"],["trends","an.trends"]].map(([id,key])=>(
-                  <button key={id} type="button" role="tab" aria-selected={gradesSub===id}
-                    className={"timer-subtab"+(gradesSub===id?" active":"")}
-                    onClick={()=>setGradesSub(id)}>{t(key)}</button>
-                ))}
-              </div>
+              <SubTabs label={t('nav.grades')} value={gradesSub} onChange={setGradesSub} options={[["grades",t("nav.grades")],["trends",t("an.trends")]]}/>
               <div className="page-turn" key={gradesSub}>
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
@@ -1394,13 +1383,7 @@ export default function App() {
           )}
           {state.view==="timer"   &&(
             <>
-              {!notesTucked && <div className="timer-subtabs" role="tablist" aria-label={t("nav.timer")}>
-                {[["timer","av.tm.timerTab"],["notes","nav.notebook"],["log","av.tm.logTab"],["stats","av.tm.statsTab"]].map(([id,key])=>(
-                  <button key={id} type="button" role="tab" aria-selected={timerSub===id}
-                    className={"timer-subtab"+(timerSub===id?" active":"")}
-                    onClick={()=>setTimerSub(id)}>{t(key)}</button>
-                ))}
-              </div>}
+              {!notesTucked && <SubTabs label={t("nav.timer")} value={timerSub} onChange={setTimerSub} options={[["timer",t("av.tm.timerTab")],["notes",t("nav.notebook")],["log",t("av.tm.logTab")],["stats",t("av.tm.statsTab")]]}/>}
               <div className="page-turn" key={timerSub}>
                 <Suspense fallback={null}>
                 {timerSub==="timer" &&<TimerView   state={state} dispatch={dispatch} session={session} showFlash={showFlash} onTimerComplete={onTimerComplete} startRequest={timerStartReq} onStartHandled={()=>setTimerStartReq(null)}/>}

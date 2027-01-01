@@ -120,10 +120,19 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
    Calendar's Month/Week toggle - almost touching it, so the two read as one
    crowded strip. 18px separates the route picker from the content it is
    picking. Reported on-device. */
-.timer-subtabs{display:flex;gap:0;border:1px solid var(--border2);border-radius:6px;overflow:hidden;max-width:340px;margin:16px auto 18px;}
-.timer-subtab{flex:1;background:transparent;border:none;padding:8px 10px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);transition:all 0.1s;border-inline-end:1px solid var(--border2);}
-.timer-subtab:last-child{border-inline-end:none;}
-.timer-subtab.active{background:var(--text);color:var(--bg);}
+.sub-tabs{position:relative;display:flex;max-width:380px;margin:16px auto 18px;padding:3px;border:1px solid var(--field-border);border-radius:24px;background:var(--surface);}
+.sub-tabs-fill{position:absolute;inset-block:3px;inset-inline-start:3px;width:calc((100% - 6px) / var(--n));border-radius:20px;background:var(--accent);transform:translateX(calc(var(--at) * 100%));transition:transform .22s cubic-bezier(.3,.7,.2,1);}
+[dir=rtl] .sub-tabs-fill{transform:translateX(calc(var(--at) * -100%));}
+.sub-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:40px;padding:4px 6px;border:none;border-radius:20px;background:transparent;color:var(--text);font-family:var(--font-sans);font-size:14px;cursor:pointer;overflow-wrap:anywhere;transition:color .22s;}
+.sub-tabs button[aria-selected=true]{color:var(--accent-on);}
+/* Four on a phone: "Muistikirja" and "Temporizador" stay whole at 340px. */
+.sub-tabs--four button{padding-inline:1px;font-size:clamp(11px,3.25vw,14px);}
+.sub-tabs--small{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:100%;margin:0;}
+.sub-tabs--small button{min-height:32px;padding:3px 12px;font-size:13px;white-space:nowrap;}
+/* Stacks sets everything in a typewriter face, which is wider. */
+html[data-theme="stacks"] .sub-tabs button{padding-inline:2px;font-size:12px;}
+html[data-theme="stacks"] .sub-tabs--four button{font-size:clamp(9.5px,2.9vw,12px);}
+html[data-theme="stacks"] .sub-tabs--small button{padding-inline:8px;font-size:11px;}
 .modal-title{font-family:var(--font-display);font-size:18px;margin-bottom:20px;}
 .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 /* v1.19 (#186) — the in-app date/time sheet (src/lib/DateInput.jsx). It opens

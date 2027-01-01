@@ -18,7 +18,7 @@ import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.js';
 import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, breakSettings, afterFocus } from '../../lib/focusTimer.js';
-import { loggableSecs, stoppedSession } from '../../lib/timerFinish.js';
+import { blockStart, loggableSecs, stoppedSession } from '../../lib/timerFinish.js';
 import { useConfirm } from '../../lib/useConfirm.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
@@ -458,18 +458,14 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       // The actual 1s tick — without this the timer doesn't advance.
       intervalRef.current = setInterval(tick, 1000);
       // Capture the phase start so onTimerComplete can report an accurate started_at.
-      // For focus phases, only set this if we're actually beginning a fresh phase
-      // (not resuming from a pause mid-phase). Approximation: if secsLeft equals
-      // the full duration, treat as a fresh start.
       // A remote state (v1.20, #202) brings its own start, run and origin.
       const remoteRun = runIdRef.current !== null && runIdRef.current === remoteRunRef.current;
-      if (phaseRef.current === 'focus' && secsLeft === customFocusRef.current*60 && !remoteRun) {
-        phaseStartedAtRef.current = Date.now();
+      const start = blockStart({ mode: modeRef.current, phase: phaseRef.current, secsLeft, customFocus: customFocusRef.current },
+        { phaseStartedAt: phaseStartedAtRef.current, remoteRun });
+      if (start) phaseStartedAtRef.current = start.at;
+      if (start?.fresh) {
         runIdRef.current = crypto.randomUUID();
         setOrigin(focusDeviceId());
-      } else if (phaseRef.current === 'focus' && phaseStartedAtRef.current == null) {
-        // Resuming a paused focus that never had a start recorded — back-compute.
-        phaseStartedAtRef.current = Date.now() - (customFocusRef.current*60 - secsLeft) * 1000;
       }
       // A block from before Focus Sync, a break or a stopwatch may have no run
       // yet. Whoever starts it is its origin.

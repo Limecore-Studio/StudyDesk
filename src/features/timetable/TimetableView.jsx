@@ -39,6 +39,7 @@ import { useKitForm } from '../../lib/kit/hooks.js';
 import { useShellTier } from '../../lib/useShell.js';
 import { termProblems, lessonProblems, messages } from '../../lib/formChecks.js';
 import { EmptyState } from '../../lib/kit/Layout.jsx';
+import SubTabs from '../../lib/kit/SubTabs.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import '../../i18n/planFormStrings.js';
 import { iso } from '../../lib/bidi.js';
@@ -723,20 +724,8 @@ export default function TimetableView({ state, dispatch, session, showFlash }) {
                   sitting unless the app says why. */}
               {unbounded && <div className="tt-warn">{t('tt.warnNoDates')}</div>}
 
-              <div className="timer-subtabs" role="tablist" aria-label={t('tt.sections')}>
-                {[['schedule', 'tt.tabSchedule'], ['attendance', 'att.tab']].map(([id, key]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={sub === id}
-                    className={`timer-subtab${sub === id ? ' active' : ''}`}
-                    onClick={() => setSub(id)}
-                  >
-                    {t(key)}
-                  </button>
-                ))}
-              </div>
+              <SubTabs label={t('tt.sections')} value={sub} onChange={setSub}
+                options={[['schedule', t('tt.tabSchedule')], ['attendance', t('att.tab')]]} />
 
               {sub === 'attendance' && (
                 <Attendance state={state} dispatch={dispatch} session={session} term={selected} />
