@@ -31,6 +31,7 @@ import { Capacitor } from '@capacitor/core';
 import * as outbox from './outbox.js';
 import { isGuestMode } from './guestMode.js';
 import { readConsent } from './consent.js';
+import { noteVisit } from './lastVisit.js';
 import pkg from '../../package.json';
 
 const APP = 'studydesk';
@@ -96,10 +97,13 @@ export function recordAppOpen() {
  * days later without the process ever having died.
  */
 export function watchAppOpens() {
+  noteVisit(); // StudyDesk#598: first, because it reads LAST_KEY
   recordAppOpen();
   if (typeof document === 'undefined') return () => {};
   const onVisible = () => {
-    if (document.visibilityState === 'visible') recordAppOpen();
+    if (document.visibilityState !== 'visible') return;
+    noteVisit();
+    recordAppOpen();
   };
   document.addEventListener('visibilitychange', onVisible);
   return () => document.removeEventListener('visibilitychange', onVisible);

@@ -30,7 +30,10 @@
     "blocksMoved_one": "{{count}} planned block is no longer before the exam day. Time you have logged stays.",
     "blocksMoved_other": "{{count}} planned blocks are no longer before the exam day. Time you have logged stays.",
     "blocksGone_one": "{{count}} planned block removed",
-    "blocksGone_other": "{{count}} planned blocks removed"
+    "blocksGone_other": "{{count}} planned blocks removed",
+    "blocksTitleMany": "Remove the study blocks for these exams too?",
+    "markedMany_one": "{{count}} marked as done",
+    "markedMany_other": "{{count}} marked as done"
   },
   "fi": {
     "remove": "Poista",
@@ -63,7 +66,10 @@
     "blocksMoved_one": "{{count}} suunniteltu lohko ei ole enää ennen koepäivää. Jo kirjaamasi aika säilyy.",
     "blocksMoved_other": "{{count}} suunniteltua lohkoa ei ole enää ennen koepäivää. Jo kirjaamasi aika säilyy.",
     "blocksGone_one": "{{count}} suunniteltu lohko poistettu",
-    "blocksGone_other": "{{count}} suunniteltua lohkoa poistettu"
+    "blocksGone_other": "{{count}} suunniteltua lohkoa poistettu",
+    "blocksTitleMany": "Poistetaanko myös näiden kokeiden opiskelulohkot?",
+    "markedMany_one": "{{count}} merkitty tehdyksi",
+    "markedMany_other": "{{count}} merkitty tehdyiksi"
   },
   "de": {
     "remove": "Entfernen",
@@ -96,7 +102,10 @@
     "blocksMoved_one": "{{count}} geplanter Block liegt nicht mehr vor dem Prüfungstag. Bereits erfasste Zeit bleibt.",
     "blocksMoved_other": "{{count}} geplante Blöcke liegen nicht mehr vor dem Prüfungstag. Bereits erfasste Zeit bleibt.",
     "blocksGone_one": "{{count}} geplanter Block entfernt",
-    "blocksGone_other": "{{count}} geplante Blöcke entfernt"
+    "blocksGone_other": "{{count}} geplante Blöcke entfernt",
+    "blocksTitleMany": "Auch die Lernblöcke für diese Prüfungen entfernen?",
+    "markedMany_one": "{{count}} als erledigt markiert",
+    "markedMany_other": "{{count}} als erledigt markiert"
   },
   "es": {
     "remove": "Quitar",
@@ -129,7 +138,10 @@
     "blocksMoved_one": "{{count}} bloque planificado ya no cae antes del día del examen. El tiempo que ya has registrado se conserva.",
     "blocksMoved_other": "{{count}} bloques planificados ya no caen antes del día del examen. El tiempo que ya has registrado se conserva.",
     "blocksGone_one": "{{count}} bloque planificado quitado",
-    "blocksGone_other": "{{count}} bloques planificados quitados"
+    "blocksGone_other": "{{count}} bloques planificados quitados",
+    "blocksTitleMany": "¿Quitar también los bloques de estudio de estos exámenes?",
+    "markedMany_one": "{{count}} marcada como hecha",
+    "markedMany_other": "{{count}} marcadas como hechas"
   },
   "fr": {
     "remove": "Retirer",
@@ -162,7 +174,10 @@
     "blocksMoved_one": "{{count}} bloc prévu n’est plus avant le jour de l’examen. Le temps déjà enregistré est conservé.",
     "blocksMoved_other": "{{count}} blocs prévus ne sont plus avant le jour de l’examen. Le temps déjà enregistré est conservé.",
     "blocksGone_one": "{{count}} bloc prévu retiré",
-    "blocksGone_other": "{{count}} blocs prévus retirés"
+    "blocksGone_other": "{{count}} blocs prévus retirés",
+    "blocksTitleMany": "Retirer aussi les blocs d’étude de ces examens ?",
+    "markedMany_one": "{{count}} marquée comme terminée",
+    "markedMany_other": "{{count}} marquées comme terminées"
   },
   "pt": {
     "remove": "Remover",
@@ -195,7 +210,10 @@
     "blocksMoved_one": "{{count}} bloco planejado não fica mais antes do dia do exame. O tempo que você já registrou continua.",
     "blocksMoved_other": "{{count}} blocos planejados não ficam mais antes do dia do exame. O tempo que você já registrou continua.",
     "blocksGone_one": "{{count}} bloco planejado removido",
-    "blocksGone_other": "{{count}} blocos planejados removidos"
+    "blocksGone_other": "{{count}} blocos planejados removidos",
+    "blocksTitleMany": "Remover também os blocos de estudo destas provas?",
+    "markedMany_one": "{{count}} marcado como concluído",
+    "markedMany_other": "{{count}} marcados como concluídos"
   },
   "id": {
     "remove": "Hapus",
@@ -228,7 +246,10 @@
     "blocksMoved_one": "{{count}} blok terencana tidak lagi berada sebelum hari ujian. Waktu yang sudah kamu catat tetap ada.",
     "blocksMoved_other": "{{count}} blok terencana tidak lagi berada sebelum hari ujian. Waktu yang sudah kamu catat tetap ada.",
     "blocksGone_one": "{{count}} blok terencana dihapus",
-    "blocksGone_other": "{{count}} blok terencana dihapus"
+    "blocksGone_other": "{{count}} blok terencana dihapus",
+    "blocksTitleMany": "Hapus juga blok belajar untuk ujian-ujian ini?",
+    "markedMany_one": "{{count}} ditandai selesai",
+    "markedMany_other": "{{count}} ditandai selesai"
   },
   "hi": {
     "remove": "हटाएँ",
@@ -261,7 +282,10 @@
     "blocksMoved_one": "{{count}} नियोजित ब्लॉक अब परीक्षा के दिन से पहले नहीं है। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
     "blocksMoved_other": "{{count}} नियोजित ब्लॉक अब परीक्षा के दिन से पहले नहीं हैं। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
     "blocksGone_one": "{{count}} नियोजित ब्लॉक हटाया गया",
-    "blocksGone_other": "{{count}} नियोजित ब्लॉक हटाए गए"
+    "blocksGone_other": "{{count}} नियोजित ब्लॉक हटाए गए",
+    "blocksTitleMany": "इन परीक्षाओं के पढ़ाई के ब्लॉक भी हटाएँ?",
+    "markedMany_one": "{{count}} को पूरा चिह्नित किया गया",
+    "markedMany_other": "{{count}} को पूरा चिह्नित किया गया"
   },
   "zh": {
     "remove": "移除",
@@ -294,7 +318,10 @@
     "blocksMoved_one": "有 {{count}} 个计划时段已不在考试日之前。已记录的时间会保留。",
     "blocksMoved_other": "有 {{count}} 个计划时段已不在考试日之前。已记录的时间会保留。",
     "blocksGone_one": "已移除 {{count}} 个计划时段",
-    "blocksGone_other": "已移除 {{count}} 个计划时段"
+    "blocksGone_other": "已移除 {{count}} 个计划时段",
+    "blocksTitleMany": "同时移除这些考试的学习时段吗？",
+    "markedMany_one": "已将 {{count}} 项标记为已完成",
+    "markedMany_other": "已将 {{count}} 项标记为已完成"
   },
   "ar": {
     "remove": "إزالة",
@@ -358,6 +385,13 @@
     "blocksGone_two": "أُزيلت فترتان مخططتان",
     "blocksGone_few": "أُزيلت {{count}} فترات مخططة",
     "blocksGone_many": "أُزيلت {{count}} فترة مخططة",
-    "blocksGone_other": "أُزيلت {{count}} فترة مخططة"
+    "blocksGone_other": "أُزيلت {{count}} فترة مخططة",
+    "blocksTitleMany": "هل تريد إزالة فترات الدراسة لهذه الاختبارات أيضًا؟",
+    "markedMany_zero": "عدد ما حُدد كمنجز: {{count}}",
+    "markedMany_one": "عدد ما حُدد كمنجز: {{count}}",
+    "markedMany_two": "عدد ما حُدد كمنجز: {{count}}",
+    "markedMany_few": "عدد ما حُدد كمنجز: {{count}}",
+    "markedMany_many": "عدد ما حُدد كمنجز: {{count}}",
+    "markedMany_other": "عدد ما حُدد كمنجز: {{count}}"
   }
 }

@@ -42,7 +42,8 @@ en.tmb = JSON.parse(readFileSync(join(SRC, 'i18n/timerBreakStrings.json'), 'utf8
 // StudyDesk#415 — and the wk.* strings (i18n/workStrings.js).
 en.wk = JSON.parse(readFileSync(join(SRC, 'i18n/workStrings.json'), 'utf8')).en;
 // StudyDesk#569 — and the fd.* strings (i18n/firstDayStrings.js).
-en.fd = JSON.parse(readFileSync(join(SRC, 'i18n/firstDayStrings.json'), 'utf8')).en;
+const FD = JSON.parse(readFileSync(join(SRC, 'i18n/firstDayStrings.json'), 'utf8'));
+en.fd = FD.en;
 // StudyDesk#261, #225 — and the cg.* strings (i18n/courseGradingStrings.js).
 en.cg = JSON.parse(readFileSync(join(SRC, 'i18n/courseGradingStrings.json'), 'utf8')).en;
 // v1.24 polish — and the kit.* strings (i18n/kitStrings.js).
@@ -139,6 +140,7 @@ describe('i18n plurals', () => {
       if (TTI[lng]) tree.tti = TTI[lng]; // StudyDesk#446
       if (XP[lng]) tree.xp = XP[lng]; // StudyDesk#154
       if (ASK[lng]) tree.ask = ASK[lng]; // StudyDesk#528
+      if (FD[lng]) tree.fd = FD[lng]; // StudyDesk#598
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);
       const needed = new Set();

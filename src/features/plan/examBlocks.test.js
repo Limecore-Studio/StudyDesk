@@ -8,8 +8,10 @@ const H = vi.hoisted(() => ({ queued: [] }));
 vi.mock('../../lib/outbox.js', () => ({ enqueue: (kind, payload) => H.queued.push([kind, payload.id]) }));
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 
-const { deleteExam, offerRemoval } = await import('./examBlocks.js');
+const { deleteExam, markAllDone, offerRemoval } = await import('./examBlocks.js');
 const { INITIAL, reducer } = await import('../../lib/appReducer.js');
+const { diffPushes, snapshotPushState } = await import('../../lib/pushDiff.js');
+const { toggleFor } = await import('../../lib/doneList.js');
 const HD = await import('../../lib/heldDelete.js');
 
 const at = (day, hour) => new Date(2027, 0, day, hour).toISOString();
@@ -119,5 +121,65 @@ describe('an exam that is done, moved, or gone with its course', () => {
   it('Next Up asks when an exam is ticked off there', () => {
     const src = readFileSync(new URL('../actions/ActionsView.jsx', import.meta.url), 'utf8');
     expect(src).toMatch(/if\(!a\.done\)[\s\S]*?if\(toggle\.type==="TOGGLE_EXAM"\) onExamBlocks\?\.\("offerRemoval"/);
+  });
+});
+
+describe('marking all past deadlines done (StudyDesk#598)', () => {
+  const items = [{ kind: 'assignment', id: 'a1' }, { kind: 'exam', id: 'e1' }, { kind: 'exam', id: 'e2' }];
+  beforeEach(() => {
+    state = { ...state, assignments: [{ id: 'a1', courseId: 'c1', title: 'Essay', done: false }, { id: 'a9', courseId: 'c1', done: false }], exams: [exam, { id: 'e2', courseId: 'c1', title: 'Waves' }] };
+  });
+  const done = () => [...state.assignments, ...state.exams].filter((x) => x.done).map((x) => x.id);
+
+  it('asks once for all exams, ticks them and takes the blocks along, with one Undo', async () => {
+    const before = state;
+    await markAllDone(app, { items });
+    expect(asked).toEqual([['ask.blocksAhead 5', 'ask.blocksTitleMany']]);
+    expect(done()).toEqual(['a1', 'e1', 'e2']);
+    expect(ids()).toEqual(['past', 'logged', 'own']);
+    expect(HD.heldDeleteOffer().title).toBe('ask.markedMany 3');
+    undo();
+    expect(done()).toEqual([]);
+    expect(state.plannedSessions).toEqual(before.plannedSessions);
+    HD.commitHeldDelete();
+    expect(H.queued).toEqual([]);
+  });
+
+  it('queues the same upserts as ticking each one', async () => {
+    answer = () => false;
+    const before = snapshotPushState(state);
+    let one = state;
+    for (const x of items) one = reducer(one, toggleFor(x));
+    await markAllDone(app, { items });
+    const sent = (s) => diffPushes(before, snapshotPushState(s), s, null).map(({ kind, payload }) => [kind, payload.id, payload.done]);
+    expect(sent(state)).toEqual([['upsert_assignment', 'a1', true], ['upsert_exam', 'e1', true], ['upsert_exam', 'e2', true]]);
+    expect(sent(state)).toEqual(sent(one));
+    expect(state.plannedSessions).toEqual(planned); // "Keep them"
+  });
+
+  it('names the exam when only one has blocks, and ticks nothing when the question is closed', async () => {
+    answer = () => null;
+    state = { ...state, plannedSessions: planned.filter((p) => p.id !== 'other') };
+    await markAllDone(app, { items });
+    expect(asked).toEqual([['ask.blocksAhead 4', 'ask.blocksTitle Mechanics']]);
+    expect(done()).toEqual([]);
+    expect(HD.heldDeleteOffer()).toBeNull();
+  });
+
+  it('never unticks: one ticked elsewhere while it asks stays done, also after Undo', async () => {
+    answer = () => { state = reducer(state, { type: 'TOGGLE_ASSIGNMENT', id: 'a1' }); return true; };
+    await markAllDone(app, { items });
+    expect(done()).toEqual(['a1', 'e1', 'e2']);
+    undo();
+    expect(done()).toEqual(['a1']);
+  });
+
+  it('assignments alone ask nothing, and a guest queues nothing', async () => {
+    HD.setHeldDeleteUser(null);
+    await markAllDone(app, { items: items.slice(0, 1) });
+    expect(asked).toEqual([]);
+    expect(done()).toEqual(['a1']);
+    HD.commitHeldDelete();
+    expect(H.queued).toEqual([]);
   });
 });

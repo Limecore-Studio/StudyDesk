@@ -2,20 +2,23 @@
 // because ActionsView is startup code:
 //   part="course"    no course at all: the course form, in the page
 //   part="deadline"  a course, nothing due: the deadline form, in the page
-//   part="after"     under the list: reminder question, tour line, next steps
+//   part="top"       first on the page: the welcome back (StudyDesk#598)
+//   part="after"     under the list: whatever else Next Up asks
 //   part="tour"      the tour line alone (desktop puts it under the last bucket)
+// Only one of the last three asks at a time (lib/nextUpAsk.js).
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Capacitor } from '@capacitor/core';
 import { orderedCourses } from '../../lib/courseOrder.js';
-import { answerFirstDay, readFirstDay, stepsWait, tourLineDue } from '../../lib/firstDay.js';
+import { answerFirstDay } from '../../lib/firstDay.js';
 import { ensureNotificationPermission } from '../../lib/focusMode.js';
-import { declineTour, readTourStatus } from '../../lib/tour.js';
+import { askAnswered, useNextUpAsk } from '../../lib/nextUpAsk.js';
+import { declineTour } from '../../lib/tour.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import FirstSteps from '../onboarding/FirstSteps.jsx';
 import CourseForm from './CourseForm.jsx';
 import DeadlineForm, { CourseLine } from './DeadlineForm.jsx';
+import PastDeadlines from './PastDeadlines.jsx';
 import { BLANK_COURSE, BLANK_DEADLINE } from './draft.js';
 import '../../i18n/firstDayStrings.js'; // fd.*
 import '../../i18n/helpStrings.js'; // help.offerYes
@@ -61,16 +64,13 @@ function AskDeadline({ state, dispatch, showFlash }) {
 
 function TourLine({ onGo }) {
   const { t } = useTranslation();
-  // Taken from Settings → Help meanwhile: that is an answer too.
-  const [show, setShow] = useState(() => tourLineDue(readFirstDay()) && readTourStatus() === null);
-  if (!show) return null;
   const start = async () => {
     const { startTour } = await import('../help/startTour.js');
     answerFirstDay('tour');
-    setShow(false);
+    askAnswered();
     startTour(onGo);
   };
-  const close = () => { declineTour(); answerFirstDay('tour'); setShow(false); };
+  const close = () => { declineTour(); answerFirstDay('tour'); askAnswered(); };
   return (
     <div className="fd-quiet">
       <span>{t('fd.newHere')}</span>
@@ -80,54 +80,60 @@ function TourLine({ onGo }) {
   );
 }
 
-function After({ state, dispatch, onGo, tour }) {
+function RemindCard({ onYes, onNo }) {
   const { t } = useTranslation();
-  const [marker] = useState(readFirstDay);
-  // ask | on | blocked | null. Asked on Android only: elsewhere a deadline
-  // gives no reminder, so the question would promise what does not happen.
-  const [remind, setRemind] = useState(() => (marker?.remind && !state.notifEnabled && Capacitor.isNativePlatform() ? 'ask' : null));
   const [busy, setBusy] = useState(false);
+  return (
+    <div className="fs-strip">
+      <div className="fs-card">
+        <div className="fs-card-body">
+          <div className="fs-card-title">{t('fd.remindTitle')}</div>
+          <div className="fs-card-sub">{t('fd.remindBody')}</div>
+        </div>
+        <div className="fs-card-actions">
+          <button type="button" className="btn btn-sm" disabled={busy} onClick={() => { setBusy(true); void onYes(); }}>{t('fd.remindYes')}</button>
+          <button type="button" className="fs-skip" disabled={busy} onClick={onNo}>{t('fd.remindNo')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function After({ state, dispatch, onGo, onExamBlocks, tour }) {
+  const { t } = useTranslation();
+  const ask = useNextUpAsk(state);
+  const [asked, setAsked] = useState(false);
+  const [said, setSaid] = useState(null); // 'on' | 'blocked': what became of the reminders
+  if (ask === 'remind' && !asked) setAsked(true);
   const yes = async () => {
-    setBusy(true);
     const ok = await ensureNotificationPermission();
     answerFirstDay('remind');
     if (ok) dispatch({ type: 'SET_NOTIF_ENABLED', on: true });
-    setRemind(ok ? 'on' : 'blocked');
+    setSaid(ok ? 'on' : 'blocked');
+    askAnswered();
   };
-  const no = () => { answerFirstDay('remind'); setRemind(null); };
-  const line = remind === 'on' || remind === 'blocked';
+  const no = () => { answerFirstDay('remind'); askAnswered(); };
   return (
     <>
-      {remind === 'ask' && (
-        <div className="fs-strip">
-          <div className="fs-card">
-            <div className="fs-card-body">
-              <div className="fs-card-title">{t('fd.remindTitle')}</div>
-              <div className="fs-card-sub">{t('fd.remindBody')}</div>
-            </div>
-            <div className="fs-card-actions">
-              <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void yes()}>{t('fd.remindYes')}</button>
-              <button type="button" className="fs-skip" disabled={busy} onClick={no}>{t('fd.remindNo')}</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {marker?.remind && <div role="status" className={line ? 'fd-quiet' : 'kit-sr'}>
-        {line && <><Icon name={remind === 'on' ? 'check' : 'alert'} size={16} /><span>{t(remind === 'on' ? 'fd.remindOn' : 'fd.remindBlocked')}</span></>}
+      {ask === 'remind' && <RemindCard onYes={yes} onNo={no} />}
+      {asked && <div role="status" className={said ? 'fd-quiet' : 'kit-sr'}>
+        {said && <><Icon name={said === 'on' ? 'check' : 'alert'} size={16} /><span>{t(said === 'on' ? 'fd.remindOn' : 'fd.remindBlocked')}</span></>}
       </div>}
-      {tour && <TourLine onGo={onGo} />}
-      {!(remind === 'ask' && stepsWait(marker)) && <FirstSteps state={state} onGo={onGo} />}
+      {ask === 'past' && <PastDeadlines state={state} onGo={onGo} onExamBlocks={onExamBlocks} />}
+      {ask === 'tour' && tour && <TourLine onGo={onGo} />}
+      {ask === 'steps' && <FirstSteps state={state} onGo={onGo} onDismiss={askAnswered} />}
     </>
   );
 }
 
+function Only({ what, state, onGo, onExamBlocks }) {
+  if (useNextUpAsk(state) !== what) return null;
+  return what === 'tour' ? <TourLine onGo={onGo} /> : <PastDeadlines back state={state} onGo={onGo} onExamBlocks={onExamBlocks} />;
+}
+
 export default function FirstDay({ part, tour = true, ...props }) {
-  if (part === 'tour') return <TourLine onGo={props.onGo} />;
+  if (part === 'tour') return <Only {...props} what="tour" />;
+  if (part === 'top') return <Only {...props} what="back" />;
   if (part === 'after') return <After {...props} tour={tour} />;
-  return (
-    <>
-      {part === 'course' ? <AskCourse {...props} /> : <AskDeadline {...props} />}
-      <TourLine onGo={props.onGo} />
-    </>
-  );
+  return part === 'course' ? <AskCourse {...props} /> : <AskDeadline {...props} />;
 }

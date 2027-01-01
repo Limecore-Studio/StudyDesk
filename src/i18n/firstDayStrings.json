@@ -20,7 +20,14 @@
     "remindNo": "No thanks",
     "remindOn": "Reminders are on. You can change this in Settings.",
     "remindBlocked": "Notifications are blocked for StudyDesk. Allow them in your phone's settings, then turn on reminders in StudyDesk's Settings.",
-    "newHere": "New here?"
+    "newHere": "New here?",
+    "back": "Welcome back",
+    "past_one": "{{count}} past deadline is still open",
+    "past_other": "{{count}} past deadlines are still open",
+    "pastDone_one": "Mark it as done",
+    "pastDone_other": "Mark all as done",
+    "pastLook_one": "Take a look",
+    "pastLook_other": "Look through them"
   },
   "fi": {
     "changeLang": "Vaihda kieli",
@@ -43,7 +50,14 @@
     "remindNo": "Ei kiitos",
     "remindOn": "Muistutukset ovat päällä. Voit muuttaa tätä asetuksissa.",
     "remindBlocked": "StudyDeskin ilmoitukset on estetty. Salli ne puhelimen asetuksissa ja ota sitten muistutukset käyttöön StudyDeskin asetuksissa.",
-    "newHere": "Uusi täällä?"
+    "newHere": "Uusi täällä?",
+    "back": "Tervetuloa takaisin",
+    "past_one": "{{count}} mennyt määräaika on vielä auki",
+    "past_other": "{{count}} mennyttä määräaikaa on vielä auki",
+    "pastDone_one": "Merkitse tehdyksi",
+    "pastDone_other": "Merkitse kaikki tehdyiksi",
+    "pastLook_one": "Katso sitä",
+    "pastLook_other": "Käy ne läpi"
   },
   "fr": {
     "changeLang": "Changer de langue",
@@ -66,7 +80,14 @@
     "remindNo": "Non merci",
     "remindOn": "Les rappels sont activés. Vous pouvez modifier cela dans les paramètres.",
     "remindBlocked": "Les notifications sont bloquées pour StudyDesk. Autorisez-les dans les paramètres de votre téléphone, puis activez les rappels dans les paramètres de StudyDesk.",
-    "newHere": "Première visite ?"
+    "newHere": "Première visite ?",
+    "back": "Heureux de vous revoir",
+    "past_one": "{{count}} échéance passée est encore ouverte",
+    "past_other": "{{count}} échéances passées sont encore ouvertes",
+    "pastDone_one": "Marquer comme terminée",
+    "pastDone_other": "Tout marquer comme terminé",
+    "pastLook_one": "La voir",
+    "pastLook_other": "Les passer en revue"
   },
   "de": {
     "changeLang": "Sprache ändern",
@@ -89,7 +110,14 @@
     "remindNo": "Nein danke",
     "remindOn": "Erinnerungen sind an. Du kannst das in den Einstellungen ändern.",
     "remindBlocked": "Benachrichtigungen sind für StudyDesk blockiert. Erlaube sie in den Einstellungen deines Handys und schalte dann die Erinnerungen in den StudyDesk-Einstellungen ein.",
-    "newHere": "Neu hier?"
+    "newHere": "Neu hier?",
+    "back": "Willkommen zurück",
+    "past_one": "{{count}} vergangene Frist ist noch offen",
+    "past_other": "{{count}} vergangene Fristen sind noch offen",
+    "pastDone_one": "Als erledigt markieren",
+    "pastDone_other": "Alle als erledigt markieren",
+    "pastLook_one": "Ansehen",
+    "pastLook_other": "Durchgehen"
   },
   "es": {
     "changeLang": "Cambiar idioma",
@@ -112,7 +140,14 @@
     "remindNo": "No, gracias",
     "remindOn": "Los recordatorios están activados. Puedes cambiarlo en Ajustes.",
     "remindBlocked": "Las notificaciones de StudyDesk están bloqueadas. Permítelas en los ajustes del teléfono y luego activa los recordatorios en los Ajustes de StudyDesk.",
-    "newHere": "¿Es tu primera vez aquí?"
+    "newHere": "¿Es tu primera vez aquí?",
+    "back": "Hola de nuevo",
+    "past_one": "{{count}} fecha límite pasada sigue abierta",
+    "past_other": "{{count}} fechas límite pasadas siguen abiertas",
+    "pastDone_one": "Marcar como hecha",
+    "pastDone_other": "Marcar todas como hechas",
+    "pastLook_one": "Verla",
+    "pastLook_other": "Revisarlas"
   },
   "zh": {
     "changeLang": "更改语言",
@@ -135,7 +170,14 @@
     "remindNo": "不用了",
     "remindOn": "提醒已开启。你可以在设置中更改。",
     "remindBlocked": "StudyDesk 的通知已被屏蔽。请先在手机设置中允许通知，再到 StudyDesk 的设置中开启提醒。",
-    "newHere": "第一次使用？"
+    "newHere": "第一次使用？",
+    "back": "欢迎回来",
+    "past_one": "还有 {{count}} 项过期事项未完成",
+    "past_other": "还有 {{count}} 项过期事项未完成",
+    "pastDone_one": "标记为已完成",
+    "pastDone_other": "全部标记为已完成",
+    "pastLook_one": "查看",
+    "pastLook_other": "逐项查看"
   },
   "hi": {
     "changeLang": "भाषा बदलें",
@@ -158,7 +200,14 @@
     "remindNo": "नहीं, धन्यवाद",
     "remindOn": "रिमाइंडर चालू हैं। आप इसे सेटिंग्स में बदल सकते हैं।",
     "remindBlocked": "StudyDesk की सूचनाएँ बंद हैं। अपने फ़ोन की सेटिंग्स में उन्हें अनुमति दें, फिर StudyDesk की सेटिंग्स में रिमाइंडर चालू करें।",
-    "newHere": "यहाँ नए हैं?"
+    "newHere": "यहाँ नए हैं?",
+    "back": "फिर से स्वागत है",
+    "past_one": "{{count}} बीती समय-सीमा अभी भी खुली है",
+    "past_other": "{{count}} बीती समय-सीमाएँ अभी भी खुली हैं",
+    "pastDone_one": "पूरा चिह्नित करें",
+    "pastDone_other": "सभी को पूरा चिह्नित करें",
+    "pastLook_one": "देखें",
+    "pastLook_other": "एक-एक करके देखें"
   },
   "pt": {
     "changeLang": "Mudar idioma",
@@ -181,7 +230,14 @@
     "remindNo": "Não, obrigado",
     "remindOn": "Os lembretes estão ativados. Você pode mudar isso nas Configurações.",
     "remindBlocked": "As notificações do StudyDesk estão bloqueadas. Permita-as nas configurações do celular e depois ative os lembretes nas Configurações do StudyDesk.",
-    "newHere": "Primeira vez aqui?"
+    "newHere": "Primeira vez aqui?",
+    "back": "Que bom ver você de novo",
+    "past_one": "{{count}} prazo passado ainda está em aberto",
+    "past_other": "{{count}} prazos passados ainda estão em aberto",
+    "pastDone_one": "Marcar como concluído",
+    "pastDone_other": "Marcar todos como concluídos",
+    "pastLook_one": "Ver",
+    "pastLook_other": "Ver todos"
   },
   "id": {
     "changeLang": "Ubah bahasa",
@@ -204,7 +260,14 @@
     "remindNo": "Tidak, terima kasih",
     "remindOn": "Pengingat aktif. Kamu bisa mengubahnya di Pengaturan.",
     "remindBlocked": "Notifikasi StudyDesk diblokir. Izinkan di pengaturan ponselmu, lalu aktifkan pengingat di Pengaturan StudyDesk.",
-    "newHere": "Baru di sini?"
+    "newHere": "Baru di sini?",
+    "back": "Selamat datang kembali",
+    "past_one": "{{count}} tenggat yang lewat masih terbuka",
+    "past_other": "{{count}} tenggat yang lewat masih terbuka",
+    "pastDone_one": "Tandai selesai",
+    "pastDone_other": "Tandai semua selesai",
+    "pastLook_one": "Lihat",
+    "pastLook_other": "Lihat satu per satu"
   },
   "ar": {
     "changeLang": "تغيير اللغة",
@@ -227,6 +290,25 @@
     "remindNo": "لا، شكرًا",
     "remindOn": "التذكيرات مفعّلة. يمكنك تغيير ذلك من الإعدادات.",
     "remindBlocked": "إشعارات StudyDesk محظورة. اسمح بها من إعدادات هاتفك، ثم فعّل التذكيرات من إعدادات StudyDesk.",
-    "newHere": "جديد هنا؟"
+    "newHere": "جديد هنا؟",
+    "back": "مرحبًا بعودتك",
+    "past_zero": "لا مواعيد نهائية سابقة مفتوحة",
+    "past_one": "موعد نهائي سابق واحد ما زال مفتوحًا",
+    "past_two": "موعدان نهائيان سابقان ما زالا مفتوحين",
+    "past_few": "{{count}} مواعيد نهائية سابقة ما زالت مفتوحة",
+    "past_many": "{{count}} موعدًا نهائيًا سابقًا ما زالت مفتوحة",
+    "past_other": "{{count}} موعد نهائي سابق ما زالت مفتوحة",
+    "pastDone_zero": "تحديد الكل كمنجز",
+    "pastDone_one": "تحديده كمنجز",
+    "pastDone_two": "تحديدهما كمنجزين",
+    "pastDone_few": "تحديد الكل كمنجز",
+    "pastDone_many": "تحديد الكل كمنجز",
+    "pastDone_other": "تحديد الكل كمنجز",
+    "pastLook_zero": "عرضها",
+    "pastLook_one": "عرضه",
+    "pastLook_two": "عرضهما",
+    "pastLook_few": "عرضها",
+    "pastLook_many": "عرضها",
+    "pastLook_other": "عرضها"
   }
 }

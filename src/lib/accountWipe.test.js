@@ -30,6 +30,7 @@ describe('wipeAccountLocalData', () => {
     // v1.24 (StudyDesk#352): the official GPA figures are the account's.
     expect(ACCOUNT_LOCAL_KEYS).toContain('sd-gpa-official');
     expect(ACCOUNT_LOCAL_KEYS).toContain('sd-diploma');
+    expect(ACCOUNT_LOCAL_KEYS).toContain('studydesk-past-hidden'); // StudyDesk#598
     // v2 (StudyDesk#418): a cached entitlement from an older version goes too.
     expect(ACCOUNT_LOCAL_KEYS).toContain('studydesk.entitlement');
     // StudyDesk#154: the exam planner's study hours, under the key the sheet uses.

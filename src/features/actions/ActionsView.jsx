@@ -42,7 +42,10 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   const courses = Object.values(state.courses).filter(c => !c.deletedAt);
   // v1.5 (5D) — active = non-archived.
   const activeCourses = courses.filter(c => !c.archivedAt);
-  const totalDeadlines = state.assignments.filter(a=>a.dueDate&&!a.done).length + state.exams.filter(e=>e.dueDate&&!e.done).length;
+  // StudyDesk#598: one deadline ahead is what fills this page. Open ones that
+  // have passed are not listed, so they don't stand in for it.
+  const due = [...state.assignments, ...state.exams].filter(x=>x.dueDate&&!x.done);
+  const ahead = due.some(x=>daysUntil(x.dueDate)>=0);
   const suggestedActions = (() => {
     const actions = [];
     // Only surface assignments that are incomplete and not overdue by more than 1 day
@@ -104,9 +107,9 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   })();
   const allActions = [...visibleManual, ...suggestedActions.filter(s=>!visibleManual.some(a=>a.sourceId===s.sourceId&&a.suggested))];
   const addAction = ({text,bucket,courseId}) => { dispatch({type:"ADD_ACTION",text,bucket,courseId}); showFlash(t('av.act.addedToNextUp')); };
-  const firstDay = (part, tour) => <Suspense fallback={null}><FirstDay part={part} tour={tour} state={state} dispatch={dispatch} showFlash={showFlash} onGo={onFirstStep} onSaveCourse={onSaveCourse}/></Suspense>;
+  const firstDay = (part, tour) => <Suspense fallback={null}><FirstDay part={part} tour={tour} state={state} dispatch={dispatch} showFlash={showFlash} onGo={onFirstStep} onSaveCourse={onSaveCourse} onExamBlocks={onExamBlocks}/></Suspense>;
   // StudyDesk#569: what is missing is asked for right here, not in another tab.
-  if(courses.length === 0) return <div>{firstDay("course")}</div>;
+  if(courses.length === 0) return <div>{firstDay("course")}{firstDay("after")}</div>;
   // v1.5 (5D) — empty period: every course is archived, nothing to plan around.
   if(activeCourses.length === 0) return <div>
     <div className="nextup-unlock">
@@ -135,8 +138,9 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     </div>
   </div>;
 
-  if(totalDeadlines < 1) return <div>
+  if(!due.length && !allActions.length && !todayPlans.length) return <div>
     {firstDay("deadline")}
+    {firstDay("after")}
     {/* Ticking off the last deadline lands here, so the way back to what
         was just ticked has to be here too (#87). */}
     {doneLink}
@@ -149,6 +153,8 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   // This week / Later are a natural three-column read, and stacking them is
   // what made this screen a long thin ribbon in a 1600px window.
   return <div className="sd-page-actions sd-bucket-tile">
+    {firstDay("top")}
+    {!ahead&&firstDay("deadline")}
     {/* v1.19 (#185) — today's scheduled blocks that are still owed, each
         startable in the timer. A block run that way saves as the block's one
         session, so nothing here can make a duplicate. */}
@@ -199,7 +205,7 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
     {doneSheet}
     {/* Under the list since StudyDesk#569: the work comes first. */}
     {firstDay("after", !tourIn)}
-    <Suspense fallback={null}><NextUpExtras state={state}/></Suspense>
+    <Suspense fallback={null}><NextUpExtras state={state} today={!ahead&&!todayPlans.length}/></Suspense>
     <div className="divider"/>
     <div className="section-label">{t('av.act.addManually')}</div>
     <Suspense fallback={null}><QuickAdd courses={courses} onAdd={addAction}/></Suspense>

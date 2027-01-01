@@ -17,7 +17,9 @@ import { startFocus, stopFocus } from '../../lib/focusMode.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { enterSubmit } from '../../lib/imeSubmit.js';
 import { TIMER_CHANGE_EVENT, finishedWhileAway } from '../../lib/timerSnapshot.js';
-import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, blockOnClock, breakSettings, afterFocus } from '../../lib/focusTimer.js';
+import { FOCUS_REMOTE_EVENT, focusDeviceId, savesCompletion, breakSettings, afterFocus } from '../../lib/focusTimer.js';
+import { loggableSecs, stoppedSession } from '../../lib/timerFinish.js';
+import { useConfirm } from '../../lib/useConfirm.js';
 import { isPageStale } from '../../lib/deviceOwner.js';
 import { pastSessionDraft } from '../../lib/pastSession.js';
 import { WORK, isWork } from '../../lib/sessionActivity.js';
@@ -98,6 +100,7 @@ let completedAwayRun = null;
 
 export default function TimerView({ state, onTimerComplete, startRequest, onStartHandled }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   // #54 — the user's day boundary, read once. Declared up here with the rest
   // of this component's stable values rather than beside the session panel
   // that uses it: this file is where the TDZ blanking bug lived, and the rule
@@ -442,6 +445,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   // clock visibly alive rather than showing a frozen or fake-full arc.
   // Capped: a break shortened while it runs has more left than the new length.
   const pct = isStopwatch ? (secsLeft % 60) / 60 : Math.min(1, secsLeft / totalSecs);
+  const toSave = loggableSecs({ mode, phase, secsLeft, customFocus });
   const R = 100, CIRC = 2*Math.PI*R;
   const phaseColor = phase==="focus" ? "var(--phase-focus)"
                    : phase==="short" ? "var(--phase-short)"
@@ -517,11 +521,30 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
 
   // limecore#130: light feedback for starting or pausing the timer.
   const toggle = () => { haptic.light(); setRunning(r=>!r); };
-  const reset = () => {
+  // StudyDesk#594: "Finish and save". The clock goes back to its start and the
+  // save sheet opens. Under a minute, or on a break, there is nothing to save
+  // and the round arrow does the same without a sheet.
+  const finish = () => {
     setRunning(false);
     harvestFocus();
     setPlanId(null);
     setSecsLeft(isStopwatch ? 0 : totalSecs);
+  };
+  // The round arrow with time on the clock: it throws that time away, so it
+  // asks. The clock keeps going meanwhile; a block that ended or was finished
+  // elsewhere before the answer is left alone.
+  const startOver = async () => {
+    if (!toSave) { finish(); return; }
+    const run = runIdRef.current;
+    const ok = await confirm(t('tmb.startOverBody', { time: fmtMins(Math.floor(toSave/60)) }), {
+      title: t('tmb.startOverTitle'), confirmLabel: t('tmb.startOver'),
+    });
+    if (!ok || runIdRef.current !== run) return;
+    setRunning(false);
+    runIdRef.current = null;
+    phaseStartedAtRef.current = null;
+    setPlanId(null);
+    setSecsLeft(isStopwatch ? 0 : customFocusRef.current*60);
   };
 
   // Switching modes stops the clock and clears it. Carrying a half-finished
@@ -600,38 +623,21 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
   //
   // The opt-in contract is unchanged — the sheet still asks, and declining
   // still discards. What changed is that we no longer discard before asking.
-  const MIN_LOGGABLE_SECS = 60;
   const harvestFocus = () => {
-    // Read mode through the ref, not the closure: harvestFocus is called from
+    // Read through the refs, not the closure: harvestFocus is called from
     // handlers that may have been created in an earlier render.
     const sw = modeRef.current === 'stopwatch';
-    // A stopwatch has no phases, so the focus-phase check applies only to
-    // Pomodoro. In stopwatch mode the counter IS the elapsed time.
     if (!sw && phaseRef.current !== 'focus') return;
-    // StudyDesk#240: a block completed in this same commit (the ended-while-
-    // away effect, then a plan's Start focus) was saved already.
-    if (!blockOnClock(runIdRef.current, phaseStartedAtRef.current)) return;
-    const elapsedSecs = sw ? secsLeft : customFocusRef.current*60 - secsLeft;
-    // A block abandoned in the first minute is a misclick, not a session.
-    // v1.20 (#202): the block is over either way, so its run is too.
-    const runId = runIdRef.current;
-    runIdRef.current = null;
-    if (elapsedSecs < MIN_LOGGABLE_SECS) { phaseStartedAtRef.current = null; return; }
-    const startedAtIso = phaseStartedAtRef.current
-      ? new Date(phaseStartedAtRef.current).toISOString()
-      : new Date(Date.now() - elapsedSecs*1000).toISOString();
     // Stopping is a person acting on THIS device, so this device saves the
     // block, whichever device started it.
-    onTimerComplete?.({
-      durationMinutes: Math.max(1, Math.round(elapsedSecs/60)),
-      task: taskRef.current,
-      subjectId: courseIdRef.current || null,
-      activity: activityRef.current,
-      startedAt: startedAtIso,
-      planId: planIdRef.current,
-      runId,
-    });
+    const stopped = stoppedSession(
+      { mode: modeRef.current, phase: phaseRef.current, secsLeft, customFocus: customFocusRef.current },
+      { runId: runIdRef.current, phaseStartedAt: phaseStartedAtRef.current, planId: planIdRef.current, task: taskRef.current, courseId: courseIdRef.current, activity: activityRef.current },
+    );
+    // v1.20 (#202): the block is over either way, so its run is too.
+    runIdRef.current = null;
     phaseStartedAtRef.current = null;
+    if (stopped) onTimerComplete?.(stopped);
   };
 
   // v1.19 (#185) — "Start focus" on a scheduled block's start sheet. App
@@ -873,7 +879,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
       {Array.from({length:breaks.rounds},(_,i)=><div key={i} className={"pomo-seg"+(i<session?" done":i===session&&phase==="focus"?" current":"")}/>)}
     </div>}
     <div className="pomo-controls">
-      <button className="pomo-btn-sec" onClick={reset} title={t('av.tm.reset')}>
+      <button className="pomo-btn-sec" onClick={startOver} title={t('tmb.startOver')} aria-label={t('tmb.startOver')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3.3-6.7"/><polyline points="3 3 3 8 8 8"/></svg>
       </button>
       <button className={"pomo-btn-main"+(!running && secsLeft < totalSecs?" paused":"")} onClick={toggle} aria-label={running?t('av.tm.pause'):t('av.tm.start')}>
@@ -886,6 +892,7 @@ export default function TimerView({ state, onTimerComplete, startRequest, onStar
         <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><polygon points="5,4 15,12 5,20"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
       </button>}
     </div>
+    {toSave>0&&<button type="button" className="btn pomo-finish" onClick={finish}>{t('tmb.finish')}</button>}
     {/* #381 (E1): the presets, then a Custom chip. The minutes field only
         shows once Custom is picked (or the length is not a preset). */}
     {phase==="focus"&&!isStopwatch&&<div className="pomo-presets" role="group" aria-label={t('sv.fDuration')}>
