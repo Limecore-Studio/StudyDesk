@@ -83,11 +83,12 @@ function uid(kind, id) {
  * @param {object} state   the app reducer state
  * @param {object} [opts]
  * @param {boolean} [opts.includeDone=false]  export completed items too
+ * @param {boolean} [opts.planned=false]      export planned study blocks (#154)
  * @param {Date}   [opts.now]                 injectable for assertions
  * @returns {{ text: string, count: number }}
  */
 export function buildIcs(state, opts = {}) {
-  const { includeDone = false, now = new Date() } = opts;
+  const { includeDone = false, planned = false, now = new Date() } = opts;
   const dtstamp = stamp(now);
   const lines = [
     'BEGIN:VCALENDAR',
@@ -192,6 +193,28 @@ export function buildIcs(state, opts = {}) {
     lines.push(`SUMMARY:${esc(c.title)}`);
     if (c.notes) lines.push(`DESCRIPTION:${esc(c.notes)}`);
     lines.push('CATEGORIES:StudyDesk,Commitment');
+    lines.push('TRANSP:OPAQUE');
+    lines.push('END:VEVENT');
+    count += 1;
+  }
+
+  // ── Planned study blocks (#154) ────────────────────────────────────────
+  // Only when asked for: the exam planner exports the plan it just made. The
+  // blocks still owed; a kept or dropped one is history. In UTC, unlike the
+  // commitments: `startsAt` is stored as an instant, not a wall-clock time, so
+  // this is the same moment the app shows and reminds at.
+  for (const p of planned ? state.plannedSessions || [] : []) {
+    const start = new Date(p.startsAt || NaN);
+    if (p.deletedAt || p.fulfilledBy || p.dismissedAt || Number.isNaN(start.getTime())) continue;
+    const course = nameOf(p.subjectId);
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${uid('planned', p.id)}`);
+    lines.push(`DTSTAMP:${dtstamp}`);
+    lines.push(`DTSTART:${stamp(start)}`);
+    lines.push(`DTEND:${stamp(new Date(start.getTime() + (Number(p.durationMinutes) || 0) * 60000))}`);
+    lines.push(`SUMMARY:${esc([p.title, course].filter(Boolean).join(' — ') || 'StudyDesk')}`);
+    if (p.notes) lines.push(`DESCRIPTION:${esc(p.notes)}`);
+    lines.push('CATEGORIES:StudyDesk,Study');
     lines.push('TRANSP:OPAQUE');
     lines.push('END:VEVENT');
     count += 1;

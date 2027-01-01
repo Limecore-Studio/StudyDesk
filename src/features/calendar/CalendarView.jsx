@@ -1093,7 +1093,7 @@ function PlanEditor({ draft, courses, onSave, onDelete, onDeleteSeries, onLog, o
           {/* Only the ones still owed, and only forward. */}
           {draft.laterCount > 1 && (
             <button type="button" className="kit-btn" onClick={onDeleteSeries}>
-              {t('cal.planStopRepeat', { count: draft.laterCount })}
+              {t(draft.examPlan ? 'pf.removeRest' : 'cal.planStopRepeat', { count: draft.laterCount })}
             </button>
           )}
         </div>
@@ -1798,6 +1798,8 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
           draft={{
             ...plan,
             terms: state.academicTerms,
+            // #154: blocks from the exam planner carry their exam's id as the series.
+            examPlan: (state.exams || []).some((e) => e.id === plan.seriesId),
             laterCount: laterInSeries(state.plannedSessions, plan.seriesId, plan.startsAt).length,
           }}
           courses={activeCourses(state.courses)}

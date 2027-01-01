@@ -63,7 +63,7 @@ export function ConfirmProvider({ children }) {
   useEffect(() => {
     if (!pending) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(null); return; }
       // B4: Tab and Shift+Tab stay inside the dialog, also over a sheet.
       if (e.key === 'Tab') {
         e.stopPropagation();
@@ -73,7 +73,7 @@ export function ConfirmProvider({ children }) {
       }
     };
     window.addEventListener('keydown', onKey, true);
-    const popLayer = pushBackLayer(() => settle(false)); // Android Back cancels, as Esc does
+    const popLayer = pushBackLayer(() => settle(null)); // Android Back cancels, as Esc does
     return () => { window.removeEventListener('keydown', onKey, true); popLayer(); };
   }, [pending, settle]);
 
@@ -83,8 +83,10 @@ export function ConfirmProvider({ children }) {
     <ConfirmContext.Provider value={value}>
       {children}
       {pending && (
-        /* Dismissing by backdrop is a cancel, matching the native dialog. */
-        <div className="cfd-backdrop" onClick={() => settle(false)}>
+        /* Dismissing by backdrop is a cancel, matching the native dialog.
+           Backdrop, Esc and Back give null, the Cancel button false: where that
+           button is an answer of its own ("Keep"), closing is not that answer. */
+        <div className="cfd-backdrop" onClick={() => settle(null)}>
           <div ref={cardRef} className="cfd-card" role="alertdialog" aria-modal="true"
             aria-labelledby={pending.title ? titleId : undefined} aria-label={pending.title ? undefined : pending.message}
             aria-describedby={pending.title && pending.message ? msgId : undefined}

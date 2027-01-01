@@ -55,6 +55,9 @@ en.sv3 = JSON.parse(readFileSync(join(SRC, 'i18n/settingsPageStrings.json'), 'ut
 en.pf = JSON.parse(readFileSync(join(SRC, 'i18n/planFormStrings.json'), 'utf8')).en;
 // limecore#147 — and the si.* strings of the sign-in screens (i18n/signinStrings.js).
 en.si = JSON.parse(readFileSync(join(SRC, 'i18n/signinStrings.json'), 'utf8')).en;
+// StudyDesk#154 — and the xp.* strings of the exam planner (i18n/examPlannerStrings.js).
+const XP = JSON.parse(readFileSync(join(SRC, 'i18n/examPlannerStrings.json'), 'utf8'));
+en.xp = XP.en;
 const KEY = /\bt\(\s*(['"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\1/g;
 
 function sourceFiles(dir, out = []) {
@@ -134,6 +137,7 @@ describe('i18n plurals', () => {
       if (HELP[lng]) tree.help = HELP[lng];
       if (PF[lng]) tree.pf = PF[lng];
       if (TTI[lng]) tree.tti = TTI[lng]; // StudyDesk#446
+      if (XP[lng]) tree.xp = XP[lng]; // StudyDesk#154
       if (ASK[lng]) tree.ask = ASK[lng]; // StudyDesk#528
       const forms = pluralForms(tree);
       const rules = new Intl.PluralRules(lng);

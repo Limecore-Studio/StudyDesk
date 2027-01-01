@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // v1.18.1 (limecore#59 §1) — the one wipe used by sign-out, account deletion
@@ -31,6 +32,9 @@ describe('wipeAccountLocalData', () => {
     expect(ACCOUNT_LOCAL_KEYS).toContain('sd-diploma');
     // v2 (StudyDesk#418): a cached entitlement from an older version goes too.
     expect(ACCOUNT_LOCAL_KEYS).toContain('studydesk.entitlement');
+    // StudyDesk#154: the exam planner's study hours, under the key the sheet uses.
+    const sheet = readFileSync(new URL('../features/plan/ExamPlannerSheet.jsx', import.meta.url), 'utf8');
+    expect(ACCOUNT_LOCAL_KEYS).toContain(sheet.match(/PREFS_KEY = '([^']+)'/)[1]);
     for (const k of ACCOUNT_LOCAL_KEYS) store.set(k, 'x');
     store.set('studydesk-grade-mode', 'custom');
     wipeAccountLocalData();

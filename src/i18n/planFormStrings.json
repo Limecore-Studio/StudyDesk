@@ -56,7 +56,9 @@
   "maxMinutes": "Enter at most 1440 minutes.",
   "insteadOfCourse": "Shown instead of the course name.",
   "term": "Term",
-  "breakAdded": "Break added"
+  "breakAdded": "Break added",
+  "planStudy": "Plan study time",
+  "removeRest": "Remove the rest of this plan ({{count}})"
  },
  "fi": {
   "deleteCourse": "Myös sen arvosanat, tehtävät ja kokeet poistetaan. Opiskeluistunnot jäävät lokiin. Tätä ei voi kumota.",
@@ -115,7 +117,9 @@
   "maxMinutes": "Anna enintään 1440 minuuttia.",
   "insteadOfCourse": "Näytetään kurssin nimen sijaan.",
   "term": "Ajanjakso",
-  "breakAdded": "Loma lisätty"
+  "breakAdded": "Loma lisätty",
+  "planStudy": "Suunnittele opiskelu",
+  "removeRest": "Poista loput tästä suunnitelmasta ({{count}})"
  },
  "fr": {
   "deleteCourse": "Ses notes, devoirs et examens sont aussi supprimés. Vos sessions d’étude restent dans le journal. C’est irréversible.",
@@ -175,7 +179,9 @@
   "maxMinutes": "Saisissez au maximum 1440 minutes.",
   "insteadOfCourse": "Affiché à la place du nom du cours.",
   "term": "Période",
-  "breakAdded": "Vacances ajoutées"
+  "breakAdded": "Vacances ajoutées",
+  "planStudy": "Planifier les révisions",
+  "removeRest": "Retirer le reste de ce plan ({{count}})"
  },
  "de": {
   "deleteCourse": "Die Noten, Aufgaben und Prüfungen dazu werden ebenfalls gelöscht. Deine Lernsitzungen bleiben im Verlauf. Das lässt sich nicht rückgängig machen.",
@@ -234,7 +240,9 @@
   "maxMinutes": "Gib höchstens 1440 Minuten ein.",
   "insteadOfCourse": "Wird statt des Kursnamens angezeigt.",
   "term": "Zeitraum",
-  "breakAdded": "Ferien hinzugefügt"
+  "breakAdded": "Ferien hinzugefügt",
+  "planStudy": "Lernzeit planen",
+  "removeRest": "Rest dieses Plans entfernen ({{count}})"
  },
  "es": {
   "deleteCourse": "También se eliminan sus notas, tareas y exámenes. Tus sesiones de estudio se quedan en el registro. No se puede deshacer.",
@@ -294,7 +302,9 @@
   "maxMinutes": "Introduce como máximo 1440 minutos.",
   "insteadOfCourse": "Se muestra en lugar del nombre del curso.",
   "term": "Periodo",
-  "breakAdded": "Vacaciones añadidas"
+  "breakAdded": "Vacaciones añadidas",
+  "planStudy": "Planificar el estudio",
+  "removeRest": "Quitar el resto de este plan ({{count}})"
  },
  "zh": {
   "deleteCourse": "它的成绩、作业和考试也会一并删除。学习会话会保留在记录中。此操作无法撤销。",
@@ -351,7 +361,9 @@
   "maxMinutes": "请输入不超过 1440 分钟。",
   "insteadOfCourse": "代替课程名称显示。",
   "term": "学段",
-  "breakAdded": "已添加假期"
+  "breakAdded": "已添加假期",
+  "planStudy": "安排复习时间",
+  "removeRest": "移除此计划的剩余部分（{{count}}）"
  },
  "hi": {
   "deleteCourse": "इसके ग्रेड, असाइनमेंट और परीक्षाएँ भी हट जाएँगी। आपके पढ़ाई के सत्र लॉग में बने रहेंगे। इसे पलटा नहीं जा सकता।",
@@ -410,7 +422,9 @@
   "maxMinutes": "अधिकतम 1440 मिनट दर्ज करें।",
   "insteadOfCourse": "विषय के नाम की जगह दिखाया जाता है।",
   "term": "अवधि",
-  "breakAdded": "छुट्टी जोड़ी गई"
+  "breakAdded": "छुट्टी जोड़ी गई",
+  "planStudy": "पढ़ाई की योजना बनाएँ",
+  "removeRest": "इस योजना का बाकी हिस्सा हटाएँ ({{count}})"
  },
  "pt": {
   "deleteCourse": "As notas, os trabalhos e as provas dela também são excluídos. Suas sessões de estudo continuam no registro. Não dá para desfazer.",
@@ -470,7 +484,9 @@
   "maxMinutes": "Informe no máximo 1440 minutos.",
   "insteadOfCourse": "Exibido no lugar do nome da disciplina.",
   "term": "Período",
-  "breakAdded": "Férias adicionadas"
+  "breakAdded": "Férias adicionadas",
+  "planStudy": "Planejar o estudo",
+  "removeRest": "Remover o resto deste plano ({{count}})"
  },
  "id": {
   "deleteCourse": "Nilai, tugas, dan ujiannya ikut dihapus. Sesi belajarmu tetap ada di Catatan. Tidak bisa dibatalkan.",
@@ -527,7 +543,9 @@
   "maxMinutes": "Masukkan paling banyak 1440 menit.",
   "insteadOfCourse": "Ditampilkan sebagai ganti nama mata pelajaran.",
   "term": "Periode",
-  "breakAdded": "Libur ditambahkan"
+  "breakAdded": "Libur ditambahkan",
+  "planStudy": "Rencanakan belajar",
+  "removeRest": "Hapus sisa rencana ini ({{count}})"
  },
  "ar": {
   "deleteCourse": "تُحذف درجاتها وواجباتها واختباراتها أيضًا. تبقى جلسات الدراسة في السجل. لا يمكن التراجع.",
@@ -594,6 +612,8 @@
   "maxMinutes": "أدخل 1440 دقيقة على الأكثر.",
   "insteadOfCourse": "يظهر بدلاً من اسم المادة.",
   "term": "الفترة",
-  "breakAdded": "أُضيفت العطلة"
+  "breakAdded": "أُضيفت العطلة",
+  "planStudy": "خطّط وقت الدراسة",
+  "removeRest": "إزالة بقية هذه الخطة ({{count}})"
  }
 }

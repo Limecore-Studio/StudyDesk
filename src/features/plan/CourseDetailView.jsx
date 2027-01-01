@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fmtDateFull, toLocalISO } from "../../lib/dates.js";
 import { doneItems } from "../../lib/doneList.js";
@@ -16,6 +16,8 @@ import "../../i18n/planFormStrings.js";
 import { isWork, studyOnly } from "../../lib/sessionActivity.js";
 import { WorkTag } from "../timer/WorkChoice.jsx";
 
+const ExamPlannerSheet = lazy(() => import("./ExamPlannerSheet.jsx"));
+
 // ── CourseDetailView — the middle pane of the desktop three-pane layout ──────
 //
 // v1.9 Item 14a. Replaces `StatusView`, which was written for the `status`
@@ -24,12 +26,13 @@ import { WorkTag } from "../timer/WorkChoice.jsx";
 // that only listed assignments, this is the course-detail pane the build plan
 // asks for: the sidebar is the list, this is the detail, and on the desktop
 // tier a third column carries what is coming up and what has been put in.
-export default function CourseDetailView({ state, dispatch, session, showFlash, tier, onAddAsgn, onAddExam, onEditCourse, onStartFocus }) {
+export default function CourseDetailView({ state, dispatch, session, showFlash, tier, onAddAsgn, onAddExam, onEditCourse, onStartFocus, onExamBlocks }) {
   const { t } = useTranslation();
   const ac = state.activeCourse;
   const course = ac ? state.courses[ac] : null;
   // v1.19 (#87) — this course's Done list. Above the early return: a hook.
   const [showDone, setShowDone] = useState(false);
+  const [planExam, setPlanExam] = useState(null); // #154: the exam the planner is open on
   const moreRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -127,7 +130,8 @@ export default function CourseDetailView({ state, dispatch, session, showFlash, 
       {/* "Exams", as on Plan: this section never held a calendar. */}
       <SectionHeader label={t('cal.statExams')} addLabel={t('pf.add')} onAdd={onAddExam} />
       {openExams.length === 0 && <EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam} />}
-      {openExams.map(e => <ExamCard key={e.id} exam={e} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} />)}
+      {openExams.map(e => <ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={setPlanExam} />)}
+      {planExam && <Suspense fallback={null}><ExamPlannerSheet state={state} dispatch={dispatch} session={session} showFlash={showFlash} examId={planExam} onAddExam={onAddExam} onClose={() => setPlanExam(null)} /></Suspense>}
     </div>
   );
 

@@ -22,7 +22,15 @@
     "seriesTitle": "Delete all planned blocks in this series?",
     "seriesBody_one": "{{count}} block goes. Time you have already logged stays.",
     "seriesBody_other": "{{count}} blocks go. Time you have already logged stays.",
-    "topicDelete": "Delete topic: {{title}}"
+    "topicDelete": "Delete topic: {{title}}",
+    "blocksTitle": "Remove the study blocks for “{{name}}” too?",
+    "blocksKeep": "Keep them",
+    "blocksAhead_one": "{{count}} planned block is still ahead. Time you have logged stays.",
+    "blocksAhead_other": "{{count}} planned blocks are still ahead. Time you have logged stays.",
+    "blocksMoved_one": "{{count}} planned block is no longer before the exam day. Time you have logged stays.",
+    "blocksMoved_other": "{{count}} planned blocks are no longer before the exam day. Time you have logged stays.",
+    "blocksGone_one": "{{count}} planned block removed",
+    "blocksGone_other": "{{count}} planned blocks removed"
   },
   "fi": {
     "remove": "Poista",
@@ -47,7 +55,15 @@
     "seriesTitle": "Poistetaanko kaikki tämän sarjan suunnitellut jaksot?",
     "seriesBody_one": "{{count}} jakso poistuu. Jo kirjaamasi aika säilyy.",
     "seriesBody_other": "{{count}} jaksoa poistuu. Jo kirjaamasi aika säilyy.",
-    "topicDelete": "Poista aihe: {{title}}"
+    "topicDelete": "Poista aihe: {{title}}",
+    "blocksTitle": "Poistetaanko myös opiskelulohkot: ”{{name}}”?",
+    "blocksKeep": "Säilytä",
+    "blocksAhead_one": "{{count}} suunniteltu lohko on vielä edessä. Jo kirjaamasi aika säilyy.",
+    "blocksAhead_other": "{{count}} suunniteltua lohkoa on vielä edessä. Jo kirjaamasi aika säilyy.",
+    "blocksMoved_one": "{{count}} suunniteltu lohko ei ole enää ennen koepäivää. Jo kirjaamasi aika säilyy.",
+    "blocksMoved_other": "{{count}} suunniteltua lohkoa ei ole enää ennen koepäivää. Jo kirjaamasi aika säilyy.",
+    "blocksGone_one": "{{count}} suunniteltu lohko poistettu",
+    "blocksGone_other": "{{count}} suunniteltua lohkoa poistettu"
   },
   "de": {
     "remove": "Entfernen",
@@ -72,7 +88,15 @@
     "seriesTitle": "Alle geplanten Blöcke dieser Serie löschen?",
     "seriesBody_one": "{{count}} Block wird gelöscht. Bereits erfasste Zeit bleibt.",
     "seriesBody_other": "{{count}} Blöcke werden gelöscht. Bereits erfasste Zeit bleibt.",
-    "topicDelete": "Thema löschen: {{title}}"
+    "topicDelete": "Thema löschen: {{title}}",
+    "blocksTitle": "Auch die Lernblöcke für „{{name}}“ entfernen?",
+    "blocksKeep": "Behalten",
+    "blocksAhead_one": "{{count}} geplanter Block steht noch aus. Bereits erfasste Zeit bleibt.",
+    "blocksAhead_other": "{{count}} geplante Blöcke stehen noch aus. Bereits erfasste Zeit bleibt.",
+    "blocksMoved_one": "{{count}} geplanter Block liegt nicht mehr vor dem Prüfungstag. Bereits erfasste Zeit bleibt.",
+    "blocksMoved_other": "{{count}} geplante Blöcke liegen nicht mehr vor dem Prüfungstag. Bereits erfasste Zeit bleibt.",
+    "blocksGone_one": "{{count}} geplanter Block entfernt",
+    "blocksGone_other": "{{count}} geplante Blöcke entfernt"
   },
   "es": {
     "remove": "Quitar",
@@ -97,7 +121,15 @@
     "seriesTitle": "¿Eliminar todos los bloques planificados de esta serie?",
     "seriesBody_one": "Se elimina {{count}} bloque. El tiempo que ya has registrado se conserva.",
     "seriesBody_other": "Se eliminan {{count}} bloques. El tiempo que ya has registrado se conserva.",
-    "topicDelete": "Eliminar tema: {{title}}"
+    "topicDelete": "Eliminar tema: {{title}}",
+    "blocksTitle": "¿Quitar también los bloques de estudio de «{{name}}»?",
+    "blocksKeep": "Conservar",
+    "blocksAhead_one": "Queda {{count}} bloque planificado. El tiempo que ya has registrado se conserva.",
+    "blocksAhead_other": "Quedan {{count}} bloques planificados. El tiempo que ya has registrado se conserva.",
+    "blocksMoved_one": "{{count}} bloque planificado ya no cae antes del día del examen. El tiempo que ya has registrado se conserva.",
+    "blocksMoved_other": "{{count}} bloques planificados ya no caen antes del día del examen. El tiempo que ya has registrado se conserva.",
+    "blocksGone_one": "{{count}} bloque planificado quitado",
+    "blocksGone_other": "{{count}} bloques planificados quitados"
   },
   "fr": {
     "remove": "Retirer",
@@ -122,7 +154,15 @@
     "seriesTitle": "Supprimer tous les blocs prévus de cette série ?",
     "seriesBody_one": "{{count}} bloc est supprimé. Le temps déjà enregistré est conservé.",
     "seriesBody_other": "{{count}} blocs sont supprimés. Le temps déjà enregistré est conservé.",
-    "topicDelete": "Supprimer le sujet : {{title}}"
+    "topicDelete": "Supprimer le sujet : {{title}}",
+    "blocksTitle": "Retirer aussi les blocs d’étude de « {{name}} » ?",
+    "blocksKeep": "Conserver",
+    "blocksAhead_one": "Il reste {{count}} bloc prévu. Le temps déjà enregistré est conservé.",
+    "blocksAhead_other": "Il reste {{count}} blocs prévus. Le temps déjà enregistré est conservé.",
+    "blocksMoved_one": "{{count}} bloc prévu n’est plus avant le jour de l’examen. Le temps déjà enregistré est conservé.",
+    "blocksMoved_other": "{{count}} blocs prévus ne sont plus avant le jour de l’examen. Le temps déjà enregistré est conservé.",
+    "blocksGone_one": "{{count}} bloc prévu retiré",
+    "blocksGone_other": "{{count}} blocs prévus retirés"
   },
   "pt": {
     "remove": "Remover",
@@ -147,7 +187,15 @@
     "seriesTitle": "Excluir todos os blocos planejados desta série?",
     "seriesBody_one": "{{count}} bloco é excluído. O tempo que você já registrou continua.",
     "seriesBody_other": "{{count}} blocos são excluídos. O tempo que você já registrou continua.",
-    "topicDelete": "Excluir tópico: {{title}}"
+    "topicDelete": "Excluir tópico: {{title}}",
+    "blocksTitle": "Remover também os blocos de estudo de “{{name}}”?",
+    "blocksKeep": "Manter",
+    "blocksAhead_one": "Ainda há {{count}} bloco planejado pela frente. O tempo que você já registrou continua.",
+    "blocksAhead_other": "Ainda há {{count}} blocos planejados pela frente. O tempo que você já registrou continua.",
+    "blocksMoved_one": "{{count}} bloco planejado não fica mais antes do dia do exame. O tempo que você já registrou continua.",
+    "blocksMoved_other": "{{count}} blocos planejados não ficam mais antes do dia do exame. O tempo que você já registrou continua.",
+    "blocksGone_one": "{{count}} bloco planejado removido",
+    "blocksGone_other": "{{count}} blocos planejados removidos"
   },
   "id": {
     "remove": "Hapus",
@@ -172,7 +220,15 @@
     "seriesTitle": "Hapus semua blok terencana dalam seri ini?",
     "seriesBody_one": "{{count}} blok dihapus. Waktu yang sudah kamu catat tetap ada.",
     "seriesBody_other": "{{count}} blok dihapus. Waktu yang sudah kamu catat tetap ada.",
-    "topicDelete": "Hapus topik: {{title}}"
+    "topicDelete": "Hapus topik: {{title}}",
+    "blocksTitle": "Hapus juga blok belajar untuk “{{name}}”?",
+    "blocksKeep": "Biarkan",
+    "blocksAhead_one": "Masih ada {{count}} blok terencana. Waktu yang sudah kamu catat tetap ada.",
+    "blocksAhead_other": "Masih ada {{count}} blok terencana. Waktu yang sudah kamu catat tetap ada.",
+    "blocksMoved_one": "{{count}} blok terencana tidak lagi berada sebelum hari ujian. Waktu yang sudah kamu catat tetap ada.",
+    "blocksMoved_other": "{{count}} blok terencana tidak lagi berada sebelum hari ujian. Waktu yang sudah kamu catat tetap ada.",
+    "blocksGone_one": "{{count}} blok terencana dihapus",
+    "blocksGone_other": "{{count}} blok terencana dihapus"
   },
   "hi": {
     "remove": "हटाएँ",
@@ -197,7 +253,15 @@
     "seriesTitle": "इस शृंखला के सभी नियोजित ब्लॉक मिटाएँ?",
     "seriesBody_one": "{{count}} ब्लॉक मिटेगा। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
     "seriesBody_other": "{{count}} ब्लॉक मिटेंगे। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
-    "topicDelete": "विषय मिटाएँ: {{title}}"
+    "topicDelete": "विषय मिटाएँ: {{title}}",
+    "blocksTitle": "“{{name}}” के पढ़ाई के ब्लॉक भी हटाएँ?",
+    "blocksKeep": "रहने दें",
+    "blocksAhead_one": "{{count}} नियोजित ब्लॉक अभी बाकी है। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
+    "blocksAhead_other": "{{count}} नियोजित ब्लॉक अभी बाकी हैं। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
+    "blocksMoved_one": "{{count}} नियोजित ब्लॉक अब परीक्षा के दिन से पहले नहीं है। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
+    "blocksMoved_other": "{{count}} नियोजित ब्लॉक अब परीक्षा के दिन से पहले नहीं हैं। जो समय आप दर्ज कर चुके हैं, वह बना रहेगा।",
+    "blocksGone_one": "{{count}} नियोजित ब्लॉक हटाया गया",
+    "blocksGone_other": "{{count}} नियोजित ब्लॉक हटाए गए"
   },
   "zh": {
     "remove": "移除",
@@ -222,7 +286,15 @@
     "seriesTitle": "删除这个系列中的所有计划时段？",
     "seriesBody_one": "将删除 {{count}} 个时段。已记录的时间会保留。",
     "seriesBody_other": "将删除 {{count}} 个时段。已记录的时间会保留。",
-    "topicDelete": "删除主题：{{title}}"
+    "topicDelete": "删除主题：{{title}}",
+    "blocksTitle": "同时移除“{{name}}”的学习时段吗？",
+    "blocksKeep": "保留",
+    "blocksAhead_one": "还有 {{count}} 个计划时段未进行。已记录的时间会保留。",
+    "blocksAhead_other": "还有 {{count}} 个计划时段未进行。已记录的时间会保留。",
+    "blocksMoved_one": "有 {{count}} 个计划时段已不在考试日之前。已记录的时间会保留。",
+    "blocksMoved_other": "有 {{count}} 个计划时段已不在考试日之前。已记录的时间会保留。",
+    "blocksGone_one": "已移除 {{count}} 个计划时段",
+    "blocksGone_other": "已移除 {{count}} 个计划时段"
   },
   "ar": {
     "remove": "إزالة",
@@ -266,6 +338,26 @@
     "seriesBody_few": "ستُحذف {{count}} فترات. يبقى الوقت الذي سجلته.",
     "seriesBody_many": "ستُحذف {{count}} فترة. يبقى الوقت الذي سجلته.",
     "seriesBody_other": "ستُحذف {{count}} فترة. يبقى الوقت الذي سجلته.",
-    "topicDelete": "حذف الموضوع: {{title}}"
+    "topicDelete": "حذف الموضوع: {{title}}",
+    "blocksTitle": "هل تريد إزالة فترات الدراسة لـ“{{name}}” أيضًا؟",
+    "blocksKeep": "إبقاؤها",
+    "blocksAhead_zero": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_zero": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksAhead_one": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_one": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksAhead_two": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_two": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksAhead_few": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_few": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksAhead_many": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_many": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksAhead_other": "الفترات المخططة القادمة: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksMoved_other": "الفترات المخططة التي لم تعد قبل يوم الامتحان: {{count}}. يبقى الوقت الذي سجلته.",
+    "blocksGone_zero": "لم تُزل أي فترة",
+    "blocksGone_one": "أُزيلت فترة مخططة واحدة",
+    "blocksGone_two": "أُزيلت فترتان مخططتان",
+    "blocksGone_few": "أُزيلت {{count}} فترات مخططة",
+    "blocksGone_many": "أُزيلت {{count}} فترة مخططة",
+    "blocksGone_other": "أُزيلت {{count}} فترة مخططة"
   }
 }

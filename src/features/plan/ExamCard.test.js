@@ -47,3 +47,30 @@ describe('the exam card', () => {
     expect(app.exams[0].topics).toEqual(topics);
   });
 });
+
+// StudyDesk#154: what tells the app that an exam's planned blocks may go.
+describe('the exam planner\'s blocks', () => {
+  const exam = { id: 'e', title: 'Final', dueDate: '2027-01-25', difficulty: 'medium', topics: [] };
+  const run = (o, act) => {
+    const calls = [], sent = [];
+    const props = { exam: { ...exam, ...o }, all: [exam], courses: {}, dispatch: (a) => sent.push(a.type), onExamBlocks: async (...a) => { calls.push(a); } };
+    act(find(ExamCard(props), () => true));
+    return { calls, sent };
+  };
+  const tick = (nodes) => nodes.find((n) => n.type === Tick).props.onChange();
+  const save = (dueDate) => (nodes) => nodes.find((n) => n.props.onSave).props.onSave({ title: 'Final 2', dueDate });
+
+  it('deleting asks first, and removes nothing by itself', () => {
+    const { calls, sent } = run({}, (nodes) => nodes.find((n) => n.props.onDelete).props.onDelete());
+    expect([calls, sent]).toEqual([[['deleteExam', { exam }]], []]);
+  });
+  it('ticking it off asks, unticking does not', () => {
+    expect(run({}, tick)).toEqual({ calls: [['offerRemoval', { ids: ['e'], name: 'Final' }]], sent: ['TOGGLE_EXAM'] });
+    expect(run({ done: true }, tick).calls).toEqual([]);
+  });
+  it('moving it earlier asks about the days between, moving it later does not', () => {
+    expect(run({}, save('2027-01-20'))).toEqual({ calls: [['offerRemoval', { ids: ['e'], name: 'Final 2', from: '2027-01-20', until: '2027-01-25' }]], sent: ['EDIT_EXAM'] });
+    expect(run({}, save('2027-01-25')).calls).toEqual([]);
+    expect(run({}, save('2027-02-01')).calls).toEqual([]);
+  });
+});

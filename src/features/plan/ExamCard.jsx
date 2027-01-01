@@ -9,6 +9,7 @@ import { ChipGroup } from "../../lib/kit/Fields.jsx";
 import { Tick } from "../../lib/Tick.jsx";
 import { Icon } from "../../lib/kit/icons.jsx";
 import "../../i18n/askStrings.js";
+import "../../i18n/planFormStrings.js";
 import { daysUntil, studyStartDate, urgencyColor } from "../../lib/deadlines.js";
 import { enterSubmit } from "../../lib/imeSubmit.js";
 // Loaded when an edit opens, so the Plan chunks do not depend on the form kit.
@@ -20,7 +21,9 @@ import { haptic } from "../../lib/haptic.js";
 // ── ExamCard ──────────────────────────────────────────────────────────────────
 // #381: `onSelect`/`selected` make it a list row on desktop (the click selects
 // it for the detail pane); `detail` is that pane: always open, no chevron.
-export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onSelect, selected, detail }) {
+// #154: `onPlanStudy(examId)` opens the exam planner on this exam.
+// `onExamBlocks` asks about the blocks it planned (examBlocks.js).
+export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, onPlanStudy, onExamBlocks, onSelect, selected, detail }) {
   const { t } = useTranslation();
   const [topicInput, setTopicInput] = useState("");
   const [openState, setOpen] = useState(false);
@@ -35,12 +38,17 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
   const startEdit = () => setEditing(true);
   // #381 (B5): Edit and Delete are in the ⋯. StudyDesk#528: Delete goes at
   // once and can be undone, topics and all.
-  const del = () => {
+  const remove = () => {
     const restore = putBack("exams", all, exam);
     dispatch({type:"DELETE_EXAM",id:exam.id});
     holdDelete({title:t('done.deleted',{title:exam.title}),name:exam.title,ops:[["delete_exam",{id:exam.id}]],restore});
   };
-  const saveEdit = (data) => { dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false); };
+  const del = () => (onExamBlocks ? onExamBlocks("deleteExam", { exam }).catch(remove) : remove());
+  const offerRemoval = (change) => onExamBlocks?.("offerRemoval", { ids: [exam.id], name: exam.title, ...change }).catch(() => {});
+  const saveEdit = (data) => {
+    dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false);
+    if (data.dueDate && exam.dueDate && data.dueDate < exam.dueDate) offerRemoval({ name: data.title, from: data.dueDate, until: exam.dueDate });
+  };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);
   // #389: a 1–5 level lights the pill of its nearest name.
@@ -63,7 +71,7 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
     dispatch({type:"DELETE_EXAM_TOPIC",examId:exam.id,topicId:tp.id});
     holdDelete({title:t('done.deleted',{title:tp.title}),name:tp.title,restore:{type:"RESTORE_EXAM_TOPIC",examId:exam.id,topic:tp,index}});
   };
-  const toggleExam=()=>{const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);}};
+  const toggleExam=()=>{const toggle={type:"TOGGLE_EXAM",id:exam.id};dispatch(toggle);if(!exam.done){haptic.light();offerUndo(exam.title,toggle);offerRemoval();}};
   // The header's button opens the card (on a wide list it selects it); in the
   // detail pane the card is always open and the header is text.
   const Head=detail?"div":"button";
@@ -95,6 +103,7 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
         options={["easy","medium","hard","brutal"].map(d=>({value:d,label:t(`av.difficulty.${d}`)}))}
         onChange={d=>dispatch({type:"UPDATE_EXAM_DIFFICULTY",id:exam.id,difficulty:d})}/>}
       {!exam.done&&exam.dueDate&&<div className="study-plan-bar"><span className="study-plan-label">{t('av.ec.startStudying')}</span><span className="study-plan-date">{fmtDateFull(studyStart)}</span><span style={{fontFamily:"var(--font-mono)",fontSize:11,color:studyDays<=0?"var(--danger)":studyDays<=3?"var(--warning)":"var(--muted)"}}>({studyDays<=0?t('av.ec.now'):t('av.ec.inDays',{n:studyDays})})</span></div>}
+      {!exam.done&&onPlanStudy&&days>0&&<button type="button" className="kit-btn" style={{alignSelf:"flex-start"}} onClick={()=>onPlanStudy(exam.id)}>{t('pf.planStudy')}</button>}
       <div className="topics-section">
         <div className="topics-section-header">
           <span className="topics-section-label">{t('av.ec.topics')}</span>
