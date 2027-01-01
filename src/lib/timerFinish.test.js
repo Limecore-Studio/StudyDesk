@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loggableSecs, stoppedSession } from './timerFinish.js';
+import { blockStart, loggableSecs, stoppedSession } from './timerFinish.js';
 import { planSaveSteps } from './planRun.js';
 import { INITIAL, reducer } from './appReducer.js';
 
@@ -18,6 +18,26 @@ const sw = (secsLeft) => ({ mode: 'stopwatch', phase: 'focus', secsLeft, customF
 const pomo = (secsLeft, phase = 'focus') => ({ mode: 'pomodoro', phase, secsLeft, customFocus: 25 });
 const AT = Date.UTC(2027, 0, 20, 12);
 const run = { runId: 'r1', phaseStartedAt: AT, planId: null, task: 'Waves', courseId: 'c1', activity: null };
+
+// StudyDesk#600: a new stopwatch was saved as started a focus length ago.
+describe('when a block began', () => {
+  const none = { phaseStartedAt: null, remoteRun: false };
+  it('a new stopwatch and a new focus block begin now', () => {
+    expect(blockStart(sw(0), none, AT)).toEqual({ at: AT, fresh: true });
+    expect(blockStart(pomo(25 * 60), none, AT)).toEqual({ at: AT, fresh: true });
+  });
+  it('a stopwatch resumed at exactly the focus length is not a new one', () => {
+    expect(blockStart(sw(25 * 60), { phaseStartedAt: AT - 9e6, remoteRun: false }, AT)).toBeNull();
+  });
+  it('without a known start it is the time on the clock ago', () => {
+    expect(blockStart(sw(90), none, AT)).toEqual({ at: AT - 90_000, fresh: false });
+    expect(blockStart(pomo(20 * 60), none, AT)).toEqual({ at: AT - 300_000, fresh: false });
+  });
+  it('a break has no start, and a run from another device keeps its own', () => {
+    expect(blockStart(pomo(300, 'short'), none, AT)).toBeNull();
+    expect(blockStart(sw(0), { phaseStartedAt: AT, remoteRun: true }, AT + 5000)).toBeNull();
+  });
+});
 
 describe('what is worth saving', () => {
   it('a minute or more of focus', () => {

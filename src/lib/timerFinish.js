@@ -11,8 +11,21 @@ export const MIN_LOGGABLE_SECS = 60;
  *  not on the clock in either. */
 export function loggableSecs({ mode, phase, secsLeft, customFocus }) {
   if (mode !== 'stopwatch' && phase !== 'focus') return 0;
-  const secs = mode === 'stopwatch' ? secsLeft : customFocus * 60 - secsLeft;
+  const secs = secsOnClock({ mode, secsLeft, customFocus });
   return secs >= MIN_LOGGABLE_SECS ? secs : 0;
+}
+
+// A stopwatch counts up, a focus block down.
+const secsOnClock = ({ mode, secsLeft, customFocus }) => (mode === 'stopwatch' ? secsLeft : customFocus * 60 - secsLeft);
+
+/** StudyDesk#600: when the focus time on the clock began, asked as it is started
+ *  or resumed: { at, fresh }, or null to keep what is known. With nothing on the
+ *  clock it is a fresh block. A run from another device brings its own start. */
+export function blockStart(clock, { phaseStartedAt, remoteRun }, now = Date.now()) {
+  if (clock.phase !== 'focus') return null;
+  const secs = secsOnClock(clock);
+  if (secs === 0 && !remoteRun) return { at: now, fresh: true };
+  return phaseStartedAt == null ? { at: now - secs * 1000, fresh: false } : null;
 }
 
 /** The session a stopped block gives the save sheet, or null. The caller clears
