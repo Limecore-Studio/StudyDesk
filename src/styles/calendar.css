@@ -65,23 +65,6 @@
 .cal-nav button + button { border-inline-start: 1px solid var(--border); }
 .cal-nav button:hover { background: var(--surface2); color: var(--text); }
 
-.cal-modes { display: inline-flex; border: 1px solid var(--border2); border-radius: 4px; overflow: hidden; }
-.cal-modes button {
-  background: var(--surface);
-  border: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 7px 13px;
-  cursor: pointer;
-  transition: background 0.1s, color 0.1s;
-}
-.cal-modes button + button { border-inline-start: 1px solid var(--border); }
-.cal-modes button:hover { background: var(--surface2); color: var(--text); }
-.cal-modes button.active { background: var(--text); color: var(--bg); }
-
 /* ── The sheet ─────────────────────────────────────────────────────────── */
 /* One outer rule; every interior rule is drawn once, by the cell that owns it,
    so shared edges stay hairline instead of doubling to 2px. */

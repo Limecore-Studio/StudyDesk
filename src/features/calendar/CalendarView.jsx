@@ -58,6 +58,7 @@ import { liveBreaks, breakOn } from '../../lib/breaks.js';
 import { getBreaks, subscribeBreaks, refreshBreaks } from '../../lib/breakStore.js';
 import '../../i18n/breakStrings.js'; // breaks.* (loaded on demand)
 import { Menu } from '../../lib/kit/Menu.jsx';
+import SubTabs from '../../lib/kit/SubTabs.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import { PickerField, DateField } from '../../lib/kit/Pickers.jsx';
 import { TextField, Segmented, Field } from '../../lib/kit/Fields.jsx';
@@ -1731,11 +1732,9 @@ export default function CalendarView({ state, dispatch, session, showFlash, tier
         </div>
         <button type="button" className="cal-today" onClick={() => { setAnchor(todayIso()); setSelected(todayIso()); }}>{t('cal.today')}</button>
         <div className="cal-bar-spacer" />
-        <div className="cal-modes" role="tablist" aria-label={t('cal.viewMode')}>
-          <button type="button" role="tab" aria-selected={mode === 'month'} className={mode === 'month' ? 'active' : ''} onClick={() => setMode('month')}>{t('cal.month')}</button>
-          <button type="button" role="tab" aria-selected={mode === 'week'} className={mode === 'week' ? 'active' : ''} onClick={() => openWeek(selected || anchor)}>{t('cal.week')}</button>
-          <button type="button" role="tab" aria-selected={mode === 'day'} className={mode === 'day' ? 'active' : ''} onClick={() => openDay(selected || anchor)}>{t('cal.day')}</button>
-        </div>
+        <SubTabs small label={t('cal.viewMode')} value={mode}
+          onChange={(m) => (m === 'month' ? setMode(m) : (m === 'week' ? openWeek : openDay)(selected || anchor))}
+          options={[['month', t('cal.month')], ['week', t('cal.week')], ['day', t('cal.day')]]} />
         <button ref={moreRef} type="button" className="kit-ic-btn cal-more-btn" aria-haspopup="menu" aria-expanded={menuOpen}
           aria-label={t('kit.more')} title={t('kit.more')} onClick={() => setMenuOpen((o) => !o)}>
           <Icon name="more" />
