@@ -33,7 +33,7 @@ describe('the first-day marker', () => {
   it('an answer closes its own question only', () => {
     startFirstDay({ remind: true }, '2027-01-12');
     answerFirstDay('remind');
-    expect(readFirstDay()).toEqual({ on: '2027-01-12', remind: false, tour: true, system: true });
+    expect(readFirstDay()).toEqual({ on: '2027-01-12', remind: false, more: true, tour: true, system: true });
   });
 
   it('the tour line lasts seven days, across a month end', () => {

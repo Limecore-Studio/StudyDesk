@@ -31,6 +31,8 @@
 .fd-past .kit-ic-btn{align-self:flex-start;margin-block:-8px;margin-inline-end:-8px;color:var(--muted);}
 .fd-past .fs-card-actions{flex:1 0 100%;flex-wrap:wrap;gap:4px 16px;}
 .fd-past .fd-link{font-size:13px;}
+.fd-more-title{outline:none;}
+.fd-more-no{display:block;width:100%;max-width:440px;margin:6px 0 -10px;font-size:13px;}
 .fd-top{grid-column:1/-1;}
 
 .fd-system{max-width:560px;margin:0 auto 20px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}

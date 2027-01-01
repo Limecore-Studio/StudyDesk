@@ -6,13 +6,15 @@
 //   part="after"     under the list: whatever else Next Up asks
 //   part="tour"      the tour line alone (desktop puts it under the last bucket)
 // Only one of the last three asks at a time (lib/nextUpAsk.js).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { orderedCourses } from '../../lib/courseOrder.js';
+import { formatLocale } from '../../lib/dates.js';
 import { answerFirstDay } from '../../lib/firstDay.js';
 import { ensureNotificationPermission } from '../../lib/focusMode.js';
 import { askAnswered, useNextUpAsk } from '../../lib/nextUpAsk.js';
 import { declineTour } from '../../lib/tour.js';
+import { endWidgetOffer } from '../../lib/widgetOffer.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import FirstSteps from '../onboarding/FirstSteps.jsx';
@@ -37,7 +39,7 @@ function AskCourse({ onSaveCourse }) {
   );
 }
 
-function AskDeadline({ state, dispatch, showFlash }) {
+function DeadlineFor({ state, dispatch, showFlash }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(BLANK_DEADLINE);
   const [picked, setPicked] = useState(null);
@@ -46,11 +48,10 @@ function AskDeadline({ state, dispatch, showFlash }) {
   const save = (action) => {
     dispatch({ ...action, courseId: course.id });
     showFlash(t(action.type === 'ADD_EXAM' ? 'av.flash.examAdded' : 'av.flash.assignmentAdded'));
+    setDraft(BLANK_DEADLINE);
   };
   return (
-    <div className="nextup-unlock fd-ask">
-      <h2 className="nextup-unlock-title">{t('fd.dueTitle')}</h2>
-      <p className="nextup-unlock-sub">{t('fd.emptyBody')}</p>
+    <>
       {courses.length === 1 ? <CourseLine course={course} /> : (
         <div className="fd-form fd-pick">
           <PickerField label={t('av.md.course')} value={course.id} onChange={setPicked}
@@ -58,8 +59,49 @@ function AskDeadline({ state, dispatch, showFlash }) {
         </div>
       )}
       <DeadlineForm value={draft} onChange={setDraft} onSubmit={save} />
+    </>
+  );
+}
+
+function AskDeadline(props) {
+  const { t } = useTranslation();
+  return (
+    <div className="nextup-unlock fd-ask">
+      <h2 className="nextup-unlock-title">{t('fd.dueTitle')}</h2>
+      <p className="nextup-unlock-sub">{t('fd.emptyBody')}</p>
+      <DeadlineFor {...props} />
     </div>
   );
+}
+
+/** StudyDesk#596: one line under the list until they open the form. */
+function MoreDeadlines(props) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const title = useRef(null);
+  useEffect(() => { if (open) title.current?.focus(); }, [open]);
+  const no = () => { answerFirstDay('more'); askAnswered(); };
+  if (open) return (
+    <div className="nextup-unlock fd-ask">
+      <h2 className="nextup-unlock-title fd-more-title" ref={title} tabIndex={-1}>{t('fd.moreTitle')}</h2>
+      <DeadlineFor {...props} />
+      <button type="button" className="fd-link fd-more-no" onClick={no}>{t('fd.moreNo')}</button>
+    </div>
+  );
+  return <OfferCard title={t('fd.moreTitle')} yes={t('fd.moreYes')} no={t('fd.moreNo')} onYes={() => setOpen(true)} onNo={no} />;
+}
+
+/** StudyDesk#597. Either answer is the last: it is offered once per device. */
+function WidgetCard({ state }) {
+  const { t } = useTranslation();
+  const end = () => { endWidgetOffer(); askAnswered(); };
+  const add = async () => {
+    try {
+      const { addNextUpWidget } = await import('../../lib/widgetBridge.js');
+      await addNextUpWidget({ ...state, t, locale: formatLocale() });
+    } finally { end(); }
+  };
+  return <OfferCard title={t('fd.widgetTitle')} body={t('fd.widgetBody')} yes={t('fd.widgetYes')} no={t('fd.remindNo')} onYes={add} onNo={end} />;
 }
 
 function TourLine({ onGo }) {
@@ -80,26 +122,25 @@ function TourLine({ onGo }) {
   );
 }
 
-function RemindCard({ onYes, onNo }) {
-  const { t } = useTranslation();
+function OfferCard({ title, body, yes, no, onYes, onNo }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="fs-strip">
       <div className="fs-card">
         <div className="fs-card-body">
-          <div className="fs-card-title">{t('fd.remindTitle')}</div>
-          <div className="fs-card-sub">{t('fd.remindBody')}</div>
+          <div className="fs-card-title">{title}</div>
+          {body && <div className="fs-card-sub">{body}</div>}
         </div>
         <div className="fs-card-actions">
-          <button type="button" className="btn btn-sm" disabled={busy} onClick={() => { setBusy(true); void onYes(); }}>{t('fd.remindYes')}</button>
-          <button type="button" className="fs-skip" disabled={busy} onClick={onNo}>{t('fd.remindNo')}</button>
+          <button type="button" className="btn btn-sm" disabled={busy} onClick={() => { setBusy(true); void onYes(); }}>{yes}</button>
+          <button type="button" className="fs-skip" disabled={busy} onClick={onNo}>{no}</button>
         </div>
       </div>
     </div>
   );
 }
 
-function After({ state, dispatch, onGo, onExamBlocks, tour }) {
+function After({ state, dispatch, showFlash, onGo, onExamBlocks, tour }) {
   const { t } = useTranslation();
   const ask = useNextUpAsk(state);
   const [asked, setAsked] = useState(false);
@@ -115,13 +156,15 @@ function After({ state, dispatch, onGo, onExamBlocks, tour }) {
   const no = () => { answerFirstDay('remind'); askAnswered(); };
   return (
     <>
-      {ask === 'remind' && <RemindCard onYes={yes} onNo={no} />}
+      {ask === 'remind' && <OfferCard title={t('fd.remindTitle')} body={t('fd.remindBody')} yes={t('fd.remindYes')} no={t('fd.remindNo')} onYes={yes} onNo={no} />}
       {asked && <div role="status" className={said ? 'fd-quiet' : 'kit-sr'}>
         {said && <><Icon name={said === 'on' ? 'check' : 'alert'} size={16} /><span>{t(said === 'on' ? 'fd.remindOn' : 'fd.remindBlocked')}</span></>}
       </div>}
       {ask === 'past' && <PastDeadlines state={state} onGo={onGo} onExamBlocks={onExamBlocks} />}
       {ask === 'tour' && tour && <TourLine onGo={onGo} />}
       {ask === 'steps' && <FirstSteps state={state} onGo={onGo} onDismiss={askAnswered} />}
+      {ask === 'more' && <MoreDeadlines state={state} dispatch={dispatch} showFlash={showFlash} />}
+      {ask === 'widget' && <WidgetCard state={state} />}
     </>
   );
 }

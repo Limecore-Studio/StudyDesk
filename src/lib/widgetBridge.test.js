@@ -5,7 +5,8 @@ import process from 'node:process';
 // which is UTC midnight. West of UTC that is the previous evening, so an item
 // due today read as yesterday and one due tomorrow as "Today". The bug only
 // shows off UTC, so this file runs in New York time.
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({}), Capacitor: { getPlatform: () => 'web' } }));
+const plugin = vi.hoisted(() => ({}));
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => plugin, Capacitor: { getPlatform: () => 'web' } }));
 vi.mock('./theme.js', () => ({ resolveWidgetPalette: () => 'light' }));
 vi.mock('../i18n', () => ({ default: { language: 'en' } }));
 
@@ -89,5 +90,21 @@ describe('the snapshot carries what the widget needs to relabel', async () => {
     expect(snap.nextUp.dateText).toMatch(/4/);
     expect(snap.upcoming[0]).toMatchObject({ dueDate: '2099-03-04' });
     expect(snap.upcoming[0].dateText).toBe(snap.nextUp.dateText);
+  });
+});
+
+// StudyDesk#597: nothing is pushed while no widget is placed, so the first one
+// has to get its content with the request, or it opens on "Nothing due".
+describe('adding the Next Up widget', async () => {
+  const { addNextUpWidget } = await import('./widgetBridge.js');
+  const data = { assignments: [{ id: 'a', title: 'Essay', courseId: 'c', dueDate: '2099-03-04' }], exams: [], courses: { c: { name: 'History' } }, t: (k) => k, locale: 'en' };
+  it('sends what the widget draws along, and says whether Android asked', async () => {
+    let sent;
+    plugin.pinNextUp = async ({ json }) => { sent = JSON.parse(json); return { asked: true }; };
+    expect(await addNextUpWidget(data)).toBe(true);
+    expect(sent.nextUp.title).toBe('Essay');
+    plugin.pinNextUp = async () => { throw new Error('not implemented'); };
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await addNextUpWidget(data)).toBe(false);
   });
 });

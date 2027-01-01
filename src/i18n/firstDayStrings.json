@@ -27,7 +27,13 @@
     "pastDone_one": "Mark it as done",
     "pastDone_other": "Mark all as done",
     "pastLook_one": "Take a look",
-    "pastLook_other": "Look through them"
+    "pastLook_other": "Look through them",
+    "moreTitle": "What else is due?",
+    "moreYes": "Add another",
+    "moreNo": "Nothing else",
+    "widgetTitle": "Next Up on your home screen",
+    "widgetBody": "A small widget shows what to do next without opening the app.",
+    "widgetYes": "Add widget"
   },
   "fi": {
     "changeLang": "Vaihda kieli",
@@ -57,7 +63,13 @@
     "pastDone_one": "Merkitse tehdyksi",
     "pastDone_other": "Merkitse kaikki tehdyiksi",
     "pastLook_one": "Katso sitä",
-    "pastLook_other": "Käy ne läpi"
+    "pastLook_other": "Käy ne läpi",
+    "moreTitle": "Mitä muuta on tulossa?",
+    "moreYes": "Lisää toinen",
+    "moreNo": "Ei muuta",
+    "widgetTitle": "Seuraavaksi-näkymä aloitusnäytölle",
+    "widgetBody": "Pieni widget näyttää, mitä tehdä seuraavaksi, vaikka et avaisi sovellusta.",
+    "widgetYes": "Lisää widget"
   },
   "fr": {
     "changeLang": "Changer de langue",
@@ -87,7 +99,13 @@
     "pastDone_one": "Marquer comme terminée",
     "pastDone_other": "Tout marquer comme terminé",
     "pastLook_one": "La voir",
-    "pastLook_other": "Les passer en revue"
+    "pastLook_other": "Les passer en revue",
+    "moreTitle": "Quelles autres échéances avez-vous ?",
+    "moreYes": "En ajouter une autre",
+    "moreNo": "Rien d’autre",
+    "widgetTitle": "« À suivre » sur votre écran d’accueil",
+    "widgetBody": "Un petit widget montre quoi faire ensuite, sans ouvrir l’app.",
+    "widgetYes": "Ajouter le widget"
   },
   "de": {
     "changeLang": "Sprache ändern",
@@ -117,7 +135,13 @@
     "pastDone_one": "Als erledigt markieren",
     "pastDone_other": "Alle als erledigt markieren",
     "pastLook_one": "Ansehen",
-    "pastLook_other": "Durchgehen"
+    "pastLook_other": "Durchgehen",
+    "moreTitle": "Was steht noch an?",
+    "moreYes": "Noch etwas hinzufügen",
+    "moreNo": "Sonst nichts",
+    "widgetTitle": "„Als Nächstes“ auf deinem Startbildschirm",
+    "widgetBody": "Ein kleines Widget zeigt, was als Nächstes dran ist, ohne die App zu öffnen.",
+    "widgetYes": "Widget hinzufügen"
   },
   "es": {
     "changeLang": "Cambiar idioma",
@@ -147,7 +171,13 @@
     "pastDone_one": "Marcar como hecha",
     "pastDone_other": "Marcar todas como hechas",
     "pastLook_one": "Verla",
-    "pastLook_other": "Revisarlas"
+    "pastLook_other": "Revisarlas",
+    "moreTitle": "¿Qué más tienes pendiente?",
+    "moreYes": "Añadir otra",
+    "moreNo": "Nada más",
+    "widgetTitle": "«A continuación» en tu pantalla de inicio",
+    "widgetBody": "Un pequeño widget muestra qué toca ahora sin abrir la app.",
+    "widgetYes": "Añadir widget"
   },
   "zh": {
     "changeLang": "更改语言",
@@ -177,7 +207,13 @@
     "pastDone_one": "标记为已完成",
     "pastDone_other": "全部标记为已完成",
     "pastLook_one": "查看",
-    "pastLook_other": "逐项查看"
+    "pastLook_other": "逐项查看",
+    "moreTitle": "还有什么要截止？",
+    "moreYes": "再添加一项",
+    "moreNo": "没有了",
+    "widgetTitle": "把“接下来”放到主屏幕",
+    "widgetBody": "小组件会显示接下来要做什么，不用打开应用。",
+    "widgetYes": "添加小组件"
   },
   "hi": {
     "changeLang": "भाषा बदलें",
@@ -207,7 +243,13 @@
     "pastDone_one": "पूरा चिह्नित करें",
     "pastDone_other": "सभी को पूरा चिह्नित करें",
     "pastLook_one": "देखें",
-    "pastLook_other": "एक-एक करके देखें"
+    "pastLook_other": "एक-एक करके देखें",
+    "moreTitle": "और क्या बाकी है?",
+    "moreYes": "एक और जोड़ें",
+    "moreNo": "और कुछ नहीं",
+    "widgetTitle": "“अगला काम” आपकी होम स्क्रीन पर",
+    "widgetBody": "एक छोटा विजेट ऐप खोले बिना दिखाता है कि आगे क्या करना है।",
+    "widgetYes": "विजेट जोड़ें"
   },
   "pt": {
     "changeLang": "Mudar idioma",
@@ -237,7 +279,13 @@
     "pastDone_one": "Marcar como concluído",
     "pastDone_other": "Marcar todos como concluídos",
     "pastLook_one": "Ver",
-    "pastLook_other": "Ver todos"
+    "pastLook_other": "Ver todos",
+    "moreTitle": "O que mais você tem para entregar?",
+    "moreYes": "Adicionar outro",
+    "moreNo": "Mais nada",
+    "widgetTitle": "“A seguir” na sua tela inicial",
+    "widgetBody": "Um pequeno widget mostra o que fazer a seguir, sem abrir o app.",
+    "widgetYes": "Adicionar widget"
   },
   "id": {
     "changeLang": "Ubah bahasa",
@@ -267,7 +315,13 @@
     "pastDone_one": "Tandai selesai",
     "pastDone_other": "Tandai semua selesai",
     "pastLook_one": "Lihat",
-    "pastLook_other": "Lihat satu per satu"
+    "pastLook_other": "Lihat satu per satu",
+    "moreTitle": "Apa lagi yang harus selesai?",
+    "moreYes": "Tambah lagi",
+    "moreNo": "Tidak ada lagi",
+    "widgetTitle": "“Berikutnya” di layar utamamu",
+    "widgetBody": "Widget kecil menunjukkan apa yang perlu dikerjakan berikutnya tanpa membuka aplikasi.",
+    "widgetYes": "Tambah widget"
   },
   "ar": {
     "changeLang": "تغيير اللغة",
@@ -309,6 +363,12 @@
     "pastLook_two": "عرضهما",
     "pastLook_few": "عرضها",
     "pastLook_many": "عرضها",
-    "pastLook_other": "عرضها"
+    "pastLook_other": "عرضها",
+    "moreTitle": "ما الذي عليك أيضًا؟",
+    "moreYes": "إضافة موعد آخر",
+    "moreNo": "لا شيء آخر",
+    "widgetTitle": "«التالي» على شاشتك الرئيسية",
+    "widgetBody": "أداة صغيرة تعرض ما عليك فعله بعد ذلك دون فتح التطبيق.",
+    "widgetYes": "إضافة الأداة"
   }
 }

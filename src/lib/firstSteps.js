@@ -36,10 +36,9 @@
 
 const KEY = 'studydesk-first-steps-dismissed';
 
-/** In the order they are offered. Timetable first because it is the one with
- *  the worst conversion and the one the other two hang off: a lesson grid is
- *  what makes "log a session" and "enter a grade" have somewhere to land. */
-export const FIRST_STEPS = ['timetable', 'session', 'grade'];
+/** In the order they are offered. The study session first (StudyDesk#596): it
+ *  needs nothing set up, and people who saved one were the ones who came back. */
+export const FIRST_STEPS = ['session', 'timetable', 'grade'];
 
 /** Above this many of the three already done, the user is not new and the
  *  remaining one is a preference rather than a gap. */

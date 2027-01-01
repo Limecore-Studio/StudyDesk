@@ -3,8 +3,10 @@
 // The reminder question, the tour line and the school-system question are for
 // new people only, and an existing install cannot be told apart by its data:
 // many have no grades, no school system and no tour status. So setup leaves a
-// marker, and no marker means none of the three is ever asked. Each one is
-// asked while its flag is true; answering or skipping it sets the flag to false.
+// marker, and no marker means none of them is ever asked. Each one is asked
+// while its flag is true; answering or skipping it sets the flag to false.
+// `more` ("What else is due?", StudyDesk#596) came later: a marker without it
+// is from an older version, and is not asked.
 //
 // Device-level, like `studydesk-onboarded`: not synced, not tracked.
 import { addDays, toLocalISO } from './dates.js';
@@ -14,7 +16,7 @@ export const TOUR_LINE_DAYS = 7;
 
 /** Setup finished. `remind`: Android only, the one place deadlines give reminders. */
 export function startFirstDay({ remind }, today = toLocalISO(new Date())) {
-  try { localStorage.setItem(KEY, JSON.stringify({ on: today, remind: !!remind, tour: true, system: true })); } catch { /* private mode: nothing is asked */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ on: today, remind: !!remind, more: true, tour: true, system: true })); } catch { /* private mode: nothing is asked */ }
 }
 
 /** The marker, or null. */
@@ -25,7 +27,7 @@ export function readFirstDay() {
   } catch { return null; }
 }
 
-/** 'remind' | 'tour' | 'system' has its answer and is not asked again. */
+/** 'remind' | 'more' | 'tour' | 'system' has its answer and is not asked again. */
 export function answerFirstDay(flag) {
   const m = readFirstDay();
   if (!m?.[flag]) return;

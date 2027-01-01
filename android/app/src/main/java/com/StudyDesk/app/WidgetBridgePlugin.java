@@ -10,9 +10,12 @@ package com.StudyDesk.app;
 //
 // Modelled on SuiteSsoPlugin, the repo's existing local Capacitor plugin.
 
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -104,13 +107,7 @@ public class WidgetBridgePlugin extends Plugin {
             return;
         }
         Context context = getContext();
-        SharedPreferences prefs =
-            context.getSharedPreferences(WidgetSnapshot.PREFS, Context.MODE_PRIVATE);
-        // commit(), not apply(): the very next thing this method does is ask the
-        // launcher to redraw, and that read happens in another process. apply()
-        // is asynchronous, so the widget could read the previous snapshot and
-        // show stale data until something else happened to trigger an update.
-        prefs.edit().putString(WidgetSnapshot.KEY_JSON, json).commit();
+        store(context, json);
 
         NextUpWidget.refreshAll(context);
         UpcomingWidget.refreshAll(context);
@@ -118,25 +115,72 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    private static void store(Context context, String json) {
+        SharedPreferences prefs =
+            context.getSharedPreferences(WidgetSnapshot.PREFS, Context.MODE_PRIVATE);
+        // commit(), not apply(): the very next thing the callers do is ask the
+        // launcher to draw, and that read happens in another process. apply()
+        // is asynchronous, so the widget could read the previous snapshot and
+        // show stale data until something else happened to trigger an update.
+        prefs.edit().putString(WidgetSnapshot.KEY_JSON, json).commit();
+    }
+
+    /** Whether the launcher can add a widget from inside an app (Android 8+). */
+    private static boolean canPin(Context context) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            && AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported();
+    }
+
+    /**
+     * StudyDesk#597: open Android's own dialog for adding the Next Up widget.
+     *
+     * The snapshot is stored first, so the widget's first onUpdate() already
+     * has something to draw. Resolves {asked: false} when the launcher will not
+     * show the dialog; what the user answers in it is not reported back.
+     */
+    @PluginMethod
+    public void pinNextUp(PluginCall call) {
+        String json = call.getString("json");
+        if (json == null) {
+            call.reject("json is required");
+            return;
+        }
+        Context context = getContext();
+        boolean asked = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canPin(context)) {
+            store(context, json);
+            try {
+                asked = AppWidgetManager.getInstance(context).requestPinAppWidget(
+                    new ComponentName(context, NextUpWidget.class), null, null);
+            } catch (IllegalStateException e) {
+                // The app went to the background before the call arrived.
+                asked = false;
+            }
+        }
+        JSObject result = new JSObject();
+        result.put("asked", asked);
+        call.resolve(result);
+    }
+
     /**
      * Whether any widget is actually on a home screen.
      *
      * Lets the web layer skip building a snapshot nobody will look at. Building
      * one is cheap, but it runs on every data mutation, and most users never
-     * place a widget at all.
+     * place a widget at all. `canPin` says whether one can be added from here.
      */
     @PluginMethod
     public void hasWidgets(PluginCall call) {
         Context context = getContext();
-        android.appwidget.AppWidgetManager manager =
-            android.appwidget.AppWidgetManager.getInstance(context);
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int next = manager.getAppWidgetIds(
-            new android.content.ComponentName(context, NextUpWidget.class)).length;
+            new ComponentName(context, NextUpWidget.class)).length;
         int upcoming = manager.getAppWidgetIds(
-            new android.content.ComponentName(context, UpcomingWidget.class)).length;
+            new ComponentName(context, UpcomingWidget.class)).length;
 
         JSObject result = new JSObject();
         result.put("placed", next + upcoming > 0);
+        result.put("canPin", canPin(context));
         call.resolve(result);
     }
 }
