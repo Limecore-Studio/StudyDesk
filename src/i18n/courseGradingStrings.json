@@ -16,7 +16,9 @@
     "scaleKeeps": "The grades you already entered keep their numbers.",
     "scaleOutside": "Grades outside this scale: {{count}}",
     "scaleConverts": "For your overall average this course is converted to your account’s scale: a pass stays a pass, and the best grade stays the best. That is an estimate, not an official conversion.",
-    "converted": "Courses on another scale are converted to yours."
+    "converted": "Courses on another scale are converted to yours.",
+    "more": "More options",
+    "moreUsed": "In use: {{list}}"
   },
   "fi": {
     "termsTitle": "Jaksot",
@@ -35,7 +37,9 @@
     "scaleKeeps": "Jo lisäämiesi arvosanojen luvut eivät muutu.",
     "scaleOutside": "Arvosanoja asteikon ulkopuolella: {{count}}",
     "scaleConverts": "Kokonaiskeskiarvoa varten kurssi muunnetaan tilisi asteikolle: hyväksytty pysyy hyväksyttynä ja paras arvosana parhaana. Se on arvio, ei virallinen muunnos.",
-    "converted": "Muilla asteikoilla olevat kurssit muunnetaan sinun asteikollesi."
+    "converted": "Muilla asteikoilla olevat kurssit muunnetaan sinun asteikollesi.",
+    "more": "Lisäasetukset",
+    "moreUsed": "Käytössä: {{list}}"
   },
   "fr": {
     "termsTitle": "Périodes",
@@ -54,7 +58,9 @@
     "scaleKeeps": "Les notes déjà saisies gardent leur valeur.",
     "scaleOutside": "Notes hors de cette échelle : {{count}}",
     "scaleConverts": "Pour votre moyenne générale, ce cours est converti vers l’échelle de votre compte : une note de passage reste une note de passage et la meilleure note reste la meilleure. C’est une estimation, pas une conversion officielle.",
-    "converted": "Les cours sur une autre échelle sont convertis vers la vôtre."
+    "converted": "Les cours sur une autre échelle sont convertis vers la vôtre.",
+    "more": "Plus d’options",
+    "moreUsed": "Utilisé : {{list}}"
   },
   "de": {
     "termsTitle": "Abschnitte",
@@ -73,7 +79,9 @@
     "scaleKeeps": "Deine bereits eingetragenen Noten behalten ihre Zahlen.",
     "scaleOutside": "Noten außerhalb dieser Skala: {{count}}",
     "scaleConverts": "Für deinen Gesamtdurchschnitt wird dieser Kurs auf die Skala deines Kontos umgerechnet: Bestanden bleibt bestanden, und die beste Note bleibt die beste. Das ist eine Schätzung, keine offizielle Umrechnung.",
-    "converted": "Kurse mit einer anderen Skala werden auf deine umgerechnet."
+    "converted": "Kurse mit einer anderen Skala werden auf deine umgerechnet.",
+    "more": "Weitere Optionen",
+    "moreUsed": "In Verwendung: {{list}}"
   },
   "es": {
     "termsTitle": "Periodos",
@@ -92,7 +100,9 @@
     "scaleKeeps": "Las notas que ya has puesto conservan su número.",
     "scaleOutside": "Notas fuera de esta escala: {{count}}",
     "scaleConverts": "Para tu media general, este curso se convierte a la escala de tu cuenta: un aprobado sigue siendo un aprobado y la mejor nota sigue siendo la mejor. Es una estimación, no una conversión oficial.",
-    "converted": "Los cursos con otra escala se convierten a la tuya."
+    "converted": "Los cursos con otra escala se convierten a la tuya.",
+    "more": "Más opciones",
+    "moreUsed": "En uso: {{list}}"
   },
   "zh": {
     "termsTitle": "学期",
@@ -111,7 +121,9 @@
     "scaleKeeps": "已输入的成绩数字保持不变。",
     "scaleOutside": "超出此范围的成绩：{{count}}",
     "scaleConverts": "计算总平均分时，本课程会换算到你账户的成绩制度：及格仍是及格，最高成绩仍是最高。这是估算，不是官方换算。",
-    "converted": "使用其他成绩制度的课程会换算成你的制度。"
+    "converted": "使用其他成绩制度的课程会换算成你的制度。",
+    "more": "更多选项",
+    "moreUsed": "使用中：{{list}}"
   },
   "hi": {
     "termsTitle": "सत्र",
@@ -130,7 +142,9 @@
     "scaleKeeps": "पहले से डाले गए ग्रेड की संख्याएँ वही रहती हैं।",
     "scaleOutside": "इस स्केल से बाहर के ग्रेड: {{count}}",
     "scaleConverts": "कुल औसत के लिए यह कोर्स आपके खाते के स्केल में बदला जाता है: उत्तीर्ण ग्रेड उत्तीर्ण रहता है और सबसे अच्छा ग्रेड सबसे अच्छा। यह एक अनुमान है, आधिकारिक रूपांतरण नहीं।",
-    "converted": "दूसरे स्केल वाले कोर्स आपके स्केल में बदले जाते हैं।"
+    "converted": "दूसरे स्केल वाले कोर्स आपके स्केल में बदले जाते हैं।",
+    "more": "और विकल्प",
+    "moreUsed": "उपयोग में: {{list}}"
   },
   "pt": {
     "termsTitle": "Períodos",
@@ -149,7 +163,9 @@
     "scaleKeeps": "As notas que você já registrou mantêm os seus números.",
     "scaleOutside": "Notas fora desta escala: {{count}}",
     "scaleConverts": "Para a sua média geral, este curso é convertido para a escala da sua conta: uma aprovação continua sendo aprovação e a melhor nota continua sendo a melhor. É uma estimativa, não uma conversão oficial.",
-    "converted": "Os cursos em outra escala são convertidos para a sua."
+    "converted": "Os cursos em outra escala são convertidos para a sua.",
+    "more": "Mais opções",
+    "moreUsed": "Em uso: {{list}}"
   },
   "id": {
     "termsTitle": "Periode",
@@ -168,7 +184,9 @@
     "scaleKeeps": "Nilai yang sudah kamu masukkan tetap sama angkanya.",
     "scaleOutside": "Nilai di luar skala ini: {{count}}",
     "scaleConverts": "Untuk rata-rata keseluruhan, mata pelajaran ini dikonversi ke skala akunmu: nilai lulus tetap lulus dan nilai terbaik tetap terbaik. Ini perkiraan, bukan konversi resmi.",
-    "converted": "Mata pelajaran dengan skala lain dikonversi ke skalamu."
+    "converted": "Mata pelajaran dengan skala lain dikonversi ke skalamu.",
+    "more": "Opsi lainnya",
+    "moreUsed": "Dipakai: {{list}}"
   },
   "ar": {
     "termsTitle": "الفصول",
@@ -187,6 +205,8 @@
     "scaleKeeps": "تبقى أرقام الدرجات التي أدخلتها كما هي.",
     "scaleOutside": "درجات خارج هذا المقياس: {{count}}",
     "scaleConverts": "لحساب معدّلك العام تُحوَّل هذه المادة إلى مقياس حسابك: درجة النجاح تبقى نجاحًا، وأفضل درجة تبقى الأفضل. هذا تقدير وليس تحويلًا رسميًا.",
-    "converted": "تُحوَّل المواد ذات المقياس المختلف إلى مقياسك."
+    "converted": "تُحوَّل المواد ذات المقياس المختلف إلى مقياسك.",
+    "more": "خيارات إضافية",
+    "moreUsed": "قيد الاستخدام: {{list}}"
   }
 }
