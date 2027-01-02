@@ -77,10 +77,7 @@
     "gpaCustom": "KA"
   },
   "nextup": {
-    "newPeriodTitle": "Uusi jakso? Aloita lisäämällä kurssisi",
-    "newPeriodSub": "Lisää tämän jakson kurssit ja niiden määräajat, niin StudyDesk näyttää mitä tehdä seuraavaksi. Menneet jaksot säilyvät historiassasi.",
     "addCourse": "Lisää kurssi",
-    "goToPlan": "Siirry suunnitelmaan →",
     "dueOn": "Palautus {{d}}",
     "examOn": "Koe {{d}}"
   },
@@ -435,6 +432,7 @@
     "customAverage": "Keskiarvo",
     "addPastCourse": "Lisää mennyt kurssi",
     "archivedGroup": "Arkistoidut",
+    "archivedCount": "Arkistoidut ({{n}})",
     "shareOfCourse": "{{pct}} % kurssista",
     "weightTitle": "Painoarvo {{w}}",
     "wMode_factor": "Kerroin",

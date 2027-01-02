@@ -108,10 +108,7 @@
     "gpaCustom": "Rata"
   },
   "nextup": {
-    "newPeriodTitle": "Periode baru? Mulai dengan menambahkan mata pelajaranmu",
-    "newPeriodSub": "Tambahkan mata pelajaran periode ini beserta tenggatnya, dan StudyDesk akan menunjukkan apa yang harus dikerjakan berikutnya. Periode sebelumnya tetap tersimpan di riwayatmu.",
     "addCourse": "Tambah mata pelajaran",
-    "goToPlan": "Buka Rencana →",
     "dueOn": "Tenggat: {{d}}",
     "examOn": "Ujian: {{d}}"
   },
@@ -429,6 +426,7 @@
     "customAverage": "Rata-rata",
     "addPastCourse": "Tambah mata kuliah lampau",
     "archivedGroup": "Diarsipkan",
+    "archivedCount": "Diarsipkan ({{n}})",
     "shareOfCourse": "{{pct}}% dari mata kuliah",
     "weightTitle": "Bobot {{w}}",
     "wMode_factor": "Faktor",

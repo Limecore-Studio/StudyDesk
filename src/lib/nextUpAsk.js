@@ -17,6 +17,7 @@
 // deadline, only `back`, `past` and `tour` may sit beside that form.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { activeCourses } from './courseOrder.js';
 import { daysUntil } from './deadlines.js';
 import { isFirstDay, readFirstDay, tourLineDue } from './firstDay.js';
 import { outstandingSteps } from './firstSteps.js';
@@ -52,7 +53,8 @@ export function nextUpAsk(state, { native = Capacitor.isNativePlatform() } = {})
     // Android only: elsewhere a deadline gives no reminder, so the question
     // would promise what does not happen.
     remind: !!marker?.remind && !state.notifEnabled && native,
-    more: !!marker?.more && deadlines(state) < ENOUGH,
+    // It asks for the course, so there has to be one that is not archived.
+    more: !!marker?.more && deadlines(state) < ENOUGH && activeCourses(state.courses).length > 0,
     steps: outstandingSteps(state).length > 0,
     tour: tourLineDue(marker) && readTourStatus() === null,
     widget: widgetOfferDue(),

@@ -1,0 +1,15 @@
+/* StudyDesk#605 — archived courses: the notice, the sheet's list and Plan's row. */
+.arc-card{grid-column:1/-1;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:16px;margin-bottom:20px;}
+.arc-title{font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.25;margin:0 0 6px;}
+.arc-body{font-size:14px;line-height:1.45;color:var(--muted);margin:0 0 12px;}
+.arc-actions{display:flex;flex-wrap:wrap;gap:8px;}
+
+.arc-note{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 8px;}
+.arc-group{font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin:16px 0 4px;}
+.arc-list{list-style:none;margin:0;padding:0;}
+.arc-list li{display:flex;align-items:center;gap:10px;padding:6px 0;}
+.arc-list li + li{border-top:1px solid var(--border);}
+.arc-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;}
+
+.arc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 12px;margin-block:4px 16px;border:1px dashed var(--border2);border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;text-align:start;cursor:pointer;}
+.arc-row:hover{background:var(--press);}

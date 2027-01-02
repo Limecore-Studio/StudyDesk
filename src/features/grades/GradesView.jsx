@@ -40,7 +40,9 @@ import { engineFor } from '../../systems/diploma/index.js';
 import { KIND_IDS, effectiveWeights } from '../../lib/courseAverage.js';
 import '../../i18n/archiveStrings.js'; // archive.* (loaded on demand)
 import '../../i18n/gradesStrings.js'; // gv2.* (loaded on demand)
-import { archiveTags, archivedGroups, archiveOptions } from '../../lib/termArchive.js';
+import { archiveTags, archivedGroups, archivedGroupLabel, archiveOptions, openWork, openWorkText } from '../../lib/termArchive.js';
+import { restoreCourses } from '../../lib/restoreCourses.js';
+import ArchivedNotice from '../plan/ArchivedNotice.jsx';
 import { gpaHistory } from '../../lib/gpaOfficial.js';
 import { archivedTermAverages, deltaVsLastTerm, sparkPoints, creditsDiffer, currentTerm, betterDirection } from '../../lib/gradesSummary.js';
 import { toLocalISO, fmtDate } from '../../lib/dates.js';
@@ -106,7 +108,7 @@ export default function GradesPage({ pulled, ...props }) {
   return ask && !settled ? <SchoolSystemAsk dispatch={dispatch} onDone={() => setAsk(false)} /> : <GradesView {...props} />;
 }
 
-function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse }) {
+function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddCourse, onShowArchived }) {
   const { t } = useTranslation();
   const tier = useShellTier();
   const wide = tier !== 'phone';
@@ -277,13 +279,8 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
   }
   // One archived group (a School year + Period pair) back to active.
   function restoreGroup(group, label) {
-    const stamp = stampNow();
-    for (const c of group.courses) dispatch({ type: 'RESTORE_COURSE', id: c.id, stamp });
+    restoreCourses(group.courses, { dispatch, session });
     showFlash(t('gv.restored', { name: label }));
-    if (!session) return;
-    const snapshot = {};
-    for (const c of group.courses) snapshot[c.id] = c;
-    outbox.enqueue('archive_courses', { courses: snapshot, at: null, stamp });
   }
 
   // Group subjects by semester for the archive controls. Subjects with no
@@ -300,8 +297,7 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
   }
   const activeGroups = useMemo(() => groupBySemester(activeSubjects), [activeSubjects]);
   const archivedList = useMemo(() => archivedGroups(state.courses), [state.courses]);
-  const groupLabel = (g) => [g.semester || (g.schoolYear ? t('archive.wholeYear') : t('gv.noSemester')), g.schoolYear]
-    .filter(Boolean).map(iso).join(' · ');
+  const groupLabel = (g) => archivedGroupLabel(g, t);
   const showCredits = creditsDiffer(activeSubjects);
 
   // Wide screens: the first course is selected on arrival, and a selection
@@ -315,7 +311,10 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
   const options = useMemo(() => archiveOptions(state.academicTerms, state.courses), [state.academicTerms, state.courses]);
   async function archiveGroup(sem) {
     if (sem === '__nosem__' || options.some((o) => norm(o.name) === norm(sem))) { setShowArchiveTerm(true); return; }
-    const ok = await confirm(t('gv2.archiveTagBody', { name: sem }), {
+    // StudyDesk#605: how much is still open is said before it leaves.
+    const ids = activeSubjects.filter((c) => c.semester === sem).map((c) => c.id);
+    const work = openWorkText(t, openWork(ids, state.assignments, state.exams));
+    const ok = await confirm([t('gv2.archiveTagBody', { name: sem }), work].filter(Boolean).join(' '), {
       title: t('archive.archiveTerm'), confirmLabel: t('archive.archiveTerm'), danger: false,
     });
     if (ok) archiveSem(sem);
@@ -497,7 +496,13 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
         </div>
       )}
 
-      {subjects.length === 0 && (
+      {subjects.length === 0 && archivedSubjects.length > 0 && (
+        <ArchivedNotice onShow={onShowArchived}>
+          <button type="button" className="kit-btn" onClick={onAddCourse}>{t('av.chrome.addCourse')}</button>
+          <button type="button" className="kit-btn" onClick={() => setShowPastCourse(true)}>{t('gv.addPastCourse')}</button>
+        </ArchivedNotice>
+      )}
+      {subjects.length === 0 && archivedSubjects.length === 0 && (
         <div className="gv2-card">
           <div className="gv2-card-title">{t('gv.noCoursesTitle')}</div>
           <div className="gv2-card-body">{t('gv.noCoursesBody')}</div>
@@ -567,6 +572,8 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
           courses={state.courses}
           terms={state.academicTerms}
           entries={state.timetableEntries}
+          assignments={state.assignments}
+          exams={state.exams}
           onArchive={archiveTerm}
           onClose={() => setShowArchiveTerm(false)}
         />

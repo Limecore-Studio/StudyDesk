@@ -77,10 +77,7 @@
     "gpaCustom": "Avg"
   },
   "nextup": {
-    "newPeriodTitle": "New period? Start by adding your courses",
-    "newPeriodSub": "Add this period’s courses and their deadlines and StudyDesk will surface what to do next. Past periods stay in your history.",
     "addCourse": "Add a course",
-    "goToPlan": "Go to Plan →",
     "dueOn": "Due {{d}}",
     "examOn": "Exam {{d}}"
   },
@@ -435,6 +432,7 @@
     "customAverage": "Average",
     "addPastCourse": "Add past course",
     "archivedGroup": "Archived",
+    "archivedCount": "Archived ({{n}})",
     "shareOfCourse": "{{pct}}% of course",
     "weightTitle": "Weight {{w}}",
     "wMode_factor": "Factor",

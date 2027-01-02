@@ -77,10 +77,7 @@
     "gpaCustom": "平均"
   },
   "nextup": {
-    "newPeriodTitle": "新学段？先添加你的课程",
-    "newPeriodSub": "添加本学段的课程及其截止日期，StudyDesk 会为你显示接下来要做的事。过去的学段会保留在历史记录中。",
     "addCourse": "添加课程",
-    "goToPlan": "前往计划 →",
     "dueOn": "截止：{{d}}",
     "examOn": "考试：{{d}}"
   },
@@ -433,6 +430,7 @@
     "customAverage": "平均分",
     "addPastCourse": "添加过往课程",
     "archivedGroup": "已归档",
+    "archivedCount": "已归档（{{n}}）",
     "shareOfCourse": "占课程 {{pct}}%",
     "weightTitle": "权重 {{w}}",
     "wMode_factor": "系数",

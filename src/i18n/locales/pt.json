@@ -110,10 +110,7 @@
     "gpaCustom": "Méd."
   },
   "nextup": {
-    "newPeriodTitle": "Período novo? Comece adicionando suas disciplinas",
-    "newPeriodSub": "Adicione as disciplinas deste período e seus prazos, e o StudyDesk mostra o que fazer em seguida. Os períodos anteriores continuam no seu histórico.",
     "addCourse": "Adicionar disciplina",
-    "goToPlan": "Ir para o Plano →",
     "dueOn": "Entrega: {{d}}",
     "examOn": "Prova: {{d}}"
   },
@@ -441,6 +438,7 @@
     "customAverage": "Média",
     "addPastCourse": "Adicionar disciplina passada",
     "archivedGroup": "Arquivadas",
+    "archivedCount": "Arquivadas ({{n}})",
     "shareOfCourse": "{{pct}} % da disciplina",
     "weightTitle": "Peso {{w}}",
     "wMode_factor": "Fator",

@@ -26,10 +26,12 @@ const QuickAdd = lazy(() => import('./QuickAdd.jsx'));
 // StudyDesk#569: the course and deadline forms for an empty page, and the
 // reminder question, tour line and next steps under a full one.
 const FirstDay = lazy(() => import('../firstday/FirstDay.jsx'));
+// StudyDesk#605 — said when every course is archived.
+const ArchivedNotice = lazy(() => import('../plan/ArchivedNotice.jsx'));
 // v1.22 (limecore#126): the done sheet opens on a tap, never on first paint.
 const DoneList = lazy(() => import('./DoneList.jsx'));
 
-export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onSaveCourse, onFirstStep, onStartPlan, onStartFocus, onExamBlocks }) {
+export default function ActionsView({ state, dispatch, showFlash, onAddCourse, onSaveCourse, onFirstStep, onStartPlan, onStartFocus, onExamBlocks, onShowArchived }) {
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.language || "en").split("-")[0];
   const langRef = useScrollSelectedIntoView();
@@ -110,35 +112,34 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   const firstDay = (part, tour) => <Suspense fallback={null}><FirstDay part={part} tour={tour} state={state} dispatch={dispatch} showFlash={showFlash} onGo={onFirstStep} onSaveCourse={onSaveCourse} onExamBlocks={onExamBlocks}/></Suspense>;
   // StudyDesk#569: what is missing is asked for right here, not in another tab.
   if(courses.length === 0) return <div>{firstDay("course")}{firstDay("after")}</div>;
+  // StudyDesk#605: every course archived is said, with the way back. Work that
+  // is still due stays listed under it, and no form asks for a course it
+  // has nowhere to put.
+  const allArchived = activeCourses.length === 0;
+  const archivedNotice = allArchived && <Suspense fallback={null}><ArchivedNotice onShow={onShowArchived}>
+    <button type="button" className="kit-btn" onClick={()=>onAddCourse?.()}>{t('nextup.addCourse')}</button>
+  </ArchivedNotice></Suspense>;
   // v1.5 (5D) — empty period: every course is archived, nothing to plan around.
-  if(activeCourses.length === 0) return <div>
-    <div className="nextup-unlock">
-      <div className="nextup-unlock-icon">◎</div>
-      <div className="nextup-unlock-body">
-        <div className="nextup-unlock-title">{t('nextup.newPeriodTitle')}</div>
-        <div className="nextup-unlock-sub">{t('nextup.newPeriodSub')}</div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
-          <button className="btn btn-sm" onClick={()=>onAddCourse?.()}>{t('nextup.addCourse')}</button>
-          <button className="btn-outline btn-sm" onClick={()=>dispatch({type:"SET_VIEW",view:"plan"})}>{t('nextup.goToPlan')}</button>
-        </div>
-        <div style={{marginTop:18}}>
-          <div style={{fontFamily:"var(--font-mono)",fontSize:10,letterSpacing:"0.18em",color:"var(--muted2)",textTransform:"uppercase",marginBottom:8}}>{t('settings.language')}</div>
-          <div ref={langRef} style={{display:"flex",gap:6,flexWrap:"wrap",maxHeight:184,overflowY:"auto",overscrollBehavior:"contain"}}>
-            {SUPPORTED_LANGS.map((code)=>(
-              <button
-                key={code}
-                className={currentLang===code?"btn btn-sm":"btn-outline btn-sm"}
-                onClick={()=>setLanguage(code)}
-                aria-pressed={currentLang===code}
-              >{LANGUAGE_NAMES[code]}</button>
-            ))}
-          </div>
-        </div>
+  if(allArchived && !allActions.length && !todayPlans.length) return <div>
+    {archivedNotice}
+    {doneLink}
+    {doneSheet}
+    <div style={{marginTop:18}}>
+      <div style={{fontFamily:"var(--font-mono)",fontSize:10,letterSpacing:"0.18em",color:"var(--muted2)",textTransform:"uppercase",marginBottom:8}}>{t('settings.language')}</div>
+      <div ref={langRef} style={{display:"flex",gap:6,flexWrap:"wrap",maxHeight:184,overflowY:"auto",overscrollBehavior:"contain"}}>
+        {SUPPORTED_LANGS.map((code)=>(
+          <button
+            key={code}
+            className={currentLang===code?"btn btn-sm":"btn-outline btn-sm"}
+            onClick={()=>setLanguage(code)}
+            aria-pressed={currentLang===code}
+          >{LANGUAGE_NAMES[code]}</button>
+        ))}
       </div>
     </div>
   </div>;
 
-  if(!due.length && !allActions.length && !todayPlans.length) return <div>
+  if(!allArchived && !due.length && !allActions.length && !todayPlans.length) return <div>
     {firstDay("deadline")}
     {firstDay("after")}
     {/* Ticking off the last deadline lands here, so the way back to what
@@ -153,8 +154,9 @@ export default function ActionsView({ state, dispatch, showFlash, onAddCourse, o
   // This week / Later are a natural three-column read, and stacking them is
   // what made this screen a long thin ribbon in a 1600px window.
   return <div className="sd-page-actions sd-bucket-tile">
+    {archivedNotice}
     {firstDay("top")}
-    {!ahead&&firstDay("deadline")}
+    {!ahead&&!allArchived&&firstDay("deadline")}
     {/* v1.19 (#185) — today's scheduled blocks that are still owed, each
         startable in the timer. A block run that way saves as the block's one
         session, so nothing here can make a duplicate. */}

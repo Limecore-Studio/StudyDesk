@@ -113,10 +113,7 @@
     "gpaCustom": "المتوسط"
   },
   "nextup": {
-    "newPeriodTitle": "فترة جديدة؟ ابدأ بإضافة موادّك",
-    "newPeriodSub": "أضف مواد هذه الفترة ومواعيدها النهائية، وسيُظهر لك StudyDesk ما ينبغي فعله تاليًا. تبقى الفترات السابقة في سجلّك.",
     "addCourse": "إضافة مادة",
-    "goToPlan": "الانتقال إلى الخطة ←",
     "dueOn": "التسليم: {{d}}",
     "examOn": "الاختبار: {{d}}"
   },
@@ -463,6 +460,7 @@
     "customAverage": "المتوسط",
     "addPastCourse": "إضافة مقرر سابق",
     "archivedGroup": "المؤرشفة",
+    "archivedCount": "المؤرشفة ({{n}})",
     "shareOfCourse": "{{pct}}٪ من المقرر",
     "weightTitle": "الوزن {{w}}",
     "wMode_factor": "معامل",
