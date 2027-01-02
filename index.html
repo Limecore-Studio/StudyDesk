@@ -2,6 +2,13 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
+    <!-- StudyDesk#592: what "Add to Home Screen" on an iPhone takes its icon,
+         name and full screen from. logo.png is the opaque, full-bleed icon. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="apple-mobile-web-app-title" content="StudyDesk" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Rewritten at runtime from the resolved --bg by applyTheme() in
          src/lib/theme.js. The literal here is the free light ground, so the

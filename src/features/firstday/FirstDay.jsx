@@ -12,6 +12,8 @@ import { orderedCourses } from '../../lib/courseOrder.js';
 import { formatLocale } from '../../lib/dates.js';
 import { answerFirstDay } from '../../lib/firstDay.js';
 import { ensureNotificationPermission } from '../../lib/focusMode.js';
+import { isGuestMode, setGuestMode } from '../../lib/guestMode.js';
+import { endIosHint } from '../../lib/iosHint.js';
 import { askAnswered, useNextUpAsk } from '../../lib/nextUpAsk.js';
 import { declineTour } from '../../lib/tour.js';
 import { endWidgetOffer } from '../../lib/widgetOffer.js';
@@ -26,6 +28,7 @@ import { BLANK_COURSE, BLANK_DEADLINE } from './draft.js';
 import '../../i18n/firstDayStrings.js'; // fd.*
 import '../../i18n/helpStrings.js'; // help.offerYes
 import '../../i18n/planFormStrings.js'; // pf.nameNeeded
+import '../../i18n/signinStrings.js'; // si.create
 import './firstday.css';
 
 function AskCourse({ onSaveCourse }) {
@@ -113,6 +116,21 @@ function EarlyCard() {
   return <OfferCard title={t('fd.earlyTitle')} body={t('fd.earlyBody')} yes={t('fd.earlyMore')} no={t('fd.remindNo')} onYes={more} onNo={end} />;
 }
 
+/** StudyDesk#592. A guest is offered the account first: the added app starts
+ *  with empty storage, and signing in is how the courses get there. The button
+ *  leads to the sign-in screens, as the one in Settings does. */
+function IosCard() {
+  const { t } = useTranslation();
+  const guest = isGuestMode();
+  const end = () => { endIosHint(); askAnswered(); };
+  const account = () => {
+    setGuestMode(false);
+    window.dispatchEvent(new CustomEvent('studydesk:guest-mode-changed'));
+  };
+  return <OfferCard title={t('fd.iosTitle')} body={t(guest ? 'fd.iosBodyGuest' : 'fd.iosBody')}
+    yes={guest ? t('si.create') : null} no={t('computer.dismiss')} onYes={account} onNo={end} />;
+}
+
 function TourLine({ onGo }) {
   const { t } = useTranslation();
   const start = async () => {
@@ -141,7 +159,7 @@ function OfferCard({ title, body, yes, no, onYes, onNo }) {
           {body && <div className="fs-card-sub">{body}</div>}
         </div>
         <div className="fs-card-actions">
-          <button type="button" className="btn btn-sm" disabled={busy} onClick={() => { setBusy(true); void onYes(); }}>{yes}</button>
+          {yes && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => { setBusy(true); void onYes(); }}>{yes}</button>}
           <button type="button" className="fs-skip" disabled={busy} onClick={onNo}>{no}</button>
         </div>
       </div>
@@ -170,6 +188,7 @@ function After({ state, dispatch, showFlash, onGo, onExamBlocks, tour }) {
         {said && <><Icon name={said === 'on' ? 'check' : 'alert'} size={16} /><span>{t(said === 'on' ? 'fd.remindOn' : 'fd.remindBlocked')}</span></>}
       </div>}
       {ask === 'past' && <PastDeadlines state={state} onGo={onGo} onExamBlocks={onExamBlocks} />}
+      {ask === 'ios' && <IosCard />}
       {ask === 'early' && <EarlyCard />}
       {ask === 'tour' && tour && <TourLine onGo={onGo} />}
       {ask === 'steps' && <FirstSteps state={state} onGo={onGo} onDismiss={askAnswered} />}

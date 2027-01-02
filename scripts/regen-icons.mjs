@@ -84,6 +84,8 @@ for (const dir of readdirSync(RES)) {
 }
 
 save('public/logo.png', await png(await draw('app-icon-light-square', 180)));
+// The web app manifest's icons (StudyDesk#592).
+for (const size of [192, 512]) save(`public/icon-${size}.png`, await png(await draw('app-icon-light-square', size), { palette: true }));
 save('resources/icon.png', await png(await onCanvas(256, 256, CLEAR, await draw('app-icon-light', 208)).png().toBuffer()));
 save('resources/icon.ico', ico(await Promise.all([16, 24, 32, 48, 64, 128, 256].map(async (size) => ({
   // Below 48 px the three thin text lines blur; the favicon drawing has two heavier ones.

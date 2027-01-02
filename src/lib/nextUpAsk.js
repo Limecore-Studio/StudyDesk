@@ -3,6 +3,7 @@
 //
 //   back    past deadlines, on the day someone returns after two weeks away
 //   past    past deadlines that are still open
+//   ios     "Add StudyDesk to your Home Screen" (Safari on an iPhone, once)
 //   early   "Want to try new things first?" (from the fifth day of use, once)
 //   remind  "Want reminders?" (Android, after setup)
 //   more    "What else is due?" (after setup, until there are three deadlines)
@@ -13,16 +14,19 @@
 // On the first day `remind` and `more` come before Next steps, because they are
 // about the deadline that was just added. From the second day it is the other
 // way round, so a question nobody answers can't hold back the suggestion to
-// study. The early-access card is answered with one tap and never returns, so it
-// goes before the setup suggestions, which could otherwise hold it back for
-// good. The widget waits for all the others, and for the opt-in questions above
-// the page (widgetOffer.js). While the page itself asks for a course or a
-// deadline, only `back`, `past`, `early` and `tour` may sit beside that form.
+// study. The iPhone and early-access cards are answered with one tap and never
+// return, so they go before the setup suggestions, which could otherwise hold
+// them back for good. The iPhone one comes first and from the first visit: the
+// added app starts without what was typed into Safari. The widget waits for all
+// the others, and for the opt-in questions above the page (widgetOffer.js).
+// While the page itself asks for a course or a deadline, only `back`, `past`,
+// `ios`, `early` and `tour` may sit beside that form.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { daysUntil } from './deadlines.js';
 import { earlyAccessDue } from './earlyAccess.js';
 import { isFirstDay, readFirstDay, tourLineDue } from './firstDay.js';
+import { iosHintDue } from './iosHint.js';
 import { outstandingSteps } from './firstSteps.js';
 import { noteVisit } from './lastVisit.js';
 import { pastDeadlines, pastHidden } from './pastDeadlines.js';
@@ -30,9 +34,9 @@ import { TIMER_CHANGE_EVENT } from './timerSnapshot.js';
 import { readTourStatus } from './tour.js';
 import { lookForWidget, widgetOfferDue } from './widgetOffer.js';
 
-const FIRST_DAY = ['back', 'past', 'early', 'remind', 'more', 'steps', 'tour', 'widget'];
-const LATER = ['back', 'past', 'early', 'steps', 'remind', 'more', 'tour', 'widget'];
-const BESIDE_FORM = ['back', 'past', 'early', 'tour'];
+const FIRST_DAY = ['back', 'past', 'ios', 'early', 'remind', 'more', 'steps', 'tour', 'widget'];
+const LATER = ['back', 'past', 'ios', 'early', 'steps', 'remind', 'more', 'tour', 'widget'];
+const BESIDE_FORM = ['back', 'past', 'ios', 'early', 'tour'];
 
 /** The one thing to ask, or null. `open` says which questions have something to ask. */
 export function pickAsk(open, { firstDay = false, form = false } = {}) {
@@ -54,6 +58,7 @@ export function nextUpAsk(state, { native = Capacitor.isNativePlatform() } = {})
   const open = {
     back: past.length > 0 && noteVisit(),
     past: past.length > 0 && !pastHidden(past),
+    ios: !native && iosHintDue(),
     early: earlyAccessDue(),
     // Android only: elsewhere a deadline gives no reminder, so the question
     // would promise what does not happen.
