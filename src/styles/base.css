@@ -184,6 +184,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 
 /* ── Desktop layout ── */
 .app{display:flex;height:calc(100vh / var(--ui-zoom, 1));overflow:hidden;}
+/* StudyDesk#592: a large iPhone on its side gets the wide layout. Added to the
+   home screen it has no browser around it, so keep it clear of the notch and
+   the home bar. The insets are 0 on anything without them. */
+@media (display-mode:standalone) and (min-width:769px){.app{padding-inline:env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);padding-bottom:env(safe-area-inset-bottom, 0px);}}
 .sidebar{width:var(--rail-w);min-width:var(--rail-w);background:var(--surface);border-inline-end:1px solid var(--border);display:flex;flex-direction:column;transition:none;}
 .sidebar-header{padding:24px 20px 16px;border-bottom:1px solid var(--border);}
 .sidebar-logo-wrap{display:flex;align-items:center;gap:12px;}

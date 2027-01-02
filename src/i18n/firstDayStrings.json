@@ -36,7 +36,10 @@
     "widgetYes": "Add widget",
     "earlyTitle": "Want to try new things first?",
     "earlyBody": "With early access you get new versions before their release, and say what doesn’t work.",
-    "earlyMore": "Tell me more"
+    "earlyMore": "Tell me more",
+    "iosTitle": "Add StudyDesk to your Home Screen",
+    "iosBodyGuest": "In Safari, tap Share, then Add to Home Screen. Make an account first: your courses come with you, and Safari can delete saved data after a week away.",
+    "iosBody": "In Safari, tap Share, then Add to Home Screen. Sign in there with the same account."
   },
   "fi": {
     "changeLang": "Vaihda kieli",
@@ -75,7 +78,10 @@
     "widgetYes": "Lisää widget",
     "earlyTitle": "Haluatko kokeilla uutuuksia ensimmäisten joukossa?",
     "earlyBody": "Ennakkokäytössä saat uudet versiot ennen julkaisua ja kerrot, mikä ei toimi.",
-    "earlyMore": "Kerro lisää"
+    "earlyMore": "Kerro lisää",
+    "iosTitle": "Lisää StudyDesk Koti-valikkoon",
+    "iosBodyGuest": "Napauta Safarissa Jaa ja sitten Lisää Koti-valikkoon. Luo ensin tili: kurssisi tulevat mukaan, ja Safari voi poistaa tallennetut tiedot viikon tauon jälkeen.",
+    "iosBody": "Napauta Safarissa Jaa ja sitten Lisää Koti-valikkoon. Kirjaudu siellä samalla tilillä."
   },
   "fr": {
     "changeLang": "Changer de langue",
@@ -114,7 +120,10 @@
     "widgetYes": "Ajouter le widget",
     "earlyTitle": "Envie d’essayer les nouveautés en premier ?",
     "earlyBody": "Avec l’accès anticipé, vous recevez les nouvelles versions avant leur sortie et signalez ce qui ne marche pas.",
-    "earlyMore": "En savoir plus"
+    "earlyMore": "En savoir plus",
+    "iosTitle": "Ajoutez StudyDesk à l’écran d’accueil",
+    "iosBodyGuest": "Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Créez d’abord un compte : vos cours vous suivront, et Safari peut effacer les données enregistrées après une semaine sans visite.",
+    "iosBody": "Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Connectez-vous-y avec le même compte."
   },
   "de": {
     "changeLang": "Sprache ändern",
@@ -153,7 +162,10 @@
     "widgetYes": "Widget hinzufügen",
     "earlyTitle": "Neues als Erste ausprobieren?",
     "earlyBody": "Im Vorabzugang bekommst du neue Versionen vor der Veröffentlichung und sagst, was nicht funktioniert.",
-    "earlyMore": "Mehr erfahren"
+    "earlyMore": "Mehr erfahren",
+    "iosTitle": "StudyDesk zum Home-Bildschirm hinzufügen",
+    "iosBodyGuest": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Erstelle zuerst ein Konto: Deine Kurse kommen mit, und Safari kann gespeicherte Daten nach einer Woche ohne Besuch löschen.",
+    "iosBody": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Melde dich dort mit demselben Konto an."
   },
   "es": {
     "changeLang": "Cambiar idioma",
@@ -192,7 +204,10 @@
     "widgetYes": "Añadir widget",
     "earlyTitle": "¿Quieres probar las novedades antes?",
     "earlyBody": "Con el acceso anticipado recibes las versiones nuevas antes de su publicación y dices qué no funciona.",
-    "earlyMore": "Saber más"
+    "earlyMore": "Saber más",
+    "iosTitle": "Añade StudyDesk a la pantalla de inicio",
+    "iosBodyGuest": "En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Crea antes una cuenta: tus cursos irán contigo, y Safari puede borrar los datos guardados tras una semana sin entrar.",
+    "iosBody": "En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Inicia sesión allí con la misma cuenta."
   },
   "zh": {
     "changeLang": "更改语言",
@@ -231,7 +246,10 @@
     "widgetYes": "添加小组件",
     "earlyTitle": "想抢先体验新功能吗？",
     "earlyBody": "抢先体验让你在新版本发布前就用上它，并反馈哪里有问题。",
-    "earlyMore": "了解更多"
+    "earlyMore": "了解更多",
+    "iosTitle": "将 StudyDesk 添加到主屏幕",
+    "iosBodyGuest": "在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。请先创建账户：课程会随账户带过去，而且一周未访问后，Safari 可能会删除已保存的数据。",
+    "iosBody": "在 Safari 中轻点“分享”，然后选择“添加到主屏幕”，在那里用同一账户登录。"
   },
   "hi": {
     "changeLang": "भाषा बदलें",
@@ -270,7 +288,10 @@
     "widgetYes": "विजेट जोड़ें",
     "earlyTitle": "नई चीज़ें सबसे पहले आज़माना चाहेंगे?",
     "earlyBody": "अर्ली एक्सेस में आपको नए वर्शन रिलीज़ से पहले मिलते हैं, और आप बताते हैं कि क्या काम नहीं करता।",
-    "earlyMore": "और जानें"
+    "earlyMore": "और जानें",
+    "iosTitle": "StudyDesk को होम स्क्रीन पर जोड़ें",
+    "iosBodyGuest": "Safari में “शेयर करें” पर टैप करें, फिर “होम स्क्रीन में जोड़ें” चुनें। पहले खाता बनाएँ: आपके विषय साथ आएँगे, और एक सप्ताह तक न आने पर Safari सहेजा गया डेटा मिटा सकता है।",
+    "iosBody": "Safari में “शेयर करें” पर टैप करें, फिर “होम स्क्रीन में जोड़ें” चुनें। वहाँ उसी खाते से साइन इन करें।"
   },
   "pt": {
     "changeLang": "Mudar idioma",
@@ -309,7 +330,10 @@
     "widgetYes": "Adicionar widget",
     "earlyTitle": "Quer testar as novidades antes?",
     "earlyBody": "Com o acesso antecipado, você recebe as versões novas antes do lançamento e diz o que não funciona.",
-    "earlyMore": "Saiba mais"
+    "earlyMore": "Saiba mais",
+    "iosTitle": "Adicione o StudyDesk à Tela de Início",
+    "iosBodyGuest": "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Crie uma conta antes: suas disciplinas vão junto, e o Safari pode apagar os dados salvos depois de uma semana sem acesso.",
+    "iosBody": "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Entre lá com a mesma conta."
   },
   "id": {
     "changeLang": "Ubah bahasa",
@@ -348,7 +372,10 @@
     "widgetYes": "Tambah widget",
     "earlyTitle": "Mau mencoba hal baru lebih dulu?",
     "earlyBody": "Lewat akses awal, kamu mendapat versi baru sebelum dirilis dan memberi tahu apa yang belum berfungsi.",
-    "earlyMore": "Selengkapnya"
+    "earlyMore": "Selengkapnya",
+    "iosTitle": "Tambahkan StudyDesk ke Layar Utama",
+    "iosBodyGuest": "Di Safari, ketuk Bagikan, lalu “Tambah ke Layar Utama”. Buat akun dulu: mata pelajaranmu ikut terbawa, dan Safari bisa menghapus data tersimpan setelah seminggu tidak dikunjungi.",
+    "iosBody": "Di Safari, ketuk Bagikan, lalu “Tambah ke Layar Utama”. Masuk di sana dengan akun yang sama."
   },
   "ar": {
     "changeLang": "تغيير اللغة",
@@ -399,6 +426,9 @@
     "widgetYes": "إضافة الأداة",
     "earlyTitle": "هل تريد تجربة الجديد قبل غيرك؟",
     "earlyBody": "مع الوصول المبكر تحصل على الإصدارات الجديدة قبل طرحها، وتبلّغ عمّا لا يعمل.",
-    "earlyMore": "أخبرني المزيد"
+    "earlyMore": "أخبرني المزيد",
+    "iosTitle": "أضف StudyDesk إلى الشاشة الرئيسية",
+    "iosBodyGuest": "في Safari اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». أنشئ حسابًا أولًا: ستنتقل موادك معك، وقد يحذف Safari البيانات المحفوظة بعد أسبوع دون زيارة.",
+    "iosBody": "في Safari اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»، وسجّل الدخول هناك بالحساب نفسه."
   }
 }
