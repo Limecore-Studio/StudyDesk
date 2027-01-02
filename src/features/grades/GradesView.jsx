@@ -31,6 +31,7 @@ import GradeForm from './GradeForm.jsx';
 import KindWeights from './KindWeights.jsx';
 import TermWeights from './TermWeights.jsx';
 import CourseScale from './CourseScale.jsx';
+import MoreGrading from './MoreGrading.jsx';
 import DiplomaSheet from '../systems/DiplomaSheet.jsx';
 import SchoolSystemAsk from '../firstday/SchoolSystemAsk.jsx';
 import { answerFirstDay, askSchoolSystem, readFirstDay, schoolSystemSettled } from '../../lib/firstDay.js';
@@ -386,12 +387,13 @@ function GradesView({ state, dispatch, showFlash, session, onGo, addTick, onAddC
       });
     }
   }
+  // Keyed by course: on a wide screen another course starts closed again.
   const gradingOf = (s, own) => (
-    <>
+    <MoreGrading key={s.id} course={s}>
       <KindWeights course={s} grades={own} kindIds={kindIds} onSave={(w) => saveGrading(s, 'kindWeights', w)} />
       <TermWeights course={s} grades={own} terms={state.academicTerms} onGo={onGo} onSave={(w) => saveGrading(s, 'termWeights', w)} />
       <CourseScale course={s} grades={own} accountLabel={scaleShort} accountScale={scale} onSave={(x) => saveGrading(s, 'gradeScale', x)} />
-    </>
+    </MoreGrading>
   );
 
   function courseDetail(s) {
