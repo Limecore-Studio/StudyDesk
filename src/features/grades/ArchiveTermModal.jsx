@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { archiveOptions, termMembers } from '../../lib/termArchive.js';
+import { archiveOptions, termMembers, openWork, openWorkText } from '../../lib/termArchive.js';
 import { iso } from '../../lib/bidi.js';
 
 const css = `
@@ -33,9 +33,11 @@ const css = `
 .at-cname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .at-ctag{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;}
 .at-empty{font-size:13px;color:var(--muted);line-height:1.55;padding:6px 0;}
+.at-work{margin:12px 0 0;color:var(--text);}
+.at-work:empty{margin:0;}
 `;
 
-export default function ArchiveTermModal({ courses, terms, entries, onArchive, onClose }) {
+export default function ArchiveTermModal({ courses, terms, entries, assignments, exams, onArchive, onClose }) {
   const { t } = useTranslation();
   const options = useMemo(() => archiveOptions(terms, courses), [terms, courses]);
   const active = useMemo(
@@ -68,7 +70,10 @@ export default function ArchiveTermModal({ courses, terms, entries, onArchive, o
     e.currentTarget.parentElement?.children[(i + d + options.length) % options.length]?.focus();
   }
 
-  const count = [...ticked].filter((id) => active.some((c) => c.id === id)).length;
+  const chosen = active.filter((c) => ticked.has(c.id));
+  const count = chosen.length;
+  // StudyDesk#605: how much is still open, before these courses leave Plan.
+  const work = option ? openWorkText(t, openWork(chosen.map((c) => c.id), assignments, exams)) : '';
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('archive.title')} onClick={onClose}>
@@ -126,11 +131,13 @@ export default function ArchiveTermModal({ courses, terms, entries, onArchive, o
           </>
         )}
 
+        <p className="at-note at-work" role="status">{work}</p>
+
         <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
           <button
             className="btn"
             disabled={!option || count === 0}
-            onClick={() => onArchive(option, active.filter((c) => ticked.has(c.id)))}
+            onClick={() => onArchive(option, chosen)}
           >
             {option ? t('archive.confirm', { count }) : t('archive.archiveTerm')}
           </button>

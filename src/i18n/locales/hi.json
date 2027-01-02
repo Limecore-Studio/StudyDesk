@@ -109,10 +109,7 @@
     "gpaCustom": "औसत"
   },
   "nextup": {
-    "newPeriodTitle": "नई अवधि? पहले अपने विषय जोड़ें",
-    "newPeriodSub": "इस अवधि के विषय और उनकी समय-सीमाएँ जोड़ें, StudyDesk बता देगा कि आगे क्या करना है। पिछली अवधियाँ आपके इतिहास में रहेंगी।",
     "addCourse": "विषय जोड़ें",
-    "goToPlan": "योजना पर जाएँ →",
     "dueOn": "जमा करें: {{d}}",
     "examOn": "परीक्षा: {{d}}"
   },
@@ -435,6 +432,7 @@
     "customAverage": "औसत",
     "addPastCourse": "पिछला कोर्स जोड़ें",
     "archivedGroup": "संग्रहित",
+    "archivedCount": "संग्रहित ({{n}})",
     "shareOfCourse": "कोर्स का {{pct}}%",
     "weightTitle": "भार {{w}}",
     "wMode_factor": "गुणक",

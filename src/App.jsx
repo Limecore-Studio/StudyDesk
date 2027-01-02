@@ -91,6 +91,7 @@ const loadDataRights = () => import("./lib/dataRights.js");
 const StorageAlert = lazy(() => import("./features/settings/StorageAlert.jsx"));
 const PlanView = lazy(() => import("./features/plan/PlanView.jsx"));
 const CourseOrderSheet = lazy(() => import("./features/plan/CourseOrderSheet.jsx"));
+const ArchivedSheet = lazy(() => import("./features/plan/ArchivedSheet.jsx"));
 const CourseDetailView = lazy(() => import("./features/plan/CourseDetailView.jsx"));
 // One import call for both (a second costs the startup bundle ~90 bytes).
 const courseModals = () => import("./features/plan/CourseModals.jsx");
@@ -307,6 +308,9 @@ export default function App() {
   }, [undoOffer]);
   const [showAddCourse, setShowAddCourse] = useState(false);
   const [showCourseOrder, setShowCourseOrder] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const openArchived = useCallback(() => setShowArchived(true), []);
+  const closeArchived = useCallback(() => setShowArchived(false), []);
   // StudyDesk#528: the open Settings page, for the top bar on a phone.
   const [settingsPage, setSettingsPage] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
@@ -1325,6 +1329,8 @@ export default function App() {
                 })}
                 <button type="button" className="mobile-course-add" onClick={()=>setShowAddCourse(true)}>+ {t('av.chrome.addCourse')}</button>
                 {studying.length>1&&<button type="button" className="mobile-course-add" onClick={()=>setShowCourseOrder(true)}>{t('av.chrome.courseOrder')}</button>}
+                {/* StudyDesk#605. With every course archived, Plan says so above. */}
+                {state.view==="plan"&&studying.length>0&&courses.length>studying.length&&<button type="button" className="mobile-course-add" onClick={openArchived}>{t('gv.archivedCount',{n:courses.length-studying.length})}</button>}
               </div>
             </div>
           )}
@@ -1352,7 +1358,7 @@ export default function App() {
                 {planSub==="timetable" &&
                   <TimetableView state={state} dispatch={dispatch} session={session} showFlash={showFlash}/>}
                 {planSub==="list" &&
-                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onOrderCourses={()=>setShowCourseOrder(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
+                  <PlanView state={state} dispatch={dispatch} session={session} showFlash={showFlash} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onAddCourse={()=>setShowAddCourse(true)} onOrderCourses={()=>setShowCourseOrder(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor} onExamBlocks={examBlocks} onShowArchived={openArchived}/>}
                 </Suspense>
               </div>
             </>
@@ -1364,7 +1370,7 @@ export default function App() {
               the course-detail pane of the three-pane layout, so it lands here
               rather than being patched out of the sidebar. */}
           {state.view==="status" &&<CourseDetailView state={state} dispatch={dispatch} session={session} showFlash={showFlash} tier={shellTier} onAddAsgn={()=>setShowAddAsgn(true)} onAddExam={()=>setShowAddExam(true)} onEditCourse={(c)=>setEditingCourse(c)} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
-          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onSaveCourse={addCourse} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor} onExamBlocks={examBlocks}/>}
+          {state.view==="actions" &&<ActionsView state={state} dispatch={dispatch} showFlash={showFlash} onAddCourse={()=>setShowAddCourse(true)} onSaveCourse={addCourse} onFirstStep={goFirstStep} onStartPlan={openPlanStart} onStartFocus={startFocusFor} onExamBlocks={examBlocks} onShowArchived={openArchived}/>}
           {/* v1.9 Item 14a — Grades gains a Trends sub-tab. The analytics read
               grades AND study sessions together, and "how am I doing" is the
               question this screen already answers, so it belongs here rather
@@ -1376,7 +1382,7 @@ export default function App() {
                 <Suspense fallback={null}>
                 {gradesSub==="trends"
                   ? <AnalyticsView state={state}/>
-                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} pulled={pulledOnce} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)}/>}
+                  : <GradesView state={state} dispatch={dispatch} showFlash={showFlash} session={session} pulled={pulledOnce} onGo={goFirstStep} addTick={addGradeTick} onAddCourse={()=>setShowAddCourse(true)} onShowArchived={openArchived}/>}
                 </Suspense>
               </div>
             </>
@@ -1427,6 +1433,7 @@ export default function App() {
 
     {/* ── Modals ── */}
     {showAddCourse&&<Suspense fallback={null}><AddCourseModal initialColor={newCourseColor} onAdd={addCourse} onClose={()=>setShowAddCourse(false)}/></Suspense>}
+    {showArchived&&<Suspense fallback={null}><ArchivedSheet courses={state.courses} dispatch={dispatch} session={session} showFlash={showFlash} onClose={closeArchived}/></Suspense>}
     {showCourseOrder&&<Suspense fallback={null}><CourseOrderSheet courses={studying} onClose={()=>setShowCourseOrder(false)} onSave={(list)=>{
       setShowCourseOrder(false);
       if (list.every((c,i)=>c.id===studying[i]?.id)) return;

@@ -77,10 +77,7 @@
     "gpaCustom": "Ø"
   },
   "nextup": {
-    "newPeriodTitle": "Neue Periode? Füge zuerst deine Kurse hinzu",
-    "newPeriodSub": "Füge die Kurse dieser Periode und ihre Fristen hinzu, und StudyDesk zeigt dir, was als Nächstes ansteht. Vergangene Perioden bleiben in deinem Verlauf.",
     "addCourse": "Kurs hinzufügen",
-    "goToPlan": "Zum Plan →",
     "dueOn": "Fällig: {{d}}",
     "examOn": "Prüfung: {{d}}"
   },
@@ -435,6 +432,7 @@
     "customAverage": "Durchschnitt",
     "addPastCourse": "Vergangenen Kurs hinzufügen",
     "archivedGroup": "Archiviert",
+    "archivedCount": "Archiviert ({{n}})",
     "shareOfCourse": "{{pct}} % des Kurses",
     "weightTitle": "Gewichtung {{w}}",
     "wMode_factor": "Faktor",

@@ -20,6 +20,7 @@
 // Pure: GradesView dispatches and queues.
 
 import { termIndex, ancestry, descendantTermIds, flattenTerms } from './timetable.js';
+import { iso } from './bidi.js';
 
 const norm = (s) => String(s ?? '').trim().toLocaleLowerCase();
 
@@ -125,4 +126,24 @@ export function archivedGroups(courses) {
     if (!a.schoolYear !== !b.schoolYear) return a.schoolYear ? -1 : 1;
     return (b.schoolYear || '').localeCompare(a.schoolYear || '') || (a.semester || '￿').localeCompare(b.semester || '￿');
   });
+}
+
+/** What a group from `archivedGroups` is called: "Period · School year". */
+export const archivedGroupLabel = (g, t) => [g.semester || (g.schoolYear ? t('archive.wholeYear') : t('gv.noSemester')), g.schoolYear]
+  .filter(Boolean).map(iso).join(' · ');
+
+/** Open assignments and exams of the courses in `ids`: what archiving them
+ *  takes out of Plan's course list. */
+export function openWork(ids, assignments, exams) {
+  const set = new Set(ids);
+  const count = (list) => (list || []).filter((x) => !x.done && !x.deletedAt && set.has(x.courseId)).length;
+  return { assignments: count(assignments), exams: count(exams) };
+}
+
+/** The sentence about that work, or '' when nothing is open. */
+export function openWorkText(t, { assignments, exams }) {
+  const a = assignments ? t('archive.openAsgns', { count: assignments }) : '';
+  const b = exams ? t('archive.openExams', { count: exams }) : '';
+  const work = a && b ? t('archive.openBoth', { a, b }) : a || b;
+  return work ? t('archive.openWork', { work }) : '';
 }

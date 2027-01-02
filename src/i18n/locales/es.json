@@ -78,10 +78,7 @@
     "gpaCustom": "Prom."
   },
   "nextup": {
-    "newPeriodTitle": "¿Nuevo periodo? Empieza añadiendo tus asignaturas",
-    "newPeriodSub": "Añade las asignaturas de este periodo y sus fechas límite, y StudyDesk te mostrará qué hacer a continuación. Los periodos pasados quedan en tu historial.",
     "addCourse": "Añadir asignatura",
-    "goToPlan": "Ir al plan →",
     "dueOn": "Entrega: {{d}}",
     "examOn": "Examen: {{d}}"
   },
@@ -441,6 +438,7 @@
     "customAverage": "Promedio",
     "addPastCourse": "Añadir curso pasado",
     "archivedGroup": "Archivados",
+    "archivedCount": "Archivados ({{n}})",
     "shareOfCourse": "{{pct}} % del curso",
     "weightTitle": "Peso {{w}}",
     "wMode_factor": "Factor",

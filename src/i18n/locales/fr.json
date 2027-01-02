@@ -78,10 +78,7 @@
     "gpaCustom": "Moy."
   },
   "nextup": {
-    "newPeriodTitle": "Nouvelle période ? Commencez par ajouter vos cours",
-    "newPeriodSub": "Ajoutez les cours de cette période et leurs échéances, et StudyDesk affichera quoi faire ensuite. Les périodes passées restent dans votre historique.",
     "addCourse": "Ajouter un cours",
-    "goToPlan": "Aller au plan →",
     "dueOn": "À rendre : {{d}}",
     "examOn": "Examen : {{d}}"
   },
@@ -441,6 +438,7 @@
     "customAverage": "Moyenne",
     "addPastCourse": "Ajouter un cours passé",
     "archivedGroup": "Archivés",
+    "archivedCount": "Archivés ({{n}})",
     "shareOfCourse": "{{pct}} % du cours",
     "weightTitle": "Coefficient {{w}}",
     "wMode_factor": "Coefficient",
