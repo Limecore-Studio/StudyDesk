@@ -36,6 +36,17 @@ describe('the exam card', () => {
     expect([head.type, head.props['aria-expanded'], head.props['aria-controls']]).toEqual(['button', true, 'exam-body-e']);
   });
 
+  it('saving it under another course moves its planned blocks (StudyDesk#595)', () => {
+    const calls = [];
+    const onExamBlocks = async (what, change) => { calls.push([what, change]); };
+    const card = ExamCard({ exam: { ...app.exams[0], courseId: 'c1' }, courses: {}, dispatch: () => {}, onExamBlocks });
+    const [form] = find(card, (n) => typeof n.props.onSave === 'function');
+    form.props.onSave({ title: 'Final', courseId: 'c1' });
+    expect(calls).toEqual([]);
+    form.props.onSave({ title: 'Final', courseId: 'c2' });
+    expect(calls).toEqual([['moveBlocks', { examId: 'e', courseId: 'c2' }]]);
+  });
+
   it('a deleted topic comes back in its place, as it was', () => {
     const [, del] = find(tree(), (n) => n.props.className === 'topic-del');
     expect(del.props['aria-label']).toBe('ask.topicDelete two');

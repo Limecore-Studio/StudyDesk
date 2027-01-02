@@ -536,7 +536,7 @@ export default function App() {
   // StudyDesk#154: an exam's planned blocks, when the exam or its course goes.
   const confirm = useConfirm();
   const examBlocks = useCallback((what, change) => import("./features/plan/examBlocks.js")
-    .then((m) => m[what]({ confirm, t, dispatch, getState: () => stateRef.current }, change)), [confirm, t]);
+    .then((m) => m[what]({ confirm, t, dispatch, getState: () => stateRef.current, signedIn: () => Boolean(sessionRef.current) }, change)), [confirm, t]);
 
   // ── Sync: initial pull + Realtime, gated on sign-in ─────────────────────────
   useEffect(() => {

@@ -98,6 +98,7 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 .asgn-item>.kit-row-more,.exam-card-header .kit-row-more{flex-shrink:0;width:44px;height:44px;margin-block:-10px;}
 .plan-sec{margin-bottom:8px;}
 .plan-sec .kit-empty{margin-block:4px 16px;}
+.plan-study{width:100%;margin-block:4px 12px;}
 .asgn-notes{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:10px;font-weight:500;}
 .action-item{display:flex;align-items:flex-start;gap:14px;min-height:48px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;box-shadow:var(--shadow);}
