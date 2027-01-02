@@ -18,17 +18,17 @@ beforeEach(() => { store.clear(); vi.useFakeTimers(); vi.setSystemTime(new Date(
 const courses = { c1: { id: 'c1', name: 'Physics' }, old: { id: 'old', name: 'Old', archivedAt: '2026-06-01' } };
 const a = (id, dueDate, o) => ({ id, courseId: 'c1', title: id, dueDate, done: false, ...o });
 const S = (assignments = [], exams = [], o = {}) => ({ courses, assignments, exams, ...o });
-const ALL = { back: 1, past: 1, remind: 1, more: 1, steps: 1, tour: 1, widget: 1 };
+const ALL = { back: 1, past: 1, early: 1, remind: 1, more: 1, steps: 1, tour: 1, widget: 1 };
 const order = (o) => { const open = { ...ALL }; const out = []; for (let q; (q = pickAsk(open, o)); open[q] = 0) out.push(q); return out; };
 
 describe('the order', () => {
   it('on the first day, and after it', () => {
-    expect(order({ firstDay: true })).toEqual(['back', 'past', 'remind', 'more', 'steps', 'tour', 'widget']);
-    expect(order({})).toEqual(['back', 'past', 'steps', 'remind', 'more', 'tour', 'widget']);
+    expect(order({ firstDay: true })).toEqual(['back', 'past', 'early', 'remind', 'more', 'steps', 'tour', 'widget']);
+    expect(order({})).toEqual(['back', 'past', 'early', 'steps', 'remind', 'more', 'tour', 'widget']);
   });
   it('beside a form only what is not another question about setting up', () => {
-    expect(order({ form: true })).toEqual(['back', 'past', 'tour']);
-    expect(order({ form: true, firstDay: true })).toEqual(['back', 'past', 'tour']);
+    expect(order({ form: true })).toEqual(['back', 'past', 'early', 'tour']);
+    expect(order({ form: true, firstDay: true })).toEqual(['back', 'past', 'early', 'tour']);
   });
   it('nothing open, nothing asked', () => expect(pickAsk({})).toBeNull());
 });

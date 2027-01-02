@@ -33,7 +33,10 @@
     "moreNo": "Nothing else",
     "widgetTitle": "Next Up on your home screen",
     "widgetBody": "A small widget shows what to do next without opening the app.",
-    "widgetYes": "Add widget"
+    "widgetYes": "Add widget",
+    "earlyTitle": "Want to try new things first?",
+    "earlyBody": "With early access you get new versions before their release, and say what doesn’t work.",
+    "earlyMore": "Tell me more"
   },
   "fi": {
     "changeLang": "Vaihda kieli",
@@ -69,7 +72,10 @@
     "moreNo": "Ei muuta",
     "widgetTitle": "Seuraavaksi-näkymä aloitusnäytölle",
     "widgetBody": "Pieni widget näyttää, mitä tehdä seuraavaksi, vaikka et avaisi sovellusta.",
-    "widgetYes": "Lisää widget"
+    "widgetYes": "Lisää widget",
+    "earlyTitle": "Haluatko kokeilla uutuuksia ensimmäisten joukossa?",
+    "earlyBody": "Ennakkokäytössä saat uudet versiot ennen julkaisua ja kerrot, mikä ei toimi.",
+    "earlyMore": "Kerro lisää"
   },
   "fr": {
     "changeLang": "Changer de langue",
@@ -105,7 +111,10 @@
     "moreNo": "Rien d’autre",
     "widgetTitle": "« À suivre » sur votre écran d’accueil",
     "widgetBody": "Un petit widget montre quoi faire ensuite, sans ouvrir l’app.",
-    "widgetYes": "Ajouter le widget"
+    "widgetYes": "Ajouter le widget",
+    "earlyTitle": "Envie d’essayer les nouveautés en premier ?",
+    "earlyBody": "Avec l’accès anticipé, vous recevez les nouvelles versions avant leur sortie et signalez ce qui ne marche pas.",
+    "earlyMore": "En savoir plus"
   },
   "de": {
     "changeLang": "Sprache ändern",
@@ -141,7 +150,10 @@
     "moreNo": "Sonst nichts",
     "widgetTitle": "„Als Nächstes“ auf deinem Startbildschirm",
     "widgetBody": "Ein kleines Widget zeigt, was als Nächstes dran ist, ohne die App zu öffnen.",
-    "widgetYes": "Widget hinzufügen"
+    "widgetYes": "Widget hinzufügen",
+    "earlyTitle": "Neues als Erste ausprobieren?",
+    "earlyBody": "Im Vorabzugang bekommst du neue Versionen vor der Veröffentlichung und sagst, was nicht funktioniert.",
+    "earlyMore": "Mehr erfahren"
   },
   "es": {
     "changeLang": "Cambiar idioma",
@@ -177,7 +189,10 @@
     "moreNo": "Nada más",
     "widgetTitle": "«A continuación» en tu pantalla de inicio",
     "widgetBody": "Un pequeño widget muestra qué toca ahora sin abrir la app.",
-    "widgetYes": "Añadir widget"
+    "widgetYes": "Añadir widget",
+    "earlyTitle": "¿Quieres probar las novedades antes?",
+    "earlyBody": "Con el acceso anticipado recibes las versiones nuevas antes de su publicación y dices qué no funciona.",
+    "earlyMore": "Saber más"
   },
   "zh": {
     "changeLang": "更改语言",
@@ -213,7 +228,10 @@
     "moreNo": "没有了",
     "widgetTitle": "把“接下来”放到主屏幕",
     "widgetBody": "小组件会显示接下来要做什么，不用打开应用。",
-    "widgetYes": "添加小组件"
+    "widgetYes": "添加小组件",
+    "earlyTitle": "想抢先体验新功能吗？",
+    "earlyBody": "抢先体验让你在新版本发布前就用上它，并反馈哪里有问题。",
+    "earlyMore": "了解更多"
   },
   "hi": {
     "changeLang": "भाषा बदलें",
@@ -249,7 +267,10 @@
     "moreNo": "और कुछ नहीं",
     "widgetTitle": "“अगला काम” आपकी होम स्क्रीन पर",
     "widgetBody": "एक छोटा विजेट ऐप खोले बिना दिखाता है कि आगे क्या करना है।",
-    "widgetYes": "विजेट जोड़ें"
+    "widgetYes": "विजेट जोड़ें",
+    "earlyTitle": "नई चीज़ें सबसे पहले आज़माना चाहेंगे?",
+    "earlyBody": "अर्ली एक्सेस में आपको नए वर्शन रिलीज़ से पहले मिलते हैं, और आप बताते हैं कि क्या काम नहीं करता।",
+    "earlyMore": "और जानें"
   },
   "pt": {
     "changeLang": "Mudar idioma",
@@ -285,7 +306,10 @@
     "moreNo": "Mais nada",
     "widgetTitle": "“A seguir” na sua tela inicial",
     "widgetBody": "Um pequeno widget mostra o que fazer a seguir, sem abrir o app.",
-    "widgetYes": "Adicionar widget"
+    "widgetYes": "Adicionar widget",
+    "earlyTitle": "Quer testar as novidades antes?",
+    "earlyBody": "Com o acesso antecipado, você recebe as versões novas antes do lançamento e diz o que não funciona.",
+    "earlyMore": "Saiba mais"
   },
   "id": {
     "changeLang": "Ubah bahasa",
@@ -321,7 +345,10 @@
     "moreNo": "Tidak ada lagi",
     "widgetTitle": "“Berikutnya” di layar utamamu",
     "widgetBody": "Widget kecil menunjukkan apa yang perlu dikerjakan berikutnya tanpa membuka aplikasi.",
-    "widgetYes": "Tambah widget"
+    "widgetYes": "Tambah widget",
+    "earlyTitle": "Mau mencoba hal baru lebih dulu?",
+    "earlyBody": "Lewat akses awal, kamu mendapat versi baru sebelum dirilis dan memberi tahu apa yang belum berfungsi.",
+    "earlyMore": "Selengkapnya"
   },
   "ar": {
     "changeLang": "تغيير اللغة",
@@ -369,6 +396,9 @@
     "moreNo": "لا شيء آخر",
     "widgetTitle": "«التالي» على شاشتك الرئيسية",
     "widgetBody": "أداة صغيرة تعرض ما عليك فعله بعد ذلك دون فتح التطبيق.",
-    "widgetYes": "إضافة الأداة"
+    "widgetYes": "إضافة الأداة",
+    "earlyTitle": "هل تريد تجربة الجديد قبل غيرك؟",
+    "earlyBody": "مع الوصول المبكر تحصل على الإصدارات الجديدة قبل طرحها، وتبلّغ عمّا لا يعمل.",
+    "earlyMore": "أخبرني المزيد"
   }
 }

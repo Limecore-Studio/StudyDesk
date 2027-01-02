@@ -15,6 +15,7 @@ import { ensureNotificationPermission } from '../../lib/focusMode.js';
 import { askAnswered, useNextUpAsk } from '../../lib/nextUpAsk.js';
 import { declineTour } from '../../lib/tour.js';
 import { endWidgetOffer } from '../../lib/widgetOffer.js';
+import { EARLY_ACCESS_URL, endEarlyAccess } from '../../lib/earlyAccess.js';
 import { PickerField } from '../../lib/kit/Pickers.jsx';
 import { Icon } from '../../lib/kit/icons.jsx';
 import FirstSteps from '../onboarding/FirstSteps.jsx';
@@ -104,6 +105,14 @@ function WidgetCard({ state }) {
   return <OfferCard title={t('fd.widgetTitle')} body={t('fd.widgetBody')} yes={t('fd.widgetYes')} no={t('fd.remindNo')} onYes={add} onNo={end} />;
 }
 
+/** StudyDesk#591. "Tell me more" opens the website; either answer is the last. */
+function EarlyCard() {
+  const { t } = useTranslation();
+  const end = () => { endEarlyAccess(); askAnswered(); };
+  const more = () => { window.open(EARLY_ACCESS_URL, '_blank', 'noopener,noreferrer'); end(); };
+  return <OfferCard title={t('fd.earlyTitle')} body={t('fd.earlyBody')} yes={t('fd.earlyMore')} no={t('fd.remindNo')} onYes={more} onNo={end} />;
+}
+
 function TourLine({ onGo }) {
   const { t } = useTranslation();
   const start = async () => {
@@ -161,6 +170,7 @@ function After({ state, dispatch, showFlash, onGo, onExamBlocks, tour }) {
         {said && <><Icon name={said === 'on' ? 'check' : 'alert'} size={16} /><span>{t(said === 'on' ? 'fd.remindOn' : 'fd.remindBlocked')}</span></>}
       </div>}
       {ask === 'past' && <PastDeadlines state={state} onGo={onGo} onExamBlocks={onExamBlocks} />}
+      {ask === 'early' && <EarlyCard />}
       {ask === 'tour' && tour && <TourLine onGo={onGo} />}
       {ask === 'steps' && <FirstSteps state={state} onGo={onGo} onDismiss={askAnswered} />}
       {ask === 'more' && <MoreDeadlines state={state} dispatch={dispatch} showFlash={showFlash} />}
