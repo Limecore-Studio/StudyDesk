@@ -42,7 +42,9 @@ const BUILD = join(ROOT, 'android', 'app', 'capacitor.build.gradle');
 const failures = [];
 
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-const deps = Object.keys(pkg.dependencies ?? {});
+// Both lists, as `cap sync` reads both: the plugins are devDependencies since
+// StudyDesk#606, so that the desktop app does not pack a second copy of them.
+const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
 
 // Capacitor decides what is a native Android plugin by reading each dependency's
 // own package.json for `capacitor.android.src`. Use the same discriminator

@@ -42,28 +42,23 @@
     "electron:build:linux": "npm run build && npm run check:dist-fresh && node electron/build.cjs --linux --publish never"
   },
   "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
     "@capacitor/android": "~8.5.3",
     "@capacitor/app": "^8.0.1",
     "@capacitor/browser": "^8.0.3",
+    "@capacitor/cli": "~8.5.3",
     "@capacitor/core": "~8.5.3",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/local-notifications": "^8.0.2",
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/status-bar": "^8.0.3",
-    "@supabase/supabase-js": "^2.106.0",
-    "@vercel/analytics": "^2.0.1",
-    "electron-updater": "^6.8.9",
-    "i18next": "^26.4.2",
-    "lucide-react": "^1.52.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-i18next": "^17.0.16"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "~8.5.3",
     "@eslint/js": "^9.39.1",
+    "@supabase/supabase-js": "^2.106.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^5.1.4",
     "electron": "^45.7.0",
     "electron-builder": "^26.15.3",
@@ -71,8 +66,13 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.26",
     "globals": "^16.5.0",
+    "i18next": "^26.4.2",
+    "lucide-react": "^1.52.0",
     "patch-package": "^8.0.1",
     "playwright": "^1.49.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-i18next": "^17.0.16",
     "sharp": "^0.35.3",
     "vite": "^7.3.1",
     "vitest": "^3.2.7"
@@ -89,6 +89,18 @@
       "resources/icon.ico",
       "resources/icon.png",
       "!**/node_modules/**/{android,ios}/**"
+    ],
+    "electronLanguages": [
+      "ar",
+      "de",
+      "en-US",
+      "es",
+      "fi",
+      "fr",
+      "hi",
+      "id",
+      "pt-BR",
+      "zh-CN"
     ],
     "toolsets": {
       "appimage": "1.0.3"
