@@ -9,6 +9,7 @@
 import { blocksAhead } from '../../lib/plannedForExam.js';
 import { holdDelete, putBack } from '../../lib/heldDelete.js';
 import { toggleFor } from '../../lib/doneList.js';
+import * as outbox from '../../lib/outbox.js';
 import '../../i18n/askStrings.js';
 
 /** The blocks to remove: [] to keep them, null when the question was closed
@@ -58,6 +59,21 @@ export async function offerRemoval(app, { ids, name, from, until }) {
   if (!rows?.length) return;
   const { ops, back } = takeOut(app, rows);
   holdDelete({ title: t('ask.blocksGone', { count: rows.length }), ops, onUndo: back });
+}
+
+/** StudyDesk#595: an exam moved to another course takes the blocks still ahead
+ *  with it. Nothing to ask: they are that exam's blocks. Past and logged ones
+ *  stay with the course they were studied under. */
+export function moveBlocks({ dispatch, getState, signedIn }, { examId, courseId }) {
+  const rows = blocksAhead(getState().plannedSessions, [examId], new Date()).filter((p) => p.subjectId !== courseId);
+  if (!rows.length) return;
+  rows.forEach((p) => dispatch({ type: 'EDIT_PLANNED', id: p.id, subjectId: courseId }));
+  if (!signedIn()) return;
+  // Every column, as the calendar sends it: one left out would be cleared.
+  outbox.enqueueMany(rows.map((p) => ({ kind: 'upsert_planned', payload: {
+    id: p.id, subjectId: courseId, startsAt: p.startsAt, durationMinutes: p.durationMinutes, title: p.title,
+    notes: p.notes, fulfilledBy: null, dismissedAt: null, seriesId: p.seriesId,
+  } })));
 }
 
 /** StudyDesk#598: tick many at once. `items` are { kind, id }. Each one gets the

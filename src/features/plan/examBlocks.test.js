@@ -5,10 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 process.env.TZ = 'Europe/Helsinki';
 const H = vi.hoisted(() => ({ queued: [] }));
-vi.mock('../../lib/outbox.js', () => ({ enqueue: (kind, payload) => H.queued.push([kind, payload.id]) }));
+vi.mock('../../lib/outbox.js', () => ({
+  enqueue: (kind, payload) => H.queued.push([kind, payload.id]),
+  enqueueMany: (entries) => entries.forEach((e) => H.queued.push([e.kind, e.payload.id, e.payload])),
+}));
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 
-const { deleteExam, markAllDone, offerRemoval } = await import('./examBlocks.js');
+const { deleteExam, markAllDone, moveBlocks, offerRemoval } = await import('./examBlocks.js');
 const { INITIAL, reducer } = await import('../../lib/appReducer.js');
 const { diffPushes, snapshotPushState } = await import('../../lib/pushDiff.js');
 const { toggleFor } = await import('../../lib/doneList.js');
@@ -180,6 +183,33 @@ describe('marking all past deadlines done (StudyDesk#598)', () => {
     expect(asked).toEqual([]);
     expect(done()).toEqual(['a1']);
     HD.commitHeldDelete();
+    expect(H.queued).toEqual([]);
+  });
+});
+
+describe('moving an exam to another course (StudyDesk#595)', () => {
+  const move = () => moveBlocks({ ...app, signedIn: () => true }, { examId: 'e1', courseId: 'c2' });
+  const courseOf = () => Object.fromEntries(state.plannedSessions.map((p) => [p.id, p.subjectId]));
+  beforeEach(() => { state = { ...state, plannedSessions: planned.map((p) => ({ ...p, subjectId: 'c1' })) }; });
+
+  it('takes the blocks still ahead along, without asking', () => {
+    move();
+    expect(asked).toEqual([]);
+    expect(courseOf()).toEqual({ past: 'c1', logged: 'c1', other: 'c1', a: 'c2', b: 'c2', own: 'c1', c: 'c2', after: 'c2' });
+  });
+
+  it('sends each moved block whole, so it keeps its time and stays in the series', () => {
+    move();
+    expect(H.queued.map(([kind, id]) => [kind, id])).toEqual(['a', 'b', 'c', 'after'].map((id) => ['upsert_planned', id]));
+    expect(H.queued[0][2]).toEqual({
+      id: 'a', subjectId: 'c2', startsAt: at(12, 17), durationMinutes: 45, title: 'a',
+      notes: undefined, fulfilledBy: null, dismissedAt: null, seriesId: 'e1',
+    });
+  });
+
+  it('queues nothing signed out, or when the blocks are there already', () => {
+    moveBlocks({ ...app, signedIn: () => false }, { examId: 'e1', courseId: 'c2' });
+    move();
     expect(H.queued).toEqual([]);
   });
 });

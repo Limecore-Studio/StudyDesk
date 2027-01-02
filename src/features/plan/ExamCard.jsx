@@ -47,7 +47,12 @@ export default function ExamCard({ exam, courses, dispatch, all, onStartFocus, o
   const offerRemoval = (change) => onExamBlocks?.("offerRemoval", { ids: [exam.id], name: exam.title, ...change }).catch(() => {});
   const saveEdit = (data) => {
     dispatch({ type: "EDIT_EXAM", id: exam.id, ...data }); setEditing(false);
-    if (data.dueDate && exam.dueDate && data.dueDate < exam.dueDate) offerRemoval({ name: data.title, from: data.dueDate, until: exam.dueDate });
+    // The move comes first: a removal asked after it puts back moved blocks.
+    const moved = data.courseId && data.courseId !== exam.courseId
+      ? onExamBlocks?.("moveBlocks", { examId: exam.id, courseId: data.courseId }).catch(() => {}) : null;
+    if (!(data.dueDate && exam.dueDate && data.dueDate < exam.dueDate)) return;
+    const ask = () => offerRemoval({ name: data.title, from: data.dueDate, until: exam.dueDate });
+    if (moved) moved.then(ask); else ask();
   };
   const course=courses[exam.courseId]; const days=daysUntil(exam.dueDate);
   const studyStart=studyStartDate(exam); const studyDays=daysUntil(studyStart);

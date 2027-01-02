@@ -5,6 +5,7 @@ import { preferredDueWindow, countsAsDue } from "../../lib/dueWindow.js";
 import { byDueAsc, byDueDesc } from "../../lib/dueAt.js";
 import { daysUntil, urgencyColor, urgencyLabel, examUrgencyLabel } from "../../lib/deadlines.js";
 import { SectionHeader, EmptyState, ListDetail } from "../../lib/kit/Layout.jsx";
+import { Icon } from "../../lib/kit/icons.jsx";
 import { useShellTier } from "../../lib/useShell.js";
 import "../../i18n/planFormStrings.js";
 import { activeCourses } from "../../lib/courseOrder.js";
@@ -71,7 +72,9 @@ export default function PlanView({ state, dispatch, session, showFlash, onAddAsg
     {/* v1.15 Item 1 removed this section's own calendar; #381 (C1) drops the
         "Calendar →" button that replaced it: the List / Calendar / Timetable
         switcher right above is the one way there. */}
-    <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} extra={openExams.some(e=>daysUntil(e.dueDate)>0)&&<button type="button" className="kit-sec-add" onClick={()=>planStudy(null)}>{t('pf.planStudy')}</button>} collapsed={collapsed} onToggle={toggleSection}>
+    <Section id="exams" label={t('cal.statExams')} onAdd={onAddExam} collapsed={collapsed} onToggle={toggleSection}>
+    {/* StudyDesk#595: on its own row. In the header it wrapped beside "Add". */}
+    {openExams.some(e=>daysUntil(e.dueDate)>0)&&<button type="button" className="kit-btn plan-study" onClick={()=>planStudy(null)}><Icon name="calendar" size={16}/>{t('pf.planStudy')}</button>}
     {openExams.map(e=><ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch} onStartFocus={onStartFocus} onPlanStudy={planStudy} onSelect={selectE(e.id)} selected={isSel('e',e.id)}/>)}
     {openExams.length===0&&<EmptyState icon="calendar" text={t('pf.emptyExams')} actionLabel={t('pf.addExam')} onAction={onAddExam}/>}
     {state.exams.filter(e=>e.done).length>0&&<details style={{marginBottom:16}}><summary style={{fontFamily:"var(--font-mono)",fontSize:11,color:"var(--muted)",cursor:"pointer",padding:"8px 0"}}>{t('av.pl.completedExams',{count:state.exams.filter(e=>e.done).length})}</summary>{state.exams.filter(e=>e.done).map(e=><ExamCard key={e.id} exam={e} onExamBlocks={onExamBlocks} all={state.exams} courses={state.courses} dispatch={dispatch}/>)}</details>}
